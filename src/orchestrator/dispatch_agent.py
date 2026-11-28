@@ -58,7 +58,15 @@ def run_claude(prompt: str, cwd: Path, model: str = "sonnet", timeout: int = 180
         "--output-format",
         "json",
     ]
-    proc = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
     combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
     return {
         "provider": f"claude:{model}",
@@ -70,11 +78,18 @@ def run_claude(prompt: str, cwd: Path, model: str = "sonnet", timeout: int = 180
 
 
 def run_codex(prompt: str, cwd: Path, profile: str | None = None, timeout: int = 1800) -> dict:
-    cmd = [str(CODEX_CMD), "exec", "-s", "workspace-write", "--ephemeral"]
+    cmd = [str(CODEX_CMD), "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral"]
     if profile:
         cmd += ["-p", profile]
     cmd.append(prompt)
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+    proc = subprocess.run(
+        cmd,
+        cwd=str(cwd),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+    )
     combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
     return {
         "provider": f"codex:{profile or 'chatgpt'}",
