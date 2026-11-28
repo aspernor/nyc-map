@@ -117,3 +117,59 @@ def test_glbs_valid_local_and_clean_ip(slice_manifest):
     for f in SLICE_DIR.rglob("*"):
         if f.is_file():
             assert not re.search(rb"prop_(?!sockets)", f.read_bytes()), f"GTA V prop name in {f.name}"
+
+
+# --------------------------------------------------------------------------- Phase 2 infrastructure
+from src.gis.infrastructure_slicer import build_infrastructure, slice_polyline  # noqa: E402
+
+DUMBO_DIR = BUILD / "nyc_dumbo_bridges_3x3"
+
+
+def test_infrastructure_slicer_synthetic():
+    flat = lambda x, y: 0.0  # noqa: E731
+    xway = slice_polyline("xway", {"k": "xway", "c": [0, 0, 300, 0]}, flat)
+    decks = [p for p in xway if p["part"] == "deck"]
+    pillars = [p for p in xway if p["part"] == "pillar"]
+    assert len(decks) >= 9 and pillars
+    assert all(p["btype"] == "concrete" and len(p["pts"]) == 4 and p["height"] > 0 for p in xway)
+    assert all(abs(d["height"] - 1.8) < 1e-9 for d in decks)
+    assert max(d["base_z"] + d["height"] for d in decks) == pytest.approx(8.0, abs=0.1)
+    bridge = slice_polyline("bridge", {"k": "bridge", "r": True, "H": 20.0, "c": [0, 0, 400, 0]}, flat)
+    assert [p for p in bridge if p["part"] == "deck"] and [p for p in bridge if p["part"] == "pillar"]
+    assert all(p["base_z"] == -2.0 for p in bridge if p["part"] == "pillar")
+    el = slice_polyline("el", {"k": "el", "c": [0, 0, 200, 0]}, flat)
+    assert [p for p in el if p["part"] == "pillar"]
+    assert slice_polyline("road", {"c": [0, 0, 10, 0]}, flat) == []
+
+
+def test_infrastructure_slicer_real_data():
+    base = json.loads((REPO / "preview" / "city-base.json").read_text(encoding="utf-8"))
+    kinds = {k: [r for r in base if r.get("k") == k] for k in ("bridge", "xway")}
+    for k, recs in kinds.items():
+        prisms = build_infrastructure(recs, lambda x, y: 0.0)
+        assert any(p["part"] == "deck" for p in prisms), k
+        assert any(p["part"] == "pillar" for p in prisms), k
+
+
+@pytest.fixture(scope="module")
+def dumbo_manifest(pbr_manifest) -> dict:
+    export_district_slice(slice_id="nyc_dumbo_bridges_3x3", center_xy=(-420.0, -1550.0), out_dir=DUMBO_DIR)
+    return json.loads((DUMBO_DIR / "slice_manifest.json").read_text(encoding="utf-8"))
+
+
+def test_dumbo_bridges_slice(dumbo_manifest):
+    assert dumbo_manifest["total_infra_spans"] > 0
+    assert dumbo_manifest["total_infra_spans"] == sum(t["infra_span_count"] for t in dumbo_manifest["tiles"])
+    glbs = sorted((DUMBO_DIR / "blocks").glob("*.glb"))
+    assert len(glbs) == 19
+    for g in glbs:
+        _read_glb(g)
+        meta = json.loads(g.with_suffix(".json").read_text(encoding="utf-8"))
+        assert meta["stats"]["within_budget"] is True
+    hd_spans = sum(json.loads((DUMBO_DIR / t["hd_meta"]).read_text(encoding="utf-8"))["infra_span_count"]
+                   for t in dumbo_manifest["tiles"])
+    assert hd_spans == dumbo_manifest["total_infra_spans"]
+
+
+def test_midtown_records_infra_total(slice_manifest):
+    assert "total_infra_spans" in slice_manifest
