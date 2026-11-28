@@ -1,0 +1,1189 @@
+"""Layer 3 FiveM Gen9 (GTA V Enhanced) & Gen8 (Legacy) Binary RAGE Map Compiler.
+
+Compiles engine-agnostic Layer 2 Master IR slices (`slice_manifest.json`, `.glb`
+block meshes, semantic metadata `.json`, and CC0/procedural PBR `.png` textures)
+into standalone, commercially clean FiveM map resources:
+- `fxmanifest.lua`
+- `stream/<slice_id>_pbr.ytd` (BC7 mipmapped texture dictionary via DirectXTex `texconv`)
+- `stream/<archetype>.ydr` (HD, LOD, and SLOD drawables for Gen9 or Gen8)
+- `stream/<archetype>.ybn` (HD static triangle BVH physics bounds with surface materials)
+- `stream/<slice_id>.ytyp` (drawable archetype definitions & physics/TXD bindings)
+- `stream/<slice_id>.ymap` (`HD -> LOD -> SLOD1` hierarchy + mapped street props)
+- `stream/<slice_id>.gxt2` (zone/street display labels when provided)
+- `build_report.json` (file sizes, streaming budget checks, entity & hierarchy audit)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import shutil
+import struct
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import fivefury
+from fivefury import (
+    ArchetypeAssetType,
+    ArchetypeFlags,
+    AssetSet,
+    BaseArchetypeDef,
+    BoundMaterial,
+    BoundMaterialType,
+    BoundTriangle,
+    BuildContext,
+    EntityDef,
+    GameTarget,
+    Quaternion,
+    Texture,
+    TextureFormat,
+    TextureUsage,
+    Vector3,
+    Ybn,
+    Ymap,
+    YmapLodLevel,
+    Ytd,
+    Ytyp,
+    build_bound_from_triangles,
+    coerce_game_target,
+    register_names,
+    save_gxt2,
+    save_ybn,
+    save_ydr,
+    save_ytd,
+    save_ytyp,
+    trimesh_to_ydr,
+)
+import numpy as np
+from PIL import Image
+import trimesh
+
+DEFAULT_PROP_MAP_PATH = Path(__file__).resolve().parents[1] / "prop_map.json"
+DEFAULT_TEXCONV_PATH = Path(r"D:\nyc-map-build\tools\texconv.exe")
+
+MAX_YTD_BYTES = 14 * 1024 * 1024  # 14 MB FiveM streaming TXD budget cap
+MAX_YDR_BYTES = 8 * 1024 * 1024   # 8 MB FiveM streaming YDR budget cap
+
+HD_LOD_DIST = 180.0
+LOD_LOD_DIST = 550.0
+SLOD_LOD_DIST = 1800.0
+HD_TEXTURE_DIST = 120.0
+ORPHAN_PROP_LOD_DIST = 90.0
+
+_DDS_MAGIC = 0x20534444       # b"DDS "
+_FOURCC_DX10 = 0x30315844     # b"DX10"
+_FOURCC_DXT1 = 0x31545844     # b"DXT1"
+_FOURCC_DXT3 = 0x33545844     # b"DXT3"
+_FOURCC_DXT5 = 0x35545844     # b"DXT5"
+_FOURCC_ATI1 = 0x31495441     # b"ATI1"
+_FOURCC_ATI2 = 0x32495441     # b"ATI2"
+_FOURCC_BC7 = 0x20374342      # b"BC7 "
+
+_DXGI_TO_TEXTURE_FORMAT: dict[int, TextureFormat] = {
+    71: TextureFormat.BC1,       # DXGI_FORMAT_BC1_UNORM
+    72: TextureFormat.BC1,       # DXGI_FORMAT_BC1_UNORM_SRGB
+    74: TextureFormat.BC2,       # DXGI_FORMAT_BC2_UNORM
+    75: TextureFormat.BC2,       # DXGI_FORMAT_BC2_UNORM_SRGB
+    77: TextureFormat.BC3,       # DXGI_FORMAT_BC3_UNORM
+    78: TextureFormat.BC3,       # DXGI_FORMAT_BC3_UNORM_SRGB
+    80: TextureFormat.BC4,       # DXGI_FORMAT_BC4_UNORM
+    83: TextureFormat.BC5,       # DXGI_FORMAT_BC5_UNORM
+    95: TextureFormat.BC6H,      # DXGI_FORMAT_BC6H_UF16
+    98: TextureFormat.BC7,       # DXGI_FORMAT_BC7_UNORM
+    99: TextureFormat.BC7,       # DXGI_FORMAT_BC7_UNORM_SRGB
+    28: TextureFormat.R8G8B8A8,  # DXGI_FORMAT_R8G8B8A8_UNORM
+    29: TextureFormat.R8G8B8A8,  # DXGI_FORMAT_R8G8B8A8_UNORM_SRGB
+    87: TextureFormat.A8R8G8B8,  # DXGI_FORMAT_B8G8R8A8_UNORM
+    91: TextureFormat.A8R8G8B8,  # DXGI_FORMAT_B8G8R8A8_UNORM_SRGB
+}
+
+_FOURCC_TO_TEXTURE_FORMAT: dict[int, TextureFormat] = {
+    _FOURCC_DXT1: TextureFormat.BC1,
+    _FOURCC_DXT3: TextureFormat.BC2,
+    _FOURCC_DXT5: TextureFormat.BC3,
+    _FOURCC_ATI1: TextureFormat.BC4,
+    _FOURCC_ATI2: TextureFormat.BC5,
+    _FOURCC_BC7: TextureFormat.BC7,
+}
+
+MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
+    "WallSurface_Brick": "collision_masonry_wall",
+    "WallSurface_Glass": "collision_glass_curtain",
+    "WallSurface_Concrete": "collision_concrete_wall",
+    "RoofSurface_Tar": "collision_roof_tar",
+    "Ground_Asphalt": "collision_ground_asphalt",
+}
+
+COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
+    "collision_ground_asphalt": BoundMaterialType.TARMAC,
+    "collision_masonry_wall": BoundMaterialType.CONCRETE,
+    "collision_concrete_wall": BoundMaterialType.CONCRETE,
+    "collision_roof_tar": BoundMaterialType.CONCRETE,
+    "collision_glass_curtain": BoundMaterialType.DEFAULT,
+}
+
+_FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
+    "wallsurface_brick": (148, 71, 56, 255),
+    "wallsurface_glass": (89, 133, 158, 255),
+    "wallsurface_concrete": (158, 156, 148, 255),
+    "roofsurface_tar": (46, 48, 51, 255),
+    "ground_asphalt": (36, 36, 38, 255),
+}
+
+_MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "wallsurface_brick": ("wallsurface_brick", "brick", "masonry"),
+    "wallsurface_glass": ("wallsurface_glass", "glass", "curtain"),
+    "wallsurface_concrete": ("wallsurface_concrete", "concrete", "stone", "limestone"),
+    "roofsurface_tar": ("roofsurface_tar", "tar", "roof"),
+    "ground_asphalt": ("ground_asphalt", "asphalt", "road", "ground"),
+}
+
+_SAFE_NAME_RE = re.compile(r"[^a-z0-9_]+")
+
+
+def _sanitize_rage_name(raw: str) -> str:
+    cleaned = _SAFE_NAME_RE.sub("_", str(raw).strip().lower()).strip("_")
+    return cleaned or "unnamed"
+
+
+def gltf_yup_to_gta_zup(coords_yup: np.ndarray | list[Any] | tuple[Any, ...]) -> np.ndarray:
+    """Convert glTF 2.0 Y-up right-handed `(gx, gy_up, gz)` to GTA V Z-up `(gx, -gz, gy_up)`.
+
+    The basis matrix `[[1, 0, 0], [0, 0, -1], [0, 1, 0]]` has determinant `+1`,
+    preserving outward normals and CCW triangle winding without face inversion.
+    """
+    arr = np.asarray(coords_yup, dtype=np.float64)
+    if arr.ndim == 1:
+        if arr.shape[0] != 3:
+            raise ValueError(f"Expected 3D coordinate vector, got shape {arr.shape!r}")
+        return np.array([arr[0], -arr[2], arr[1]], dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[1] != 3:
+        raise ValueError(f"Expected (N, 3) vertex array, got shape {arr.shape!r}")
+    return np.column_stack([arr[:, 0], -arr[:, 2], arr[:, 1]])
+
+
+def heading_deg_to_ymap_quat(heading_deg: float) -> Quaternion:
+    """Convert GTA V Z-up heading (degrees) to RAGE `CEntityDef` placement quaternion.
+
+    RAGE stores static entity Z-rotations inverted `(0, 0, -sin(h/2), cos(h/2))`
+    so `EntityDef.world_rotation()` decodes to `+heading_deg` around `+Z`.
+    """
+    half_rad = math.radians(float(heading_deg)) * 0.5
+    if abs(half_rad) <= 1e-12:
+        return Quaternion(0.0, 0.0, 0.0, 1.0)
+    return Quaternion(0.0, 0.0, -math.sin(half_rad), math.cos(half_rad)).normalized()
+
+
+def _resolve_slice_path(slice_dir: Path, raw_path: str | Path | None) -> Path | None:
+    if raw_path is None:
+        return None
+    text = str(raw_path).strip()
+    if not text:
+        return None
+    candidate = Path(text)
+    return candidate if candidate.is_absolute() else (slice_dir / candidate)
+
+
+def _load_optional_json(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _parse_origin_xyz(raw: Any, default: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> tuple[float, float, float]:
+    if raw is None:
+        return default
+    if isinstance(raw, Mapping_TYPES := dict):
+        return (
+            float(raw.get("x", default[0])),
+            float(raw.get("y", default[1])),
+            float(raw.get("z", default[2])),
+        )
+    if isinstance(raw, (list, tuple)):
+        if len(raw) >= 3:
+            return (float(raw[0]), float(raw[1]), float(raw[2]))
+        if len(raw) == 2:
+            return (float(raw[0]), float(raw[1]), float(default[2]))
+    raise ValueError(f"Unsupported world_origin format: {raw!r}")
+
+
+def _infer_texture_usage(tex_name: str) -> TextureUsage:
+    low = tex_name.lower()
+    if low.endswith(("_normal", "_norm", "_nrm", "_n", "_bump")):
+        return TextureUsage.NORMAL
+    if low.endswith(("_spec", "_specular", "_rough", "_roughness", "_orm", "_s")):
+        return TextureUsage.SPECULAR
+    return TextureUsage.DIFFUSE
+
+
+def _parse_dds_to_texture(dds_path: Path, *, name: str | None = None) -> Texture:
+    raw = dds_path.read_bytes()
+    if len(raw) < 128:
+        raise ValueError(f"DDS file {dds_path} is truncated ({len(raw)} bytes < 128)")
+
+    magic, header_size = struct.unpack_from("<II", raw, 0)
+    if magic != _DDS_MAGIC or header_size != 124:
+        raise ValueError(f"Invalid DDS header in {dds_path}")
+
+    height, width, _linear_size, _depth, raw_mips = struct.unpack_from("<IIIII", raw, 12)
+    mip_count = max(1, int(raw_mips))
+    pf_fourcc = struct.unpack_from("<I", raw, 84)[0]
+
+    if pf_fourcc == _FOURCC_DX10:
+        if len(raw) < 148:
+            raise ValueError(f"DX10 DDS file {dds_path} is truncated ({len(raw)} bytes < 148)")
+        dxgi_format = struct.unpack_from("<I", raw, 128)[0]
+        tex_format = _DXGI_TO_TEXTURE_FORMAT.get(dxgi_format)
+        if tex_format is None:
+            raise ValueError(f"Unsupported DXGI DDS format {dxgi_format} in {dds_path}")
+        payload = raw[148:]
+    elif pf_fourcc in _FOURCC_TO_TEXTURE_FORMAT:
+        tex_format = _FOURCC_TO_TEXTURE_FORMAT[pf_fourcc]
+        payload = raw[128:]
+    else:
+        bit_count = struct.unpack_from("<I", raw, 88)[0]
+        if bit_count == 32:
+            tex_format = TextureFormat.A8R8G8B8
+            payload = raw[128:]
+        else:
+            raise ValueError(f"Unsupported DDS pixel format fourcc=0x{pf_fourcc:08X} in {dds_path}")
+
+    tex_name = _sanitize_rage_name(name or dds_path.stem)
+    texture = Texture.from_raw(
+        payload,
+        int(width),
+        int(height),
+        tex_format,
+        mip_count,
+        name=tex_name,
+        usage=_infer_texture_usage(tex_name),
+    )
+    texture.validate().raise_for_errors()
+    return texture
+
+
+def _compile_pbr_ytd(
+    pbr_dir: Path | None,
+    out_ytd_path: Path,
+    scratch_dir: Path,
+    *,
+    game_target: GameTarget,
+    texconv_path: Path,
+) -> tuple[list[str], int]:
+    """Encode PBR `.png` textures to mipmapped BC7 `.dds` via `texconv` and pack `.ytd`."""
+    scratch_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        png_files: list[Path] = []
+        existing_dds_files: list[Path] = []
+        if pbr_dir is not None and pbr_dir.is_dir():
+            png_files = sorted(
+                (p for p in pbr_dir.iterdir() if p.is_file() and p.suffix.lower() == ".png"),
+                key=lambda p: p.name.lower(),
+            )
+            existing_dds_files = sorted(
+                (p for p in pbr_dir.iterdir() if p.is_file() and p.suffix.lower() == ".dds"),
+                key=lambda p: p.name.lower(),
+            )
+
+        if not png_files and not existing_dds_files:
+            fallback_src = scratch_dir / "fallback_png"
+            fallback_src.mkdir(parents=True, exist_ok=True)
+            for stem, rgba in _FALLBACK_PBR_RGBA.items():
+                fp = fallback_src / f"{stem}.png"
+                Image.new("RGBA", (64, 64), rgba).save(fp)
+                png_files.append(fp)
+
+        dds_paths: list[Path] = list(existing_dds_files)
+        if png_files:
+            if not texconv_path.is_file():
+                raise FileNotFoundError(f"DirectXTex texconv executable not found at {texconv_path}")
+            dds_out_dir = scratch_dir / "dds_out"
+            dds_out_dir.mkdir(parents=True, exist_ok=True)
+            cmd = [
+                str(texconv_path),
+                "-f",
+                "BC7_UNORM",
+                "-m",
+                "0",
+                "-y",
+                "-o",
+                str(dds_out_dir),
+                *[str(p) for p in png_files],
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(
+                    f"texconv failed (exit {proc.returncode}): {proc.stdout}\n{proc.stderr}"
+                )
+            for png in png_files:
+                expected_dds = dds_out_dir / f"{png.stem}.dds"
+                if not expected_dds.is_file():
+                    matches = [
+                        cand for cand in dds_out_dir.glob("*.dds")
+                        if cand.stem.lower() == png.stem.lower()
+                    ]
+                    if not matches:
+                        raise FileNotFoundError(f"texconv did not produce DDS for {png}")
+                    expected_dds = matches[0]
+                dds_paths.append(expected_dds)
+
+        textures: list[Texture] = []
+        seen_names: set[str] = set()
+        for dds_file in dds_paths:
+            tex = _parse_dds_to_texture(dds_file)
+            if tex.name.lower() in seen_names:
+                continue
+            seen_names.add(tex.name.lower())
+            textures.append(tex)
+
+        ytd_obj = Ytd(textures=textures, game=game_target)
+        out_ytd_path.parent.mkdir(parents=True, exist_ok=True)
+        save_ytd(ytd_obj, out_ytd_path, game=game_target.value)
+        ytd_bytes = out_ytd_path.stat().st_size
+        return [t.name for t in textures], ytd_bytes
+    finally:
+        shutil.rmtree(scratch_dir, ignore_errors=True)
+
+
+def _match_material_textures(
+    mat_name: str,
+    available_textures: list[str],
+) -> tuple[str | None, str | None]:
+    """Match a Master IR glTF material name to diffuse & optional normal textures in `<slice_id>_pbr`."""
+    if not available_textures:
+        return _sanitize_rage_name(mat_name), None
+
+    by_lower = {t.lower(): t for t in available_textures}
+    diffuse_candidates = [
+        t for t in available_textures if _infer_texture_usage(t) == TextureUsage.DIFFUSE
+    ] or list(available_textures)
+
+    clean = _sanitize_rage_name(mat_name)
+    diffuse_match: str | None = None
+    for probe in (
+        clean,
+        f"{clean}_albedo",
+        f"{clean}_basecolor",
+        f"{clean}_diff",
+        f"{clean}_diffuse",
+        f"{clean}_color",
+        f"{clean}_d",
+    ):
+        if probe in by_lower:
+            diffuse_match = by_lower[probe]
+            break
+
+    if diffuse_match is None:
+        keywords = _MATERIAL_KEYWORDS.get(clean, (clean,))
+        for cand in diffuse_candidates:
+            clow = cand.lower()
+            if any(kw in clow for kw in keywords):
+                diffuse_match = cand
+                break
+
+    if diffuse_match is None:
+        diffuse_match = diffuse_candidates[0]
+
+    normal_match: str | None = None
+    base_stem = re.sub(r"_(albedo|basecolor|diff|diffuse|color|d)$", "", diffuse_match.lower())
+    for nprobe in (
+        f"{clean}_normal",
+        f"{clean}_nrm",
+        f"{clean}_n",
+        f"{base_stem}_normal",
+        f"{base_stem}_nrm",
+        f"{base_stem}_n",
+    ):
+        if nprobe in by_lower:
+            normal_match = by_lower[nprobe]
+            break
+
+    return diffuse_match, normal_match
+
+
+def _make_named_texture_proxy(tex_name: str) -> Image.Image:
+    proxy = Image.new("RGBA", (4, 4), (255, 255, 255, 255))
+    proxy.info["name"] = tex_name
+    return proxy
+
+
+def _iter_scene_meshes_yup(scene: trimesh.Scene) -> list[tuple[str, trimesh.Trimesh, np.ndarray]]:
+    """Yield `(geom_name, mesh, node_matrix_4x4)` for every mesh node in a glTF scene."""
+    items: list[tuple[str, trimesh.Trimesh, np.ndarray]] = []
+    for node_name in scene.graph.nodes_geometry:
+        matrix, geom_name = scene.graph[node_name]
+        geom = scene.geometry.get(geom_name)
+        if isinstance(geom, trimesh.Trimesh) and len(geom.vertices) > 0 and len(geom.faces) > 0:
+            items.append((geom_name, geom, np.asarray(matrix, dtype=np.float64)))
+    if not items:
+        for geom_name, geom in scene.geometry.items():
+            if isinstance(geom, trimesh.Trimesh) and len(geom.vertices) > 0 and len(geom.faces) > 0:
+                items.append((geom_name, geom, np.eye(4, dtype=np.float64)))
+    return items
+
+
+def _compute_gta_bounds_from_scene(
+    scene: trimesh.Scene,
+) -> tuple[Vector3, Vector3, Vector3, float]:
+    """Compute GTA V Z-up `(bb_min, bb_max, bs_centre, bs_radius)` from a Y-up glTF scene."""
+    chunks: list[np.ndarray] = []
+    for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
+        verts = np.asarray(geom.vertices, dtype=np.float64)
+        verts_world_yup = (verts @ node_mat[:3, :3].T) + node_mat[:3, 3]
+        chunks.append(gltf_yup_to_gta_zup(verts_world_yup))
+
+    if not chunks:
+        raise ValueError("GLB scene contains zero valid triangle vertices")
+
+    all_gta = np.vstack(chunks)
+    mins = all_gta.min(axis=0)
+    maxs = all_gta.max(axis=0)
+    centre = (mins + maxs) * 0.5
+    radii = np.linalg.norm(all_gta - centre, axis=1)
+    radius = float(radii.max()) if len(radii) else 0.0
+    return (
+        Vector3(float(mins[0]), float(mins[1]), float(mins[2])),
+        Vector3(float(maxs[0]), float(maxs[1]), float(maxs[2])),
+        Vector3(float(centre[0]), float(centre[1]), float(centre[2])),
+        max(radius, 0.01),
+    )
+
+
+def _compile_glb_to_ydr(
+    glb_path: Path,
+    out_ydr_path: Path,
+    *,
+    archetype_name: str,
+    available_textures: list[str],
+    game_target: GameTarget,
+) -> tuple[int, tuple[Vector3, Vector3, Vector3, float]]:
+    """Compile a Layer 2 `.glb` into a Gen9 or Gen8 `.ydr` referencing shared `.ytd` textures."""
+    if not glb_path.is_file():
+        raise FileNotFoundError(f"Master IR GLB not found: {glb_path}")
+
+    scene = trimesh.load(glb_path, force="scene", process=False)
+    bounds = _compute_gta_bounds_from_scene(scene)
+
+    for idx, geom in enumerate(scene.geometry.values()):
+        mat = getattr(geom.visual, "material", None)
+        if mat is None:
+            continue
+        raw_mat_name = getattr(mat, "name", None) or f"material_{idx}"
+        diff_tex, norm_tex = _match_material_textures(str(raw_mat_name), available_textures)
+        if diff_tex and getattr(mat, "baseColorTexture", None) is None:
+            mat.baseColorTexture = _make_named_texture_proxy(diff_tex)
+        if norm_tex and getattr(mat, "normalTexture", None) is None:
+            mat.normalTexture = _make_named_texture_proxy(norm_tex)
+
+    out_ydr_path.parent.mkdir(parents=True, exist_ok=True)
+    # Note: fivefury.trimesh_to_ydr applies GTA_SOURCE_AXIS_TRANSFORM
+    # `(gx, gy_up, gz) -> (gx, -gz, gy_up)` internally and leaves `embedded_textures=None`
+    # so RAGE resolves DiffuseSampler/BumpSampler names from `<slice_id>_pbr.ytd`.
+    ydr_build = trimesh_to_ydr(
+        scene,
+        out_ydr_path,
+        name=archetype_name,
+        process=False,
+        game=game_target,
+    )
+    if not out_ydr_path.is_file():
+        save_ydr(ydr_build, out_ydr_path)
+
+    return out_ydr_path.stat().st_size, bounds
+
+
+def _compile_glb_to_ybn(
+    glb_path: Path,
+    out_ybn_path: Path,
+    *,
+    hd_meta: dict[str, Any],
+    game_target: GameTarget,
+) -> int:
+    """Compile an HD block `.glb` into a static BVH `.ybn` with mapped RAGE surface materials."""
+    scene = trimesh.load(glb_path, force="scene", process=False)
+
+    meta_mat_to_tag: dict[str, str] = dict(MATERIAL_TO_COLLISION_TAG)
+    for prim_entry in hd_meta.get("primitives", []) or []:
+        if isinstance(prim_entry, dict) and prim_entry.get("material") and prim_entry.get("collision_tag"):
+            meta_mat_to_tag[str(prim_entry["material"])] = str(prim_entry["collision_tag"])
+
+    bound_materials: list[BoundMaterial] = []
+    mat_index_by_type: dict[BoundMaterialType, int] = {}
+    triangles: list[BoundTriangle] = []
+    triangle_material_indices: list[int] = []
+
+    for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
+        mat_obj = getattr(geom.visual, "material", None)
+        mat_name = str(getattr(mat_obj, "name", "") or "")
+        collision_tag = meta_mat_to_tag.get(mat_name)
+        if collision_tag is None:
+            for known_mat, known_tag in meta_mat_to_tag.items():
+                if known_mat.lower() == mat_name.lower():
+                    collision_tag = known_tag
+                    break
+        bound_mat_type = COLLISION_TAG_TO_BOUND_MATERIAL.get(
+            collision_tag or "",
+            BoundMaterialType.DEFAULT,
+        )
+        mat_idx = mat_index_by_type.get(bound_mat_type)
+        if mat_idx is None:
+            mat_idx = len(bound_materials)
+            mat_index_by_type[bound_mat_type] = mat_idx
+            bound_materials.append(BoundMaterial(type=bound_mat_type))
+
+        verts_yup = np.asarray(geom.vertices, dtype=np.float64)
+        verts_world_yup = (verts_yup @ node_mat[:3, :3].T) + node_mat[:3, 3]
+        verts_gta = gltf_yup_to_gta_zup(verts_world_yup)
+        det_node = float(np.linalg.det(node_mat[:3, :3]))
+
+        vec_pool = [
+            Vector3(float(row[0]), float(row[1]), float(row[2]))
+            for row in verts_gta
+        ]
+        faces = np.asarray(geom.faces, dtype=np.int64)
+        for face in faces:
+            i0, i1, i2 = int(face[0]), int(face[1]), int(face[2])
+            if det_node < 0.0:
+                i1, i2 = i2, i1
+            triangles.append((vec_pool[i0], vec_pool[i1], vec_pool[i2]))
+            triangle_material_indices.append(mat_idx)
+
+    if not triangles:
+        raise ValueError(f"HD block {glb_path} produced zero collision triangles")
+
+    composite_bound = build_bound_from_triangles(
+        triangles,
+        materials=bound_materials,
+        triangle_material_indices=triangle_material_indices,
+    )
+    ybn_resource = Ybn.from_bound(composite_bound, game=game_target, path=str(out_ybn_path))
+    out_ybn_path.parent.mkdir(parents=True, exist_ok=True)
+    save_ybn(ybn_resource, out_ybn_path, game=game_target)
+    return out_ybn_path.stat().st_size
+
+
+def _extract_prop_sockets(hd_glb_path: Path, hd_meta: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extract abstract Layer 2 prop sockets from `hd_meta` JSON (with GLB node fallback)."""
+    raw_sockets = hd_meta.get("prop_sockets")
+    if isinstance(raw_sockets, list):
+        return [
+            {
+                "socket": str(sock["socket"]),
+                "x": float(sock.get("x", 0.0)),
+                "y": float(sock.get("y", 0.0)),
+                "z": float(sock.get("z", 0.0)),
+                "heading_deg": float(sock.get("heading_deg", 0.0)),
+            }
+            for sock in raw_sockets
+            if isinstance(sock, dict) and sock.get("socket")
+        ]
+
+    # Fallback: inspect GLB JSON chunk for `socket_*` nodes with extras
+    raw = hd_glb_path.read_bytes()
+    if len(raw) >= 20:
+        json_len, json_type = struct.unpack_from("<II", raw, 12)
+        if json_type == 0x4E4F534A and 20 + json_len <= len(raw):
+            gltf_doc = json.loads(raw[20 : 20 + json_len].decode("utf-8"))
+            extracted: list[dict[str, Any]] = []
+            for node in gltf_doc.get("nodes", []) or []:
+                extras = node.get("extras")
+                if isinstance(extras, dict) and extras.get("socket"):
+                    t_yup = node.get("translation", [0.0, 0.0, 0.0])
+                    gta_xyz = gltf_yup_to_gta_zup(t_yup)
+                    extracted.append({
+                        "socket": str(extras["socket"]),
+                        "x": float(gta_xyz[0]),
+                        "y": float(gta_xyz[1]),
+                        "z": float(gta_xyz[2]),
+                        "heading_deg": float(extras.get("heading_deg", 0.0)),
+                    })
+            return extracted
+    return []
+
+
+def _parse_zones(raw_zones: Any) -> dict[str, str]:
+    """Normalize optional `slice_manifest.json` `"zones"` into `{gxt_key: display_text}`."""
+    if not raw_zones:
+        return {}
+    if isinstance(raw_zones, dict):
+        return {str(k).strip(): str(v).strip() for k, v in raw_zones.items() if str(k).strip()}
+    if isinstance(raw_zones, list):
+        parsed: dict[str, str] = {}
+        for item in raw_zones:
+            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                key, label = str(item[0]).strip(), str(item[1]).strip()
+                if key:
+                    parsed[key] = label
+            elif isinstance(item, dict):
+                key = str(
+                    item.get("key")
+                    or item.get("gxt_key")
+                    or item.get("code")
+                    or item.get("zone_id")
+                    or item.get("id")
+                    or ""
+                ).strip()
+                label = str(
+                    item.get("label")
+                    or item.get("text")
+                    or item.get("name")
+                    or item.get("display_name")
+                    or ""
+                ).strip()
+                if key:
+                    parsed[key] = label
+        return parsed
+    raise ValueError(f"Unsupported zones format in slice_manifest.json: {type(raw_zones).__name__}")
+
+
+def _verify_lod_hierarchy(ymap_obj: Ymap) -> dict[str, Any]:
+    """Verify SLOD1 -> LOD -> HD parent_index hierarchy and ORPHANHD props."""
+    entities = ymap_obj.entities
+    if not entities:
+        return {"valid": False, "reason": "ymap contains zero entities"}
+
+    slod_indices = [
+        i for i, e in enumerate(entities)
+        if int(e.lod_level) == int(YmapLodLevel.DEPTH_SLOD1)
+    ]
+    lod_indices = [
+        i for i, e in enumerate(entities)
+        if int(e.lod_level) == int(YmapLodLevel.DEPTH_LOD)
+    ]
+    hd_indices = [
+        i for i, e in enumerate(entities)
+        if int(e.lod_level) == int(YmapLodLevel.DEPTH_HD)
+    ]
+    orphan_indices = [
+        i for i, e in enumerate(entities)
+        if int(e.lod_level) == int(YmapLodLevel.DEPTH_ORPHANHD)
+    ]
+
+    valid = True
+    errors: list[str] = []
+
+    if slod_indices != [0]:
+        valid = False
+        errors.append(f"Expected single DEPTH_SLOD1 at index 0, got {slod_indices}")
+    elif entities[0].parent_index != -1:
+        valid = False
+        errors.append(f"SLOD1 entity at index 0 must have parent_index == -1, got {entities[0].parent_index}")
+
+    for idx in lod_indices:
+        if entities[idx].parent_index != 0:
+            valid = False
+            errors.append(f"LOD entity at index {idx} has parent_index={entities[idx].parent_index}, expected 0")
+
+    lod_index_set = set(lod_indices)
+    hd_to_lod: dict[str, int] = {}
+    for idx in hd_indices:
+        pidx = entities[idx].parent_index
+        hd_to_lod[str(idx)] = pidx
+        if pidx not in lod_index_set:
+            valid = False
+            errors.append(f"HD entity at index {idx} has parent_index={pidx}, not in LOD indices {lod_indices}")
+
+    for idx in orphan_indices:
+        if entities[idx].parent_index != -1:
+            valid = False
+            errors.append(f"ORPHANHD prop at index {idx} must have parent_index == -1, got {entities[idx].parent_index}")
+
+    return {
+        "valid": valid,
+        "slod_index": slod_indices[0] if slod_indices else None,
+        "lod_indices": lod_indices,
+        "hd_indices": hd_indices,
+        "hd_to_lod_parent": hd_to_lod,
+        "orphan_prop_indices": orphan_indices,
+        "errors": errors,
+    }
+
+
+def _write_fxmanifest(out_resource_dir: Path, slice_id: str) -> Path:
+    fx_path = out_resource_dir / "fxmanifest.lua"
+    content = (
+        "fx_version 'cerulean'\n"
+        "game 'gta5'\n"
+        "this_is_a_map 'yes'\n"
+        "\n"
+        f"data_file 'DLC_ITYP_REQUEST' 'stream/{slice_id}.ytyp'\n"
+    )
+    fx_path.write_text(content, encoding="utf-8", newline="\n")
+    return fx_path
+
+
+def compile_slice_to_fivem(
+    slice_dir: Path,
+    out_resource_dir: Path,
+    *,
+    game: str | GameTarget = "gta5_enhanced",
+    prop_map_path: Path = DEFAULT_PROP_MAP_PATH,
+    texconv_path: Path = DEFAULT_TEXCONV_PATH,
+) -> dict[str, Any]:
+    """Compile a Layer 2 Master IR slice directory into a standalone FiveM map resource.
+
+    Args:
+        slice_dir: Directory containing `slice_manifest.json`, `.glb` meshes, metadata, and PBR PNGs.
+        out_resource_dir: Output FiveM resource folder (`fxmanifest.lua`, `stream/*`, `build_report.json`).
+        game: Target RAGE binary profile (`"gta5_enhanced"` for Gen9 or `"gta5"` for Legacy Gen8).
+        prop_map_path: Path to Layer 3 `prop_map.json` mapping abstract sockets to GTA V props.
+        texconv_path: Path to DirectXTex `texconv.exe` for BC7 mipmapped DDS encoding.
+
+    Returns:
+        `build_report` dictionary (also written to `out_resource_dir / "build_report.json"`).
+    """
+    slice_dir = Path(slice_dir)
+    out_resource_dir = Path(out_resource_dir)
+    prop_map_path = Path(prop_map_path)
+    texconv_path = Path(texconv_path)
+    game_target = coerce_game_target(game)
+
+    manifest_path = slice_dir / "slice_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing slice_manifest.json in {slice_dir}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    prop_map_doc = json.loads(prop_map_path.read_text(encoding="utf-8"))
+    socket_to_prop: dict[str, str] = {
+        str(k): str(v) for k, v in (prop_map_doc.get("sockets") or {}).items()
+    }
+
+    slice_id = _sanitize_rage_name(manifest.get("slice_id") or slice_dir.name)
+    txd_name = f"{slice_id}_pbr"
+
+    out_resource_dir.mkdir(parents=True, exist_ok=True)
+    stream_dir = out_resource_dir / "stream"
+    stream_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Compile shared PBR texture dictionary (`stream/<slice_id>_pbr.ytd`)
+    pbr_dir = _resolve_slice_path(slice_dir, manifest.get("pbr_dir", "pbr"))
+    ytd_path = stream_dir / f"{txd_name}.ytd"
+    scratch_dds_dir = out_resource_dir / ".tmp_texconv"
+    ytd_texture_names, ytd_bytes = _compile_pbr_ytd(
+        pbr_dir,
+        ytd_path,
+        scratch_dds_dir,
+        game_target=game_target,
+        texconv_path=texconv_path,
+    )
+
+    # 2. Resolve SLOD cluster specification
+    slod_entry = manifest.get("slod_block")
+    if isinstance(slod_entry, dict):
+        slod_glb_raw = (
+            slod_entry.get("glb")
+            or slod_entry.get("slod_glb")
+            or slod_entry.get("glb_file")
+        )
+        slod_meta_raw = (
+            slod_entry.get("meta")
+            or slod_entry.get("slod_meta")
+            or slod_entry.get("meta_file")
+        )
+        slod_arch_hint = slod_entry.get("archetype") or slod_entry.get("block_id")
+        slod_origin_raw = slod_entry.get("world_origin")
+    else:
+        slod_glb_raw = manifest.get("slod_glb") or (slod_entry if isinstance(slod_entry, str) else None)
+        slod_meta_raw = manifest.get("slod_meta")
+        slod_arch_hint = manifest.get("slod_archetype")
+        slod_origin_raw = None
+
+    slod_glb_path = _resolve_slice_path(slice_dir, slod_glb_raw)
+    if slod_glb_path is None or not slod_glb_path.is_file():
+        raise FileNotFoundError(f"SLOD GLB not found for slice {slice_id!r}: {slod_glb_path}")
+    slod_meta = _load_optional_json(_resolve_slice_path(slice_dir, slod_meta_raw))
+
+    cluster_origin = _parse_origin_xyz(
+        manifest.get("cluster_origin")
+        if manifest.get("cluster_origin") is not None
+        else (slod_origin_raw if slod_origin_raw is not None else slod_meta.get("world_origin")),
+        default=(0.0, 0.0, 0.0),
+    )
+
+    used_archetypes: set[str] = set()
+    slod_arch = _sanitize_rage_name(slod_arch_hint or slod_glb_path.stem)
+    if slod_arch == "slod":
+        slod_arch = f"{slice_id}_slod"
+    used_archetypes.add(slod_arch)
+
+    ydr_sizes: dict[str, int] = {}
+    ybn_sizes: dict[str, int] = {}
+    archetypes: list[BaseArchetypeDef] = []
+    drawable_asset_type = getattr(
+        ArchetypeAssetType,
+        "ASSET_TYPE_DRAWABLE",
+        ArchetypeAssetType.DRAWABLE,
+    )
+    fixed_flags = int(ArchetypeFlags.IS_FIXED)
+
+    # Compile SLOD `.ydr` + archetype
+    slod_ydr_path = stream_dir / f"{slod_arch}.ydr"
+    slod_ydr_bytes, (slod_bb_min, slod_bb_max, slod_bs_centre, slod_bs_radius) = _compile_glb_to_ydr(
+        slod_glb_path,
+        slod_ydr_path,
+        archetype_name=slod_arch,
+        available_textures=ytd_texture_names,
+        game_target=game_target,
+    )
+    ydr_sizes[f"stream/{slod_arch}.ydr"] = slod_ydr_bytes
+    archetypes.append(
+        BaseArchetypeDef(
+            name=slod_arch,
+            asset_name=slod_arch,
+            asset_type=drawable_asset_type,
+            texture_dictionary=txd_name,
+            physics_dictionary=0,
+            lod_dist=SLOD_LOD_DIST,
+            hd_texture_dist=HD_TEXTURE_DIST,
+            flags=fixed_flags,
+            bb_min=slod_bb_min,
+            bb_max=slod_bb_max,
+            bs_centre=slod_bs_centre,
+            bs_radius=slod_bs_radius,
+        )
+    )
+
+    # 3. Compile per-tile LOD & HD `.ydr`s, HD `.ybn`s, archetypes, and collect YMAP entities
+    tiles_raw = manifest.get("tiles") or []
+    if not tiles_raw:
+        raise ValueError(f"slice_manifest.json for {slice_id!r} contains zero tiles")
+
+    ymap_entities: list[EntityDef] = [
+        EntityDef(
+            archetype_name=slod_arch,
+            position=Vector3(*cluster_origin),
+            rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+            parent_index=-1,
+            lod_dist=SLOD_LOD_DIST,
+            child_lod_dist=LOD_LOD_DIST,
+            lod_level=YmapLodLevel.DEPTH_SLOD1,
+            num_children=len(tiles_raw),
+        )
+    ]
+
+    hd_physics_dicts: list[str] = []
+    prop_entities: list[EntityDef] = []
+    unmapped_sockets: list[str] = []
+
+    for tile_idx, tile in enumerate(tiles_raw):
+        hd_glb_path = _resolve_slice_path(slice_dir, tile.get("hd_glb") or tile.get("glb"))
+        lod_glb_path = _resolve_slice_path(slice_dir, tile.get("lod_glb"))
+        if hd_glb_path is None or not hd_glb_path.is_file():
+            raise FileNotFoundError(f"Tile {tile_idx} missing hd_glb: {hd_glb_path}")
+        if lod_glb_path is None or not lod_glb_path.is_file():
+            raise FileNotFoundError(f"Tile {tile_idx} missing lod_glb: {lod_glb_path}")
+
+        hd_meta = _load_optional_json(_resolve_slice_path(slice_dir, tile.get("hd_meta") or tile.get("meta")))
+        lod_meta = _load_optional_json(_resolve_slice_path(slice_dir, tile.get("lod_meta")))
+
+        tile_id = _sanitize_rage_name(
+            tile.get("tile_id") or tile.get("block_id") or hd_meta.get("block_id") or f"tile_{tile_idx:03d}"
+        )
+
+        tile_origin = _parse_origin_xyz(
+            tile.get("world_origin")
+            if tile.get("world_origin") is not None
+            else (
+                hd_meta.get("world_origin")
+                if hd_meta.get("world_origin") is not None
+                else lod_meta.get("world_origin")
+            ),
+            default=cluster_origin,
+        )
+
+        raw_hd_stem = _sanitize_rage_name(tile.get("hd_archetype") or hd_glb_path.stem)
+        raw_lod_stem = _sanitize_rage_name(tile.get("lod_archetype") or lod_glb_path.stem)
+        if raw_hd_stem == raw_lod_stem:
+            hd_arch = f"{tile_id}_hd"
+            lod_arch = f"{tile_id}_lod"
+        else:
+            hd_arch = f"{tile_id}_hd" if raw_hd_stem in ("hd", "block") or raw_hd_stem in used_archetypes else raw_hd_stem
+            lod_arch = f"{tile_id}_lod" if raw_lod_stem in ("lod", "block") or raw_lod_stem in used_archetypes else raw_lod_stem
+        if hd_arch in used_archetypes:
+            hd_arch = f"{tile_id}_{tile_idx}_hd"
+        used_archetypes.add(hd_arch)
+        if lod_arch in used_archetypes:
+            lod_arch = f"{tile_id}_{tile_idx}_lod"
+        used_archetypes.add(lod_arch)
+
+        # Compile LOD `.ydr`
+        lod_ydr_path = stream_dir / f"{lod_arch}.ydr"
+        lod_ydr_bytes, (lod_bb_min, lod_bb_max, lod_bs_centre, lod_bs_radius) = _compile_glb_to_ydr(
+            lod_glb_path,
+            lod_ydr_path,
+            archetype_name=lod_arch,
+            available_textures=ytd_texture_names,
+            game_target=game_target,
+        )
+        ydr_sizes[f"stream/{lod_arch}.ydr"] = lod_ydr_bytes
+        archetypes.append(
+            BaseArchetypeDef(
+                name=lod_arch,
+                asset_name=lod_arch,
+                asset_type=drawable_asset_type,
+                texture_dictionary=txd_name,
+                physics_dictionary=0,
+                lod_dist=LOD_LOD_DIST,
+                hd_texture_dist=HD_TEXTURE_DIST,
+                flags=fixed_flags,
+                bb_min=lod_bb_min,
+                bb_max=lod_bb_max,
+                bs_centre=lod_bs_centre,
+                bs_radius=lod_bs_radius,
+            )
+        )
+
+        # Compile HD `.ydr` & `.ybn`
+        hd_ydr_path = stream_dir / f"{hd_arch}.ydr"
+        hd_ydr_bytes, (hd_bb_min, hd_bb_max, hd_bs_centre, hd_bs_radius) = _compile_glb_to_ydr(
+            hd_glb_path,
+            hd_ydr_path,
+            archetype_name=hd_arch,
+            available_textures=ytd_texture_names,
+            game_target=game_target,
+        )
+        ydr_sizes[f"stream/{hd_arch}.ydr"] = hd_ydr_bytes
+
+        hd_ybn_path = stream_dir / f"{hd_arch}.ybn"
+        hd_ybn_bytes = _compile_glb_to_ybn(
+            hd_glb_path,
+            hd_ybn_path,
+            hd_meta=hd_meta,
+            game_target=game_target,
+        )
+        ybn_sizes[f"stream/{hd_arch}.ybn"] = hd_ybn_bytes
+        hd_physics_dicts.append(hd_arch)
+
+        archetypes.append(
+            BaseArchetypeDef(
+                name=hd_arch,
+                asset_name=hd_arch,
+                asset_type=drawable_asset_type,
+                texture_dictionary=txd_name,
+                physics_dictionary=hd_arch,
+                lod_dist=HD_LOD_DIST,
+                hd_texture_dist=HD_TEXTURE_DIST,
+                flags=fixed_flags,
+                bb_min=hd_bb_min,
+                bb_max=hd_bb_max,
+                bs_centre=hd_bs_centre,
+                bs_radius=hd_bs_radius,
+            )
+        )
+
+        # Place LOD entity (parent = SLOD at index 0) then HD entity (parent = this LOD index)
+        lod_entity_idx = len(ymap_entities)
+        ymap_entities.append(
+            EntityDef(
+                archetype_name=lod_arch,
+                position=Vector3(*tile_origin),
+                rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+                parent_index=0,
+                lod_dist=LOD_LOD_DIST,
+                child_lod_dist=HD_LOD_DIST,
+                lod_level=YmapLodLevel.DEPTH_LOD,
+                num_children=1,
+            )
+        )
+        ymap_entities.append(
+            EntityDef(
+                archetype_name=hd_arch,
+                position=Vector3(*tile_origin),
+                rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+                parent_index=lod_entity_idx,
+                lod_dist=HD_LOD_DIST,
+                child_lod_dist=0.0,
+                lod_level=YmapLodLevel.DEPTH_HD,
+                num_children=0,
+            )
+        )
+
+        # Map abstract Layer 2 prop sockets -> vanilla GTA V street prop entities
+        for sock in _extract_prop_sockets(hd_glb_path, hd_meta):
+            socket_name = sock["socket"]
+            vanilla_prop = socket_to_prop.get(socket_name)
+            if not vanilla_prop:
+                unmapped_sockets.append(socket_name)
+                continue
+            prop_pos = Vector3(
+                tile_origin[0] + sock["x"],
+                tile_origin[1] + sock["y"],
+                tile_origin[2] + sock["z"],
+            )
+            prop_entities.append(
+                EntityDef(
+                    archetype_name=vanilla_prop,
+                    position=prop_pos,
+                    rotation=heading_deg_to_ymap_quat(sock["heading_deg"]),
+                    parent_index=-1,
+                    lod_dist=ORPHAN_PROP_LOD_DIST,
+                    child_lod_dist=0.0,
+                    lod_level=YmapLodLevel.DEPTH_ORPHANHD,
+                    num_children=0,
+                )
+            )
+
+    ymap_entities.extend(prop_entities)
+
+    # Register names in fivefury's hash resolver so round-trip inspection resolves cleanly
+    register_names([
+        slice_id,
+        txd_name,
+        *used_archetypes,
+        *ytd_texture_names,
+        *socket_to_prop.values(),
+    ])
+
+    # 4. Save `.ytyp` (`stream/<slice_id>.ytyp`)
+    ytyp_obj = Ytyp(name=slice_id, archetypes=archetypes)
+    ytyp_path = stream_dir / f"{slice_id}.ytyp"
+    save_ytyp(ytyp_obj, ytyp_path)
+    ytyp_bytes = ytyp_path.stat().st_size
+
+    # 5. Save `.ymap` (`stream/<slice_id>.ymap`) with accurate archetype-backed extents & flags
+    ymap_obj = Ymap(
+        name=slice_id,
+        entities=ymap_entities,
+        physics_dictionaries=hd_physics_dicts,
+    )
+    ymap_path = stream_dir / f"{slice_id}.ymap"
+    asset_set = AssetSet()
+    asset_set[f"stream/{slice_id}.ytyp"] = ytyp_obj
+    build_ctx = BuildContext(game=game_target, assets=asset_set, strict=False)
+    try:
+        # Note: fivefury==0.5.1's top-level `save_ymap` wrapper passes deprecated `ytyps`/`ybns`
+        # kwargs to `Ymap.save`; fall back directly to `Ymap.save(..., auto_extents=True, auto_flags=True)`.
+        fivefury.save_ymap(ymap_obj, ymap_path, auto_extents=True, auto_flags=True)
+        ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+    except TypeError:
+        ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+    ymap_bytes = ymap_path.stat().st_size
+
+    # 6. Save optional `.gxt2` (`stream/<slice_id>.gxt2`) when zones are provided
+    zones_map = _parse_zones(manifest.get("zones"))
+    gxt2_bytes: int | None = None
+    if zones_map:
+        gxt2_path = stream_dir / f"{slice_id}.gxt2"
+        save_gxt2(zones_map, gxt2_path)
+        gxt2_bytes = gxt2_path.stat().st_size
+
+    # 7. Write `fxmanifest.lua`
+    fxmanifest_path = _write_fxmanifest(out_resource_dir, slice_id)
+    fxmanifest_bytes = fxmanifest_path.stat().st_size
+
+    # 8. Audit streaming budgets & LOD hierarchy and write `build_report.json`
+    max_ydr_actual = max(ydr_sizes.values(), default=0)
+    ytd_within_budget = ytd_bytes <= MAX_YTD_BYTES
+    ydr_within_budget = max_ydr_actual <= MAX_YDR_BYTES
+    hierarchy_check = _verify_lod_hierarchy(ymap_obj)
+
+    all_files: dict[str, int] = {
+        "fxmanifest.lua": fxmanifest_bytes,
+        f"stream/{txd_name}.ytd": ytd_bytes,
+        **ydr_sizes,
+        **ybn_sizes,
+        f"stream/{slice_id}.ytyp": ytyp_bytes,
+        f"stream/{slice_id}.ymap": ymap_bytes,
+    }
+    if gxt2_bytes is not None:
+        all_files[f"stream/{slice_id}.gxt2"] = gxt2_bytes
+
+    report: dict[str, Any] = {
+        "slice_id": slice_id,
+        "game": game_target.value,
+        "texture_dictionary": txd_name,
+        "tile_count": len(tiles_raw),
+        "entity_count": len(ymap_obj.entities),
+        "prop_entity_count": len(prop_entities),
+        "zone_count": len(zones_map),
+        "unmapped_sockets": sorted(set(unmapped_sockets)),
+        "max_ytd_bytes": ytd_bytes,
+        "max_ydr_bytes": max_ydr_actual,
+        "budgets": {
+            "max_ytd_bytes": ytd_bytes,
+            "ytd_limit_bytes": MAX_YTD_BYTES,
+            "ytd_within_budget": ytd_within_budget,
+            "max_ydr_bytes": max_ydr_actual,
+            "ydr_limit_bytes": MAX_YDR_BYTES,
+            "ydr_within_budget": ydr_within_budget,
+            "within_budget": ytd_within_budget and ydr_within_budget,
+        },
+        "lod_hierarchy": hierarchy_check,
+        "files": all_files,
+    }
+
+    report_path = out_resource_dir / "build_report.json"
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
+    if not ytd_within_budget:
+        raise ValueError(
+            f"Streaming YTD budget exceeded for {txd_name}.ytd: {ytd_bytes} > {MAX_YTD_BYTES} bytes"
+        )
+    if not ydr_within_budget:
+        raise ValueError(
+            f"Streaming YDR budget exceeded in slice {slice_id}: {max_ydr_actual} > {MAX_YDR_BYTES} bytes"
+        )
+    if not hierarchy_check["valid"]:
+        raise ValueError(f"Invalid YMAP LOD hierarchy: {hierarchy_check['errors']}")
+
+    return report
+
+
+def _build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Compile a Layer 2 Master IR slice into a FiveM Gen9/Gen8 RAGE map resource."
+    )
+    parser.add_argument(
+        "--slice-dir",
+        type=Path,
+        required=True,
+        help="Input Master IR slice directory containing slice_manifest.json.",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="Output FiveM resource directory.",
+    )
+    parser.add_argument(
+        "--game",
+        type=str,
+        default="gta5_enhanced",
+        choices=("gta5_enhanced", "gta5"),
+        help="Target RAGE binary format ('gta5_enhanced' for Gen9 or 'gta5' for Gen8 Legacy).",
+    )
+    parser.add_argument(
+        "--prop-map",
+        type=Path,
+        default=DEFAULT_PROP_MAP_PATH,
+        help="Path to Layer 3 prop_map.json.",
+    )
+    parser.add_argument(
+        "--texconv",
+        type=Path,
+        default=DEFAULT_TEXCONV_PATH,
+        help="Path to DirectXTex texconv.exe.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _build_arg_parser().parse_args(argv)
+    report = compile_slice_to_fivem(
+        slice_dir=args.slice_dir,
+        out_resource_dir=args.out_dir,
+        game=args.game,
+        prop_map_path=args.prop_map,
+        texconv_path=args.texconv,
+    )
+    print(
+        f"Compiled slice '{report['slice_id']}' ({report['game']}): "
+        f"{report['tile_count']} tiles, {report['entity_count']} entities -> {args.out_dir}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
