@@ -283,7 +283,7 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
       <div><b>Everyday spots</b><p>Studios and a radio station, churches and funeral homes, boxing gyms, bodegas, halal carts, a dispensary, laundromats, gas stations, parking garages and car-meet lots.</p></div>
       <div><b>East Brooklyn</b><p>The map now runs through Crown Heights, Flatbush, Brownsville, East New York and Canarsie to the Jamaica Bay shore.</p></div>
       <div><b>Three islands</b><p>Coney Island with Brighton Beach (beach, boardwalk, rides), Staten Island's north shore for civilian life and events, with a ferry to Whitehall and the Narrows bridge to Brooklyn, and City Island's seafood row and marinas.</p></div>
-      <div><b>Projects placed for real</b><p>35 developments across the Bronx, Manhattan, Brooklyn and Queens, each built from its own real towers instead of a pin.</p></div>
+      <div><b>Projects placed for real</b><p>40 developments across the Bronx, Manhattan, Brooklyn and Queens, each built from its own real towers instead of a pin.</p></div>
       <div><b>Landmarks on purpose</b><p>The famous towers, terminals and arenas no longer depend on luck. Each one is placed with its real setbacks under an invented in-game name.</p></div>
     </div>
   </section>
@@ -1021,7 +1021,7 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
     for (const p of pois) if (p.t !== 'projects') index.push({ name: p.n, kind: CAT[p.t].l, sub: [p.d, p.safe ? 'Safe zone under the server guidelines' : ''].filter(Boolean).join('. '), c: CAT[p.t].c, x: p.x, y: p.y, h: (p.z || 0) + 64, dist: p.t === 'prison' || p.t === 'transport' || p.t === 'country' ? 1300 : 650 });
     for (const t of tunnels) index.push({ name: t.n, kind: 'Tunnel', sub: 'Underwater road link for chases and quick crossings', c: '#f2b84b', x: t.x, y: t.y, h: H(t.x, t.y) + 2, dist: 1500 });
     const DECKS = { 'Keystone Building': 'Observation deck', 'Rink Plaza Tower': 'Observation deck and ice rink', 'Harbor Spire': 'Observation deck', 'Terminal Tower': 'Observation deck', 'West Yards Tower': 'Observation deck', 'Garden Arena': 'Concerts and games', 'Bronx Ballpark': 'Ball games', 'Atlantic Arena': 'Concerts and games' };
-    for (const l of lmLabels) index.push({ name: l.n, kind: 'Landmark', sub: [DECKS[l.n], 'based on ' + l.real + ', ' + Math.round(l.h) + ' m'].filter(Boolean).join('. '), c: '#e2c27a', x: l.x, y: l.y, h: l.top - l.h * 0.45, dist: Math.max(500, l.h * 2.6) });
+    for (const l of lmLabels) index.push({ name: l.n, kind: 'Landmark', sub: [DECKS[l.n], (l.real ? 'based on ' + l.real + ', ' : '') + Math.round(l.h) + ' m'].filter(Boolean).join('. '), c: '#e2c27a', x: l.x, y: l.y, h: l.top - l.h * 0.45, dist: Math.max(500, l.h * 2.6) });
     for (const p of projs) index.push({ name: p.n, kind: 'Housing project', sub: p.boro + ', ' + p.b + ' real towers', c: CAT.projects.c, x: p.x, y: p.y, h: H(p.x, p.y) + 30, dist: 520 });
   }
   const sInput = $('search'), sList = $('results');
@@ -1160,9 +1160,9 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
   function hud() {
     const w = viewer.clientWidth, h = viewer.clientHeight;
     const dist = camera.position.distanceTo(controls.target);
-    for (const p of places) place(p, showLabels && (p.kind === 'boro' ? dist > 2600 : dist < 5200), w, h);
-    for (const p of lmLabels) place(p, showLabels && dist < 1900, w, h);
-    for (const p of pois) place(p, showRP && (p.major ? dist > 1200 || dist < 2600 : dist < 2300), w, h);
+    for (const p of places) place(p, showLabels && (p.kind === 'boro' ? dist > 2600 : camera.position.distanceTo(p.v) < 3400 && dist < 5200), w, h);
+    for (const p of lmLabels) place(p, showLabels && camera.position.distanceTo(p.v) < 1800 && dist < 1900, w, h);
+    for (const p of pois) place(p, showRP && camera.position.distanceTo(p.v) < (p.major ? 2200 : 1150) && dist < 2400, w, h);
     const worldH = 2 * dist * Math.tan(camera.fov * Math.PI / 360), pxPerM = h / worldH;
     let L = NICE[0];
     for (const n of NICE) if (n * pxPerM <= 150) L = n;
