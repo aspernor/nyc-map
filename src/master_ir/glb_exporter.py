@@ -1,0 +1,739 @@
+"""Layer 2 Clean-IP Engine-Agnostic glTF 2.0 (.glb) Master IR Block Exporter.
+
+Pure Python 3.12 standard library implementation (zero external binary deps).
+Converts city-agnostic block specs into spec-compliant glTF 2.0 binary (.glb)
+meshes (Y-up right-handed coordinates) plus clean semantic metadata JSON for
+downstream compilers (FiveM Gen9 via Sollumz and Rockstar Project ROME).
+"""
+from __future__ import annotations
+
+import json
+import math
+import struct
+from pathlib import Path
+from typing import Any
+
+GLTF_MAGIC = 0x46546C67  # b"glTF"
+GLTF_VERSION = 2
+CHUNK_JSON = 0x4E4F534A  # b"JSON"
+CHUNK_BIN = 0x004E4942   # b"BIN\x00"
+
+TARGET_ARRAY_BUFFER = 34962
+TARGET_ELEMENT_ARRAY_BUFFER = 34963
+
+COMPONENT_UNSIGNED_SHORT = 5123
+COMPONENT_UNSIGNED_INT = 5125
+COMPONENT_FLOAT = 5126
+
+UV_TILE_METRES = 4.0
+DEFAULT_MAX_TRIS = 20_000
+
+MATERIAL_ORDER: tuple[str, ...] = (
+    "WallSurface_Brick",
+    "WallSurface_Glass",
+    "WallSurface_Concrete",
+    "RoofSurface_Tar",
+    "Ground_Asphalt",
+)
+
+MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
+    "WallSurface_Brick": {
+        "name": "WallSurface_Brick",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.58, 0.28, 0.22, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.85,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Glass": {
+        "name": "WallSurface_Glass",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.35, 0.52, 0.62, 1.0],
+            "metallicFactor": 0.25,
+            "roughnessFactor": 0.12,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Concrete": {
+        "name": "WallSurface_Concrete",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.62, 0.61, 0.58, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.88,
+        },
+        "doubleSided": False,
+    },
+    "RoofSurface_Tar": {
+        "name": "RoofSurface_Tar",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.18, 0.19, 0.20, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.92,
+        },
+        "doubleSided": False,
+    },
+    "Ground_Asphalt": {
+        "name": "Ground_Asphalt",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.14, 0.14, 0.15, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.90,
+        },
+        "doubleSided": False,
+    },
+}
+
+COLLISION_TAGS: dict[str, str] = {
+    "WallSurface_Brick": "collision_masonry_wall",
+    "WallSurface_Glass": "collision_glass_curtain",
+    "WallSurface_Concrete": "collision_concrete_wall",
+    "RoofSurface_Tar": "collision_roof_tar",
+    "Ground_Asphalt": "collision_ground_asphalt",
+}
+
+_WALL_TYPE_ALIASES: dict[str, str] = {
+    "brick": "WallSurface_Brick",
+    "masonry": "WallSurface_Brick",
+    "residential": "WallSurface_Brick",
+    "brownstone": "WallSurface_Brick",
+    "tenement": "WallSurface_Brick",
+    "mixed": "WallSurface_Brick",
+    "0": "WallSurface_Brick",
+    "glass": "WallSurface_Glass",
+    "office": "WallSurface_Glass",
+    "commercial": "WallSurface_Glass",
+    "commercial_tower": "WallSurface_Glass",
+    "skyscraper": "WallSurface_Glass",
+    "curtain_wall": "WallSurface_Glass",
+    "tower": "WallSurface_Glass",
+    "1": "WallSurface_Glass",
+    "concrete": "WallSurface_Concrete",
+    "industrial": "WallSurface_Concrete",
+    "warehouse": "WallSurface_Concrete",
+    "civic": "WallSurface_Concrete",
+    "limestone": "WallSurface_Concrete",
+    "stone": "WallSurface_Concrete",
+    "2": "WallSurface_Concrete",
+}
+
+_FORBIDDEN_PROP_PREFIXES: tuple[str, ...] = (
+    "prop_",
+    "hei_prop_",
+    "xm_prop_",
+    "ch_prop_",
+    "sf_prop_",
+    "imp_prop_",
+    "ba_prop_",
+    "vw_prop_",
+    "v_ilev_",
+)
+
+
+def _to_gltf_coords(game_x: float, game_y: float, z_up: float) -> list[float]:
+    """Convert game-space (x, y, z_up) to Y-up right-handed glTF (x, z_up, -y)."""
+    return [float(game_x), float(z_up), float(-game_y)]
+
+
+def _parse_footprint_xy(footprint_xy: list[float] | list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Normalize flat [x0, y0, x1, y1, ...] or pair sequence into unique 2D ring."""
+    if not footprint_xy:
+        raise ValueError("footprint_xy must not be empty")
+
+    if isinstance(footprint_xy[0], (list, tuple)):
+        pts = [(float(p[0]), float(p[1])) for p in footprint_xy]  # type: ignore[index]
+    else:
+        if len(footprint_xy) % 2 != 0:
+            raise ValueError("Flat footprint_xy must have an even number of floats")
+        pts = [
+            (float(footprint_xy[i]), float(footprint_xy[i + 1]))  # type: ignore[arg-type]
+            for i in range(0, len(footprint_xy), 2)
+        ]
+
+    # Strip explicit closing vertex if it duplicates the start vertex
+    if len(pts) > 1 and math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) < 1e-9:
+        pts.pop()
+
+    # Collapse zero-length consecutive segments
+    cleaned: list[tuple[float, float]] = []
+    for pt in pts:
+        if not cleaned or math.hypot(pt[0] - cleaned[-1][0], pt[1] - cleaned[-1][1]) >= 1e-9:
+            cleaned.append(pt)
+    if len(cleaned) > 1 and math.hypot(cleaned[-1][0] - cleaned[0][0], cleaned[-1][1] - cleaned[0][1]) < 1e-9:
+        cleaned.pop()
+
+    if len(cleaned) < 3:
+        raise ValueError("footprint_xy must contain at least 3 distinct vertices")
+    return cleaned
+
+
+def _signed_area_2d(pts: list[tuple[float, float]]) -> float:
+    """Return twice the signed area (positive => CCW in game XY)."""
+    n = len(pts)
+    return sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+
+
+def _cross_2d(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> float:
+    return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+
+
+def _point_in_triangle_2d(
+    p: tuple[float, float],
+    a: tuple[float, float],
+    b: tuple[float, float],
+    c: tuple[float, float],
+) -> bool:
+    """Return True if p is inside or on the boundary of CCW triangle (a, b, c)."""
+    c1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    c2 = (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0])
+    c3 = (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0])
+    eps = -1e-9
+    return c1 >= eps and c2 >= eps and c3 >= eps
+
+
+def _triangulate_ccw_polygon(pts: list[tuple[float, float]]) -> list[tuple[int, int, int]]:
+    """Triangulate a simple CCW 2D polygon using ear clipping."""
+    n = len(pts)
+    if n == 3:
+        return [(0, 1, 2)]
+
+    remaining = list(range(n))
+    triangles: list[tuple[int, int, int]] = []
+    guard = 0
+    max_iters = n * n + 8
+
+    while len(remaining) > 3 and guard < max_iters:
+        guard += 1
+        ear_clipped = False
+        m = len(remaining)
+        for i in range(m):
+            ia = remaining[(i - 1) % m]
+            ib = remaining[i]
+            ic = remaining[(i + 1) % m]
+            a, b, c = pts[ia], pts[ib], pts[ic]
+            if _cross_2d(a, b, c) <= 1e-10:
+                continue
+            if any(
+                j not in (ia, ib, ic) and _point_in_triangle_2d(pts[j], a, b, c)
+                for j in remaining
+            ):
+                continue
+            triangles.append((ia, ib, ic))
+            remaining.pop(i)
+            ear_clipped = True
+            break
+
+        if not ear_clipped:
+            # Remove nearly collinear vertices or fall back to fan from vertex 0
+            break
+
+    if len(remaining) == 3:
+        triangles.append((remaining[0], remaining[1], remaining[2]))
+    elif len(remaining) > 3:
+        v0 = remaining[0]
+        for k in range(1, len(remaining) - 1):
+            triangles.append((v0, remaining[k], remaining[k + 1]))
+
+    return triangles
+
+
+def extrude_footprint_mesh(footprint_xy: list[float], base_z: float, height: float) -> dict[str, dict[str, Any]]:
+    """Extrude a 2D footprint polygon into indexed Y-up glTF wall & roof submeshes.
+
+    Coordinate mapping: ``glTF (x, y, z) = (game_x, z_up, -game_y)``.
+    UVs are scaled in world-space metres at ``1 / 4.0`` so 4m x 4m PBR trim sheets tile cleanly.
+    """
+    if height <= 0.0:
+        raise ValueError(f"Building height must be > 0, got {height}")
+
+    pts = _parse_footprint_xy(footprint_xy)
+    area2 = _signed_area_2d(pts)
+    if abs(area2) < 1e-8:
+        raise ValueError("Degenerate footprint polygon with near-zero area")
+    if area2 < 0.0:
+        pts.reverse()
+
+    top_z = float(base_z) + float(height)
+    base_zf = float(base_z)
+
+    # --- Wall primitive (sharp per-face vertices for clean normals & continuous perimeter U) ---
+    wall_positions: list[list[float]] = []
+    wall_normals: list[list[float]] = []
+    wall_uvs: list[list[float]] = []
+    wall_indices: list[int] = []
+
+    perimeter_m = 0.0
+    v_bottom = float(height) / UV_TILE_METRES
+    v_top = 0.0
+
+    n = len(pts)
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        dx = x1 - x0
+        dy = y1 - y0
+        edge_len = math.hypot(dx, dy)
+        if edge_len < 1e-9:
+            continue
+
+        # Outward normal for CCW polygon in game XY is (dy, -dx).
+        # Converting (nx_game, ny_game, 0) -> glTF (nx_game, 0, -ny_game) yields (dy, 0, dx).
+        nx = dy / edge_len
+        nz = dx / edge_len
+        normal = [float(nx), 0.0, float(nz)]
+
+        u0 = perimeter_m / UV_TILE_METRES
+        perimeter_m += edge_len
+        u1 = perimeter_m / UV_TILE_METRES
+
+        base_idx = len(wall_positions)
+        wall_positions.extend([
+            _to_gltf_coords(x0, y0, base_zf),
+            _to_gltf_coords(x1, y1, base_zf),
+            _to_gltf_coords(x1, y1, top_z),
+            _to_gltf_coords(x0, y0, top_z),
+        ])
+        wall_normals.extend([normal, normal, normal, normal])
+        wall_uvs.extend([
+            [float(u0), float(v_bottom)],
+            [float(u1), float(v_bottom)],
+            [float(u1), float(v_top)],
+            [float(u0), float(v_top)],
+        ])
+        wall_indices.extend([
+            base_idx, base_idx + 1, base_idx + 2,
+            base_idx, base_idx + 2, base_idx + 3,
+        ])
+
+    # --- Roof primitive (CCW in game XY -> +Y normal [0, 1, 0] in glTF) ---
+    min_x = min(p[0] for p in pts)
+    min_y = min(p[1] for p in pts)
+
+    roof_positions = [_to_gltf_coords(x, y, top_z) for x, y in pts]
+    roof_normals = [[0.0, 1.0, 0.0] for _ in pts]
+    roof_uvs = [
+        [float((x - min_x) / UV_TILE_METRES), float((y - min_y) / UV_TILE_METRES)]
+        for x, y in pts
+    ]
+    roof_tris = _triangulate_ccw_polygon(pts)
+    roof_indices: list[int] = []
+    for ia, ib, ic in roof_tris:
+        roof_indices.extend([ia, ib, ic])
+
+    return {
+        "wall_surface": {
+            "positions": wall_positions,
+            "normals": wall_normals,
+            "uvs": wall_uvs,
+            "indices": wall_indices,
+        },
+        "roof_surface": {
+            "positions": roof_positions,
+            "normals": roof_normals,
+            "uvs": roof_uvs,
+            "indices": roof_indices,
+        },
+    }
+
+
+def _resolve_wall_material(btype: Any) -> str:
+    if btype is None:
+        return "WallSurface_Brick"
+    key = str(btype).strip().lower()
+    if key in MATERIAL_DEFINITIONS and key.startswith("wallsurface_"):
+        return key
+    for mat_name in MATERIAL_ORDER:
+        if mat_name.lower() == key and mat_name.startswith("WallSurface_"):
+            return mat_name
+    return _WALL_TYPE_ALIASES.get(key, "WallSurface_Brick")
+
+
+def _extract_ground_quad_polygon(ground_quad: Any) -> tuple[list[float], float]:
+    """Normalize optional ground_quad into (flat_footprint_xy, z_up)."""
+    if isinstance(ground_quad, dict):
+        z_up = float(ground_quad.get("z", ground_quad.get("base_z", 0.0)))
+        if "footprint_xy" in ground_quad:
+            fp = ground_quad["footprint_xy"]
+            if isinstance(fp[0], (list, tuple)):
+                flat = [float(c) for p in fp for c in p[:2]]
+            else:
+                flat = [float(c) for c in fp]
+            return flat, z_up
+        if all(k in ground_quad for k in ("min_x", "min_y", "max_x", "max_y")):
+            x0 = float(ground_quad["min_x"])
+            y0 = float(ground_quad["min_y"])
+            x1 = float(ground_quad["max_x"])
+            y1 = float(ground_quad["max_y"])
+            return [x0, y0, x1, y0, x1, y1, x0, y1], z_up
+        raise ValueError("ground_quad dict must contain 'footprint_xy' or min_x/min_y/max_x/max_y")
+
+    if isinstance(ground_quad, (list, tuple)):
+        if ground_quad and isinstance(ground_quad[0], (list, tuple)):
+            return [float(c) for p in ground_quad for c in p[:2]], 0.0
+        return [float(c) for c in ground_quad], 0.0
+
+    raise ValueError(f"Unsupported ground_quad format: {type(ground_quad).__name__}")
+
+
+def _build_ground_submesh(ground_quad: Any) -> dict[str, Any]:
+    flat_xy, z_up = _extract_ground_quad_polygon(ground_quad)
+    pts = _parse_footprint_xy(flat_xy)
+    area2 = _signed_area_2d(pts)
+    if abs(area2) < 1e-8:
+        raise ValueError("Degenerate ground_quad polygon with near-zero area")
+    if area2 < 0.0:
+        pts.reverse()
+
+    min_x = min(p[0] for p in pts)
+    min_y = min(p[1] for p in pts)
+    positions = [_to_gltf_coords(x, y, z_up) for x, y in pts]
+    normals = [[0.0, 1.0, 0.0] for _ in pts]
+    uvs = [
+        [float((x - min_x) / UV_TILE_METRES), float((y - min_y) / UV_TILE_METRES)]
+        for x, y in pts
+    ]
+    indices: list[int] = []
+    for ia, ib, ic in _triangulate_ccw_polygon(pts):
+        indices.extend([ia, ib, ic])
+
+    return {
+        "positions": positions,
+        "normals": normals,
+        "uvs": uvs,
+        "indices": indices,
+    }
+
+
+def _append_submesh(bucket: dict[str, list[Any]], submesh: dict[str, Any]) -> None:
+    offset = len(bucket["positions"])
+    bucket["positions"].extend(submesh["positions"])
+    bucket["normals"].extend(submesh["normals"])
+    bucket["uvs"].extend(submesh["uvs"])
+    bucket["indices"].extend(idx + offset for idx in submesh["indices"])
+
+
+def _quantize_f32(val: float) -> float:
+    return struct.unpack("<f", struct.pack("<f", float(val)))[0]
+
+
+def _pack_vec_array(rows: list[list[float]], width: int) -> tuple[bytes, list[float], list[float]]:
+    """Pack float32 vectors and compute exact min/max from quantized float32 values."""
+    fmt = "<" + ("f" * width)
+    buf = bytearray()
+    mins = [math.inf] * width
+    maxs = [-math.inf] * width
+    for row in rows:
+        q = [_quantize_f32(row[k]) for k in range(width)]
+        for k in range(width):
+            if q[k] < mins[k]:
+                mins[k] = q[k]
+            if q[k] > maxs[k]:
+                maxs[k] = q[k]
+        buf.extend(struct.pack(fmt, *q))
+    return bytes(buf), mins, maxs
+
+
+def _pack_indices(indices: list[int], vertex_count: int) -> tuple[bytes, int, list[int], list[int]]:
+    """Pack triangle indices using uint16 when safe (<= 65534) else uint32."""
+    if vertex_count <= 65_534:
+        comp_type = COMPONENT_UNSIGNED_SHORT
+        buf = struct.pack(f"<{len(indices)}H", *indices)
+    else:
+        comp_type = COMPONENT_UNSIGNED_INT
+        buf = struct.pack(f"<{len(indices)}I", *indices)
+    return buf, comp_type, [int(min(indices))], [int(max(indices))]
+
+
+def _append_aligned_chunk(bin_buf: bytearray, payload: bytes) -> tuple[int, int]:
+    """Append payload to bin_buf at a 4-byte aligned offset and pad tail to 4 bytes."""
+    while len(bin_buf) % 4 != 0:
+        bin_buf.append(0)
+    offset = len(bin_buf)
+    bin_buf.extend(payload)
+    while len(bin_buf) % 4 != 0:
+        bin_buf.append(0)
+    return offset, len(payload)
+
+
+def _heading_to_y_quat(heading_deg: float) -> list[float]:
+    """Convert heading degrees around +Y up-axis into glTF quaternion [x, y, z, w]."""
+    half = math.radians(float(heading_deg)) * 0.5
+    return [0.0, round(math.sin(half), 7), 0.0, round(math.cos(half), 7)]
+
+
+def _validate_prop_socket_clean_ip(socket_name: str) -> None:
+    low = socket_name.strip().lower()
+    if any(low.startswith(prefix) for prefix in _FORBIDDEN_PROP_PREFIXES):
+        raise ValueError(
+            f"Clean-IP violation: GTA V vanilla prop name {socket_name!r} is forbidden in Layer 2 master_ir"
+        )
+
+
+def export_block_glb(
+    block_spec: dict[str, Any],
+    out_glb_path: Path,
+    out_meta_path: Path | None = None,
+    *,
+    max_tris: int = DEFAULT_MAX_TRIS,
+) -> dict[str, Any]:
+    """Compile a city-agnostic block_spec into a glTF 2.0 (.glb) and semantic JSON.
+
+    Args:
+        block_spec: Dict containing ``block_id``, ``district_id``, ``buildings``,
+            and optional ``ground_quad`` and ``prop_sockets``.
+        out_glb_path: Destination ``.glb`` file path.
+        out_meta_path: Optional destination semantic metadata ``.json`` path.
+        max_tris: Streaming triangle budget cap per block (default 20,000 HD tris).
+
+    Returns:
+        Summary and semantic metadata dictionary for the exported block.
+    """
+    out_glb_path = Path(out_glb_path)
+    out_meta = Path(out_meta_path) if out_meta_path is not None else None
+
+    block_id = str(block_spec.get("block_id") or "block_unnamed")
+    district_id = str(block_spec.get("district_id") or "district_unnamed")
+    budget_limit = int(block_spec.get("max_tris", max_tris))
+
+    buckets: dict[str, dict[str, list[Any]]] = {
+        mat: {"positions": [], "normals": [], "uvs": [], "indices": []}
+        for mat in MATERIAL_ORDER
+    }
+
+    buildings = block_spec.get("buildings", [])
+    for bld in buildings:
+        height = float(bld["height"])
+        base_z = float(bld.get("base_z", 0.0))
+        wall_mat = _resolve_wall_material(bld.get("btype"))
+        extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
+        _append_submesh(buckets[wall_mat], extruded["wall_surface"])
+        _append_submesh(buckets["RoofSurface_Tar"], extruded["roof_surface"])
+
+    has_ground_quad = block_spec.get("ground_quad") is not None
+    if has_ground_quad:
+        ground_mesh = _build_ground_submesh(block_spec["ground_quad"])
+        _append_submesh(buckets["Ground_Asphalt"], ground_mesh)
+
+    # Validate prop sockets Clean-IP
+    normalized_sockets: list[dict[str, Any]] = []
+    for sock in block_spec.get("prop_sockets", []):
+        sock_name = str(sock["socket"])
+        _validate_prop_socket_clean_ip(sock_name)
+        normalized_sockets.append({
+            "socket": sock_name,
+            "x": float(sock["x"]),
+            "y": float(sock["y"]),
+            "z": float(sock.get("z", 0.0)),
+            "heading_deg": float(sock.get("heading_deg", 0.0)),
+        })
+
+    # Compute triangle & vertex totals and enforce budget before writing
+    total_tris = sum(len(b["indices"]) // 3 for b in buckets.values())
+    total_vertices = sum(len(b["positions"]) for b in buckets.values())
+    if total_tris == 0:
+        raise ValueError(f"Block {block_id!r} produced 0 triangles")
+    if total_tris > budget_limit:
+        raise ValueError(
+            f"Block {block_id!r} exceeds triangle budget: {total_tris} > {budget_limit}"
+        )
+
+    # Pack binary buffer, bufferViews, accessors, and primitives
+    bin_buf = bytearray()
+    buffer_views: list[dict[str, Any]] = []
+    accessors: list[dict[str, Any]] = []
+    primitives: list[dict[str, Any]] = []
+    primitive_summaries: list[dict[str, Any]] = []
+
+    for mat_idx, mat_name in enumerate(MATERIAL_ORDER):
+        bucket = buckets[mat_name]
+        if not bucket["indices"]:
+            continue
+
+        vert_count = len(bucket["positions"])
+        idx_count = len(bucket["indices"])
+
+        pos_bytes, pos_min, pos_max = _pack_vec_array(bucket["positions"], 3)
+        nrm_bytes, nrm_min, nrm_max = _pack_vec_array(bucket["normals"], 3)
+        uv_bytes, uv_min, uv_max = _pack_vec_array(bucket["uvs"], 2)
+        idx_bytes, idx_comp, idx_min, idx_max = _pack_indices(bucket["indices"], vert_count)
+
+        pos_off, pos_len = _append_aligned_chunk(bin_buf, pos_bytes)
+        pos_bv = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0,
+            "byteOffset": pos_off,
+            "byteLength": pos_len,
+            "target": TARGET_ARRAY_BUFFER,
+        })
+        pos_acc = len(accessors)
+        accessors.append({
+            "bufferView": pos_bv,
+            "byteOffset": 0,
+            "componentType": COMPONENT_FLOAT,
+            "count": vert_count,
+            "type": "VEC3",
+            "min": pos_min,
+            "max": pos_max,
+        })
+
+        nrm_off, nrm_len = _append_aligned_chunk(bin_buf, nrm_bytes)
+        nrm_bv = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0,
+            "byteOffset": nrm_off,
+            "byteLength": nrm_len,
+            "target": TARGET_ARRAY_BUFFER,
+        })
+        nrm_acc = len(accessors)
+        accessors.append({
+            "bufferView": nrm_bv,
+            "byteOffset": 0,
+            "componentType": COMPONENT_FLOAT,
+            "count": vert_count,
+            "type": "VEC3",
+            "min": nrm_min,
+            "max": nrm_max,
+        })
+
+        uv_off, uv_len = _append_aligned_chunk(bin_buf, uv_bytes)
+        uv_bv = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0,
+            "byteOffset": uv_off,
+            "byteLength": uv_len,
+            "target": TARGET_ARRAY_BUFFER,
+        })
+        uv_acc = len(accessors)
+        accessors.append({
+            "bufferView": uv_bv,
+            "byteOffset": 0,
+            "componentType": COMPONENT_FLOAT,
+            "count": vert_count,
+            "type": "VEC2",
+            "min": uv_min,
+            "max": uv_max,
+        })
+
+        idx_off, idx_len = _append_aligned_chunk(bin_buf, idx_bytes)
+        idx_bv = len(buffer_views)
+        buffer_views.append({
+            "buffer": 0,
+            "byteOffset": idx_off,
+            "byteLength": idx_len,
+            "target": TARGET_ELEMENT_ARRAY_BUFFER,
+        })
+        idx_acc = len(accessors)
+        accessors.append({
+            "bufferView": idx_bv,
+            "byteOffset": 0,
+            "componentType": idx_comp,
+            "count": idx_count,
+            "type": "SCALAR",
+            "min": idx_min,
+            "max": idx_max,
+        })
+
+        primitives.append({
+            "attributes": {
+                "POSITION": pos_acc,
+                "NORMAL": nrm_acc,
+                "TEXCOORD_0": uv_acc,
+            },
+            "indices": idx_acc,
+            "material": mat_idx,
+            "mode": 4,  # TRIANGLES
+        })
+        primitive_summaries.append({
+            "material": mat_name,
+            "collision_tag": COLLISION_TAGS[mat_name],
+            "tris": idx_count // 3,
+            "vertices": vert_count,
+        })
+
+    # Scene nodes: block mesh at node 0 + abstract prop socket empties
+    nodes: list[dict[str, Any]] = [
+        {"name": block_id, "mesh": 0},
+    ]
+    for idx, sock in enumerate(normalized_sockets):
+        nodes.append({
+            "name": f"socket_{idx}_{sock['socket']}",
+            "translation": _to_gltf_coords(sock["x"], sock["y"], sock["z"]),
+            "rotation": _heading_to_y_quat(sock["heading_deg"]),
+            "extras": {
+                "socket": sock["socket"],
+                "heading_deg": sock["heading_deg"],
+            },
+        })
+
+    gltf_doc: dict[str, Any] = {
+        "asset": {
+            "version": "2.0",
+            "generator": "nyc-map-master-ir-glb-exporter/1.0",
+        },
+        "scene": 0,
+        "scenes": [
+            {
+                "name": f"{district_id}_{block_id}",
+                "nodes": list(range(len(nodes))),
+            }
+        ],
+        "nodes": nodes,
+        "meshes": [
+            {
+                "name": block_id,
+                "primitives": primitives,
+            }
+        ],
+        "materials": [MATERIAL_DEFINITIONS[name] for name in MATERIAL_ORDER],
+        "buffers": [
+            {"byteLength": len(bin_buf)},
+        ],
+        "bufferViews": buffer_views,
+        "accessors": accessors,
+    }
+
+    json_bytes = json.dumps(gltf_doc, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    json_pad = (4 - (len(json_bytes) % 4)) % 4
+    json_chunk = json_bytes + (b" " * json_pad)
+
+    # bin_buf is already 4-byte padded from _append_aligned_chunk
+    bin_chunk = bytes(bin_buf)
+
+    total_glb_length = 12 + 8 + len(json_chunk) + 8 + len(bin_chunk)
+    header = struct.pack("<III", GLTF_MAGIC, GLTF_VERSION, total_glb_length)
+    json_header = struct.pack("<II", len(json_chunk), CHUNK_JSON)
+    bin_header = struct.pack("<II", len(bin_chunk), CHUNK_BIN)
+
+    out_glb_path.parent.mkdir(parents=True, exist_ok=True)
+    out_glb_path.write_bytes(header + json_header + json_chunk + bin_header + bin_chunk)
+
+    semantic_meta: dict[str, Any] = {
+        "schema_version": 1,
+        "layer": "master_ir",
+        "engine_agnostic": True,
+        "block_id": block_id,
+        "district_id": district_id,
+        "glb_file": out_glb_path.name,
+        "glb_bytes": total_glb_length,
+        "stats": {
+            "building_count": len(buildings),
+            "has_ground_quad": has_ground_quad,
+            "total_tris": total_tris,
+            "total_vertices": total_vertices,
+            "max_tris_budget": budget_limit,
+            "within_budget": total_tris <= budget_limit,
+        },
+        "materials": list(MATERIAL_ORDER),
+        "primitives": primitive_summaries,
+        "collision_tags": sorted({p["collision_tag"] for p in primitive_summaries}),
+        "prop_sockets": normalized_sockets,
+    }
+
+    if out_meta is not None:
+        out_meta.parent.mkdir(parents=True, exist_ok=True)
+        out_meta.write_text(
+            json.dumps(semantic_meta, indent=2, ensure_ascii=True) + "\n",
+            encoding="utf-8",
+        )
+
+    return semantic_meta
