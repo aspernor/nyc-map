@@ -907,7 +907,7 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
 
     const P = (n) => places.find((p) => p.n === n) || pois.find((p) => p.n === n) || { x: 0, y: 0 };
     const [bx0, by0, bx1, by1] = meta.bounds; const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
-    const hub = P('Times Square plaza'), rik = P('Rikers Island jail'), lga = P('City airport (LaGuardia site)');
+    const hub = P('Times Square plaza'), rik = P('Rikers Island jail'), lga = P('City airport').x ? P('City airport') : P('City airport (LaGuardia site)');
     views = {
       'Whole city': viewAt(cx, cy - 300, 205, 40, 7600),
       'Times Square plaza': viewAt(hub.x, hub.y, 200, 28, 650),

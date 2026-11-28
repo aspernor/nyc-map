@@ -230,6 +230,15 @@ def test_real_field_removed_everywhere(data):
     assert all("real" not in r for r in _kind(data["base"], "lm"))
 
 
+def test_housing_projects_use_lore_safe_names(data):
+    projs = _kind(data["base"], "proj")
+    assert len(projs) == 40
+    names = [r["n"] for r in projs]
+    assert len(set(names)) == 40
+    for old_nycha in p0.PROJECT_RENAME:
+        assert old_nycha not in names
+
+
 def test_poi_renames_and_additions(data):
     pois = _kind(data["base"], "poi")
     names = {r["n"] for r in pois}

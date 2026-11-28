@@ -1627,3350 +1627,3470 @@
   },
   {
     "code": "1272",
+    "x": -275.0,
+    "y": -1685.1,
+    "area": "Downtown Brooklyn"
+  },
+  {
+    "code": "1273",
     "x": -272.3,
     "y": 222.4,
     "area": "Midtown"
   },
   {
-    "code": "1273",
+    "code": "1274",
     "x": -266.35,
     "y": 1988.45,
     "area": "Edgewater"
   },
   {
-    "code": "1274",
+    "code": "1275",
     "x": -255.60000000000002,
     "y": 1415.9,
     "area": "Upper West Side"
   },
   {
-    "code": "1275",
+    "code": "1276",
     "x": -246.95,
     "y": 2137.75,
     "area": "Edgewater"
   },
   {
-    "code": "1276",
+    "code": "1277",
     "x": -240.0,
     "y": 140.7,
     "area": "Midtown"
   },
   {
-    "code": "1277",
+    "code": "1278",
     "x": -235.0,
     "y": -1715.1,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1278",
+    "code": "1279",
     "x": -228.0,
     "y": -1719.0,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1279",
+    "code": "1280",
     "x": -221.7,
     "y": -1402.4,
     "area": "DUMBO"
   },
   {
-    "code": "1280",
+    "code": "1281",
     "x": -220.5,
     "y": -4275.1,
     "area": "Coney Island"
   },
   {
-    "code": "1281",
+    "code": "1282",
     "x": -215.9,
     "y": 1784.5,
     "area": "Edgewater"
   },
   {
-    "code": "1282",
+    "code": "1283",
     "x": -214.6,
     "y": 1489.85,
     "area": "Edgewater"
   },
   {
-    "code": "1283",
+    "code": "1284",
     "x": -211.64999999999998,
     "y": -3964.45,
     "area": "Coney Island"
   },
   {
-    "code": "1284",
+    "code": "1285",
     "x": -204.5,
     "y": -1082.6,
     "area": "Lower East Side"
   },
   {
-    "code": "1285",
+    "code": "1286",
     "x": -201.4,
     "y": -1093.5,
     "area": "Lower East Side"
   },
   {
-    "code": "1286",
+    "code": "1287",
     "x": -196.3,
     "y": -931.7,
     "area": "East Village"
   },
   {
-    "code": "1287",
+    "code": "1288",
+    "x": -195.0,
+    "y": -1685.1,
+    "area": "Downtown Brooklyn"
+  },
+  {
+    "code": "1289",
     "x": -194.1,
     "y": 74.8,
     "area": "Midtown"
   },
   {
-    "code": "1288",
+    "code": "1290",
     "x": -191.7,
     "y": 26.25,
     "area": "Midtown"
   },
   {
-    "code": "1289",
+    "code": "1291",
     "x": -188.95000000000002,
     "y": -2376.3,
     "area": "Park Slope"
   },
   {
-    "code": "1290",
+    "code": "1292",
     "x": -184.2,
     "y": -773.7,
     "area": "East Village"
   },
   {
-    "code": "1291",
+    "code": "1293",
     "x": -183.5,
     "y": 657.4,
     "area": "Upper West Side"
   },
   {
-    "code": "1292",
+    "code": "1294",
     "x": -181.8,
     "y": -464.1,
     "area": "East Village"
   },
   {
-    "code": "1293",
+    "code": "1295",
     "x": -177.14999999999998,
     "y": -3929.25,
     "area": "Coney Island"
   },
   {
-    "code": "1294",
+    "code": "1296",
     "x": -171.55,
     "y": -2546.05,
     "area": "Park Slope"
   },
   {
-    "code": "1295",
+    "code": "1297",
     "x": -170.6,
     "y": 1569.3,
     "area": "Edgewater"
   },
   {
-    "code": "1296",
+    "code": "1298",
     "x": -168.55,
     "y": 2254.3999999999996,
     "area": "Palisades Estates"
   },
   {
-    "code": "1297",
+    "code": "1299",
     "x": -168.1,
     "y": -11.8,
     "area": "Midtown"
   },
   {
-    "code": "1298",
+    "code": "1300",
     "x": -162.55,
     "y": -4191.65,
     "area": "Coney Island"
   },
   {
-    "code": "1299",
+    "code": "1301",
     "x": -158.60000000000002,
     "y": 2457.2,
     "area": "Palisades Estates"
   },
   {
-    "code": "1300",
+    "code": "1302",
+    "x": -154.2,
+    "y": -743.7,
+    "area": "East Village"
+  },
+  {
+    "code": "1303",
     "x": -147.2,
     "y": -4155.7,
     "area": "Coney Island"
   },
   {
-    "code": "1301",
+    "code": "1304",
     "x": -134.65,
     "y": -1446.0,
     "area": "DUMBO"
   },
   {
-    "code": "1302",
+    "code": "1305",
+    "x": -128.1,
+    "y": 18.2,
+    "area": "Midtown"
+  },
+  {
+    "code": "1306",
     "x": -127.94999999999999,
     "y": -4010.8500000000004,
     "area": "Coney Island"
   },
   {
-    "code": "1303",
+    "code": "1307",
     "x": -126.89999999999999,
     "y": -950.9,
     "area": "Lower East Side"
   },
   {
-    "code": "1304",
+    "code": "1308",
     "x": -125.55000000000001,
     "y": 629.85,
     "area": "Upper West Side"
   },
   {
-    "code": "1305",
+    "code": "1309",
     "x": -122.2,
     "y": -4329.6,
     "area": "Coney Island"
   },
   {
-    "code": "1306",
+    "code": "1310",
     "x": -121.39999999999999,
     "y": -1807.1999999999998,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1307",
+    "code": "1311",
     "x": -113.95,
     "y": -4178.700000000001,
     "area": "Coney Island"
   },
   {
-    "code": "1308",
+    "code": "1312",
     "x": -110.0,
     "y": 141.0,
     "area": "Midtown"
   },
   {
-    "code": "1309",
+    "code": "1313",
     "x": -105.95000000000002,
     "y": 2379.75,
     "area": "Palisades Estates"
   },
   {
-    "code": "1310",
+    "code": "1314",
     "x": -101.7,
     "y": -1779.9,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1311",
+    "code": "1315",
     "x": -96.1,
     "y": -2331.0,
     "area": "Park Slope"
   },
   {
-    "code": "1312",
+    "code": "1316",
     "x": -68.4,
     "y": 2034.2,
     "area": "Edgewater"
   },
   {
-    "code": "1313",
+    "code": "1317",
     "x": -60.8,
     "y": -1006.75,
     "area": "Lower East Side"
   },
   {
-    "code": "1314",
+    "code": "1318",
     "x": -57.94999999999999,
     "y": 2513.25,
     "area": "Fort Lee"
   },
   {
-    "code": "1315",
+    "code": "1319",
     "x": -54.1,
     "y": -1966.3,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1316",
+    "code": "1320",
     "x": -52.8,
     "y": 905.1,
     "area": "Upper West Side"
   },
   {
-    "code": "1317",
+    "code": "1321",
     "x": -46.349999999999994,
     "y": 265.8,
     "area": "Midtown"
   },
   {
-    "code": "1318",
+    "code": "1322",
     "x": -42.0,
     "y": -4254.8,
     "area": "Coney Island"
   },
   {
-    "code": "1319",
+    "code": "1323",
     "x": -37.25,
     "y": -1077.95,
     "area": "Lower East Side"
   },
   {
-    "code": "1320",
+    "code": "1324",
     "x": -32.35,
     "y": -3956.8,
     "area": "Coney Island"
   },
   {
-    "code": "1321",
+    "code": "1325",
     "x": -25.7,
     "y": 89.7,
     "area": "Midtown"
   },
   {
-    "code": "1322",
+    "code": "1326",
     "x": -22.4,
     "y": 2008.7,
     "area": "Edgewater"
   },
   {
-    "code": "1323",
+    "code": "1327",
     "x": -11.200000000000003,
     "y": 1856.8,
     "area": "Edgewater"
   },
   {
-    "code": "1324",
+    "code": "1328",
     "x": -8.6,
     "y": 409.5,
     "area": "Upper East Side"
   },
   {
-    "code": "1325",
+    "code": "1329",
     "x": -6.850000000000023,
     "y": 132.10000000000002,
     "area": "Midtown"
   },
   {
-    "code": "1326",
+    "code": "1330",
     "x": -5.149999999999977,
     "y": -1886.3999999999999,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1327",
+    "code": "1331",
     "x": 4.7,
     "y": 722.3,
     "area": "Upper West Side"
   },
   {
-    "code": "1328",
+    "code": "1332",
     "x": 4.8,
     "y": -432.8,
     "area": "East Village"
   },
   {
-    "code": "1329",
+    "code": "1333",
     "x": 9.9,
     "y": -1850.9,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1330",
+    "code": "1334",
     "x": 24.9,
     "y": -2987.2,
     "area": "Flatbush"
   },
   {
-    "code": "1331",
+    "code": "1335",
     "x": 26.1,
     "y": 2782.2,
     "area": "Fort Lee"
   },
   {
-    "code": "1332",
+    "code": "1336",
     "x": 29.700000000000017,
     "y": 383.70000000000005,
     "area": "Upper East Side"
   },
   {
-    "code": "1333",
+    "code": "1337",
     "x": 30.5,
     "y": 2624.25,
     "area": "Fort Lee"
   },
   {
-    "code": "1334",
+    "code": "1338",
     "x": 45.65,
     "y": -4104.8,
     "area": "Brighton Beach"
   },
   {
-    "code": "1335",
+    "code": "1339",
     "x": 49.9,
     "y": 350.7,
     "area": "Upper East Side"
   },
   {
-    "code": "1336",
+    "code": "1340",
     "x": 50.3,
     "y": -1497.4499999999998,
     "area": "DUMBO"
   },
   {
-    "code": "1337",
+    "code": "1341",
     "x": 64.5,
     "y": 1004.6999999999999,
     "area": "Upper West Side"
   },
   {
-    "code": "1338",
+    "code": "1342",
     "x": 67.9,
     "y": -3319.05,
     "area": "Flatbush"
   },
   {
-    "code": "1339",
+    "code": "1343",
     "x": 68.65,
     "y": -1464.4,
     "area": "DUMBO"
   },
   {
-    "code": "1340",
+    "code": "1344",
     "x": 69.0,
     "y": 846.4000000000001,
     "area": "Upper West Side"
   },
   {
-    "code": "1341",
+    "code": "1345",
     "x": 73.0,
     "y": -12.700000000000045,
     "area": "Midtown"
   },
   {
-    "code": "1342",
+    "code": "1346",
     "x": 76.8,
     "y": -1458.0,
     "area": "DUMBO"
   },
   {
-    "code": "1343",
+    "code": "1347",
     "x": 84.5,
     "y": 2598.9,
     "area": "Fort Lee"
   },
   {
-    "code": "1344",
+    "code": "1348",
     "x": 89.75,
     "y": 595.0999999999999,
     "area": "Central Park"
   },
   {
-    "code": "1345",
+    "code": "1349",
     "x": 94.6,
     "y": 2617.1,
     "area": "Fort Lee"
   },
   {
-    "code": "1346",
+    "code": "1350",
     "x": 95.69999999999999,
     "y": -260.45000000000005,
     "area": "Midtown"
   },
   {
-    "code": "1347",
+    "code": "1351",
     "x": 97.1,
     "y": -1413.05,
     "area": "Williamsburg"
   },
   {
-    "code": "1348",
+    "code": "1352",
     "x": 98.1,
     "y": -1419.5,
     "area": "Williamsburg"
   },
   {
-    "code": "1349",
+    "code": "1353",
     "x": 98.8,
     "y": -2573.4,
     "area": "Prospect Park"
   },
   {
-    "code": "1350",
+    "code": "1354",
     "x": 103.0,
     "y": 338.5,
     "area": "Upper East Side"
   },
   {
-    "code": "1351",
+    "code": "1355",
     "x": 108.6,
     "y": 2741.05,
     "area": "Fort Lee"
   },
   {
-    "code": "1352",
+    "code": "1356",
     "x": 117.19999999999999,
     "y": -4146.75,
     "area": "Brighton Beach"
   },
   {
-    "code": "1353",
+    "code": "1357",
     "x": 119.05000000000001,
     "y": 647.9,
     "area": "Central Park"
   },
   {
-    "code": "1354",
+    "code": "1358",
     "x": 119.39999999999998,
     "y": -1950.3500000000001,
     "area": "Downtown Brooklyn"
   },
   {
-    "code": "1355",
+    "code": "1359",
     "x": 122.19999999999999,
     "y": -3029.0,
     "area": "Flatbush"
   },
   {
-    "code": "1356",
+    "code": "1360",
     "x": 130.85,
     "y": -2553.6000000000004,
     "area": "Prospect Park"
   },
   {
-    "code": "1357",
+    "code": "1361",
     "x": 170.05,
     "y": -2735.45,
     "area": "Prospect Park"
   },
   {
-    "code": "1358",
+    "code": "1362",
     "x": 171.75,
     "y": 742.95,
     "area": "Central Park"
   },
   {
-    "code": "1359",
+    "code": "1363",
     "x": 174.04999999999998,
     "y": 2864.8,
     "area": "Fort Lee"
   },
   {
-    "code": "1360",
+    "code": "1364",
     "x": 174.85000000000002,
     "y": -2716.7,
     "area": "Prospect Park"
   },
   {
-    "code": "1361",
+    "code": "1365",
     "x": 175.85000000000002,
     "y": 622.85,
     "area": "Central Park"
   },
   {
-    "code": "1362",
+    "code": "1366",
     "x": 177.2,
     "y": 455.8,
     "area": "Upper East Side"
   },
   {
-    "code": "1363",
+    "code": "1367",
     "x": 191.2,
     "y": 769.8,
     "area": "Central Park"
   },
   {
-    "code": "1364",
+    "code": "1368",
     "x": 196.1,
     "y": 2527.9,
     "area": "Fort Lee"
   },
   {
-    "code": "1365",
+    "code": "1369",
     "x": 211.1,
     "y": -1793.2,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1366",
+    "code": "1370",
     "x": 212.8,
     "y": -4092.05,
     "area": "Brighton Beach"
   },
   {
-    "code": "1367",
+    "code": "1371",
     "x": 221.3,
     "y": 263.0,
     "area": "Upper East Side"
   },
   {
-    "code": "1368",
+    "code": "1372",
     "x": 239.15,
     "y": -3253.95,
     "area": "Flatbush"
   },
   {
-    "code": "1369",
+    "code": "1373",
     "x": 246.0,
     "y": 1446.3,
     "area": "Harlem"
   },
   {
-    "code": "1370",
+    "code": "1374",
     "x": 250.1,
     "y": -4060.3,
     "area": "Brighton Beach"
   },
   {
-    "code": "1371",
+    "code": "1375",
     "x": 251.20000000000002,
     "y": 741.2,
     "area": "Central Park"
   },
   {
-    "code": "1372",
+    "code": "1376",
     "x": 264.75,
     "y": 413.5,
     "area": "Upper East Side"
   },
   {
-    "code": "1373",
+    "code": "1377",
     "x": 267.9,
     "y": 2657.3,
     "area": "Fort Lee"
   },
   {
-    "code": "1374",
+    "code": "1378",
     "x": 270.85,
     "y": 2971.25,
     "area": "Fort Lee"
   },
   {
-    "code": "1375",
+    "code": "1379",
     "x": 276.6,
     "y": 1509.75,
     "area": "Harlem"
   },
   {
-    "code": "1376",
+    "code": "1380",
     "x": 281.15,
     "y": -395.95000000000005,
     "area": "Long Island City"
   },
   {
-    "code": "1377",
+    "code": "1381",
     "x": 283.7,
     "y": -1942.8000000000002,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1378",
+    "code": "1382",
     "x": 295.1,
     "y": 685.0,
     "area": "Central Park"
   },
   {
-    "code": "1379",
+    "code": "1383",
     "x": 300.3,
     "y": 389.2,
     "area": "Upper East Side"
   },
   {
-    "code": "1380",
+    "code": "1384",
     "x": 320.95,
     "y": -97.9,
     "area": "Long Island City"
   },
   {
-    "code": "1381",
+    "code": "1385",
     "x": 321.85,
     "y": -418.5,
     "area": "Long Island City"
   },
   {
-    "code": "1382",
+    "code": "1386",
     "x": 339.05,
     "y": -268.0,
     "area": "Long Island City"
   },
   {
-    "code": "1383",
+    "code": "1387",
     "x": 340.45,
     "y": 1011.8,
     "area": "Central Park"
   },
   {
-    "code": "1384",
+    "code": "1388",
     "x": 341.2,
     "y": -2985.8,
     "area": "Flatbush"
   },
   {
-    "code": "1385",
+    "code": "1389",
     "x": 344.4,
     "y": -2996.7,
     "area": "Flatbush"
   },
   {
-    "code": "1386",
+    "code": "1390",
     "x": 347.2,
     "y": -2414.0,
     "area": "Prospect Park"
   },
   {
-    "code": "1387",
+    "code": "1391",
     "x": 347.9,
     "y": 202.7,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1388",
+    "code": "1392",
     "x": 349.0,
     "y": 3088.0,
     "area": "Fort Lee"
   },
   {
-    "code": "1389",
+    "code": "1393",
     "x": 356.3,
     "y": -1242.5,
     "area": "Williamsburg"
   },
   {
-    "code": "1390",
+    "code": "1394",
     "x": 361.55000000000007,
     "y": -3001.6000000000004,
     "area": "Flatbush"
   },
   {
-    "code": "1391",
+    "code": "1395",
     "x": 362.0,
     "y": -935.15,
     "area": "Greenpoint"
   },
   {
-    "code": "1392",
+    "code": "1396",
     "x": 362.9,
     "y": -4118.3,
     "area": "Brighton Beach"
   },
   {
-    "code": "1393",
+    "code": "1397",
     "x": 363.3,
     "y": 1954.95,
     "area": "Edgewater"
   },
   {
-    "code": "1394",
+    "code": "1398",
     "x": 372.1,
     "y": 518.6,
     "area": "Upper East Side"
   },
   {
-    "code": "1395",
+    "code": "1399",
     "x": 375.5,
     "y": -333.25,
     "area": "Long Island City"
   },
   {
-    "code": "1396",
+    "code": "1400",
     "x": 377.54999999999995,
     "y": -2062.2,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1397",
+    "code": "1401",
     "x": 378.45000000000005,
     "y": -616.75,
     "area": "Greenpoint"
   },
   {
-    "code": "1398",
+    "code": "1402",
     "x": 379.3,
     "y": 1550.5,
     "area": "Harlem"
   },
   {
-    "code": "1399",
+    "code": "1403",
     "x": 379.95,
     "y": -4079.3500000000004,
     "area": "Brighton Beach"
   },
   {
-    "code": "1400",
+    "code": "1404",
+    "x": 386.3,
+    "y": -1212.5,
+    "area": "Williamsburg"
+  },
+  {
+    "code": "1405",
     "x": 405.2,
     "y": -2870.4,
     "area": "Flatbush"
   },
   {
-    "code": "1401",
+    "code": "1406",
     "x": 406.85,
     "y": 14.600000000000001,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1402",
+    "code": "1407",
     "x": 417.04999999999995,
     "y": 2918.15,
     "area": "Fort Lee"
   },
   {
-    "code": "1403",
+    "code": "1408",
     "x": 417.15000000000003,
     "y": 1129.4,
     "area": "Central Park"
   },
   {
-    "code": "1404",
+    "code": "1409",
     "x": 447.9,
     "y": 86.05,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1405",
+    "code": "1410",
     "x": 456.5,
     "y": 3188.45,
     "area": "Fort Lee"
   },
   {
-    "code": "1406",
+    "code": "1411",
     "x": 476.0,
     "y": 1572.4,
     "area": "Harlem"
   },
   {
-    "code": "1407",
+    "code": "1412",
     "x": 481.95,
     "y": -507.29999999999995,
     "area": "Greenpoint"
   },
   {
-    "code": "1408",
+    "code": "1413",
     "x": 487.45,
     "y": 129.95,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1409",
+    "code": "1414",
     "x": 490.45,
     "y": 1248.8,
     "area": "Harlem"
   },
   {
-    "code": "1410",
+    "code": "1415",
     "x": 498.3,
     "y": -681.0,
     "area": "Greenpoint"
   },
   {
-    "code": "1411",
+    "code": "1416",
     "x": 499.8,
     "y": 1728.4,
     "area": "Harlem"
   },
   {
-    "code": "1412",
+    "code": "1417",
     "x": 500.3,
     "y": 1558.9,
     "area": "Harlem"
   },
   {
-    "code": "1413",
+    "code": "1418",
     "x": 503.79999999999995,
     "y": -359.29999999999995,
     "area": "Long Island City"
   },
   {
-    "code": "1414",
+    "code": "1419",
     "x": 509.15,
     "y": -4043.8500000000004,
     "area": "Brighton Beach"
   },
   {
-    "code": "1415",
+    "code": "1420",
     "x": 518.7,
     "y": 752.95,
     "area": "Upper East Side"
   },
   {
-    "code": "1416",
+    "code": "1421",
     "x": 525.75,
     "y": -4105.05,
     "area": "Brighton Beach"
   },
   {
-    "code": "1417",
+    "code": "1422",
     "x": 529.7,
     "y": 666.8,
     "area": "Upper East Side"
   },
   {
-    "code": "1418",
+    "code": "1423",
     "x": 530.4,
     "y": 226.7,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1419",
+    "code": "1424",
+    "x": 545.3,
+    "y": 1545.4,
+    "area": "Harlem"
+  },
+  {
+    "code": "1425",
     "x": 556.3,
     "y": 1292.3,
     "area": "Harlem"
   },
   {
-    "code": "1420",
+    "code": "1426",
     "x": 559.0,
     "y": -1590.4,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1421",
+    "code": "1427",
     "x": 562.95,
     "y": 1448.75,
     "area": "Harlem"
   },
   {
-    "code": "1422",
+    "code": "1428",
     "x": 567.0999999999999,
     "y": 245.9,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1423",
+    "code": "1429",
     "x": 567.5,
     "y": -2016.5,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1424",
+    "code": "1430",
     "x": 569.6,
     "y": 1605.1,
     "area": "Harlem"
   },
   {
-    "code": "1425",
+    "code": "1431",
     "x": 570.6,
     "y": 1519.9,
     "area": "Harlem"
   },
   {
-    "code": "1426",
+    "code": "1432",
     "x": 572.35,
     "y": 1363.45,
     "area": "Harlem"
   },
   {
-    "code": "1427",
+    "code": "1433",
     "x": 573.2,
     "y": -237.7,
     "area": "Long Island City"
   },
   {
-    "code": "1428",
+    "code": "1434",
     "x": 574.75,
     "y": -3920.15,
     "area": "Brighton Beach"
   },
   {
-    "code": "1429",
+    "code": "1435",
     "x": 578.5,
     "y": -1996.8,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1430",
+    "code": "1436",
     "x": 579.5,
     "y": -245.8,
     "area": "Long Island City"
   },
   {
-    "code": "1431",
+    "code": "1437",
     "x": 590.4,
     "y": -242.6,
     "area": "Long Island City"
   },
   {
-    "code": "1432",
+    "code": "1438",
     "x": 591.1,
     "y": -4853.4,
     "area": "Brighton Beach"
   },
   {
-    "code": "1433",
+    "code": "1439",
     "x": 591.4,
     "y": 1508.4,
     "area": "Harlem"
   },
   {
-    "code": "1434",
+    "code": "1440",
     "x": 592.95,
     "y": 1672.25,
     "area": "Harlem"
   },
   {
-    "code": "1435",
+    "code": "1441",
     "x": 595.3,
     "y": 1515.4,
     "area": "Harlem"
   },
   {
-    "code": "1436",
+    "code": "1442",
     "x": 595.3499999999999,
     "y": -1050.3000000000002,
     "area": "Williamsburg"
   },
   {
-    "code": "1437",
+    "code": "1443",
     "x": 598.4,
     "y": 1504.5,
     "area": "Harlem"
   },
   {
-    "code": "1438",
+    "code": "1444",
     "x": 600.3,
     "y": 1813.1,
     "area": "Harlem"
   },
   {
-    "code": "1439",
+    "code": "1445",
     "x": 600.7,
     "y": 1507.8,
     "area": "Harlem"
   },
   {
-    "code": "1440",
+    "code": "1446",
     "x": 602.3,
     "y": 1511.5,
     "area": "Harlem"
   },
   {
-    "code": "1441",
+    "code": "1447",
     "x": 602.5,
     "y": -212.55,
     "area": "Long Island City"
   },
   {
-    "code": "1442",
+    "code": "1448",
     "x": 607.1,
     "y": 84.55,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1443",
+    "code": "1449",
     "x": 610.45,
     "y": -5060.45,
     "area": "Brighton Beach"
   },
   {
-    "code": "1444",
+    "code": "1450",
     "x": 612.85,
     "y": 1821.25,
     "area": "Harlem"
   },
   {
-    "code": "1445",
+    "code": "1451",
+    "x": 619.5,
+    "y": -215.8,
+    "area": "Long Island City"
+  },
+  {
+    "code": "1452",
     "x": 620.55,
     "y": -2184.75,
     "area": "Crown Heights"
   },
   {
-    "code": "1446",
+    "code": "1453",
     "x": 623.45,
     "y": -905.85,
     "area": "Greenpoint"
   },
   {
-    "code": "1447",
+    "code": "1454",
     "x": 625.5,
     "y": -26.6,
     "area": "Long Island City"
   },
   {
-    "code": "1448",
+    "code": "1455",
     "x": 627.8,
     "y": -752.7,
     "area": "Greenpoint"
   },
   {
-    "code": "1449",
+    "code": "1456",
     "x": 628.05,
     "y": -1899.1000000000001,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1450",
+    "code": "1457",
     "x": 628.4000000000001,
     "y": -3919.8500000000004,
     "area": "Brighton Beach"
   },
   {
-    "code": "1451",
+    "code": "1458",
     "x": 644.7,
     "y": 362.95,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1452",
+    "code": "1459",
     "x": 646.3,
     "y": -1874.4,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1453",
+    "code": "1460",
+    "x": 655.3,
+    "y": 1555.4,
+    "area": "Harlem"
+  },
+  {
+    "code": "1461",
     "x": 656.9,
     "y": 1321.2,
     "area": "Harlem"
   },
   {
-    "code": "1454",
+    "code": "1462",
     "x": 661.9,
     "y": 1954.1,
     "area": "Washington Heights"
   },
   {
-    "code": "1455",
+    "code": "1463",
     "x": 665.05,
     "y": -608.75,
     "area": "Greenpoint"
   },
   {
-    "code": "1456",
+    "code": "1464",
+    "x": 665.3,
+    "y": 1485.4,
+    "area": "Harlem"
+  },
+  {
+    "code": "1465",
     "x": 670.2,
     "y": 1634.0,
     "area": "Harlem"
   },
   {
-    "code": "1457",
+    "code": "1466",
     "x": 671.4,
     "y": -772.3499999999999,
     "area": "Greenpoint"
   },
   {
-    "code": "1458",
+    "code": "1467",
     "x": 676.7,
     "y": -2380.6,
     "area": "Crown Heights"
   },
   {
-    "code": "1459",
+    "code": "1468",
     "x": 678.7,
     "y": 1224.5,
     "area": "Harlem"
   },
   {
-    "code": "1460",
+    "code": "1469",
     "x": 686.75,
     "y": -4103.4,
     "area": "Brighton Beach"
   },
   {
-    "code": "1461",
+    "code": "1470",
     "x": 687.05,
     "y": 2100.2,
     "area": "Washington Heights"
   },
   {
-    "code": "1462",
+    "code": "1471",
     "x": 689.2,
     "y": -4944.0,
     "area": "Brighton Beach"
   },
   {
-    "code": "1463",
+    "code": "1472",
     "x": 698.8,
     "y": -2548.25,
     "area": "Crown Heights"
   },
   {
-    "code": "1464",
+    "code": "1473",
     "x": 698.8,
     "y": 2253.8,
     "area": "Washington Heights"
   },
   {
-    "code": "1465",
+    "code": "1474",
     "x": 714.4,
     "y": -307.7,
     "area": "Long Island City"
   },
   {
-    "code": "1466",
+    "code": "1475",
     "x": 718.6,
     "y": 2162.8,
     "area": "Washington Heights"
   },
   {
-    "code": "1467",
+    "code": "1476",
     "x": 723.2,
     "y": -1926.1,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1468",
+    "code": "1477",
     "x": 725.6500000000001,
     "y": 478.15,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1469",
+    "code": "1478",
     "x": 730.85,
     "y": -4890.1,
     "area": "Brighton Beach"
   },
   {
-    "code": "1470",
+    "code": "1479",
     "x": 746.6500000000001,
     "y": 2387.35,
     "area": "Washington Heights"
   },
   {
-    "code": "1471",
+    "code": "1480",
     "x": 749.4,
     "y": -1535.9,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1472",
+    "code": "1481",
     "x": 754.6,
     "y": 61.9,
     "area": "Roosevelt Island"
   },
   {
-    "code": "1473",
+    "code": "1482",
     "x": 755.95,
     "y": -1299.4,
     "area": "Williamsburg"
   },
   {
-    "code": "1474",
+    "code": "1483",
     "x": 757.7,
     "y": 2385.8,
     "area": "Washington Heights"
   },
   {
-    "code": "1475",
+    "code": "1484",
     "x": 763.6500000000001,
     "y": 2538.0,
     "area": "Washington Heights"
   },
   {
-    "code": "1476",
+    "code": "1485",
     "x": 765.8,
     "y": -3952.5,
     "area": "Brighton Beach"
   },
   {
-    "code": "1477",
+    "code": "1486",
     "x": 767.85,
     "y": -202.95,
     "area": "Long Island City"
   },
   {
-    "code": "1478",
+    "code": "1487",
     "x": 771.5,
     "y": -4825.0,
     "area": "Brighton Beach"
   },
   {
-    "code": "1479",
+    "code": "1488",
     "x": 774.4,
     "y": 2056.4,
     "area": "Washington Heights"
   },
   {
-    "code": "1480",
+    "code": "1489",
     "x": 786.5,
     "y": 994.0,
     "area": "Harlem"
   },
   {
-    "code": "1481",
+    "code": "1490",
     "x": 787.8,
     "y": -2757.7,
     "area": "Crown Heights"
   },
   {
-    "code": "1482",
+    "code": "1491",
     "x": 790.1999999999999,
     "y": -2438.85,
     "area": "Crown Heights"
   },
   {
-    "code": "1483",
+    "code": "1492",
     "x": 790.3499999999999,
     "y": -3916.45,
     "area": "Brighton Beach"
   },
   {
-    "code": "1484",
+    "code": "1493",
     "x": 801.2,
     "y": 1156.6,
     "area": "Harlem"
   },
   {
-    "code": "1485",
+    "code": "1494",
     "x": 812.25,
     "y": -4852.15,
     "area": "Brighton Beach"
   },
   {
-    "code": "1486",
+    "code": "1495",
     "x": 814.65,
     "y": -691.7,
     "area": "Greenpoint"
   },
   {
-    "code": "1487",
+    "code": "1496",
     "x": 819.3499999999999,
     "y": 1045.0,
     "area": "Harlem"
   },
   {
-    "code": "1488",
+    "code": "1497",
     "x": 821.8,
     "y": -113.9,
     "area": "Long Island City"
   },
   {
-    "code": "1489",
+    "code": "1498",
     "x": 822.25,
     "y": 2782.8500000000004,
     "area": "Washington Heights"
   },
   {
-    "code": "1490",
+    "code": "1499",
     "x": 828.3,
     "y": -374.5,
     "area": "Long Island City"
   },
   {
-    "code": "1491",
+    "code": "1500",
     "x": 845.9,
     "y": 2652.45,
     "area": "Washington Heights"
   },
   {
-    "code": "1492",
+    "code": "1501",
     "x": 847.7,
     "y": -4101.75,
     "area": "Brighton Beach"
   },
   {
-    "code": "1493",
+    "code": "1502",
     "x": 855.9,
     "y": -324.6,
     "area": "Long Island City"
   },
   {
-    "code": "1494",
+    "code": "1503",
     "x": 860.85,
     "y": -3918.65,
     "area": "Brighton Beach"
   },
   {
-    "code": "1495",
+    "code": "1504",
     "x": 866.45,
     "y": 552.3499999999999,
     "area": "Astoria"
   },
   {
-    "code": "1496",
+    "code": "1505",
     "x": 873.75,
     "y": -1524.8,
     "area": "Bushwick"
   },
   {
-    "code": "1497",
+    "code": "1506",
     "x": 876.6,
     "y": -4087.5,
     "area": "Brighton Beach"
   },
   {
-    "code": "1498",
+    "code": "1507",
     "x": 879.35,
     "y": -3128.6000000000004,
     "area": "Flatbush"
   },
   {
-    "code": "1499",
+    "code": "1508",
     "x": 886.8,
     "y": -2027.9,
     "area": "Bed-Stuy"
   },
   {
-    "code": "1500",
+    "code": "1509",
     "x": 895.55,
     "y": 893.7,
     "area": "Astoria"
   },
   {
-    "code": "1501",
+    "code": "1510",
     "x": 897.0,
     "y": 463.2,
     "area": "Astoria"
   },
   {
-    "code": "1502",
+    "code": "1511",
     "x": 902.9,
     "y": -3941.95,
     "area": "Brighton Beach"
   },
   {
-    "code": "1503",
+    "code": "1512",
     "x": 904.45,
     "y": 1659.55,
     "area": "Mott Haven"
   },
   {
-    "code": "1504",
+    "code": "1513",
     "x": 911.2,
     "y": 2776.35,
     "area": "Inwood"
   },
   {
-    "code": "1505",
+    "code": "1514",
     "x": 920.45,
     "y": -2526.65,
     "area": "Crown Heights"
   },
   {
-    "code": "1506",
+    "code": "1515",
     "x": 935.15,
     "y": -2199.1,
     "area": "Crown Heights"
   },
   {
-    "code": "1507",
+    "code": "1516",
     "x": 940.1500000000001,
     "y": -4801.35,
     "area": "Brighton Beach"
   },
   {
-    "code": "1508",
+    "code": "1517",
     "x": 945.0,
     "y": 116.5,
     "area": "Astoria"
   },
   {
-    "code": "1509",
+    "code": "1518",
     "x": 946.95,
     "y": -764.95,
     "area": "Greenpoint"
   },
   {
-    "code": "1510",
+    "code": "1519",
     "x": 948.8,
     "y": -3919.45,
     "area": "Brighton Beach"
   },
   {
-    "code": "1511",
+    "code": "1520",
     "x": 952.75,
     "y": 419.45,
     "area": "Astoria"
   },
   {
-    "code": "1512",
+    "code": "1521",
     "x": 962.05,
     "y": 3323.8500000000004,
     "area": "Inwood"
   },
   {
-    "code": "1513",
+    "code": "1522",
     "x": 963.1500000000001,
     "y": -4775.7,
     "area": "Brighton Beach"
   },
   {
-    "code": "1514",
+    "code": "1523",
     "x": 965.25,
     "y": -1002.05,
     "area": "Greenpoint"
   },
   {
-    "code": "1515",
+    "code": "1524",
     "x": 966.2,
     "y": 825.0,
     "area": "Astoria"
   },
   {
-    "code": "1516",
+    "code": "1525",
     "x": 967.4,
     "y": -2144.9,
     "area": "Crown Heights"
   },
   {
-    "code": "1517",
+    "code": "1526",
     "x": 973.5,
     "y": 176.1,
     "area": "Astoria"
   },
   {
-    "code": "1518",
+    "code": "1527",
     "x": 977.2,
     "y": -3022.75,
     "area": "Canarsie"
   },
   {
-    "code": "1519",
+    "code": "1528",
     "x": 979.05,
     "y": 2898.8,
     "area": "Inwood"
   },
   {
-    "code": "1520",
+    "code": "1529",
+    "x": 988.6,
+    "y": 324.5,
+    "area": "Astoria"
+  },
+  {
+    "code": "1530",
     "x": 997.2,
     "y": 1932.9,
     "area": "Mott Haven"
   },
   {
-    "code": "1521",
+    "code": "1531",
     "x": 1004.8,
     "y": 1523.9,
     "area": "Mott Haven"
   },
   {
-    "code": "1522",
+    "code": "1532",
     "x": 1004.9,
     "y": -4115.2,
     "area": "Brighton Beach"
   },
   {
-    "code": "1523",
+    "code": "1533",
     "x": 1008.35,
     "y": -4100.75,
     "area": "Brighton Beach"
   },
   {
-    "code": "1524",
+    "code": "1534",
     "x": 1023.8,
     "y": -1473.9,
     "area": "Bushwick"
   },
   {
-    "code": "1525",
+    "code": "1535",
     "x": 1040.0,
     "y": 1740.0,
     "area": "Mott Haven"
   },
   {
-    "code": "1526",
+    "code": "1536",
     "x": 1041.75,
     "y": 943.2,
     "area": "Mott Haven"
   },
   {
-    "code": "1527",
+    "code": "1537",
     "x": 1045.05,
     "y": -2590.65,
     "area": "Brownsville"
   },
   {
-    "code": "1528",
+    "code": "1538",
     "x": 1046.9,
     "y": 1736.1,
     "area": "Mott Haven"
   },
   {
-    "code": "1529",
+    "code": "1539",
     "x": 1048.6,
     "y": 294.5,
     "area": "Astoria"
   },
   {
-    "code": "1530",
+    "code": "1540",
     "x": 1049.0500000000002,
     "y": 1170.65,
     "area": "Mott Haven"
   },
   {
-    "code": "1531",
+    "code": "1541",
     "x": 1049.4,
     "y": -4023.1499999999996,
     "area": "Brighton Beach"
   },
   {
-    "code": "1532",
+    "code": "1542",
     "x": 1050.1,
     "y": 3019.5,
     "area": "Inwood"
   },
   {
-    "code": "1533",
+    "code": "1543",
     "x": 1053.0,
     "y": 3338.05,
     "area": "Inwood"
   },
   {
-    "code": "1534",
+    "code": "1544",
     "x": 1053.3,
     "y": 2052.7,
     "area": "Washington Heights"
   },
   {
-    "code": "1535",
+    "code": "1545",
     "x": 1058.25,
     "y": -826.7,
     "area": "Sunnyside"
   },
   {
-    "code": "1536",
+    "code": "1546",
     "x": 1059.4,
     "y": 1333.6,
     "area": "Mott Haven"
   },
   {
-    "code": "1537",
+    "code": "1547",
     "x": 1060.2,
     "y": 2048.9,
     "area": "Washington Heights"
   },
   {
-    "code": "1538",
+    "code": "1548",
     "x": 1072.7,
     "y": 1646.4,
     "area": "Mott Haven"
   },
   {
-    "code": "1539",
+    "code": "1549",
     "x": 1088.6,
     "y": -1068.3,
     "area": "Bushwick"
   },
   {
-    "code": "1540",
+    "code": "1550",
+    "x": 1088.6,
+    "y": 264.5,
+    "area": "Astoria"
+  },
+  {
+    "code": "1551",
     "x": 1091.0,
     "y": -1649.8,
     "area": "Bushwick"
   },
   {
-    "code": "1541",
+    "code": "1552",
     "x": 1092.05,
     "y": 959.35,
     "area": "Mott Haven"
   },
   {
-    "code": "1542",
+    "code": "1553",
     "x": 1099.3,
     "y": 2271.9,
     "area": "Washington Heights"
   },
   {
-    "code": "1543",
+    "code": "1554",
     "x": 1101.5,
     "y": 1545.8,
     "area": "Mott Haven"
   },
   {
-    "code": "1544",
+    "code": "1555",
     "x": 1104.3,
     "y": -1337.0,
     "area": "Bushwick"
   },
   {
-    "code": "1545",
+    "code": "1556",
     "x": 1105.55,
     "y": -3925.4,
     "area": "Brighton Beach"
   },
   {
-    "code": "1546",
+    "code": "1557",
     "x": 1105.9,
     "y": 2023.6,
     "area": "Mott Haven"
   },
   {
-    "code": "1547",
+    "code": "1558",
     "x": 1108.8,
     "y": 3147.0,
     "area": "Inwood"
   },
   {
-    "code": "1548",
+    "code": "1559",
+    "x": 1121.0,
+    "y": -1619.8,
+    "area": "Bushwick"
+  },
+  {
+    "code": "1560",
     "x": 1123.5,
     "y": -4759.3,
     "area": "Brighton Beach"
   },
   {
-    "code": "1549",
+    "code": "1561",
     "x": 1126.0,
     "y": 1056.6,
     "area": "Mott Haven"
   },
   {
-    "code": "1550",
+    "code": "1562",
     "x": 1127.2,
     "y": 1456.1,
     "area": "Mott Haven"
   },
   {
-    "code": "1551",
+    "code": "1563",
     "x": 1135.6,
     "y": -4711.25,
     "area": "Brighton Beach"
   },
   {
-    "code": "1552",
+    "code": "1564",
     "x": 1135.8,
     "y": 1046.6,
     "area": "Mott Haven"
   },
   {
-    "code": "1553",
+    "code": "1565",
     "x": 1137.4499999999998,
     "y": -3911.95,
     "area": "Brighton Beach"
   },
   {
-    "code": "1554",
+    "code": "1566",
     "x": 1140.5,
     "y": 1768.8,
     "area": "Mott Haven"
   },
   {
-    "code": "1555",
+    "code": "1567",
+    "x": 1141.5,
+    "y": 1515.8,
+    "area": "Mott Haven"
+  },
+  {
+    "code": "1568",
     "x": 1145.35,
     "y": 189.25,
     "area": "Astoria"
   },
   {
-    "code": "1556",
+    "code": "1569",
     "x": 1149.1999999999998,
     "y": 1363.85,
     "area": "Mott Haven"
   },
   {
-    "code": "1557",
+    "code": "1570",
     "x": 1149.3,
     "y": 1203.75,
     "area": "Mott Haven"
   },
   {
-    "code": "1558",
+    "code": "1571",
     "x": 1149.9,
     "y": -2690.3,
     "area": "Brownsville"
   },
   {
-    "code": "1559",
+    "code": "1572",
     "x": 1151.1,
     "y": -1821.8500000000001,
     "area": "Bushwick"
   },
   {
-    "code": "1560",
+    "code": "1573",
     "x": 1151.8,
     "y": -1523.4,
     "area": "Bushwick"
   },
   {
-    "code": "1561",
+    "code": "1574",
     "x": 1156.65,
     "y": -401.05,
     "area": "Sunnyside"
   },
   {
-    "code": "1562",
+    "code": "1575",
     "x": 1158.5,
     "y": -1362.5,
     "area": "Bushwick"
   },
   {
-    "code": "1563",
+    "code": "1576",
     "x": 1161.0,
     "y": 3113.5,
     "area": "Inwood"
   },
   {
-    "code": "1564",
+    "code": "1577",
     "x": 1179.2,
     "y": 3426.8500000000004,
     "area": "Inwood"
   },
   {
-    "code": "1565",
+    "code": "1578",
     "x": 1179.5,
     "y": -318.4,
     "area": "Sunnyside"
   },
   {
-    "code": "1566",
+    "code": "1579",
     "x": 1180.55,
     "y": -734.4,
     "area": "Sunnyside"
   },
   {
-    "code": "1567",
+    "code": "1580",
     "x": 1198.55,
     "y": -2185.05,
     "area": "Brownsville"
   },
   {
-    "code": "1568",
+    "code": "1581",
     "x": 1201.0,
     "y": 578.4,
     "area": "Astoria"
   },
   {
-    "code": "1569",
+    "code": "1582",
     "x": 1201.7,
     "y": 1494.85,
     "area": "Mott Haven"
   },
   {
-    "code": "1570",
+    "code": "1583",
     "x": 1202.7,
     "y": 1489.7,
     "area": "Mott Haven"
   },
   {
-    "code": "1571",
+    "code": "1584",
     "x": 1207.15,
     "y": -2029.7,
     "area": "Bushwick"
   },
   {
-    "code": "1572",
+    "code": "1585",
     "x": 1208.2,
     "y": -3451.3999999999996,
     "area": "Canarsie"
   },
   {
-    "code": "1573",
+    "code": "1586",
     "x": 1213.65,
     "y": -1233.0,
     "area": "Bushwick"
   },
   {
-    "code": "1574",
+    "code": "1587",
     "x": 1215.05,
     "y": 26.19999999999999,
     "area": "Astoria"
   },
   {
-    "code": "1575",
+    "code": "1588",
     "x": 1221.2,
     "y": 1567.2,
     "area": "Mott Haven"
   },
   {
-    "code": "1576",
+    "code": "1589",
     "x": 1223.2,
     "y": -277.9,
     "area": "Sunnyside"
   },
   {
-    "code": "1577",
+    "code": "1590",
     "x": 1232.3,
     "y": -1386.5500000000002,
     "area": "Bushwick"
   },
   {
-    "code": "1578",
+    "code": "1591",
     "x": 1237.55,
     "y": 2665.85,
     "area": "Inwood"
   },
   {
-    "code": "1579",
+    "code": "1592",
     "x": 1245.3,
     "y": -2526.5,
     "area": "Brownsville"
   },
   {
-    "code": "1580",
+    "code": "1593",
     "x": 1255.35,
     "y": 3225.8500000000004,
     "area": "Inwood"
   },
   {
-    "code": "1581",
+    "code": "1594",
     "x": 1260.15,
     "y": 1622.5,
     "area": "Mott Haven"
   },
   {
-    "code": "1582",
+    "code": "1595",
     "x": 1261.0,
     "y": 2996.85,
     "area": "Inwood"
   },
   {
-    "code": "1583",
+    "code": "1596",
     "x": 1263.2,
     "y": -620.15,
     "area": "Sunnyside"
   },
   {
-    "code": "1584",
+    "code": "1597",
     "x": 1270.6,
     "y": 1752.7,
     "area": "Mott Haven"
   },
   {
-    "code": "1585",
+    "code": "1598",
     "x": 1276.8,
     "y": -142.9,
     "area": "Sunnyside"
   },
   {
-    "code": "1586",
+    "code": "1599",
     "x": 1285.65,
     "y": -1913.1499999999999,
     "area": "Bushwick"
   },
   {
-    "code": "1587",
+    "code": "1600",
     "x": 1286.0,
     "y": -152.60000000000002,
     "area": "Sunnyside"
   },
   {
-    "code": "1588",
+    "code": "1601",
     "x": 1294.7,
     "y": -2717.9,
     "area": "Brownsville"
   },
   {
-    "code": "1589",
+    "code": "1602",
     "x": 1298.1,
     "y": 1917.0,
     "area": "Mott Haven"
   },
   {
-    "code": "1590",
+    "code": "1603",
     "x": 1307.5,
     "y": -1124.95,
     "area": "Bushwick"
   },
   {
-    "code": "1591",
+    "code": "1604",
     "x": 1310.25,
     "y": 3085.75,
     "area": "Inwood"
   },
   {
-    "code": "1592",
+    "code": "1605",
     "x": 1316.7,
     "y": 795.4,
     "area": "Astoria"
   },
   {
-    "code": "1593",
+    "code": "1606",
     "x": 1323.1,
     "y": -1519.8,
     "area": "Bushwick"
   },
   {
-    "code": "1594",
+    "code": "1607",
     "x": 1323.6,
     "y": -4687.15,
     "area": "Brighton Beach"
   },
   {
-    "code": "1595",
+    "code": "1608",
     "x": 1335.0,
     "y": -2500.8,
     "area": "Brownsville"
   },
   {
-    "code": "1596",
+    "code": "1609",
     "x": 1338.0,
     "y": 2855.3,
     "area": "Inwood"
   },
   {
-    "code": "1597",
+    "code": "1610",
     "x": 1344.0,
     "y": 3435.35,
     "area": "Inwood"
   },
   {
-    "code": "1598",
+    "code": "1611",
     "x": 1346.25,
     "y": -25.849999999999966,
     "area": "Sunnyside"
   },
   {
-    "code": "1599",
+    "code": "1612",
     "x": 1346.35,
     "y": -26.0,
     "area": "Sunnyside"
   },
   {
-    "code": "1600",
+    "code": "1613",
     "x": 1360.7,
     "y": -2590.5,
     "area": "Brownsville"
   },
   {
-    "code": "1601",
+    "code": "1614",
     "x": 1367.15,
     "y": 442.7,
     "area": "Astoria"
   },
   {
-    "code": "1602",
+    "code": "1615",
     "x": 1377.1,
     "y": -2288.6,
     "area": "Brownsville"
   },
   {
-    "code": "1603",
+    "code": "1616",
     "x": 1379.15,
     "y": -1004.6,
     "area": "Bushwick"
   },
   {
-    "code": "1604",
+    "code": "1617",
     "x": 1383.3000000000002,
     "y": -4688.5,
-    "area": "Brighton Beach"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1605",
+    "code": "1618",
     "x": 1387.9,
     "y": 1867.2,
     "area": "Mott Haven"
   },
   {
-    "code": "1606",
+    "code": "1619",
     "x": 1398.7,
     "y": 1945.8,
     "area": "Mott Haven"
   },
   {
-    "code": "1607",
+    "code": "1620",
     "x": 1402.9,
     "y": -2378.3,
     "area": "Brownsville"
   },
   {
-    "code": "1608",
+    "code": "1621",
     "x": 1404.65,
     "y": -1659.0,
     "area": "Bushwick"
   },
   {
-    "code": "1609",
+    "code": "1622",
     "x": 1408.35,
     "y": 2685.15,
     "area": "Fordham"
   },
   {
-    "code": "1610",
+    "code": "1623",
     "x": 1429.45,
     "y": -164.55,
     "area": "Sunnyside"
   },
   {
-    "code": "1611",
+    "code": "1624",
     "x": 1434.45,
     "y": 85.24999999999999,
     "area": "Astoria"
   },
   {
-    "code": "1612",
+    "code": "1625",
     "x": 1437.5,
     "y": 243.65000000000003,
     "area": "Astoria"
   },
   {
-    "code": "1613",
+    "code": "1626",
     "x": 1441.4,
     "y": 1.4,
     "area": "Sunnyside"
   },
   {
-    "code": "1614",
+    "code": "1627",
     "x": 1441.9499999999998,
     "y": -430.7,
     "area": "Sunnyside"
   },
   {
-    "code": "1615",
+    "code": "1628",
     "x": 1453.1,
     "y": 3436.4,
     "area": "Inwood"
   },
   {
-    "code": "1616",
+    "code": "1629",
     "x": 1453.3,
     "y": 1755.5,
     "area": "Mott Haven"
   },
   {
-    "code": "1617",
+    "code": "1630",
     "x": 1471.5,
     "y": -2118.4,
     "area": "Brownsville"
   },
   {
-    "code": "1618",
+    "code": "1631",
     "x": 1472.9499999999998,
     "y": 864.25,
     "area": "Astoria"
   },
   {
-    "code": "1619",
+    "code": "1632",
     "x": 1474.25,
     "y": 543.4,
     "area": "Astoria"
   },
   {
-    "code": "1620",
+    "code": "1633",
     "x": 1485.6,
     "y": 3402.05,
     "area": "Inwood"
   },
   {
-    "code": "1621",
+    "code": "1634",
     "x": 1486.5500000000002,
     "y": -2660.5,
     "area": "Brownsville"
   },
   {
-    "code": "1622",
+    "code": "1635",
     "x": 1488.5,
     "y": 1971.6,
     "area": "Mott Haven"
   },
   {
-    "code": "1623",
+    "code": "1636",
     "x": 1496.35,
     "y": 2555.1000000000004,
     "area": "Fordham"
   },
   {
-    "code": "1624",
+    "code": "1637",
     "x": 1512.25,
     "y": 682.4,
     "area": "Astoria"
   },
   {
-    "code": "1625",
+    "code": "1638",
     "x": 1515.6999999999998,
     "y": -4629.35,
-    "area": "Brighton Beach"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1626",
+    "code": "1639",
     "x": 1521.2,
     "y": 1878.0,
     "area": "Mott Haven"
   },
   {
-    "code": "1627",
+    "code": "1640",
     "x": 1525.3,
     "y": -2446.2,
     "area": "Brownsville"
   },
   {
-    "code": "1628",
+    "code": "1641",
     "x": 1526.65,
     "y": 1634.8,
     "area": "Mott Haven"
   },
   {
-    "code": "1629",
+    "code": "1642",
     "x": 1533.5,
     "y": -3166.4,
     "area": "Canarsie"
   },
   {
-    "code": "1630",
+    "code": "1643",
     "x": 1534.5,
     "y": -4612.200000000001,
-    "area": "Brighton Beach"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1631",
+    "code": "1644",
     "x": 1534.5,
     "y": 2190.7,
     "area": "Mott Haven"
   },
   {
-    "code": "1632",
+    "code": "1645",
     "x": 1552.05,
     "y": 1940.9,
     "area": "Mott Haven"
   },
   {
-    "code": "1633",
+    "code": "1646",
     "x": 1557.35,
     "y": 1777.8999999999999,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1634",
+    "code": "1647",
     "x": 1575.8,
     "y": 1687.7,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1635",
+    "code": "1648",
     "x": 1580.3,
     "y": 1262.65,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1636",
+    "code": "1649",
     "x": 1588.2,
     "y": 1285.2,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1637",
+    "code": "1650",
     "x": 1588.45,
     "y": 3521.45,
     "area": "Inwood"
   },
   {
-    "code": "1638",
+    "code": "1651",
     "x": 1597.6999999999998,
     "y": 1294.15,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1639",
+    "code": "1652",
     "x": 1616.9499999999998,
     "y": 1264.7,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1640",
+    "code": "1653",
     "x": 1619.25,
     "y": 2488.0,
     "area": "Fordham"
   },
   {
-    "code": "1641",
+    "code": "1654",
     "x": 1631.5,
     "y": 2915.7,
     "area": "Fordham"
   },
   {
-    "code": "1642",
+    "code": "1655",
     "x": 1644.4,
     "y": -4677.7,
-    "area": "Brighton Beach"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1643",
+    "code": "1656",
     "x": 1661.5,
     "y": 831.6500000000001,
-    "area": "Astoria"
+    "area": "Hunts Point"
   },
   {
-    "code": "1644",
+    "code": "1657",
     "x": 1665.15,
     "y": 757.75,
     "area": "Astoria"
   },
   {
-    "code": "1645",
+    "code": "1658",
     "x": 1672.5,
     "y": 1709.5,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1646",
+    "code": "1659",
     "x": 1678.3,
     "y": -2603.4,
     "area": "East New York"
   },
   {
-    "code": "1647",
+    "code": "1660",
     "x": 1703.55,
     "y": -4579.25,
-    "area": "Brighton Beach"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1648",
+    "code": "1661",
     "x": 1718.7,
     "y": 2964.4,
     "area": "Fordham"
   },
   {
-    "code": "1649",
+    "code": "1662",
     "x": 1719.0,
     "y": -228.0,
     "area": "Jackson Heights"
   },
   {
-    "code": "1650",
+    "code": "1663",
+    "x": 1721.3,
+    "y": 2980.0,
+    "area": "Fordham"
+  },
+  {
+    "code": "1664",
     "x": 1723.6999999999998,
     "y": 725.3,
     "area": "Jackson Heights"
   },
   {
-    "code": "1651",
+    "code": "1665",
     "x": 1724.2,
     "y": 3543.7,
     "area": "Fordham"
   },
   {
-    "code": "1652",
+    "code": "1666",
     "x": 1725.0,
     "y": 2805.45,
     "area": "Fordham"
   },
   {
-    "code": "1653",
+    "code": "1667",
     "x": 1726.55,
     "y": -4558.6,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1654",
+    "code": "1668",
     "x": 1730.2,
     "y": -207.8,
     "area": "Jackson Heights"
   },
   {
-    "code": "1655",
+    "code": "1669",
     "x": 1743.7,
     "y": 2959.7,
     "area": "Fordham"
   },
   {
-    "code": "1656",
+    "code": "1670",
     "x": 1746.3500000000001,
     "y": 2428.6000000000004,
     "area": "Fordham"
   },
   {
-    "code": "1657",
+    "code": "1671",
     "x": 1749.4,
     "y": 701.45,
     "area": "Jackson Heights"
   },
   {
-    "code": "1658",
+    "code": "1672",
     "x": 1761.3,
     "y": 2950.0,
     "area": "Fordham"
   },
   {
-    "code": "1659",
+    "code": "1673",
     "x": 1790.8,
     "y": -2833.5,
     "area": "Canarsie"
   },
   {
-    "code": "1660",
+    "code": "1674",
+    "x": 1791.3,
+    "y": 2980.0,
+    "area": "Fordham"
+  },
+  {
+    "code": "1675",
     "x": 1794.0,
     "y": 1648.15,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1661",
+    "code": "1676",
     "x": 1795.75,
     "y": 1965.9,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1662",
+    "code": "1677",
     "x": 1802.15,
     "y": 1085.3,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1663",
+    "code": "1678",
     "x": 1805.4,
     "y": -2365.9,
     "area": "East New York"
   },
   {
-    "code": "1664",
+    "code": "1679",
     "x": 1805.7,
     "y": -2662.25,
     "area": "East New York"
   },
   {
-    "code": "1665",
+    "code": "1680",
     "x": 1838.6,
     "y": -4616.1,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1666",
+    "code": "1681",
     "x": 1839.5,
     "y": 2307.9,
     "area": "Fordham"
   },
   {
-    "code": "1667",
+    "code": "1682",
     "x": 1852.0,
     "y": 2899.7,
     "area": "Fordham"
   },
   {
-    "code": "1668",
+    "code": "1683",
     "x": 1866.35,
     "y": 486.1,
     "area": "Jackson Heights"
   },
   {
-    "code": "1669",
-    "x": 1874.25,
-    "y": 2082.45,
-    "area": "Fordham"
+    "code": "1684",
+    "x": 1870.3,
+    "y": -55.0,
+    "area": "Jackson Heights"
   },
   {
-    "code": "1670",
+    "code": "1685",
+    "x": 1874.25,
+    "y": 2082.45,
+    "area": "Hunts Point"
+  },
+  {
+    "code": "1686",
     "x": 1887.9,
     "y": -3372.1,
     "area": "Canarsie"
   },
   {
-    "code": "1671",
+    "code": "1687",
     "x": 1893.65,
     "y": -4491.15,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1672",
+    "code": "1688",
     "x": 1900.85,
     "y": 685.9000000000001,
     "area": "Jackson Heights"
   },
   {
-    "code": "1673",
+    "code": "1689",
     "x": 1901.45,
     "y": 1553.35,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1674",
+    "code": "1690",
     "x": 1904.1999999999998,
     "y": 945.35,
-    "area": "Jackson Heights"
+    "area": "Hunts Point"
   },
   {
-    "code": "1675",
+    "code": "1691",
     "x": 1909.6,
     "y": -4504.6,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1676",
+    "code": "1692",
     "x": 1911.4,
     "y": 993.65,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1677",
+    "code": "1693",
     "x": 1914.3,
     "y": 1584.6,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1678",
+    "code": "1694",
     "x": 1915.6499999999999,
     "y": -2752.7,
     "area": "East New York"
   },
   {
-    "code": "1679",
+    "code": "1695",
     "x": 1915.95,
     "y": 2219.3999999999996,
-    "area": "Fordham"
+    "area": "Hunts Point"
   },
   {
-    "code": "1680",
+    "code": "1696",
     "x": 1919.2,
     "y": 1055.4,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1681",
+    "code": "1697",
     "x": 1930.3,
     "y": -25.0,
     "area": "Jackson Heights"
   },
   {
-    "code": "1682",
+    "code": "1698",
     "x": 1933.85,
     "y": -4452.55,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1683",
+    "code": "1699",
     "x": 1934.8,
     "y": -2437.6,
     "area": "East New York"
   },
   {
-    "code": "1684",
+    "code": "1700",
     "x": 1937.5,
     "y": 3007.8,
     "area": "Fordham"
   },
   {
-    "code": "1685",
-    "x": 1946.15,
-    "y": 2211.45,
-    "area": "Fordham"
+    "code": "1701",
+    "x": 1943.1,
+    "y": 1484.0,
+    "area": "Hunts Point"
   },
   {
-    "code": "1686",
+    "code": "1702",
+    "x": 1946.15,
+    "y": 2211.45,
+    "area": "Hunts Point"
+  },
+  {
+    "code": "1703",
     "x": 1951.6,
     "y": -3265.4,
     "area": "Canarsie"
   },
   {
-    "code": "1687",
+    "code": "1704",
     "x": 1953.4,
     "y": 2358.75,
     "area": "Fordham"
   },
   {
-    "code": "1688",
+    "code": "1705",
     "x": 1958.7,
     "y": 595.0,
     "area": "Jackson Heights"
   },
   {
-    "code": "1689",
-    "x": 1981.4499999999998,
-    "y": 1062.55,
-    "area": "Mott Haven"
+    "code": "1706",
+    "x": 1970.3,
+    "y": 5.0,
+    "area": "Jackson Heights"
   },
   {
-    "code": "1690",
+    "code": "1707",
+    "x": 1981.4499999999998,
+    "y": 1062.55,
+    "area": "Hunts Point"
+  },
+  {
+    "code": "1708",
     "x": 1982.5500000000002,
     "y": 101.55000000000001,
     "area": "Jackson Heights"
   },
   {
-    "code": "1691",
+    "code": "1709",
     "x": 1989.25,
     "y": -2908.75,
     "area": "East New York"
   },
   {
-    "code": "1692",
+    "code": "1710",
     "x": 1993.0,
     "y": -2945.5,
     "area": "Canarsie"
   },
   {
-    "code": "1693",
+    "code": "1711",
     "x": 2004.25,
     "y": 2490.6,
     "area": "Fordham"
   },
   {
-    "code": "1694",
+    "code": "1712",
     "x": 2015.5,
     "y": 1470.35,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1695",
+    "code": "1713",
     "x": 2025.1999999999998,
     "y": 621.4,
     "area": "Jackson Heights"
   },
   {
-    "code": "1696",
+    "code": "1714",
     "x": 2039.95,
     "y": -4412.200000000001,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1697",
+    "code": "1715",
     "x": 2045.15,
     "y": 946.25,
-    "area": "Jackson Heights"
+    "area": "Hunts Point"
   },
   {
-    "code": "1698",
+    "code": "1716",
     "x": 2055.0,
     "y": 1506.6,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1699",
+    "code": "1717",
     "x": 2060.2,
     "y": 218.60000000000002,
     "area": "Jackson Heights"
   },
   {
-    "code": "1700",
+    "code": "1718",
     "x": 2073.0,
     "y": 691.7,
     "area": "Jackson Heights"
   },
   {
-    "code": "1701",
+    "code": "1719",
     "x": 2075.75,
     "y": 2771.1,
     "area": "Fordham"
   },
   {
-    "code": "1702",
+    "code": "1720",
     "x": 2087.7,
     "y": -2197.7,
     "area": "East New York"
   },
   {
-    "code": "1703",
+    "code": "1721",
     "x": 2129.95,
     "y": -1900.9499999999998,
     "area": "East New York"
   },
   {
-    "code": "1704",
+    "code": "1722",
     "x": 2131.1,
     "y": -2061.7,
     "area": "East New York"
   },
   {
-    "code": "1705",
+    "code": "1723",
     "x": 2135.5,
     "y": 3708.15,
     "area": "Fordham"
   },
   {
-    "code": "1706",
+    "code": "1724",
     "x": 2139.65,
     "y": 1405.4499999999998,
-    "area": "Mott Haven"
+    "area": "Hunts Point"
   },
   {
-    "code": "1707",
+    "code": "1725",
     "x": 2141.3,
     "y": 3375.05,
     "area": "Fordham"
   },
   {
-    "code": "1708",
+    "code": "1726",
     "x": 2141.95,
     "y": 333.4,
     "area": "Jackson Heights"
   },
   {
-    "code": "1709",
+    "code": "1727",
     "x": 2146.95,
     "y": 3051.75,
     "area": "Fordham"
   },
   {
-    "code": "1710",
+    "code": "1728",
     "x": 2148.35,
     "y": 3211.05,
     "area": "Fordham"
   },
   {
-    "code": "1711",
+    "code": "1729",
     "x": 2160.85,
     "y": -4331.75,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1712",
+    "code": "1730",
     "x": 2175.7,
     "y": 3676.1000000000004,
     "area": "Fordham"
   },
   {
-    "code": "1713",
+    "code": "1731",
     "x": 2175.7,
     "y": 3836.2,
     "area": "Fordham"
   },
   {
-    "code": "1714",
+    "code": "1732",
     "x": 2176.4,
     "y": 894.25,
-    "area": "Jackson Heights"
+    "area": "Hunts Point"
   },
   {
-    "code": "1715",
+    "code": "1733",
     "x": 2183.2,
     "y": 626.0,
     "area": "Jackson Heights"
   },
   {
-    "code": "1716",
+    "code": "1734",
     "x": 2183.55,
     "y": -4331.700000000001,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1717",
+    "code": "1735",
     "x": 2184.8500000000004,
     "y": 789.8,
-    "area": "Jackson Heights"
+    "area": "Hunts Point"
   },
   {
-    "code": "1718",
+    "code": "1736",
     "x": 2185.05,
     "y": -2844.1499999999996,
     "area": "East New York"
   },
   {
-    "code": "1719",
+    "code": "1737",
     "x": 2185.6,
     "y": -3132.0,
     "area": "Canarsie"
   },
   {
-    "code": "1720",
+    "code": "1738",
     "x": 2226.65,
     "y": 446.45000000000005,
     "area": "Jackson Heights"
   },
   {
-    "code": "1721",
+    "code": "1739",
     "x": 2227.0,
     "y": -3075.25,
     "area": "Canarsie"
   },
   {
-    "code": "1722",
+    "code": "1740",
     "x": 2229.9,
     "y": 2434.65,
     "area": "Fordham"
   },
   {
-    "code": "1723",
+    "code": "1741",
     "x": 2236.9,
     "y": 3482.1499999999996,
     "area": "Fordham"
   },
   {
-    "code": "1724",
+    "code": "1742",
     "x": 2268.2,
     "y": 1543.95,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1725",
+    "code": "1743",
     "x": 2306.75,
     "y": -2913.45,
     "area": "East New York"
   },
   {
-    "code": "1726",
+    "code": "1744",
     "x": 2307.05,
     "y": 2285.0,
     "area": "Fordham"
   },
   {
-    "code": "1727",
+    "code": "1745",
     "x": 2312.6,
     "y": 558.9,
     "area": "Jackson Heights"
   },
   {
-    "code": "1728",
+    "code": "1746",
     "x": 2320.6499999999996,
     "y": 3595.75,
     "area": "Fordham"
   },
   {
-    "code": "1729",
+    "code": "1747",
     "x": 2329.05,
     "y": -4252.3,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1730",
+    "code": "1748",
     "x": 2333.85,
     "y": -2013.95,
     "area": "East New York"
   },
   {
-    "code": "1731",
+    "code": "1749",
     "x": 2345.05,
     "y": -4288.2,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1732",
+    "code": "1750",
     "x": 2347.8,
     "y": -2261.8,
     "area": "East New York"
   },
   {
-    "code": "1733",
+    "code": "1751",
     "x": 2386.0,
     "y": -2193.05,
     "area": "East New York"
   },
   {
-    "code": "1734",
+    "code": "1752",
     "x": 2402.4,
     "y": -2452.2,
     "area": "East New York"
   },
   {
-    "code": "1735",
+    "code": "1753",
     "x": 2406.55,
     "y": 2175.7,
-    "area": "Fordham"
+    "area": "Hunts Point"
   },
   {
-    "code": "1736",
+    "code": "1754",
     "x": 2416.45,
     "y": -3870.6000000000004,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1737",
+    "code": "1755",
+    "x": 2451.7,
+    "y": -4240.2,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1756",
     "x": 2453.1499999999996,
     "y": -2360.5,
     "area": "East New York"
   },
   {
-    "code": "1738",
+    "code": "1757",
     "x": 2457.75,
     "y": 2399.3,
     "area": "Fordham"
   },
   {
-    "code": "1739",
+    "code": "1758",
     "x": 2462.7,
     "y": -3846.15,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1740",
+    "code": "1759",
     "x": 2469.9,
     "y": -2619.2,
     "area": "East New York"
   },
   {
-    "code": "1741",
+    "code": "1760",
     "x": 2479.95,
     "y": 786.3,
-    "area": "Jackson Heights"
+    "area": "Hunts Point"
   },
   {
-    "code": "1742",
+    "code": "1761",
     "x": 2493.75,
     "y": 2044.3000000000002,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1743",
+    "code": "1762",
     "x": 2513.05,
     "y": -3874.1000000000004,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1744",
+    "code": "1763",
     "x": 2514.05,
     "y": 1407.7,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1745",
+    "code": "1764",
     "x": 2521.2,
     "y": 1516.2,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1746",
+    "code": "1765",
     "x": 2524.05,
     "y": -3965.3,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1747",
+    "code": "1766",
     "x": 2533.9,
     "y": -4205.75,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1748",
+    "code": "1767",
     "x": 2541.4,
     "y": -4214.5,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1749",
+    "code": "1768",
     "x": 2548.8999999999996,
     "y": -4209.3,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1750",
+    "code": "1769",
     "x": 2549.3999999999996,
     "y": -3919.5,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1751",
+    "code": "1770",
     "x": 2553.05,
     "y": -3576.1499999999996,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1752",
+    "code": "1771",
     "x": 2563.0,
     "y": 900.35,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1753",
+    "code": "1772",
     "x": 2570.35,
     "y": 1893.8000000000002,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1754",
+    "code": "1773",
     "x": 2589.35,
     "y": -3558.7,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1755",
+    "code": "1774",
     "x": 2596.0,
     "y": 1073.65,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1756",
+    "code": "1775",
     "x": 2602.3,
     "y": -3824.1,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
-    "code": "1757",
+    "code": "1776",
     "x": 2626.5,
     "y": 1417.4,
-    "area": "City Island"
+    "area": "Hunts Point"
   },
   {
-    "code": "1758",
+    "code": "1777",
     "x": 2671.95,
     "y": 1788.2,
     "area": "City Island"
   },
   {
-    "code": "1759",
+    "code": "1778",
     "x": 2711.2,
     "y": 1570.3,
     "area": "City Island"
   },
   {
-    "code": "1760",
+    "code": "1779",
     "x": 2714.9,
     "y": -4146.05,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1761",
-    "x": 2715.5,
-    "y": -3826.2,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1762",
-    "x": 2742.6,
-    "y": -4156.8,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1763",
-    "x": 2753.65,
-    "y": -4128.7,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1764",
-    "x": 2780.05,
-    "y": -3503.4,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1765",
-    "x": 2785.3,
-    "y": -3704.8500000000004,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1766",
-    "x": 2793.3,
-    "y": -3768.25,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1767",
-    "x": 2806.95,
-    "y": -3454.9,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1768",
-    "x": 2830.25,
-    "y": -3569.7,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1769",
-    "x": 2890.55,
-    "y": -4083.3,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1770",
-    "x": 2922.0,
-    "y": -4105.4,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1771",
-    "x": 2967.8,
-    "y": -3742.3,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1772",
-    "x": 2968.35,
-    "y": -4030.1,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1773",
-    "x": 3022.6,
-    "y": -4076.5,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1774",
-    "x": 3052.35,
-    "y": -4012.95,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1775",
-    "x": 3053.3500000000004,
-    "y": -3876.75,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1776",
-    "x": 3070.55,
-    "y": -3862.95,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1777",
-    "x": 3090.5,
-    "y": -3954.1,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1778",
-    "x": 3098.85,
-    "y": -3794.6000000000004,
-    "area": "Canarsie"
-  },
-  {
-    "code": "1779",
-    "x": 3157.7,
-    "y": -3591.15,
-    "area": "Canarsie"
+    "area": "Rockaway Park"
   },
   {
     "code": "1780",
-    "x": 3188.6499999999996,
-    "y": -3921.45,
-    "area": "Canarsie"
+    "x": 2715.5,
+    "y": -3826.2,
+    "area": "Rockaway Park"
   },
   {
     "code": "1781",
-    "x": 3199.8999999999996,
-    "y": -3454.45,
-    "area": "East New York"
+    "x": 2742.6,
+    "y": -4156.8,
+    "area": "Rockaway Park"
   },
   {
     "code": "1782",
+    "x": 2753.65,
+    "y": -4128.7,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1783",
+    "x": 2780.05,
+    "y": -3503.4,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1784",
+    "x": 2785.3,
+    "y": -3704.8500000000004,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1785",
+    "x": 2793.3,
+    "y": -3768.25,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1786",
+    "x": 2806.95,
+    "y": -3454.9,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1787",
+    "x": 2830.25,
+    "y": -3569.7,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1788",
+    "x": 2890.55,
+    "y": -4083.3,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1789",
+    "x": 2922.0,
+    "y": -4105.4,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1790",
+    "x": 2967.8,
+    "y": -3742.3,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1791",
+    "x": 2968.35,
+    "y": -4030.1,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1792",
+    "x": 3022.6,
+    "y": -4076.5,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1793",
+    "x": 3052.35,
+    "y": -4012.95,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1794",
+    "x": 3053.3500000000004,
+    "y": -3876.75,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1795",
+    "x": 3070.55,
+    "y": -3862.95,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1796",
+    "x": 3090.5,
+    "y": -3954.1,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1797",
+    "x": 3098.85,
+    "y": -3794.6000000000004,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1798",
+    "x": 3157.7,
+    "y": -3591.15,
+    "area": "Far Rockaway"
+  },
+  {
+    "code": "1799",
+    "x": 3188.6499999999996,
+    "y": -3921.45,
+    "area": "Rockaway Park"
+  },
+  {
+    "code": "1800",
+    "x": 3199.8999999999996,
+    "y": -3454.45,
+    "area": "Far Rockaway"
+  },
+  {
+    "code": "1801",
     "x": 3216.05,
     "y": 2192.25,
     "area": "City Island"
   },
   {
-    "code": "1783",
+    "code": "1802",
     "x": 3217.6499999999996,
     "y": -3580.3,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1784",
+    "code": "1803",
     "x": 3230.45,
     "y": 2131.05,
     "area": "City Island"
   },
   {
-    "code": "1785",
+    "code": "1804",
     "x": 3247.8,
     "y": -3961.2,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1786",
+    "code": "1805",
     "x": 3252.55,
     "y": -3803.8,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1787",
+    "code": "1806",
     "x": 3257.2,
     "y": 2276.3,
     "area": "City Island"
   },
   {
-    "code": "1788",
+    "code": "1807",
     "x": 3270.3,
     "y": 2001.25,
     "area": "City Island"
   },
   {
-    "code": "1789",
+    "code": "1808",
     "x": 3281.05,
     "y": -3465.95,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1790",
+    "code": "1809",
     "x": 3298.6,
     "y": -3509.1499999999996,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1791",
+    "code": "1810",
     "x": 3306.3500000000004,
     "y": 1777.55,
     "area": "City Island"
   },
   {
-    "code": "1792",
+    "code": "1811",
     "x": 3329.6,
     "y": 1920.6,
     "area": "City Island"
   },
   {
-    "code": "1793",
+    "code": "1812",
     "x": 3341.6,
     "y": -3533.0,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1794",
+    "code": "1813",
     "x": 3352.6,
     "y": 1903.25,
     "area": "City Island"
   },
   {
-    "code": "1795",
+    "code": "1814",
     "x": 3361.6000000000004,
     "y": 1578.1,
     "area": "City Island"
   },
   {
-    "code": "1796",
+    "code": "1815",
     "x": 3372.6,
     "y": -3710.25,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1797",
+    "code": "1816",
     "x": 3390.7,
     "y": 1641.0,
     "area": "City Island"
   },
   {
-    "code": "1798",
+    "code": "1817",
     "x": 3390.8,
     "y": 1649.4,
     "area": "City Island"
   },
   {
-    "code": "1799",
+    "code": "1818",
     "x": 3400.7,
     "y": 1667.2,
     "area": "City Island"
   },
   {
-    "code": "1800",
+    "code": "1819",
     "x": 3400.85,
     "y": 1716.4499999999998,
     "area": "City Island"
   },
   {
-    "code": "1801",
+    "code": "1820",
     "x": 3426.3,
     "y": 1382.15,
     "area": "City Island"
   },
   {
-    "code": "1802",
+    "code": "1821",
     "x": 3430.1499999999996,
     "y": -3774.5,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1803",
+    "code": "1822",
     "x": 3462.6499999999996,
     "y": 1482.0,
     "area": "City Island"
   },
   {
-    "code": "1804",
+    "code": "1823",
     "x": 3464.05,
     "y": -3921.0,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1805",
+    "code": "1824",
     "x": 3469.8,
     "y": -3764.1499999999996,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1806",
+    "code": "1825",
     "x": 3471.2,
     "y": -3844.9,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1807",
+    "code": "1826",
     "x": 3481.2,
     "y": 1507.3,
     "area": "City Island"
   },
   {
-    "code": "1808",
+    "code": "1827",
     "x": 3493.7,
     "y": 1184.75,
     "area": "City Island"
   },
   {
-    "code": "1809",
+    "code": "1828",
     "x": 3504.6,
     "y": 1268.9,
     "area": "City Island"
   },
   {
-    "code": "1810",
+    "code": "1829",
     "x": 3540.55,
     "y": -3643.3,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1811",
+    "code": "1830",
     "x": 3548.95,
     "y": -3848.95,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1812",
+    "code": "1831",
     "x": 3608.7,
     "y": -3521.0,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1813",
+    "code": "1832",
     "x": 3635.25,
     "y": -3695.75,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1814",
+    "code": "1833",
     "x": 3661.5,
     "y": -3790.4,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1815",
+    "code": "1834",
     "x": 3669.6,
     "y": -3874.9,
-    "area": "Canarsie"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1816",
+    "code": "1835",
     "x": 3697.05,
     "y": -3870.55,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1817",
+    "code": "1836",
     "x": 3758.25,
     "y": -3471.45,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1818",
+    "code": "1837",
     "x": 3819.8,
     "y": -3477.95,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1819",
+    "code": "1838",
     "x": 3834.1,
     "y": -3623.3,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1820",
+    "code": "1839",
     "x": 3891.3500000000004,
     "y": -3837.75,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1821",
+    "code": "1840",
     "x": 3951.75,
     "y": -3699.85,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1822",
+    "code": "1841",
     "x": 3977.3999999999996,
     "y": -3725.4,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1823",
+    "code": "1842",
     "x": 4011.0,
     "y": -3601.3,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1824",
+    "code": "1843",
     "x": 4016.4,
     "y": -3591.5,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1825",
+    "code": "1844",
+    "x": 4042.1,
+    "y": -3681.2,
+    "area": "Far Rockaway"
+  },
+  {
+    "code": "1845",
     "x": 4097.35,
     "y": -3725.95,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1826",
+    "code": "1846",
     "x": 4100.35,
     "y": -3633.45,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1827",
+    "code": "1847",
     "x": 4110.0,
     "y": -3558.8,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1828",
+    "code": "1848",
     "x": 4146.3,
     "y": -3498.8999999999996,
-    "area": "East New York"
+    "area": "Far Rockaway"
   },
   {
-    "code": "1829",
+    "code": "1849",
     "x": 4238.0,
     "y": -3761.0,
-    "area": "East New York"
+    "area": "Far Rockaway"
   }
 ]

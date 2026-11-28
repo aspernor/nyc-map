@@ -39,7 +39,10 @@ RATE_LIMIT_PATTERNS = (
     "usage limit",
     "rate limit",
     "too many requests",
-    "429",
+    "http 429",
+    "status 429",
+    "error 429",
+    "429 too many",
     "quota exceeded",
     "5-hour",
 )

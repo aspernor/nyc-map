@@ -34,7 +34,8 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "pipeline" / "scripts"))
 from common import PITCH, from_uv, to_ll, to_uv, to_xy  # noqa: E402
 
-DEFAULT_SRC = REPO / "preview"
+_BASELINE_V6 = Path(r"D:\nyc-map-build\phase0_v6_baseline")
+DEFAULT_SRC = _BASELINE_V6 if _BASELINE_V6.exists() else REPO / "preview"
 DEFAULT_OUT = Path(r"D:\nyc-map-build\phase0_v7")
 DEFAULT_PLUTO = Path(r"D:\nyc-map-build\raw_data\nyc\pluto_lots.csv")
 WORK = REPO / "pipeline" / "work"
@@ -225,11 +226,55 @@ RENAME = {
     "Kingsborough Community College": "Manhattan Beach Community College",
     "Bowling alley, Chelsea Piers": "Bowling alley, Chelsea waterfront",
 }
+PROJECT_RENAME = {
+    "Patterson": "Third Avenue Courts",
+    "Melrose": "Melrose Station Courts",
+    "Highbridge Gardens": "Highbridge Bluff Towers",
+    "Mitchel": "Willis Avenue Towers",
+    "Forest": "Tinton Avenue Courts",
+    "Saint Mary's Park": "St. Mary's Park Courts",
+    "Adams": "Westchester Avenue Courts",
+    "Morris I": "Claremont Parkway Towers",
+    "Mill Brook": "Brook Avenue Courts",
+    "Mckinley": "Boston Road Towers",
+    "Polo Grounds Towers": "Harlem Bluff Towers",
+    "Grant": "Morningside Avenue Towers",
+    "Saint Nicholas": "St. Nicholas Avenue Courts",
+    "Wagner": "Pleasant Avenue Towers",
+    "Jefferson": "First Avenue Uptown Courts",
+    "Washington": "Third Avenue Uptown Towers",
+    "Taft": "Fifth Avenue North Towers",
+    "King Towers": "Lenox Central Towers",
+    "Smith": "Southbridge Slip Towers",
+    "Baruch": "East River Drive Courts",
+    "Van Dyke I": "Sutter Avenue Towers",
+    "Brownsville": "Dumont Avenue Courts",
+    "Howard": "Stone Avenue Towers",
+    "Pink": "Linden Crescent Courts",
+    "Cypress Hills": "Fountain Avenue Courts",
+    "Breukelen": "Flatlands Bay Gardens",
+    "Marcy": "Flushing Avenue Courts",
+    "Sumner": "Myrtle Park Courts",
+    "Gravesend": "Neptune Bay Towers",
+    "Surfside Gardens": "Mermaid Boardwalk Towers",
+    "Queensbridge North": "Vernon Bridge North Courts",
+    "Queensbridge South": "Vernon Bridge South Courts",
+    "Ravenswood": "21st Street River Courts",
+    "Astoria": "Halletts Cove Courts",
+    "Woodside": "Broadway Queens Courts",
+    "Beach 41St Street-Beach Channel Drive": "Beach 41st Channel Courts",
+    "Ocean Bay Apartments (Oceanside)": "Beach Channel Bay Towers",
+    "Redfern": "Far Rockaway Point Courts",
+    "Hammel": "Beach 84th Shore Courts",
+    "Carleton Manor": "Rockaway Surf Courts",
+}
 _SITE_RE = re.compile(r"\s*\([^)]*\bsites?\)")
 _LINE_RE = re.compile(r"^(BMT|IRT|IND)\s+")
 
 
 def scrub_name(n: str) -> str:
+    if n in PROJECT_RENAME:
+        return PROJECT_RENAME[n]
     if n in RENAME:
         return RENAME[n]
     return _SITE_RE.sub("", n)
@@ -590,7 +635,7 @@ def run(src: Path = DEFAULT_SRC, out: Path = DEFAULT_OUT, pluto: Path = DEFAULT_
     for r in base:
         if r["k"] == "lm":
             r.pop("real", None)
-        elif r["k"] == "poi":
+        elif r["k"] in ("poi", "proj"):
             r["n"] = scrub_name(r["n"])
         elif r["k"] in ("el", "bridge", "tunnel"):
             r["n"] = _LINE_RE.sub("", r["n"])
