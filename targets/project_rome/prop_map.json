@@ -1,0 +1,12 @@
+{
+  "target": "project_rome_gtavi",
+  "description": "Maps clean engine-agnostic Layer 2 prop sockets to Project ROME / GTA VI UGC or owned CC0/procedural glTF meshes.",
+  "sockets": {
+    "streetlight_double_ny": "custom_glb:props/ny_streetlight_double.glb",
+    "streetlight_single_ny": "custom_glb:props/ny_streetlight_single.glb",
+    "fire_hydrant_ny": "custom_glb:props/ny_hydrant.glb",
+    "trash_dumpster_ny": "custom_glb:props/ny_dumpster.glb",
+    "traffic_signal_ny": "custom_glb:props/ny_traffic_signal.glb",
+    "bench_park_ny": "custom_glb:props/ny_park_bench.glb"
+  }
+}

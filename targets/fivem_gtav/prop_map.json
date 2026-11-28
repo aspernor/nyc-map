@@ -1,0 +1,12 @@
+{
+  "target": "fivem_gtav",
+  "description": "Maps clean engine-agnostic Layer 2 prop sockets to vanilla GTA V prop archetypes (never baked into master_ir).",
+  "sockets": {
+    "streetlight_double_ny": "prop_streetlight_01",
+    "streetlight_single_ny": "prop_streetlight_03",
+    "fire_hydrant_ny": "prop_fire_hydrant_1",
+    "trash_dumpster_ny": "prop_dumpster_01a",
+    "traffic_signal_ny": "prop_traffic_01a",
+    "bench_park_ny": "prop_bench_01a"
+  }
+}

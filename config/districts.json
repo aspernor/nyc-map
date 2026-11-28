@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "project": "The Towns RP - Modular NYC",
+  "world": {
+    "origin_latlon": [40.755, -73.975],
+    "distance_scale": 0.25,
+    "elevation_scale": 0.5,
+    "max_road_grade_pct": 15.0,
+    "fivem_mode": "hide_los_santos_native_bounds",
+    "fivem_world_offset_xy": [0.0, 0.0],
+    "export_master_format": "glb"
+  },
+  "streaming_budget_per_block": {
+    "hd_max_tris": 20000,
+    "lod_max_tris": 2500,
+    "slod_max_tris": 300,
+    "ytd_max_mb": 10.0,
+    "max_texture_res": 1024
+  },
+  "districts": [
+    {
+      "id": "manhattan",
+      "name": "Manhattan",
+      "enabled": true,
+      "v1_launch": true,
+      "standalone_rome_export": true,
+      "grid_deg": 29.0,
+      "block_size_uv_m": [170.0, 95.0],
+      "avenue_width_m": 26.0,
+      "street_width_m": 16.0,
+      "warp_zones": ["midtown", "fidi"]
+    },
+    {
+      "id": "bronx",
+      "name": "The Bronx",
+      "enabled": true,
+      "v1_launch": true,
+      "standalone_rome_export": true,
+      "grid_deg": 24.0,
+      "block_size_uv_m": [150.0, 105.0],
+      "avenue_width_m": 24.0,
+      "street_width_m": 16.0,
+      "warp_zones": []
+    },
+    {
+      "id": "brooklyn_core",
+      "name": "Brooklyn (Core & East)",
+      "enabled": true,
+      "v1_launch": true,
+      "standalone_rome_export": true,
+      "grid_deg": 2.0,
+      "block_size_uv_m": [155.0, 105.0],
+      "avenue_width_m": 24.0,
+      "street_width_m": 16.0,
+      "warp_zones": []
+    },
+    {
+      "id": "queens_west",
+      "name": "Western Queens (LIC, Astoria, Jackson Heights)",
+      "enabled": true,
+      "v1_launch": true,
+      "standalone_rome_export": true,
+      "grid_deg": 12.0,
+      "block_size_uv_m": [155.0, 105.0],
+      "avenue_width_m": 24.0,
+      "street_width_m": 16.0,
+      "warp_zones": []
+    },
+    {
+      "id": "nj_waterfront_estates",
+      "name": "New Jersey Waterfront, Palisades Estates & Meadowlands",
+      "enabled": true,
+      "v1_launch": false,
+      "expansion_pack": "expansion_1_jersey",
+      "standalone_rome_export": true,
+      "grid_deg": 29.0,
+      "block_size_uv_m": [140.0, 120.0],
+      "avenue_width_m": 22.0,
+      "street_width_m": 16.0,
+      "warp_zones": []
+    },
+    {
+      "id": "coney_brighton",
+      "name": "Coney Island & Brighton Beach",
+      "enabled": true,
+      "v1_launch": false,
+      "expansion_pack": "expansion_2_beaches",
+      "standalone_rome_export": true,
+      "island_scale": 0.30,
+      "grid_deg": 0.0,
+      "block_size_uv_m": [140.0, 110.0],
+      "avenue_width_m": 24.0,
+      "street_width_m": 15.0
+    },
+    {
+      "id": "rockaways",
+      "name": "The Rockaways",
+      "enabled": true,
+      "v1_launch": false,
+      "expansion_pack": "expansion_2_beaches",
+      "standalone_rome_export": true,
+      "island_scale": 0.22,
+      "bridge_target": "brooklyn_core",
+      "grid_deg": 14.0,
+      "block_size_uv_m": [140.0, 110.0],
+      "avenue_width_m": 22.0,
+      "street_width_m": 15.0
+    },
+    {
+      "id": "staten_island_north",
+      "name": "Staten Island North Shore",
+      "enabled": true,
+      "v1_launch": false,
+      "expansion_pack": "expansion_2_beaches",
+      "standalone_rome_export": true,
+      "island_scale": 0.25,
+      "grid_deg": 8.0,
+      "block_size_uv_m": [140.0, 120.0],
+      "avenue_width_m": 22.0,
+      "street_width_m": 15.0
+    },
+    {
+      "id": "upstate_bear_mtn",
+      "name": "Upstate Open Country (Bear Mountain & Hudson Highlands)",
+      "enabled": true,
+      "v1_launch": false,
+      "expansion_pack": "expansion_3_upstate",
+      "standalone_rome_export": true,
+      "region_scale": 0.28,
+      "elevation_scale": 0.45
+    },
+    {
+      "id": "city_island",
+      "name": "City Island",
+      "enabled": false,
+      "v1_launch": false,
+      "expansion_pack": "expansion_3_upstate",
+      "standalone_rome_export": false,
+      "island_scale": 0.25,
+      "grid_deg": 15.0,
+      "block_size_uv_m": [120.0, 100.0],
+      "avenue_width_m": 20.0,
+      "street_width_m": 14.0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Prevent Claude Code from burning 5-hour Pro quota indexing large JSON/GIS data
+pipeline/dl_*/
+pipeline/work/*.geojson
+pipeline/work/tiles*.json
+pipeline/work/landmarks.json
+pipeline/work/projects_chosen.json
+preview/city-*.json
+__pycache__/
+.venv/

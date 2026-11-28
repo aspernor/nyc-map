@@ -1,0 +1,32 @@
+# Raw GIS / CityGML / PLUTO downloads (stored locally or on D:\nyc-map-build\raw_data)
+pipeline/dl_*/
+pipeline/work/out_*/
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local environment overrides
+.env
+.env.*
+
+# Built 3D / FiveM / ROME binary artifacts (stored on D:\nyc-map-build)
+*.ydr
+*.ydd
+*.yft
+*.ybn
+*.ytd
+*.ymap
+*.ytyp
+*.ynd
+*.ynv
+*.rpf
+*.glb
+*.gltf
+*.usd
+*.usda
+*.usdc
+*.dds
