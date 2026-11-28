@@ -1,0 +1,98 @@
+[
+  {
+    "id": "midtown",
+    "label": "Times Square plaza",
+    "x": -168.1,
+    "y": -11.8,
+    "z": 97.5,
+    "heading": 200.0
+  },
+  {
+    "id": "fidi",
+    "label": "Financial District",
+    "x": -791.3,
+    "y": -1291.5,
+    "z": 53.5,
+    "heading": 200.0
+  },
+  {
+    "id": "harlem",
+    "label": "Harlem",
+    "x": 595.3,
+    "y": 1515.4,
+    "z": 44.5,
+    "heading": 200.0
+  },
+  {
+    "id": "dumbo",
+    "label": "DUMBO",
+    "x": -221.7,
+    "y": -1402.4,
+    "z": 20.5,
+    "heading": 200.0
+  },
+  {
+    "id": "bronx",
+    "label": "Mott Haven",
+    "x": 1101.5,
+    "y": 1545.8,
+    "z": 46.5,
+    "heading": 200.0
+  },
+  {
+    "id": "astoria",
+    "label": "Astoria",
+    "x": 1048.6,
+    "y": 294.5,
+    "z": 58.5,
+    "heading": 200.0
+  },
+  {
+    "id": "coney",
+    "label": "Coney Island",
+    "x": -293.6,
+    "y": -4220.2,
+    "z": 9.5,
+    "heading": 200.0
+  },
+  {
+    "id": "rockaways",
+    "label": "Rockaway Park",
+    "x": 2451.7,
+    "y": -4240.2,
+    "z": 12.5,
+    "heading": 200.0
+  },
+  {
+    "id": "rikers",
+    "label": "Rikers Island jail",
+    "x": 1948.3,
+    "y": 1005.6,
+    "z": 36.5,
+    "heading": 200.0
+  },
+  {
+    "id": "airport",
+    "label": "City airport",
+    "x": 2183.2,
+    "y": 626.0,
+    "z": 8.5,
+    "heading": 200.0
+  },
+  {
+    "id": "hoboken",
+    "label": "Hoboken",
+    "x": -1231.1,
+    "y": -335.7,
+    "z": 12.5,
+    "heading": 200.0
+  },
+  {
+    "id": "estates",
+    "label": "Palisades Estates",
+    "x": -301.8,
+    "y": 2496.0,
+    "z": 292.5,
+    "heading": 200.0
+  }
+]
