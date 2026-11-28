@@ -21,6 +21,7 @@ if str(REPO) not in sys.path:
 sys.path.insert(0, str(REPO / "pipeline" / "scripts"))
 from common import PITCH, from_uv, to_uv  # noqa: E402
 
+from src.gis.infrastructure_slicer import build_infrastructure, infrastructure_for_tile  # noqa: E402
 from src.master_ir.glb_exporter import export_block_glb  # noqa: E402
 
 HALF = PITCH / 2.0                 # 70 m half-cell
@@ -112,13 +113,17 @@ def _gather_buildings(tile_uv: tuple[float, float], buildings: list[list[float]]
 
 
 def _local_building(b: dict[str, Any], origin: list[float], simplify: bool) -> dict[str, Any]:
-    pts = _oriented_box(b["pts"]) if simplify else b["pts"]
-    return {
+    infra = bool(b.get("infra_kind"))
+    pts = _oriented_box(b["pts"]) if simplify and not infra else b["pts"]  # decks are rotated: keep exact
+    out = {
         "footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in pts],
         "base_z": round(b["base_z"] - origin[2], 3),
         "height": round(b["height"], 3),
         "btype": b["btype"],
     }
+    if infra:
+        out["infra"] = True
+    return out
 
 
 def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
@@ -134,7 +139,7 @@ def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
         valid.append(b)
         tris.append((len(m["wall_surface"]["indices"]) + len(m["roof_surface"]["indices"])) // 3)
     ground = 2 + 2  # pad quad, generous
-    order = sorted(range(len(valid)), key=lambda i: -valid[i]["height"])
+    order = sorted(range(len(valid)), key=lambda i: (not valid[i].get("infra"), -valid[i]["height"]))
     keep, total = [], ground
     for i in order:
         if total + tris[i] <= max_tris:
@@ -216,6 +221,9 @@ def export_district_slice(
     all_blds: list[dict[str, Any]] = []
     all_pad_pts: list[tuple[float, float]] = []
     origins: list[list[float]] = []
+    infra_all = build_infrastructure(base, terrain.height_m)
+    total_infra_spans = 0
+    slod_infra: list[dict[str, Any]] = []
 
     for t in chosen:
         tid = t["id"]
@@ -226,6 +234,10 @@ def export_district_slice(
         origins.append(world_origin)
         blds = _gather_buildings((cu, cv), buildings, base, terrain)
         all_blds.extend(blds)
+        infra = infrastructure_for_tile(infra_all, cu, cv)
+        infra_decks = [p for p in infra if p["part"] == "deck"]
+        slod_infra.extend(infra_decks)
+        total_infra_spans += len(infra_decks)
         pad = _pad_corners(cu, cv)
         all_pad_pts.extend(pad)
 
@@ -234,19 +246,22 @@ def export_district_slice(
         ground = {"footprint_xy": [[round(x - cx, 3), round(y - cy, 3)] for x, y in pad], "z": 0.0}
         hd_spec = {
             "block_id": f"block_{tid}_hd", "district_id": slice_id,
-            "buildings": [_local_building(b, [cx, cy, cz], False) for b in blds],
+            "buildings": [_local_building(b, [cx, cy, cz], False) for b in blds + infra],
             "ground_quad": ground, "prop_sockets": _sockets(cu, cv, (cx, cy)),
         }
         lod_spec = {
             "block_id": f"block_{tid}_lod", "district_id": slice_id,
-            "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT],
+            "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT]
+                         + [_local_building(b, [cx, cy, cz], True) for b in infra],
             "ground_quad": ground, "prop_sockets": [],
         }
         chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin})
         files = (hd_glb, hd_meta, lod_glb, lod_meta)
         if cache.get(str(tid)) != chash or not all(f.exists() for f in files):
             _export(hd_spec, hd_glb, hd_meta,
-                    {"world_origin": world_origin, "lod_level": "HD", "tile_id": tid}, 20000)
+                    {"world_origin": world_origin, "lod_level": "HD", "tile_id": tid,
+                     "infra_span_count": len(infra_decks),
+                     "infra_pillar_count": len(infra) - len(infra_decks)}, 20000)
             _export(lod_spec, lod_glb, lod_meta,
                     {"world_origin": world_origin, "lod_level": "LOD", "tile_id": tid}, 20000)
             cache[str(tid)] = chash
@@ -254,7 +269,7 @@ def export_district_slice(
             "tile_id": tid, "world_origin": world_origin,
             "hd_glb": f"blocks/{hd_glb.name}", "hd_meta": f"blocks/{hd_meta.name}",
             "lod_glb": f"blocks/{lod_glb.name}", "lod_meta": f"blocks/{lod_meta.name}",
-            "content_hash": chash,
+            "content_hash": chash, "infra_span_count": len(infra_decks),
         })
 
     # ---- SLOD: one combined mesh for the whole slice
@@ -268,7 +283,8 @@ def export_district_slice(
                    "z": 0.0}
     slod_spec = {
         "block_id": f"{slice_id}_slod", "district_id": slice_id,
-        "buildings": [_local_building(b, cluster_origin, True) for b in all_blds if b["height"] >= SLOD_MIN_HEIGHT],
+        "buildings": [_local_building(b, cluster_origin, True) for b in all_blds if b["height"] >= SLOD_MIN_HEIGHT]
+                     + [_local_building(b, cluster_origin, True) for b in slod_infra],
         "ground_quad": slod_ground, "prop_sockets": [],
     }
     slod_glb, slod_meta = blocks / f"{slice_id}_slod.glb", blocks / f"{slice_id}_slod.json"
@@ -286,7 +302,7 @@ def export_district_slice(
         "pbr_dir": str(pbr_dir if pbr_dir is not None else DEFAULT_PBR_DIR.parent / facade_palette),
         "center_xy": list(center_xy), "cluster_origin": cluster_origin,
         "slod_block": {"glb": f"blocks/{slod_glb.name}", "meta": f"blocks/{slod_meta.name}"},
-        "tiles": tile_entries, "zones": zones,
+        "tiles": tile_entries, "zones": zones, "total_infra_spans": total_infra_spans,
     }
     (out_dir / "slice_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
