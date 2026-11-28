@@ -17,6 +17,32 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+try:
+    import winreg
+except ImportError:
+    winreg = None  # type: ignore[assignment]
+
+
+def hydrated_env(*, strip_keys: tuple[str, ...] = ()) -> dict[str, str]:
+    """Merge current process env with Windows HKCU\\Environment so fresh User keys are always visible."""
+    env = dict(os.environ)
+    if winreg is not None:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                idx = 0
+                while True:
+                    try:
+                        name, val, _ = winreg.EnumValue(key, idx)
+                        if name not in env and isinstance(val, str):
+                            env[name] = val
+                        idx += 1
+                    except OSError:
+                        break
+        except OSError:
+            pass
+    for k in strip_keys:
+        env.pop(k, None)
+    return env
 
 NPM_BIN = Path(os.environ.get("APPDATA", "")) / "npm"
 CLAUDE_CMD = NPM_BIN / "claude.cmd"
@@ -46,7 +72,7 @@ def looks_rate_limited(text: str) -> bool:
 
 
 def run_claude(prompt: str, cwd: Path, model: str = "sonnet", timeout: int = 1800) -> dict:
-    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    env = hydrated_env(strip_keys=("ANTHROPIC_API_KEY",))
     cmd = [
         str(CLAUDE_CMD),
         "-p",
@@ -78,6 +104,7 @@ def run_claude(prompt: str, cwd: Path, model: str = "sonnet", timeout: int = 180
 
 
 def run_codex(prompt: str, cwd: Path, profile: str | None = None, timeout: int = 1800) -> dict:
+    env = hydrated_env()
     cmd = [str(CODEX_CMD), "exec", "--skip-git-repo-check", "-s", "workspace-write", "--ephemeral"]
     if profile:
         cmd += ["-p", profile]
@@ -85,6 +112,7 @@ def run_codex(prompt: str, cwd: Path, profile: str | None = None, timeout: int =
     proc = subprocess.run(
         cmd,
         cwd=str(cwd),
+        env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
