@@ -36,7 +36,6 @@ from fivefury import (
     BoundTriangle,
     BuildContext,
     EntityDef,
-    EntityFlags,
     GameTarget,
     Quaternion,
     Texture,
@@ -45,6 +44,7 @@ from fivefury import (
     Vector3,
     Ybn,
     Ymap,
+    YmapEntityFlags,
     YmapFlags,
     YmapLodLevel,
     Ytd,
@@ -951,7 +951,7 @@ def compile_slice_to_fivem(
             archetype_name=slod_arch,
             position=Vector3(*cluster_origin),
             rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
-            flags=int(EntityFlags.IS_FIXED),
+            flags=int(YmapEntityFlags.IS_FIXED),
             parent_index=-1,
             lod_dist=SLOD_LOD_DIST,
             child_lod_dist=LOD_LOD_DIST,
@@ -966,7 +966,7 @@ def compile_slice_to_fivem(
     prop_entities: list[EntityDef] = []
     unmapped_sockets: list[str] = []
     walkable_meshes: list[trimesh.Trimesh] = []
-    child_flags = int(EntityFlags.IS_FIXED | EntityFlags.LOD_IS_IN_PARENT_MAPDATA)
+    child_flags = int(YmapEntityFlags.IS_FIXED | YmapEntityFlags.LOD_IS_IN_PARENT_MAPDATA)
 
     for tile_idx, tile in enumerate(tiles_raw):
         hd_glb_path = _resolve_slice_path(slice_dir, tile.get("hd_glb") or tile.get("glb"))
@@ -1124,7 +1124,7 @@ def compile_slice_to_fivem(
                     archetype_name=vanilla_prop,
                     position=prop_pos,
                     rotation=heading_deg_to_ymap_quat(sock["heading_deg"]),
-                    flags=int(EntityFlags.IS_FIXED),
+                    flags=int(YmapEntityFlags.IS_FIXED),
                     parent_index=-1,
                     lod_dist=ORPHAN_PROP_LOD_DIST,
                     child_lod_dist=0.0,
