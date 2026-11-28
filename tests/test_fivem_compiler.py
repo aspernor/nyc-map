@@ -18,6 +18,7 @@ from fivefury import (
     read_ybn,
     read_ydr,
     read_ymap,
+    read_ynv,
     read_ytd,
     read_ytyp,
 )
@@ -26,6 +27,7 @@ from PIL import Image
 import pytest
 
 from src.master_ir.glb_exporter import MATERIAL_ORDER, export_block_glb
+from targets.fivem_gtav.compiler import audit_fivem_resources
 from targets.fivem_gtav.compiler.compile_fivem import (
     MAX_YDR_BYTES,
     MAX_YTD_BYTES,
@@ -227,7 +229,12 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     slice_dir = _build_synthetic_2tile_slice(tmp_path / f"slice_{game_target}")
     out_dir = tmp_path / f"res_{game_target}"
 
-    report = compile_slice_to_fivem(slice_dir, out_dir, game=game_target)
+    report = compile_slice_to_fivem(
+        slice_dir,
+        out_dir,
+        game=game_target,
+        generate_navmesh=True,
+    )
 
     # 1. Verify top-level files & fxmanifest.lua
     fxmanifest = out_dir / "fxmanifest.lua"
@@ -397,6 +404,23 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert gxt.get("HARLEM") == "Harlem"
     assert gxt.get("W125ST") == "West 125th Street"
 
+    # 9. Verify pedestrian navmesh (.ynv) output & binary round-trip via fivefury.read_ynv
+    assert report["ynv_count"] >= 1
+    ynv_files = sorted(stream_dir.glob("*.ynv"))
+    assert len(ynv_files) == report["ynv_count"]
+    for ynv_path in ynv_files:
+        rel_key = f"stream/{ynv_path.name}"
+        assert rel_key in report["files"]
+        assert report["files"][rel_key] == ynv_path.stat().st_size > 0
+        ynv = read_ynv(ynv_path)
+        assert ynv.game.value == game_target
+        assert len(ynv.polys) >= 1
+        assert len(ynv.vertices) >= 3
+        for v in ynv.vertices:
+            assert 95.0 <= v.x <= 275.0
+            assert 195.0 <= v.y <= 225.0
+            assert -0.1 <= v.z <= 39.0
+
 
 def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
     slice_dir = _build_synthetic_2tile_slice(tmp_path / "cli_slice")
@@ -430,6 +454,7 @@ def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
             str(out_dir),
             "--game",
             "gta5_enhanced",
+            "--no-navmesh",
         ],
         capture_output=True,
         text=True,
@@ -437,7 +462,77 @@ def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
     )
     assert proc.returncode == 0, f"CLI failed:\n{proc.stdout}\n{proc.stderr}"
 
+    cli_report = json.loads((out_dir / "build_report.json").read_text(encoding="utf-8"))
+    assert cli_report["ynv_count"] == 0
+    assert list((out_dir / "stream").glob("*.ynv")) == []
+
     ymap = read_ymap((out_dir / "stream" / "harlem_slice.ymap").read_bytes())
     assert ymap.entities[4].position == fivefury.Vector3(240.0, 200.0, 0.0)
     gxt = read_gxt2(out_dir / "stream" / "harlem_slice.gxt2")
     assert gxt.get("FORDHAM") == "Fordham Road"
+
+
+def test_audit_fivem_resources_passes_single_slice_and_catches_duplicates(tmp_path: Path):
+    slice_dir = _build_synthetic_2tile_slice(tmp_path / "audit_slice")
+    res_a = tmp_path / "nyc_harlem_a"
+    compile_slice_to_fivem(slice_dir, res_a, game="gta5_enhanced", generate_navmesh=True)
+
+    # 1. Single compiled resource passes audit cleanly
+    single_audit = audit_fivem_resources([res_a])
+    assert single_audit["healthy"] is True
+    assert single_audit["duplicate_files"] == []
+    assert single_audit["oversized_files"] == []
+    assert single_audit["missing_manifests"] == []
+    assert single_audit["total_stream_files"] >= 11
+    assert single_audit["total_bytes"] > 0
+
+    # 2. Second resource with intentional duplicate .ydr filename is flagged
+    res_b = tmp_path / "nyc_harlem_b"
+    (res_b / "stream").mkdir(parents=True, exist_ok=True)
+    (res_b / "fxmanifest.lua").write_text(
+        "fx_version 'cerulean'\ngame 'gta5'\nthis_is_a_map 'yes'\n",
+        encoding="utf-8",
+    )
+    dup_src = res_a / "stream" / "harlem_w125_t0_hd.ydr"
+    dup_dst = res_b / "stream" / "harlem_w125_t0_hd.ydr"
+    dup_dst.write_bytes(dup_src.read_bytes())
+
+    collision_audit = audit_fivem_resources([res_a, res_b])
+    assert collision_audit["healthy"] is False
+    assert len(collision_audit["duplicate_files"]) == 1
+    dup_entry = collision_audit["duplicate_files"][0]
+    assert dup_entry["filename"] == "harlem_w125_t0_hd.ydr"
+    assert dup_entry["count"] == 2
+    assert set(dup_entry["resources"]) == {"nyc_harlem_a", "nyc_harlem_b"}
+
+    # 3. Verify asset_audit.py CLI returns 0 on clean resource and non-zero on collision
+    audit_script = Path(__file__).resolve().parents[1] / "targets" / "fivem_gtav" / "compiler" / "asset_audit.py"
+    clean_proc = subprocess.run(
+        [sys.executable, "-B", str(audit_script), str(res_a)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert clean_proc.returncode == 0, clean_proc.stderr
+    assert json.loads(clean_proc.stdout)["healthy"] is True
+
+    dup_proc = subprocess.run(
+        [sys.executable, "-B", str(audit_script), str(res_a), str(res_b)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert dup_proc.returncode == 1
+    assert json.loads(dup_proc.stdout)["healthy"] is False
+
+    # 4. Verify missing declared .ytyp in fxmanifest.lua is caught
+    res_c = tmp_path / "nyc_missing_ytyp"
+    (res_c / "stream").mkdir(parents=True, exist_ok=True)
+    (res_c / "fxmanifest.lua").write_text(
+        "fx_version 'cerulean'\ngame 'gta5'\ndata_file 'DLC_ITYP_REQUEST' 'stream/nonexistent.ytyp'\n",
+        encoding="utf-8",
+    )
+    missing_audit = audit_fivem_resources([res_c])
+    assert missing_audit["healthy"] is False
+    assert len(missing_audit["missing_manifests"]) == 1
+    assert missing_audit["missing_manifests"][0]["ytyp"] == "stream/nonexistent.ytyp"

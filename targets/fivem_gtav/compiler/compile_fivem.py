@@ -9,6 +9,7 @@ into standalone, commercially clean FiveM map resources:
 - `stream/<archetype>.ybn` (HD static triangle BVH physics bounds with surface materials)
 - `stream/<slice_id>.ytyp` (drawable archetype definitions & physics/TXD bindings)
 - `stream/<slice_id>.ymap` (`HD -> LOD -> SLOD1` hierarchy + mapped street props)
+- `stream/navmesh[x][y].ynv` (pedestrian navmesh cells compiled from walkable slice surfaces)
 - `stream/<slice_id>.gxt2` (zone/street display labels when provided)
 - `build_report.json` (file sizes, streaming budget checks, entity & hierarchy audit)
 """
@@ -48,6 +49,7 @@ from fivefury import (
     Ytyp,
     build_bound_from_triangles,
     coerce_game_target,
+    get_ynv_file_coords,
     register_names,
     save_gxt2,
     save_ybn,
@@ -55,6 +57,7 @@ from fivefury import (
     save_ytd,
     save_ytyp,
     trimesh_to_ydr,
+    trimesh_to_ynvs,
 )
 import numpy as np
 from PIL import Image
@@ -564,6 +567,111 @@ def _compile_glb_to_ybn(
     return out_ybn_path.stat().st_size
 
 
+_WALKABLE_MATERIAL_NAMES: frozenset[str] = frozenset({
+    "ground_asphalt",
+    "roofsurface_tar",
+})
+
+_WALKABLE_COLLISION_TAGS: frozenset[str] = frozenset({
+    "collision_ground_asphalt",
+    "collision_roof_tar",
+})
+
+
+def _extract_tile_walkable_meshes_yup(
+    hd_glb_path: Path,
+    hd_meta: dict[str, Any],
+    tile_origin: tuple[float, float, float],
+) -> list[trimesh.Trimesh]:
+    """Extract walkable (`Ground_Asphalt` / `RoofSurface_Tar`) primitives shifted to `tile_origin` in glTF Y-up space.
+
+    `fivefury.trimesh_to_ynvs` applies `GTA_SOURCE_AXIS_TRANSFORM` (`(gx, gy_up, gz) -> (gx, -gz, gy_up)`),
+    so shifting local Y-up vertices by `(origin_x, origin_z_up, -origin_y)` places every polygon at its
+    exact GTA V Z-up world coordinates `(origin_x + lx, origin_y + ly, origin_z_up + lz)`.
+    """
+    scene = trimesh.load(hd_glb_path, force="scene", process=False)
+
+    meta_mat_to_tag: dict[str, str] = dict(MATERIAL_TO_COLLISION_TAG)
+    for prim_entry in hd_meta.get("primitives", []) or []:
+        if isinstance(prim_entry, dict) and prim_entry.get("material") and prim_entry.get("collision_tag"):
+            meta_mat_to_tag[str(prim_entry["material"])] = str(prim_entry["collision_tag"])
+
+    shift_yup = np.array([tile_origin[0], tile_origin[2], -tile_origin[1]], dtype=np.float64)
+    walkable_meshes: list[trimesh.Trimesh] = []
+    fallback_meshes: list[trimesh.Trimesh] = []
+
+    for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
+        mat_obj = getattr(geom.visual, "material", None)
+        mat_name = str(getattr(mat_obj, "name", "") or "")
+        collision_tag = meta_mat_to_tag.get(mat_name)
+        if collision_tag is None:
+            for known_mat, known_tag in meta_mat_to_tag.items():
+                if known_mat.lower() == mat_name.lower():
+                    collision_tag = known_tag
+                    break
+
+        verts_yup = np.asarray(geom.vertices, dtype=np.float64)
+        verts_world_yup = (verts_yup @ node_mat[:3, :3].T) + node_mat[:3, 3] + shift_yup
+        faces = np.asarray(geom.faces, dtype=np.int64)
+        if float(np.linalg.det(node_mat[:3, :3])) < 0.0:
+            faces = faces[:, ::-1]
+
+        shifted_mesh = trimesh.Trimesh(vertices=verts_world_yup, faces=faces, process=False)
+        if (
+            mat_name.strip().lower() in _WALKABLE_MATERIAL_NAMES
+            or (collision_tag or "").strip().lower() in _WALKABLE_COLLISION_TAGS
+        ):
+            walkable_meshes.append(shifted_mesh)
+        else:
+            fallback_meshes.append(shifted_mesh)
+
+    if walkable_meshes:
+        return walkable_meshes
+    return fallback_meshes
+
+
+def _compile_slice_navmesh_ynvs(
+    walkable_meshes: list[trimesh.Trimesh],
+    stream_dir: Path,
+    *,
+    game_target: GameTarget,
+) -> dict[str, int]:
+    """Compile combined walkable slice surfaces into RAGE `.ynv` pedestrian navmesh cell files."""
+    if not walkable_meshes:
+        return {}
+
+    combined_mesh = (
+        walkable_meshes[0]
+        if len(walkable_meshes) == 1
+        else trimesh.util.concatenate(walkable_meshes)
+    )
+    stream_dir.mkdir(parents=True, exist_ok=True)
+    emitted = trimesh_to_ynvs(
+        combined_mesh,
+        stream_dir,
+        game=game_target,
+        process=False,
+    )
+
+    ynv_sizes: dict[str, int] = {}
+    for item in emitted:
+        if isinstance(item, (Path, str)):
+            src_path = Path(item)
+            dest_path = stream_dir / src_path.name
+            if src_path.resolve() != dest_path.resolve():
+                shutil.move(str(src_path), str(dest_path))
+        else:
+            file_x, file_y = get_ynv_file_coords(
+                int(item.area_id) % 100,
+                int(item.area_id) // 100,
+            )
+            dest_path = stream_dir / f"navmesh[{file_x}][{file_y}].ynv"
+            item.save(dest_path)
+        ynv_sizes[f"stream/{dest_path.name}"] = dest_path.stat().st_size
+
+    return dict(sorted(ynv_sizes.items()))
+
+
 def _extract_prop_sockets(hd_glb_path: Path, hd_meta: dict[str, Any]) -> list[dict[str, Any]]:
     """Extract abstract Layer 2 prop sockets from `hd_meta` JSON (with GLB node fallback)."""
     raw_sockets = hd_meta.get("prop_sockets")
@@ -723,6 +831,7 @@ def compile_slice_to_fivem(
     game: str | GameTarget = "gta5_enhanced",
     prop_map_path: Path = DEFAULT_PROP_MAP_PATH,
     texconv_path: Path = DEFAULT_TEXCONV_PATH,
+    generate_navmesh: bool = True,
 ) -> dict[str, Any]:
     """Compile a Layer 2 Master IR slice directory into a standalone FiveM map resource.
 
@@ -732,6 +841,7 @@ def compile_slice_to_fivem(
         game: Target RAGE binary profile (`"gta5_enhanced"` for Gen9 or `"gta5"` for Legacy Gen8).
         prop_map_path: Path to Layer 3 `prop_map.json` mapping abstract sockets to GTA V props.
         texconv_path: Path to DirectXTex `texconv.exe` for BC7 mipmapped DDS encoding.
+        generate_navmesh: Whether to emit pedestrian `.ynv` navmesh cell files into `stream/`.
 
     Returns:
         `build_report` dictionary (also written to `out_resource_dir / "build_report.json"`).
@@ -868,6 +978,7 @@ def compile_slice_to_fivem(
     hd_physics_dicts: list[str] = []
     prop_entities: list[EntityDef] = []
     unmapped_sockets: list[str] = []
+    walkable_meshes: list[trimesh.Trimesh] = []
 
     for tile_idx, tile in enumerate(tiles_raw):
         hd_glb_path = _resolve_slice_path(slice_dir, tile.get("hd_glb") or tile.get("glb"))
@@ -957,6 +1068,11 @@ def compile_slice_to_fivem(
         )
         ybn_sizes[f"stream/{hd_arch}.ybn"] = hd_ybn_bytes
         hd_physics_dicts.append(hd_arch)
+
+        if generate_navmesh:
+            walkable_meshes.extend(
+                _extract_tile_walkable_meshes_yup(hd_glb_path, hd_meta, tile_origin)
+            )
 
         archetypes.append(
             BaseArchetypeDef(
@@ -1063,7 +1179,16 @@ def compile_slice_to_fivem(
         ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
     ymap_bytes = ymap_path.stat().st_size
 
-    # 6. Save optional `.gxt2` (`stream/<slice_id>.gxt2`) when zones are provided
+    # 6. Compile pedestrian navmesh `.ynv` cell files when enabled
+    ynv_sizes: dict[str, int] = {}
+    if generate_navmesh:
+        ynv_sizes = _compile_slice_navmesh_ynvs(
+            walkable_meshes,
+            stream_dir,
+            game_target=game_target,
+        )
+
+    # 7. Save optional `.gxt2` (`stream/<slice_id>.gxt2`) when zones are provided
     zones_map = _parse_zones(manifest.get("zones"))
     gxt2_bytes: int | None = None
     if zones_map:
@@ -1071,11 +1196,11 @@ def compile_slice_to_fivem(
         save_gxt2(zones_map, gxt2_path)
         gxt2_bytes = gxt2_path.stat().st_size
 
-    # 7. Write `fxmanifest.lua`
+    # 8. Write `fxmanifest.lua`
     fxmanifest_path = _write_fxmanifest(out_resource_dir, slice_id)
     fxmanifest_bytes = fxmanifest_path.stat().st_size
 
-    # 8. Audit streaming budgets & LOD hierarchy and write `build_report.json`
+    # 9. Audit streaming budgets & LOD hierarchy and write `build_report.json`
     max_ydr_actual = max(ydr_sizes.values(), default=0)
     ytd_within_budget = ytd_bytes <= MAX_YTD_BYTES
     ydr_within_budget = max_ydr_actual <= MAX_YDR_BYTES
@@ -1088,6 +1213,7 @@ def compile_slice_to_fivem(
         **ybn_sizes,
         f"stream/{slice_id}.ytyp": ytyp_bytes,
         f"stream/{slice_id}.ymap": ymap_bytes,
+        **ynv_sizes,
     }
     if gxt2_bytes is not None:
         all_files[f"stream/{slice_id}.gxt2"] = gxt2_bytes
@@ -1099,6 +1225,7 @@ def compile_slice_to_fivem(
         "tile_count": len(tiles_raw),
         "entity_count": len(ymap_obj.entities),
         "prop_entity_count": len(prop_entities),
+        "ynv_count": len(ynv_sizes),
         "zone_count": len(zones_map),
         "unmapped_sockets": sorted(set(unmapped_sockets)),
         "max_ytd_bytes": ytd_bytes,
@@ -1168,6 +1295,11 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         default=DEFAULT_TEXCONV_PATH,
         help="Path to DirectXTex texconv.exe.",
     )
+    parser.add_argument(
+        "--no-navmesh",
+        action="store_true",
+        help="Disable pedestrian navmesh (.ynv) generation.",
+    )
     return parser
 
 
@@ -1179,6 +1311,7 @@ def main(argv: list[str] | None = None) -> int:
         game=args.game,
         prop_map_path=args.prop_map,
         texconv_path=args.texconv,
+        generate_navmesh=not args.no_navmesh,
     )
     print(
         f"Compiled slice '{report['slice_id']}' ({report['game']}): "
