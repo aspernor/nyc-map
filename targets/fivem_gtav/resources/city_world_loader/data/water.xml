@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WaterData>
+  <WaterQuads>
+    <Item>
+      <minX value="-8000.0" />
+      <maxX value="8000.0" />
+      <minY value="-8000.0" />
+      <maxY value="10000.0" />
+      <z value="0.0" />
+      <aX value="-8000.0" />
+      <aY value="-8000.0" />
+      <bX value="8000.0" />
+      <bY value="-8000.0" />
+      <cX value="8000.0" />
+      <cY value="10000.0" />
+      <dX value="-8000.0" />
+      <dY value="10000.0" />
+      <type value="0" />
+    </Item>
+  </WaterQuads>
+</WaterData>
