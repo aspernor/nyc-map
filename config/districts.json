@@ -7,6 +7,8 @@
     "elevation_scale": 0.5,
     "max_road_grade_pct": 15.0,
     "fivem_mode": "hide_los_santos_native_bounds",
+    "fivem_target_gen": "gen9_enhanced",
+    "gtav_install_path": "D:\\Program Files (x86)\\Epic Games\\GTAVEnhanced",
     "fivem_world_offset_xy": [0.0, 0.0],
     "export_master_format": "glb"
   },
