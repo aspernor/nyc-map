@@ -351,38 +351,50 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert hash_matches(by_arch["harlem_w125_t0_hd"].physics_dictionary, "harlem_w125_t0_hd")
     assert hash_matches(by_arch["harlem_w125_t1_hd"].physics_dictionary, "harlem_w125_t1_hd")
 
-    # 7. Verify .ymap round-trip, HD -> LOD -> SLOD1 hierarchy, and mapped street props
+    # 7. Verify 3-file RAGE parent-linked .ymap chain (_slod <- _lod <- harlem_slice) + props
+    slod_ymap_path = stream_dir / "harlem_slice_slod.ymap"
+    lod_ymap_path = stream_dir / "harlem_slice_lod.ymap"
     ymap_path = stream_dir / "harlem_slice.ymap"
+    assert slod_ymap_path.is_file()
+    assert lod_ymap_path.is_file()
     assert ymap_path.is_file()
-    ymap = read_ymap(ymap_path.read_bytes())
-    # 1 SLOD + 2*(LOD + HD) + 4 props = 9 entities
-    assert len(ymap.entities) == 9
-    assert report["entity_count"] == 9
 
-    slod_ent = ymap.entities[0]
+    slod_ymap = read_ymap(slod_ymap_path.read_bytes())
+    lod_ymap = read_ymap(lod_ymap_path.read_bytes())
+    ymap = read_ymap(ymap_path.read_bytes())
+
+    # 1 SLOD + 2 LOD + (2 HD + 4 props) = 9 total entities across the 3 linked YMAPs
+    assert len(slod_ymap.entities) == 1
+    assert len(lod_ymap.entities) == 2
+    assert len(ymap.entities) == 6
+    assert report["entity_count"] == 9
+    assert hash_matches(lod_ymap.parent, "harlem_slice_slod")
+    assert hash_matches(ymap.parent, "harlem_slice_lod")
+
+    slod_ent = slod_ymap.entities[0]
     assert slod_ent.lod_level == YmapLodLevel.DEPTH_SLOD1
     assert slod_ent.parent_index == -1
     assert hash_matches(slod_ent.archetype_name, "harlem_slice_slod")
     assert slod_ent.position == fivefury.Vector3(100.0, 200.0, 0.0)
 
-    t0_lod, t0_hd = ymap.entities[1], ymap.entities[2]
+    t0_lod, t1_lod = lod_ymap.entities[0], lod_ymap.entities[1]
     assert t0_lod.lod_level == YmapLodLevel.DEPTH_LOD
     assert t0_lod.parent_index == 0
     assert hash_matches(t0_lod.archetype_name, "harlem_w125_t0_lod")
-    assert t0_hd.lod_level == YmapLodLevel.DEPTH_HD
-    assert t0_hd.parent_index == 1
-    assert hash_matches(t0_hd.archetype_name, "harlem_w125_t0_hd")
-
-    t1_lod, t1_hd = ymap.entities[3], ymap.entities[4]
     assert t1_lod.lod_level == YmapLodLevel.DEPTH_LOD
     assert t1_lod.parent_index == 0
     assert hash_matches(t1_lod.archetype_name, "harlem_w125_t1_lod")
+
+    t0_hd, t1_hd = ymap.entities[0], ymap.entities[1]
+    assert t0_hd.lod_level == YmapLodLevel.DEPTH_HD
+    assert t0_hd.parent_index == 0
+    assert hash_matches(t0_hd.archetype_name, "harlem_w125_t0_hd")
     assert t1_hd.lod_level == YmapLodLevel.DEPTH_HD
-    assert t1_hd.parent_index == 3
+    assert t1_hd.parent_index == 1
     assert hash_matches(t1_hd.archetype_name, "harlem_w125_t1_hd")
     assert t1_hd.position == fivefury.Vector3(240.0, 200.0, 0.0)
 
-    prop_ents = ymap.entities[5:]
+    prop_ents = ymap.entities[2:]
     assert len(prop_ents) == 4
     streetlight_ents = [e for e in prop_ents if hash_matches(e.archetype_name, "prop_streetlight_01")]
     assert len(streetlight_ents) == 2
@@ -467,7 +479,7 @@ def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
     assert list((out_dir / "stream").glob("*.ynv")) == []
 
     ymap = read_ymap((out_dir / "stream" / "harlem_slice.ymap").read_bytes())
-    assert ymap.entities[4].position == fivefury.Vector3(240.0, 200.0, 0.0)
+    assert ymap.entities[1].position == fivefury.Vector3(240.0, 200.0, 0.0)
     gxt = read_gxt2(out_dir / "stream" / "harlem_slice.gxt2")
     assert gxt.get("FORDHAM") == "Fordham Road"
 

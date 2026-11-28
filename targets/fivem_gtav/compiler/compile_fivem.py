@@ -36,6 +36,7 @@ from fivefury import (
     BoundTriangle,
     BuildContext,
     EntityDef,
+    EntityFlags,
     GameTarget,
     Quaternion,
     Texture,
@@ -44,6 +45,7 @@ from fivefury import (
     Vector3,
     Ybn,
     Ymap,
+    YmapFlags,
     YmapLodLevel,
     Ytd,
     Ytyp,
@@ -748,62 +750,44 @@ def _parse_zones(raw_zones: Any) -> dict[str, str]:
     raise ValueError(f"Unsupported zones format in slice_manifest.json: {type(raw_zones).__name__}")
 
 
-def _verify_lod_hierarchy(ymap_obj: Ymap) -> dict[str, Any]:
-    """Verify SLOD1 -> LOD -> HD parent_index hierarchy and ORPHANHD props."""
-    entities = ymap_obj.entities
-    if not entities:
-        return {"valid": False, "reason": "ymap contains zero entities"}
-
-    slod_indices = [
-        i for i, e in enumerate(entities)
-        if int(e.lod_level) == int(YmapLodLevel.DEPTH_SLOD1)
-    ]
-    lod_indices = [
-        i for i, e in enumerate(entities)
-        if int(e.lod_level) == int(YmapLodLevel.DEPTH_LOD)
-    ]
-    hd_indices = [
-        i for i, e in enumerate(entities)
-        if int(e.lod_level) == int(YmapLodLevel.DEPTH_HD)
-    ]
-    orphan_indices = [
-        i for i, e in enumerate(entities)
-        if int(e.lod_level) == int(YmapLodLevel.DEPTH_ORPHANHD)
-    ]
-
-    valid = True
+def _verify_lod_hierarchy(
+    slod_ymap: Ymap,
+    lod_ymap: Ymap,
+    hd_ymap: Ymap,
+) -> dict[str, Any]:
+    """Verify 3-file RAGE parent chain (`_slod.ymap` <- `_lod.ymap` <- `<slice>.ymap`)."""
     errors: list[str] = []
+    if len(slod_ymap.entities) != 1 or int(slod_ymap.entities[0].lod_level) != int(YmapLodLevel.DEPTH_SLOD1):
+        errors.append("SLOD YMAP must contain exactly 1 DEPTH_SLOD1 entity")
+    elif slod_ymap.entities[0].parent_index != -1:
+        errors.append("SLOD1 entity must have parent_index == -1")
 
-    if slod_indices != [0]:
-        valid = False
-        errors.append(f"Expected single DEPTH_SLOD1 at index 0, got {slod_indices}")
-    elif entities[0].parent_index != -1:
-        valid = False
-        errors.append(f"SLOD1 entity at index 0 must have parent_index == -1, got {entities[0].parent_index}")
+    lod_count = len(lod_ymap.entities)
+    for idx, ent in enumerate(lod_ymap.entities):
+        if int(ent.lod_level) != int(YmapLodLevel.DEPTH_LOD) or ent.parent_index != 0:
+            errors.append(f"LOD entity {idx} must be DEPTH_LOD with parent_index == 0")
 
-    for idx in lod_indices:
-        if entities[idx].parent_index != 0:
-            valid = False
-            errors.append(f"LOD entity at index {idx} has parent_index={entities[idx].parent_index}, expected 0")
-
-    lod_index_set = set(lod_indices)
+    hd_indices: list[int] = []
+    orphan_indices: list[int] = []
     hd_to_lod: dict[str, int] = {}
-    for idx in hd_indices:
-        pidx = entities[idx].parent_index
-        hd_to_lod[str(idx)] = pidx
-        if pidx not in lod_index_set:
-            valid = False
-            errors.append(f"HD entity at index {idx} has parent_index={pidx}, not in LOD indices {lod_indices}")
-
-    for idx in orphan_indices:
-        if entities[idx].parent_index != -1:
-            valid = False
-            errors.append(f"ORPHANHD prop at index {idx} must have parent_index == -1, got {entities[idx].parent_index}")
+    for idx, ent in enumerate(hd_ymap.entities):
+        lvl = int(ent.lod_level)
+        if lvl == int(YmapLodLevel.DEPTH_HD):
+            hd_indices.append(idx)
+            hd_to_lod[str(idx)] = ent.parent_index
+            if not (0 <= ent.parent_index < lod_count):
+                errors.append(f"HD entity {idx} parent_index={ent.parent_index} out of LOD range 0..{lod_count - 1}")
+        elif lvl == int(YmapLodLevel.DEPTH_ORPHANHD):
+            orphan_indices.append(idx)
+            if ent.parent_index != -1:
+                errors.append(f"ORPHANHD entity {idx} must have parent_index == -1")
+        else:
+            errors.append(f"Unexpected lod_level={lvl} in HD YMAP at index {idx}")
 
     return {
-        "valid": valid,
-        "slod_index": slod_indices[0] if slod_indices else None,
-        "lod_indices": lod_indices,
+        "valid": len(errors) == 0,
+        "slod_entities": len(slod_ymap.entities),
+        "lod_entities": lod_count,
         "hd_indices": hd_indices,
         "hd_to_lod_parent": hd_to_lod,
         "orphan_prop_indices": orphan_indices,
@@ -962,11 +946,12 @@ def compile_slice_to_fivem(
     if not tiles_raw:
         raise ValueError(f"slice_manifest.json for {slice_id!r} contains zero tiles")
 
-    ymap_entities: list[EntityDef] = [
+    slod_ymap_entities: list[EntityDef] = [
         EntityDef(
             archetype_name=slod_arch,
             position=Vector3(*cluster_origin),
             rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+            flags=int(EntityFlags.IS_FIXED),
             parent_index=-1,
             lod_dist=SLOD_LOD_DIST,
             child_lod_dist=LOD_LOD_DIST,
@@ -974,11 +959,14 @@ def compile_slice_to_fivem(
             num_children=len(tiles_raw),
         )
     ]
+    lod_ymap_entities: list[EntityDef] = []
+    hd_ymap_entities: list[EntityDef] = []
 
     hd_physics_dicts: list[str] = []
     prop_entities: list[EntityDef] = []
     unmapped_sockets: list[str] = []
     walkable_meshes: list[trimesh.Trimesh] = []
+    child_flags = int(EntityFlags.IS_FIXED | EntityFlags.LOD_IS_IN_PARENT_MAPDATA)
 
     for tile_idx, tile in enumerate(tiles_raw):
         hd_glb_path = _resolve_slice_path(slice_dir, tile.get("hd_glb") or tile.get("glb"))
@@ -1091,13 +1079,13 @@ def compile_slice_to_fivem(
             )
         )
 
-        # Place LOD entity (parent = SLOD at index 0) then HD entity (parent = this LOD index)
-        lod_entity_idx = len(ymap_entities)
-        ymap_entities.append(
+        lod_parent_idx = len(lod_ymap_entities)
+        lod_ymap_entities.append(
             EntityDef(
                 archetype_name=lod_arch,
                 position=Vector3(*tile_origin),
                 rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+                flags=child_flags,
                 parent_index=0,
                 lod_dist=LOD_LOD_DIST,
                 child_lod_dist=HD_LOD_DIST,
@@ -1105,12 +1093,13 @@ def compile_slice_to_fivem(
                 num_children=1,
             )
         )
-        ymap_entities.append(
+        hd_ymap_entities.append(
             EntityDef(
                 archetype_name=hd_arch,
                 position=Vector3(*tile_origin),
                 rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
-                parent_index=lod_entity_idx,
+                flags=child_flags,
+                parent_index=lod_parent_idx,
                 lod_dist=HD_LOD_DIST,
                 child_lod_dist=0.0,
                 lod_level=YmapLodLevel.DEPTH_HD,
@@ -1135,6 +1124,7 @@ def compile_slice_to_fivem(
                     archetype_name=vanilla_prop,
                     position=prop_pos,
                     rotation=heading_deg_to_ymap_quat(sock["heading_deg"]),
+                    flags=int(EntityFlags.IS_FIXED),
                     parent_index=-1,
                     lod_dist=ORPHAN_PROP_LOD_DIST,
                     child_lod_dist=0.0,
@@ -1143,11 +1133,16 @@ def compile_slice_to_fivem(
                 )
             )
 
-    ymap_entities.extend(prop_entities)
+    hd_ymap_entities.extend(prop_entities)
+
+    slod_ymap_name = f"{slice_id}_slod"
+    lod_ymap_name = f"{slice_id}_lod"
 
     # Register names in fivefury's hash resolver so round-trip inspection resolves cleanly
     register_names([
         slice_id,
+        slod_ymap_name,
+        lod_ymap_name,
         txd_name,
         *used_archetypes,
         *ytd_texture_names,
@@ -1160,23 +1155,58 @@ def compile_slice_to_fivem(
     save_ytyp(ytyp_obj, ytyp_path)
     ytyp_bytes = ytyp_path.stat().st_size
 
-    # 5. Save `.ymap` (`stream/<slice_id>.ymap`) with accurate archetype-backed extents & flags
-    ymap_obj = Ymap(
-        name=slice_id,
-        entities=ymap_entities,
-        physics_dictionaries=hd_physics_dicts,
-    )
-    ymap_path = stream_dir / f"{slice_id}.ymap"
+    # 5. Save 3-tier RAGE parent-linked `.ymap`s (`<slice_id>_slod.ymap` <- `<slice_id>_lod.ymap` <- `<slice_id>.ymap`)
     asset_set = AssetSet()
     asset_set[f"stream/{slice_id}.ytyp"] = ytyp_obj
     build_ctx = BuildContext(game=game_target, assets=asset_set, strict=False)
-    try:
-        # Note: fivefury==0.5.1's top-level `save_ymap` wrapper passes deprecated `ytyps`/`ybns`
-        # kwargs to `Ymap.save`; fall back directly to `Ymap.save(..., auto_extents=True, auto_flags=True)`.
-        fivefury.save_ymap(ymap_obj, ymap_path, auto_extents=True, auto_flags=True)
-        ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
-    except TypeError:
-        ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+
+    slod_ymap_obj = Ymap(
+        name=slod_ymap_name,
+        parent=0,
+        flags=int(YmapFlags.IS_PARENT),
+        entities=slod_ymap_entities,
+    )
+    lod_ymap_obj = Ymap(
+        name=lod_ymap_name,
+        parent=slod_ymap_name,
+        flags=int(YmapFlags.IS_PARENT),
+        entities=lod_ymap_entities,
+    )
+    ymap_obj = Ymap(
+        name=slice_id,
+        parent=lod_ymap_name,
+        flags=0,
+        entities=hd_ymap_entities,
+        physics_dictionaries=hd_physics_dicts,
+    )
+
+    slod_ymap_path = stream_dir / f"{slod_ymap_name}.ymap"
+    lod_ymap_path = stream_dir / f"{lod_ymap_name}.ymap"
+    ymap_path = stream_dir / f"{slice_id}.ymap"
+
+    slod_ymap_obj.save(slod_ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+    lod_ymap_obj.save(lod_ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+    ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
+
+    # Widen parent streaming extents so parent YMAPs always load ahead of children
+    if (
+        lod_ymap_obj.streaming_extents_min.x < slod_ymap_obj.streaming_extents_min.x
+        or lod_ymap_obj.streaming_extents_max.x > slod_ymap_obj.streaming_extents_max.x
+    ):
+        slod_ymap_obj.streaming_extents_min = Vector3(
+            min(slod_ymap_obj.streaming_extents_min.x, lod_ymap_obj.streaming_extents_min.x - 200.0),
+            min(slod_ymap_obj.streaming_extents_min.y, lod_ymap_obj.streaming_extents_min.y - 200.0),
+            min(slod_ymap_obj.streaming_extents_min.z, lod_ymap_obj.streaming_extents_min.z - 200.0),
+        )
+        slod_ymap_obj.streaming_extents_max = Vector3(
+            max(slod_ymap_obj.streaming_extents_max.x, lod_ymap_obj.streaming_extents_max.x + 200.0),
+            max(slod_ymap_obj.streaming_extents_max.y, lod_ymap_obj.streaming_extents_max.y + 200.0),
+            max(slod_ymap_obj.streaming_extents_max.z, lod_ymap_obj.streaming_extents_max.z + 200.0),
+        )
+        slod_ymap_obj.save(slod_ymap_path, auto_extents=False, auto_flags=True, context=build_ctx)
+
+    slod_ymap_bytes = slod_ymap_path.stat().st_size
+    lod_ymap_bytes = lod_ymap_path.stat().st_size
     ymap_bytes = ymap_path.stat().st_size
 
     # 6. Compile pedestrian navmesh `.ynv` cell files when enabled
@@ -1204,7 +1234,8 @@ def compile_slice_to_fivem(
     max_ydr_actual = max(ydr_sizes.values(), default=0)
     ytd_within_budget = ytd_bytes <= MAX_YTD_BYTES
     ydr_within_budget = max_ydr_actual <= MAX_YDR_BYTES
-    hierarchy_check = _verify_lod_hierarchy(ymap_obj)
+    hierarchy_check = _verify_lod_hierarchy(slod_ymap_obj, lod_ymap_obj, ymap_obj)
+    total_entity_count = len(slod_ymap_obj.entities) + len(lod_ymap_obj.entities) + len(ymap_obj.entities)
 
     all_files: dict[str, int] = {
         "fxmanifest.lua": fxmanifest_bytes,
@@ -1212,6 +1243,8 @@ def compile_slice_to_fivem(
         **ydr_sizes,
         **ybn_sizes,
         f"stream/{slice_id}.ytyp": ytyp_bytes,
+        f"stream/{slod_ymap_name}.ymap": slod_ymap_bytes,
+        f"stream/{lod_ymap_name}.ymap": lod_ymap_bytes,
         f"stream/{slice_id}.ymap": ymap_bytes,
         **ynv_sizes,
     }
@@ -1223,7 +1256,7 @@ def compile_slice_to_fivem(
         "game": game_target.value,
         "texture_dictionary": txd_name,
         "tile_count": len(tiles_raw),
-        "entity_count": len(ymap_obj.entities),
+        "entity_count": total_entity_count,
         "prop_entity_count": len(prop_entities),
         "ynv_count": len(ynv_sizes),
         "zone_count": len(zones_map),

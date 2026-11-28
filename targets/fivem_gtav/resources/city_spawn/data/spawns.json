@@ -1,11 +1,11 @@
 [
   {
     "id": "midtown",
-    "label": "Times Square plaza",
-    "x": -168.1,
-    "y": -11.8,
-    "z": 97.5,
-    "heading": 200.0
+    "label": "Midtown Plaza",
+    "x": -244.9,
+    "y": 135.8,
+    "z": 20.0,
+    "heading": 160.0
   },
   {
     "id": "fidi",
@@ -25,11 +25,11 @@
   },
   {
     "id": "dumbo",
-    "label": "DUMBO",
-    "x": -221.7,
-    "y": -1402.4,
-    "z": 20.5,
-    "heading": 200.0
+    "label": "DUMBO Waterfront & Bridges",
+    "x": -379.3,
+    "y": -1550.5,
+    "z": 20.0,
+    "heading": 310.0
   },
   {
     "id": "bronx",

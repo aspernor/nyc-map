@@ -30,3 +30,6 @@ venv/
 *.usda
 *.usdc
 *.dds
+
+targets/fivem_gtav/resources/city_world_loader/data/gta5.meta
+
