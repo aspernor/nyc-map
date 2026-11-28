@@ -31,15 +31,20 @@ def test_city_spawn_resource_contract():
 
 def test_setup_fxserver_populates_requested_resources():
     fxroot = Path(r"D:\nyc-map-build\fxserver")
-    result = setup_fxserver(fxroot, ROOT)
     server_data = fxroot / "server-data"
+    prior_cfg = (server_data / "server.cfg").read_text(encoding="utf-8") if (server_data / "server.cfg").is_file() else ""
+    had_key = any(line.strip().startswith("sv_licenseKey ") for line in prior_cfg.splitlines())
+    result = setup_fxserver(fxroot, ROOT)
     cfg = (server_data / "server.cfg").read_text(encoding="utf-8")
     assert 'endpoint_add_tcp "0.0.0.0:30120"' in cfg
     assert 'endpoint_add_udp "0.0.0.0:30120"' in cfg
+    assert "sv_devMode true" in cfg
+    if had_key:
+        assert any(line.strip().startswith("sv_licenseKey ") for line in cfg.splitlines())
     for name in ("chat", "sessionmanager", "city_world_loader", "city_postals", "city_spawn"):
         assert f"ensure {name}" in cfg
     bat = (fxroot / "start_server_gen9.bat").read_text(encoding="utf-8")
-    assert 'FXServer.exe" +exec server.cfg' in bat
+    assert ('cfx-server.exe" +exec server.cfg' in bat) or ('FXServer.exe" +exec server.cfg' in bat)
     for name in ("city_world_loader", "city_postals", "city_spawn"):
         assert (server_data / "resources" / "[city]" / name).is_dir()
     assert result["server_data"] == server_data

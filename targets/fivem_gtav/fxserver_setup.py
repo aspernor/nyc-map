@@ -16,19 +16,33 @@ def _copy_resource(source: Path, destination: Path) -> None:
     shutil.copytree(source, destination, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
 
 
+def _extract_existing_license_key(cfg_path: Path) -> str | None:
+    if not cfg_path.is_file():
+        return None
+    for raw_line in cfg_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith("sv_licenseKey ") and len(stripped.split(None, 1)) == 2:
+            return stripped
+    return None
+
+
 def setup_fxserver(
     fxserver_root: Path = DEFAULT_FXSERVER_ROOT,
     repo_root: Path | None = None,
     compiled_map_dirs: list[Path] | None = None,
     server_port: int = 30120,
+    license_key: str | None = None,
 ) -> dict:
     """Copy core and city resources into a local server-data tree and write config."""
     fxserver_root = Path(fxserver_root)
     repo_root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
-    artifact = fxserver_root / "artifacts" / "FXServer.exe"
+    gen9_artifact = fxserver_root / "artifacts_gen9" / "cfx-server.exe"
+    legacy_artifact = fxserver_root / "artifacts" / "FXServer.exe"
     core_root = fxserver_root / "cfx-server-data" / "resources"
-    if not artifact.is_file():
-        raise FileNotFoundError(f"FXServer executable not found: {artifact}")
+    if not gen9_artifact.is_file() and not legacy_artifact.is_file():
+        raise FileNotFoundError(
+            f"Neither Gen9 cfx-server.exe ({gen9_artifact}) nor Legacy FXServer.exe ({legacy_artifact}) found"
+        )
     if not core_root.is_dir():
         raise FileNotFoundError(f"Core resource directory not found: {core_root}")
 
@@ -38,10 +52,20 @@ def setup_fxserver(
     city_destination = resources / "[city]"
     core_destination.mkdir(parents=True, exist_ok=True)
     city_destination.mkdir(parents=True, exist_ok=True)
-    artifact_system = fxserver_root / "artifacts" / "citizen" / "system_resources"
+    artifact_system = (
+        fxserver_root / "artifacts_gen9" / "system_resources"
+        if gen9_artifact.is_file()
+        else fxserver_root / "artifacts" / "citizen" / "system_resources"
+    )
     for name in CORE_RESOURCES:
-        candidates = list(core_root.rglob(name))
-        candidates = [candidate for candidate in candidates if candidate.is_dir()]
+        # On Gen9 cfx-server, system_resources/chat is prebuilt and resource builders are removed;
+        # avoid shadowing it with cfx-server-data's legacy webpack chat resource.
+        if name == "chat" and (fxserver_root / "artifacts_gen9" / "system_resources" / "chat").is_dir():
+            stale_chat = core_destination / "chat"
+            if stale_chat.is_dir():
+                shutil.rmtree(stale_chat)
+            continue
+        candidates = [c for c in core_root.rglob(name) if c.is_dir()]
         if not candidates and (artifact_system / name).is_dir():
             candidates = [artifact_system / name]
         if candidates:
@@ -66,6 +90,13 @@ def setup_fxserver(
         if map_dir.name not in copied_city:
             copied_city.append(map_dir.name)
 
+    cfg_path = server_data / "server.cfg"
+    preserved_key_line = (
+        f'sv_licenseKey "{license_key}"'
+        if license_key
+        else (_extract_existing_license_key(cfg_path) or "# sv_licenseKey optional for local LAN testing")
+    )
+
     resources_to_ensure = ["chat", "sessionmanager", "city_world_loader", "city_postals", "city_spawn"]
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
     cfg = [
@@ -74,16 +105,33 @@ def setup_fxserver(
         "sv_maxclients 8",
         'sv_hostname "Clean-IP City Map Dev Server"',
         "sv_lan 1",
-        "# sv_licenseKey optional for local LAN testing",
+        "sv_devMode true",
+        preserved_key_line,
         "ensure mapmanager",
     ]
     cfg.extend(f"ensure {name}" for name in resources_to_ensure)
-    (server_data / "server.cfg").write_text("\n".join(cfg) + "\n", encoding="utf-8")
+    cfg_path.write_text("\n".join(cfg) + "\n", encoding="utf-8")
+    gen9_cmd = (
+        '"%~dp0artifacts_gen9\\cfx-server.exe" +exec server.cfg'
+        if gen9_artifact.is_file()
+        else '"%~dp0artifacts\\FXServer.exe" +exec server.cfg'
+    )
     (fxserver_root / "start_server_gen9.bat").write_text(
-        '@echo off\r\ncd /d "%~dp0server-data"\r\n"%~dp0artifacts\\FXServer.exe" +exec server.cfg\r\n',
+        f'@echo off\r\ncd /d "%~dp0server-data"\r\n{gen9_cmd}\r\n',
         encoding="utf-8",
     )
-    return {"fxserver_root": fxserver_root, "server_data": server_data, "resources": resources_to_ensure, "city_resources": copied_city}
+    if legacy_artifact.is_file():
+        (fxserver_root / "start_server_gen8.bat").write_text(
+            '@echo off\r\ncd /d "%~dp0server-data"\r\n"%~dp0artifacts\\FXServer.exe" +exec server.cfg\r\n',
+            encoding="utf-8",
+        )
+    return {
+        "fxserver_root": fxserver_root,
+        "server_data": server_data,
+        "server_binary": gen9_artifact if gen9_artifact.is_file() else legacy_artifact,
+        "resources": resources_to_ensure,
+        "city_resources": copied_city,
+    }
 
 
 if __name__ == "__main__":
