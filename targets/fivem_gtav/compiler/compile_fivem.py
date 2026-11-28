@@ -632,6 +632,8 @@ def _parse_zones(raw_zones: Any) -> dict[str, str]:
                     or item.get("display_name")
                     or ""
                 ).strip()
+                if not key and label:
+                    key = _sanitize_rage_name(label).upper()[:12]
                 if key:
                     parsed[key] = label
         return parsed
