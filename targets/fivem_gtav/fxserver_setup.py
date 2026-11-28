@@ -2,18 +2,53 @@
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
+import time
 from pathlib import Path
 
 DEFAULT_FXSERVER_ROOT = Path(r"D:\nyc-map-build\fxserver")
 CORE_RESOURCES = ("mapmanager", "chat", "spawnmanager", "sessionmanager", "basic-gamemode", "hardcap")
-CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn")
+CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn", "city_devreload")
+BLANK_WORLD = "city_blank_world"
+DEV_RELOAD = "city_devreload"
+RELOAD_STAMP = "reload_stamp.json"
+_SKIP_PARTS = {".git", "__pycache__"}
 
 
 def _copy_resource(source: Path, destination: Path) -> None:
     if not source.is_dir():
         raise FileNotFoundError(f"Required resource directory is missing: {source}")
     shutil.copytree(source, destination, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+
+
+def _sync_resource(source: Path, destination: Path, keep: tuple[str, ...] = (RELOAD_STAMP,)) -> bool:
+    """Mirror `source` into `destination`, touching only files whose bytes differ.
+
+    Returns True when anything changed, so only those resources get restarted on the live server.
+    """
+    if not source.is_dir():
+        raise FileNotFoundError(f"Required resource directory is missing: {source}")
+    changed = False
+    wanted: set[Path] = set()
+    for src in source.rglob("*"):
+        rel = src.relative_to(source)
+        if not src.is_file() or _SKIP_PARTS & set(rel.parts) or src.suffix == ".pyc":
+            continue
+        dst = destination / rel
+        wanted.add(dst)
+        data = src.read_bytes()
+        if dst.is_file() and dst.stat().st_size == len(data) and dst.read_bytes() == data:
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(data)
+        changed = True
+    if destination.is_dir():
+        for dst in destination.rglob("*"):
+            if dst.is_file() and dst not in wanted and dst.name not in keep:
+                dst.unlink()
+                changed = True
+    return changed
 
 
 def _extract_existing_license_key(cfg_path: Path) -> str | None:
@@ -72,9 +107,17 @@ def setup_fxserver(
             _copy_resource(candidates[0], core_destination / name)
 
     source_resources = repo_root / "targets" / "fivem_gtav" / "resources"
+    # The world loader's level file is generated from the local game files and not committed.
+    level_meta = source_resources / "city_world_loader" / "data" / "gta5.meta"
+    if not level_meta.is_file():
+        from targets.fivem_gtav.level_meta_generator import generate_clean_level_meta
+
+        generate_clean_level_meta(out_meta_path=level_meta)
     copied_city = []
+    changed_city = []
     for name in CITY_RESOURCES:
-        _copy_resource(source_resources / name, city_destination / name)
+        if _sync_resource(source_resources / name, city_destination / name):
+            changed_city.append(name)
         copied_city.append(name)
 
     maps = list(compiled_map_dirs or [])
@@ -86,7 +129,8 @@ def setup_fxserver(
         map_dir = Path(map_dir)
         if not map_dir.is_dir():
             raise FileNotFoundError(f"Compiled map resource directory is missing: {map_dir}")
-        _copy_resource(map_dir, city_destination / map_dir.name)
+        if _sync_resource(map_dir, city_destination / map_dir.name):
+            changed_city.append(map_dir.name)
         if map_dir.name not in copied_city:
             copied_city.append(map_dir.name)
 
@@ -97,8 +141,13 @@ def setup_fxserver(
         else (_extract_existing_license_key(cfg_path) or "# sv_licenseKey optional for local LAN testing")
     )
 
-    resources_to_ensure = ["chat", "sessionmanager", "city_world_loader", "city_postals", "city_spawn"]
+    resources_to_ensure = ["chat", "sessionmanager"]
+    # The blank world starts before the city so the city's own streamed files register after it.
+    if BLANK_WORLD in copied_city:
+        resources_to_ensure.append(BLANK_WORLD)
+    resources_to_ensure.extend(["city_world_loader", "city_postals", "city_spawn"])
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
+    resources_to_ensure.append(DEV_RELOAD)
     cfg = [
         f'endpoint_add_tcp "0.0.0.0:{server_port}"',
         f'endpoint_add_udp "0.0.0.0:{server_port}"',
@@ -108,10 +157,21 @@ def setup_fxserver(
         "sv_lan 1",
         "sv_devMode true",
         preserved_key_line,
+        "# Dev-only live reload (city_devreload): restarts changed city resources without a server restart.",
+        f"add_ace resource.{DEV_RELOAD} command allow",
+        f"set {DEV_RELOAD}_enabled 1",
         "ensure mapmanager",
     ]
     cfg.extend(f"ensure {name}" for name in resources_to_ensure)
-    cfg_path.write_text("\n".join(cfg) + "\n", encoding="utf-8")
+    cfg_text = "\n".join(cfg) + "\n"
+    if not cfg_path.is_file() or cfg_path.read_text(encoding="utf-8", errors="ignore") != cfg_text:
+        cfg_path.write_text(cfg_text, encoding="utf-8")
+
+    # Tell the running server (through city_devreload) which resources changed, in start order.
+    reload_names = [name for name in resources_to_ensure if name in changed_city and name != DEV_RELOAD]
+    if reload_names:
+        stamp = {"stamp": time.time(), "resources": reload_names}
+        (city_destination / DEV_RELOAD / RELOAD_STAMP).write_text(json.dumps(stamp), encoding="utf-8")
     gen9_cmd = (
         '"%~dp0artifacts_gen9\\cfx-server.exe" +exec server.cfg'
         if gen9_artifact.is_file()
@@ -132,6 +192,7 @@ def setup_fxserver(
         "server_binary": gen9_artifact if gen9_artifact.is_file() else legacy_artifact,
         "resources": resources_to_ensure,
         "city_resources": copied_city,
+        "changed_resources": reload_names,
     }
 
 
@@ -143,3 +204,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = setup_fxserver(args.fxserver_root, args.repo_root, server_port=args.port)
     print(f"Prepared {result['server_data']} with {len(result['city_resources'])} city resources.")
+    changed = result["changed_resources"]
+    print(f"Live reload requested for: {', '.join(changed)}" if changed else "No resource files changed.")

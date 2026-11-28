@@ -41,8 +41,11 @@ def test_setup_fxserver_populates_requested_resources():
     assert "sv_devMode true" in cfg
     if had_key:
         assert any(line.strip().startswith("sv_licenseKey ") for line in cfg.splitlines())
-    for name in ("chat", "sessionmanager", "city_world_loader", "city_postals", "city_spawn"):
+    for name in ("chat", "sessionmanager", "city_world_loader", "city_postals", "city_spawn", "city_devreload"):
         assert f"ensure {name}" in cfg
+    assert "add_ace resource.city_devreload command allow" in cfg
+    assert "set city_devreload_enabled 1" in cfg
+    assert "changed_resources" in result
     bat = (fxroot / "start_server_gen9.bat").read_text(encoding="utf-8")
     assert ('cfx-server.exe" +exec server.cfg' in bat) or ('FXServer.exe" +exec server.cfg' in bat)
     for name in ("city_world_loader", "city_postals", "city_spawn"):
@@ -60,7 +63,12 @@ def test_water_quads_use_native_schema_and_tile_bounds():
 
 
 def test_new_resources_have_no_forbidden_server_or_brand_terms():
-    contents = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in [*SPAWN.rglob("*"), ROOT / "targets" / "fivem_gtav" / "fxserver_setup.py"] if p.is_file())
+    extra = [
+        ROOT / "targets" / "fivem_gtav" / "fxserver_setup.py",
+        ROOT / "targets" / "fivem_gtav" / "blank_world.py",
+        *(ROOT / "targets" / "fivem_gtav" / "resources" / "city_devreload").rglob("*"),
+    ]
+    contents = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in [*SPAWN.rglob("*"), *extra] if p.is_file())
     # Tokens are assembled to keep this regression list independent of exported assets.
     forbidden = ("towns" + " " + "rp", "windy" + " " + "city", "ls" + "-" + "removed", "extra" + "-" + "map" + "-" + "tiles")
     folded = contents.casefold()

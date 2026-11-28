@@ -119,6 +119,45 @@ if Config.EnableTpCommand then
         print('[city_spawn] Usage: tp <id> or tp <x> <y> [z]')
         TriggerEvent('chat:addMessage', { args = { 'Teleport', 'Usage: /tp <id> or /tp <x> <y> [z]' } })
     end, false)
+
+    -- QA check that game content still loads (for example DLC vehicles after the level file swap).
+    -- qamodel <name> [<name> ...]
+    RegisterCommand('qamodel', function(_, args)
+        for _, name in ipairs(args) do
+            local hash = GetHashKey(name)
+            print(('[city_spawn] qamodel %s: in game files=%s, valid=%s, vehicle=%s'):format(
+                name, tostring(IsModelInCdimage(hash)), tostring(IsModelValid(hash)), tostring(IsModelAVehicle(hash))))
+        end
+    end, false)
+
+    -- QA camera: a free camera anywhere, with the world streamed around it, for map screenshots.
+    -- qacam <x> <y> <z> [pitch] [heading] [fov]   e.g. qacam -200 0 900 -55 0
+    -- qacam off
+    local qaCam = nil
+    RegisterCommand('qacam', function(_, args)
+        if #args == 0 or args[1] == 'off' then
+            if qaCam then
+                RenderScriptCams(false, false, 0, true, true)
+                DestroyCam(qaCam, false)
+                qaCam = nil
+            end
+            ClearFocus()
+            return
+        end
+        local x, y, z = tonumber(args[1]), tonumber(args[2]), tonumber(args[3])
+        if not (x and y and z) then
+            print('[city_spawn] Usage: qacam <x> <y> <z> [pitch] [heading] [fov] | qacam off')
+            return
+        end
+        local pitch, heading, fov = tonumber(args[4]) or -45.0, tonumber(args[5]) or 0.0, tonumber(args[6]) or 60.0
+        if not qaCam then qaCam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true) end
+        SetCamCoord(qaCam, x, y, z)
+        SetCamRot(qaCam, pitch, 0.0, heading, 2)
+        SetCamFov(qaCam, fov)
+        SetFocusPosAndVel(x, y, z, 0.0, 0.0, 0.0)
+        RenderScriptCams(true, false, 0, true, true)
+        print(('[city_spawn] qacam at %.0f %.0f %.0f pitch %.0f heading %.0f'):format(x, y, z, pitch, heading))
+    end, false)
 end
 
 if Config.EnableNoclipCommand then
