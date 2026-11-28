@@ -32,3 +32,26 @@ def test_streaming_budget_caps():
     assert b["slod_max_tris"] <= 500
     assert b["ytd_max_mb"] <= 12.0
     assert b["max_texture_res"] <= 1024
+
+
+def test_incremental_tile_diff_and_v1_filter():
+    from src.gis.tile_manifest import active_districts, compute_tile_hash, diff_dirty_tiles, load_districts_config
+
+    cfg = load_districts_config(ROOT / "config" / "districts.json")
+    v1_ids = [d["id"] for d in active_districts(cfg, v1_only=True)]
+    all_enabled_ids = [d["id"] for d in active_districts(cfg, v1_only=False)]
+    assert v1_ids == ["manhattan", "bronx", "brooklyn_core", "queens_west"]
+    assert "nj_waterfront_estates" in all_enabled_ids
+    assert "city_island" not in all_enabled_ids
+
+    t1 = {"id": "manhattan_10_12", "grid_deg": 29.0, "buildings": [[24.0, 1, 0, 0, 10, 0, 10, 10]]}
+    t2 = {"id": "bronx_04_08", "grid_deg": 24.0, "buildings": [[18.0, 0, 0, 0, 8, 0, 8, 8]]}
+    prev = {"manhattan_10_12": compute_tile_hash(t1), "bronx_04_08": compute_tile_hash(t2), "old_tile": "deadbeef00000000"}
+
+    # Modify only bronx_04_08 and drop old_tile; manhattan_10_12 must NOT be marked dirty
+    t2_edited = {**t2, "buildings": [[22.0, 0, 0, 0, 8, 0, 8, 8]]}
+    cur, dirty, removed = diff_dirty_tiles({"manhattan_10_12": t1, "bronx_04_08": t2_edited}, prev)
+    assert dirty == {"bronx_04_08"}
+    assert removed == {"old_tile"}
+    assert cur["manhattan_10_12"] == prev["manhattan_10_12"]
+
