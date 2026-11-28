@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "city_id": "template_city",
+  "display_name": "Template Compressed City",
+  "server_agnostic": true,
+  "facade_palette": "northeast_brick_limestone_glass",
+  "world": {
+    "origin_latlon": [0.0, 0.0],
+    "distance_scale": 0.25,
+    "elevation_scale": 0.5,
+    "max_road_grade_pct": 15.0,
+    "fivem_mode": "hide_los_santos_native_bounds",
+    "fivem_target_gen": "gen9_enhanced",
+    "export_master_format": "glb"
+  },
+  "data_adapters": {
+    "buildings_3d": "overture_plus_osm",
+    "parcel_landuse": "osm_landuse_zones",
+    "street_network": "osm_highways",
+    "water_shoreline": "osm_coastline_water",
+    "terrain_dem": "aws_terrarium_z12"
+  },
+  "districts": [
+    {
+      "id": "downtown_core",
+      "name": "Downtown Core",
+      "enabled": true,
+      "v1_launch": true,
+      "standalone_rome_export": true,
+      "grid_deg": 0.0,
+      "block_size_uv_m": [150.0, 100.0],
+      "avenue_width_m": 24.0,
+      "street_width_m": 16.0,
+      "warp_zones": ["downtown_core"]
+    }
+  ]
+}

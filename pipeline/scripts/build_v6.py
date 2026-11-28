@@ -438,7 +438,7 @@ POIS = [
     ("jobs", "Hunts Point Market", 40.8100, -73.8750), ("jobs", "Navy Yard workshops", 40.7010, -73.9700),
     ("jobs", "Taxi garages, Long Island City", 40.7430, -73.9370), ("jobs", "Auto body shops, Gowanus", 40.6760, -73.9900),
     ("transport", "City airport (LaGuardia site)", 40.7769, -73.8740), ("transport", "Downtown Heliport", 40.7012, -74.0091),
-    # places The Towns' rules name as safe zones
+    # places standard RP rules name as safe zones
     ("street", "Manhattan Mall", 40.7491, -73.9886), ("civic", "DMV, Lower Manhattan", 40.7040, -74.0140),
     ("civic", "Bank, 125th Street", 40.8094, -73.9480), ("civic", "Bank, Fordham Road", 40.8616, -73.8906),
     ("civic", "Bank, Fulton Street", 40.6905, -73.9890), ("jobs", "Impound lot, West Side", 40.7605, -74.0025),
@@ -470,7 +470,7 @@ POIS = [
     ("street", "City Island Avenue seafood row", 40.8470, -73.7865), ("jobs", "Marinas and boatyards", 40.8440, -73.7840),
     ("culture", "Yacht club and fishing pier", 40.8520, -73.7880),
 ]
-# safe zones per The Towns' server guidelines (interiors of these places; open player businesses too)
+# safe zones per standard RP server guidelines (interiors of these places; open player businesses too)
 from pois_v6 import POIS, SAFE_CATS, SAFE_WORDS  # noqa: E402  (version 6 list replaces the one above)
 ANCHOR = {}
 if stadium_poly is not None:

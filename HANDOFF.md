@@ -1,4 +1,4 @@
-# The Towns RP: compressed New York map for FiveM. Project handoff
+# Server-Agnostic Compressed New York Map for FiveM & Project ROME — Handoff
 
 Written by Claude (Opus 5.5, in Claude Code) on 2026-11-28 for an outside review. This file is the
 whole context of the project so far. Everything here is a plan and a browser preview. No GTA V or
@@ -6,8 +6,8 @@ FiveM files exist yet.
 
 ## 1. The goal
 
-- **Server:** The Towns RP (thetownsrp.com), a serious-RP FiveM server about New York gang and
-  civilian culture, 250 to 500 players at once.
+- **Target Use:** Any serious-RP FiveM or Project ROME server focused on New York street and
+  civilian culture, 250 to 500 players at once (100% server-agnostic, no baked server branding).
 - **Map:** a custom New York built from scratch at roughly GTA IV Liberty City scale (not a copy of
   Liberty City), made by the owner plus AI. There are no artists, though bought assets are fine.
 - **Must stay inside the FiveM, Cfx.re and Rockstar terms:** no real brands, logos or trademarks

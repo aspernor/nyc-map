@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "city_id": "nyc",
+  "display_name": "New York Metro (Compressed)",
+  "server_agnostic": true,
+  "facade_palette": "northeast_brick_limestone_glass",
+  "data_adapters": {
+    "buildings_3d": "nyc_citygml_lod2_or_osm",
+    "parcel_landuse": "nyc_mappluto",
+    "street_network": "nyc_lion_plus_osm",
+    "water_shoreline": "us_census_tiger_2023",
+    "terrain_dem": "aws_terrarium_z12"
+  },
+  "districts_file": "config/districts.json",
+  "attribution_required": [
+    "Map data © OpenStreetMap contributors (ODbL)",
+    "Parcel & building data courtesy of NYC Open Data (provided as-is; City of New York makes no warranty)",
+    "Shorelines from U.S. Census Bureau TIGER/Line (Public Domain)",
+    "Elevation from USGS 3DEP / Mapzen Terrain Tiles"
+  ]
+}

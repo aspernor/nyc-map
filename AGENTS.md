@@ -1,9 +1,10 @@
 # AGENTS.md — Shared Rules for All AI Agents (Antigravity, Claude Code, Codex)
 
-This repository powers **The Towns RP** compressed New York City map for **FiveM (GTA V)** today AND is architected as a **clean-IP, modular 3D city generator** ready to port to **Rockstar's Project ROME / GTA VI UGC ("SixM")** tomorrow.
+This repository is a **server-agnostic, multi-city 3D world compiler** (starting with `cities/nyc/`) built to output commercially clean, hot-swappable city maps for **FiveM (GTA V Enhanced Gen9 & Legacy Gen8)** today AND **Rockstar's Project ROME / GTA VI UGC ("SixM")** tomorrow.
 
-## 1. Non-Negotiable Legal & Clean-IP Rules
-1. **Zero real-world brands, logos, trademarks, or trade dress:** Never put real corporate names, store chains, car brands, landmark trademarks (e.g., *Empire State Building, Yankee Stadium, MetLife, NYU, Columbia*), or municipal trademarks (*NYPD, FDNY*) into exported game strings, signs, or textures. Real geographic street/borough/neighborhood names (*Harlem, Fordham Rd, Flatbush*) are allowed; buildings, agencies, and housing projects MUST use invented lore-safe names.
+## 1. Non-Negotiable Legal, Server-Agnostic & Clean-IP Rules
+1. **100% Server-Agnostic (Zero Server Branding):** NEVER put any specific roleplay server name, domain, or server-specific branding into code, configs, docs, UI strings, signs, or textures. Every map built by this factory must be usable out-of-the-box by *any* FiveM or Project ROME server.
+2. **Zero real-world brands, logos, trademarks, or trade dress:** Never put real corporate names, store chains, car brands, landmark trademarks (e.g., *Empire State Building, Yankee Stadium, MetLife, NYU, Columbia*), or municipal trademarks (*NYPD, FDNY*) into exported game strings, signs, or textures. Real geographic street/borough/neighborhood names (*Harlem, Fordham Rd, Flatbush*) are allowed; buildings, agencies, and housing developments MUST use invented lore-safe names.
 2. **Zero non-commercial or redistribution-restricted code/assets:**
    - NEVER use `ls-removed` or `extra-map-tiles` (both are **PolyForm Noncommercial 1.0.0** and illegal on a Tebex-monetized server or commercial Project ROME experience).
    - NEVER embed raw **KitBash3D**, **Fab Standard License**, or student-licensed **Adobe Substance** assets in distributed map files.

@@ -1,4 +1,4 @@
-"""The Towns' four pillars as map layers: storefront slots (run a business), property types
+"""Four core RP pillars as map layers: storefront slots (run a business), property types
 (own your place) and crew blocks (hold a block), with counts per neighbourhood.
 Usage: layers.py <map dir>   (reads city-*.json there, writes city-layers.json)"""
 import json

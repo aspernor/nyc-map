@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
-  "project": "The Towns RP - Modular NYC",
+  "city_id": "nyc",
+  "project": "Modular NYC Map (Server-Agnostic)",
   "world": {
     "origin_latlon": [40.755, -73.975],
     "distance_scale": 0.25,

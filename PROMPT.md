@@ -1,4 +1,4 @@
-I'm building a custom New York map for my FiveM roleplay server, The Towns RP (250–500 players,
+I'm building a custom server-agnostic New York map for FiveM roleplay servers (250–500 players,
 serious New York street and civilian RP). So far I've built it with Claude (Claude Code). This
 folder holds everything: the plan, the Python pipeline, the raw data and a 3D browser preview. I
 want your honest, independent opinion before I decide how to finish it.

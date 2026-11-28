@@ -1,4 +1,4 @@
-"""RP spots for The Towns: (category, planning name, lat, lon, card text). Real names are planning
+"""RP spots for NYC RP: (category, planning name, lat, lon, card text). Real names are planning
 references only; the game uses invented names."""
 POIS = [
     ("hub", "Times Square plaza", 40.7580, -73.9855, "Central meeting spot, New Year's Eve ball drop and big events"),

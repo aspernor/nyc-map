@@ -55,3 +55,21 @@ def test_incremental_tile_diff_and_v1_filter():
     assert removed == {"old_tile"}
     assert cur["manhattan_10_12"] == prev["manhattan_10_12"]
 
+
+def test_zero_server_branding_leaks():
+    """Ensure zero server-specific branding strings exist anywhere in the repo."""
+    banned = ("the" + " towns", "towns" + " rp", "thetowns" + "rp", "windy" + " city")
+    skip_dirs = {".git", "dl_osm", "dl_census", "dl_water", "dl_terrain", "dl_research", "__pycache__", ".pytest_cache"}
+    offenders = []
+    for p in ROOT.rglob("*"):
+        if any(part in skip_dirs for part in p.parts) or not p.is_file():
+            continue
+        if p.suffix.lower() in {".png", ".jpg", ".shp", ".shx", ".dbf", ".pyc"}:
+            continue
+        txt = p.read_text(encoding="utf-8", errors="ignore").lower()
+        for term in banned:
+            if term in txt:
+                offenders.append((str(p.relative_to(ROOT)), term))
+    assert not offenders, f"Found banned server-specific branding: {offenders}"
+
+

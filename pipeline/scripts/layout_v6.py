@@ -1,4 +1,4 @@
-"""Version 6 layout: New Jersey trimmed to what The Towns uses it for, which is rich people's houses,
+"""Version 6 layout: New Jersey trimmed to what urban RP uses it for, which is rich people's houses,
 civilian spots and events. This is a New York map.
 
 Kept: the Hudson waterfront (Liberty State Park, Exchange Place, Hoboken, Weehawken, then a two-block strip

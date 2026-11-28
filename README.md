@@ -1,4 +1,4 @@
-# The Towns RP: compressed New York map (handoff package)
+# Compressed New York Map — Multi-City RP World Compiler
 
 | File or folder | What it is |
 |---|---|
