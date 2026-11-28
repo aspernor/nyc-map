@@ -26,6 +26,7 @@ except ImportError:
 def hydrated_env(*, strip_keys: tuple[str, ...] = ()) -> dict[str, str]:
     """Merge current process env with Windows HKCU\\Environment so fresh User keys are always visible."""
     env = dict(os.environ)
+    existing_upper = {k.upper() for k in env}
     if winreg is not None:
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
@@ -33,15 +34,17 @@ def hydrated_env(*, strip_keys: tuple[str, ...] = ()) -> dict[str, str]:
                 while True:
                     try:
                         name, val, _ = winreg.EnumValue(key, idx)
-                        if name not in env and isinstance(val, str):
+                        if name.upper() not in existing_upper and isinstance(val, str):
                             env[name] = val
+                            existing_upper.add(name.upper())
                         idx += 1
                     except OSError:
                         break
         except OSError:
             pass
     for k in strip_keys:
-        env.pop(k, None)
+        for existing in [ek for ek in env if ek.upper() == k.upper()]:
+            env.pop(existing, None)
     return env
 
 NPM_BIN = Path(os.environ.get("APPDATA", "")) / "npm"
