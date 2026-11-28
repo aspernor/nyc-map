@@ -20,23 +20,47 @@ local function loadModel(modelName)
     return hash
 end
 
-function spawnAt(x, y, z, heading)
+function spawnAt(x, y, z, heading, label)
+    ShutdownLoadingScreen()
+    ShutdownLoadingScreenNui()
+    if IsPlayerSwitchInProgress() then StopPlayerSwitch() end
+
     local model = loadModel(Config.Model)
-    if model then SetPlayerModel(PlayerId(), model); SetModelAsNoLongerNeeded(model) end
+    if model then
+        SetPlayerModel(PlayerId(), model)
+        SetModelAsNoLongerNeeded(model)
+    end
+
+    NetworkResurrectLocalPlayer(x + 0.0, y + 0.0, z + 0.0, (heading or 0.0) + 0.0, true, true, false)
     local ped = PlayerPedId()
+    ClearPedTasksImmediately(ped)
+    RemoveAllPedWeapons(ped, true)
+    ClearPlayerWantedLevel(PlayerId())
+    SetEntityInvincible(ped, true)
+    SetEntityVisible(ped, true, false)
+    RenderScriptCams(false, false, 0, true, true)
+    DestroyAllCams(true)
+
     RequestCollisionAtCoord(x, y, z)
     FreezeEntityPosition(ped, true)
     SetEntityCoordsNoOffset(ped, x, y, z, false, false, false)
     SetEntityHeading(ped, heading or 0.0)
+
     local deadline = GetGameTimer() + 4000
     while GetGameTimer() < deadline do
         RequestCollisionAtCoord(x, y, z)
         if HasCollisionLoadedAroundEntity(ped) then break end
-        local found, groundZ = GetGroundZFor_3dCoord(x, y, z + 80.0, false)
-        if found then SetEntityCoordsNoOffset(ped, x, y, groundZ + 1.0, false, false, false) end
         Wait(50)
     end
-    FreezeEntityPosition(ped, false)
+    local found, groundZ = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, z + 120.0, false)
+    local finalZ = found and (groundZ + 1.0) or z
+    SetEntityCoordsNoOffset(ped, x, y, finalZ, false, false, false)
+    FreezeEntityPosition(ped, noclip)
+    SetEntityCollision(ped, not noclip, not noclip)
+    if IsScreenFadedOut() or IsScreenFadingOut() then
+        DoScreenFadeIn(250)
+    end
+    print(('[city_spawn] Spawned at %s (x=%.1f, y=%.1f, z=%.1f)'):format(label or 'coords', x, y, finalZ))
     return true
 end
 
@@ -44,42 +68,67 @@ local function initialSpawn()
     if spawnedOnce or not NetworkIsSessionStarted() then return end
     spawnedOnce = true
     local s = Config.DefaultSpawn
-    spawnAt(s.x, s.y, s.z, s.heading)
+    spawnAt(s.x, s.y, s.z, s.heading, s.label or 'default')
 end
 
 AddEventHandler('playerSpawned', initialSpawn)
 AddEventHandler('onClientResourceStart', function(resource)
     if resource ~= GetCurrentResourceName() then return end
-    CreateThread(function() while not NetworkIsSessionStarted() do Wait(250) end; initialSpawn() end)
+    CreateThread(function()
+        while not NetworkIsSessionStarted() do Wait(100) end
+        Wait(250)
+        initialSpawn()
+    end)
+end)
+
+CreateThread(function()
+    while not NetworkIsSessionStarted() do Wait(100) end
+    Wait(500)
+    initialSpawn()
 end)
 
 RegisterCommand('spawns', function()
     local ids = {}; for _, s in ipairs(spawnPresets) do ids[#ids + 1] = s.id end
-    TriggerEvent('chat:addMessage', { args = { 'Spawns', table.concat(ids, ', ') } })
+    local msg = table.concat(ids, ', ')
+    print('[city_spawn] Presets: ' .. msg)
+    TriggerEvent('chat:addMessage', { args = { 'Spawns', msg } })
 end, false)
 
 RegisterCommand('coords', function()
     local p = GetEntityCoords(PlayerPedId()); local h = GetEntityHeading(PlayerPedId())
     local line = ('x=%.2f, y=%.2f, z=%.2f, heading=%.2f'):format(p.x,p.y,p.z,h)
-    print(line); TriggerEvent('chat:addMessage', { args = { 'Coordinates', line } })
+    print('[city_spawn] ' .. line); TriggerEvent('chat:addMessage', { args = { 'Coordinates', line } })
 end, false)
 
 if Config.EnableTpCommand then
     RegisterCommand('tp', function(_, args)
         if #args == 1 then
-            for _, s in ipairs(spawnPresets) do if s.id == args[1] then spawnAt(s.x,s.y,s.z,s.heading); return end end
+            for _, s in ipairs(spawnPresets) do
+                if s.id == args[1] then
+                    spawnAt(s.x, s.y, s.z, s.heading, s.id)
+                    return
+                end
+            end
+            print('[city_spawn] Unknown preset id: ' .. tostring(args[1]) .. ' (try: tp midtown, tp dumbo)')
             TriggerEvent('chat:addMessage', { args = { 'Teleport', 'Unknown preset id.' } }); return
         end
         if #args >= 2 then
             local x,y,z=tonumber(args[1]),tonumber(args[2]),tonumber(args[3])
-            if x and y then local p=GetEntityCoords(PlayerPedId()); spawnAt(x,y,z or p.z,GetEntityHeading(PlayerPedId())); return end
+            if x and y then local p=GetEntityCoords(PlayerPedId()); spawnAt(x,y,z or p.z,GetEntityHeading(PlayerPedId()), 'custom'); return end
         end
+        print('[city_spawn] Usage: tp <id> or tp <x> <y> [z]')
         TriggerEvent('chat:addMessage', { args = { 'Teleport', 'Usage: /tp <id> or /tp <x> <y> [z]' } })
     end, false)
 end
 
 if Config.EnableNoclipCommand then
-    RegisterCommand('noclip', function() noclip = not noclip; SetEntityCollision(PlayerPedId(), not noclip, not noclip); FreezeEntityPosition(PlayerPedId(), noclip) end, false)
+    RegisterCommand('noclip', function()
+        noclip = not noclip
+        local ped = PlayerPedId()
+        SetEntityCollision(ped, not noclip, not noclip)
+        FreezeEntityPosition(ped, noclip)
+        print('[city_spawn] Noclip: ' .. (noclip and 'ON (WASD + Space/Ctrl + Shift)' or 'OFF'))
+    end, false)
     CreateThread(function()
         while true do
             if not noclip then Wait(250) else

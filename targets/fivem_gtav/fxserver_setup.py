@@ -104,6 +104,7 @@ def setup_fxserver(
         f'endpoint_add_udp "0.0.0.0:{server_port}"',
         "sv_maxclients 8",
         'sv_hostname "Clean-IP City Map Dev Server"',
+        'sv_master1 ""',
         "sv_lan 1",
         "sv_devMode true",
         preserved_key_line,
