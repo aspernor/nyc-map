@@ -238,8 +238,14 @@ def export_district_slice(
     *,
     facade_palette: str = DEFAULT_PALETTE,
     pbr_dir: Path | str | None = None,
+    city_tiles_path: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Export a HD/LOD/SLOD Master IR slice of the ``k_tiles`` nearest tiles."""
+    """Export a HD/LOD/SLOD Master IR slice of the ``k_tiles`` nearest tiles.
+
+    ``tiles_path`` may list only this slice's tiles; ``city_tiles_path`` (default: the city's
+    ``tiles_v6.json``) lists the whole city, which the ground field needs (road grading spans the
+    whole network and every slice must see the same ground at its borders).
+    """
     preview_dir = Path(preview_dir) if preview_dir else REPO / "preview"
     tiles_path = Path(tiles_path) if tiles_path else REPO / "pipeline" / "work" / "tiles_v6.json"
     out_dir = Path(out_dir) if out_dir else DEFAULT_OUT
@@ -252,10 +258,11 @@ def export_district_slice(
     base = json.loads((preview_dir / "city-base.json").read_text(encoding="utf-8"))
     buildings = json.loads((preview_dir / "city-buildings.json").read_text(encoding="utf-8"))
     terrain = TerrainGrid(json.loads((preview_dir / "city-terrain.json").read_text(encoding="utf-8"))[0])
-    # One continuous ground height for the whole city (terrain grid + each block's real street-level
-    # bumps); see src/gis/ground.py. Everything that sits on the ground uses it.
+    # One continuous ground height for the whole city with New York's real slopes and graded roads;
+    # see src/gis/ground.py and src/gis/road_grading.py. Everything that sits on the ground uses it.
     from src.gis.ground import load_ground_field
-    ground_field = load_ground_field(preview_dir, tiles_path, terrain=terrain)
+    city_tiles = Path(city_tiles_path) if city_tiles_path else REPO / "pipeline" / "work" / "tiles_v6.json"
+    ground_field = load_ground_field(preview_dir, city_tiles if city_tiles.is_file() else tiles_path, terrain=terrain)
 
     cx0, cy0 = center_xy
     chosen = sorted(tiles, key=lambda t: math.hypot(t["gc"][0] - cx0, t["gc"][1] - cy0))[:k_tiles]
@@ -270,7 +277,7 @@ def export_district_slice(
     tile_entries: list[dict[str, Any]] = []
     all_blds: list[dict[str, Any]] = []
     origins: list[list[float]] = []
-    infra_all = build_infrastructure(base, terrain.height_m)
+    infra_all = build_infrastructure(base, ground_field.regional_m)  # decks on the regional surface
     total_infra_spans = 0
     slod_infra: list[dict[str, Any]] = []
 

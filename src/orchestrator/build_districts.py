@@ -5,8 +5,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -94,15 +96,43 @@ def _hash_cluster(cluster: dict[str, Any], game: str, source_hash: str) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None = None,
-                   game: str = "gta5_enhanced", master_ir_root: Path = DEFAULT_MASTER,
-                   fivem_out_root: Path = DEFAULT_FIVEM, force: bool = False) -> dict[str, Any]:
-    """Export + compile each cluster. The incremental cache only hashes source data, so after a change
-    to the exporter or compiler code pass ``force=True`` (``--force``) to rebuild everything."""
+def _build_one(cluster: dict[str, Any], exact: list[dict[str, Any]], cluster_hash: str, game: str,
+               master_ir_root: str, fivem_out_root: str) -> dict[str, Any]:
+    """Export + compile one cluster (top level, so parallel workers can run it)."""
     # Imports stay local so planning works without compiler runtime dependencies.
     from src.gis.slice_exporter import export_district_slice
     from targets.fivem_gtav.compiler.compile_fivem import compile_slice_to_fivem
 
+    cluster_id = cluster["cluster_id"]
+    ir_dir = Path(master_ir_root) / cluster_id
+    out_dir = Path(fivem_out_root) / f"city_map_{cluster_id}"
+    ir_dir.mkdir(parents=True, exist_ok=True)
+    exact_path = ir_dir / "_cluster_tiles.json"
+    exact_path.write_text(json.dumps(exact), encoding="utf-8")
+    export_district_slice(slice_id=cluster_id, center_xy=tuple(cluster["center_xy"]),
+                         k_tiles=len(exact), tiles_path=exact_path, out_dir=ir_dir)
+    # Pedestrian navmesh is compiled once for the whole city by targets.fivem_gtav.navmesh_compiler
+    # (per-cluster navmeshes clashed on shared cells and failed on unwelded geometry).
+    report = compile_slice_to_fivem(ir_dir, out_dir, game=game, generate_navmesh=False)
+    report.update({"cluster_id": cluster_id, "cluster_hash": cluster_hash, "incremental_skip": False})
+    (out_dir / "build_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def default_workers() -> int:
+    """Half the CPU threads, at most 8: clusters are independent, and this leaves room for the game."""
+    return max(1, min(8, (os.cpu_count() or 2) // 2))
+
+
+def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None = None,
+                   game: str = "gta5_enhanced", master_ir_root: Path = DEFAULT_MASTER,
+                   fivem_out_root: Path = DEFAULT_FIVEM, force: bool = False, workers: int = 1) -> dict[str, Any]:
+    """Export + compile each cluster. The incremental cache only hashes source data, so after a change
+    to the exporter or compiler code pass ``force=True`` (``--force``) to rebuild everything.
+
+    ``workers > 1`` builds clusters in parallel processes (``--workers``; the CLI defaults to
+    ``default_workers()``). The city ground field is built once first and shared through its disk cache.
+    """
     master_ir_root, fivem_out_root = Path(master_ir_root), Path(fivem_out_root)
     tiles = json.loads(DEFAULT_TILES.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tiles}
@@ -114,38 +144,47 @@ def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None =
             source_digest.update(source.read_bytes())
     source_hash = source_digest.hexdigest()
     selected = clusters[:max_clusters] if max_clusters is not None else clusters
-    results = []
-    for cluster in selected:
-        cluster_id = cluster["cluster_id"]
+
+    results: list[dict[str, Any] | None] = [None] * len(selected)
+    todo: list[tuple[int, dict[str, Any], list[dict[str, Any]], str]] = []
+    for idx, cluster in enumerate(selected):
         cluster_hash = _hash_cluster(cluster, game, source_hash)
-        ir_dir = master_ir_root / cluster_id
-        out_dir = fivem_out_root / f"city_map_{cluster_id}"
-        report_path = out_dir / "build_report.json"
+        report_path = fivem_out_root / f"city_map_{cluster['cluster_id']}" / "build_report.json"
         if report_path.exists() and not force:
             try:
                 previous = json.loads(report_path.read_text(encoding="utf-8"))
                 if previous.get("cluster_hash") == cluster_hash:
                     previous["incremental_skip"] = True
-                    results.append(previous)
+                    results[idx] = previous
                     continue
             except (OSError, ValueError):
                 pass
-        exact = [by_id[i] for i in cluster["tile_ids"]]
-        ir_dir.mkdir(parents=True, exist_ok=True)
-        exact_path = ir_dir / "_cluster_tiles.json"
-        exact_path.write_text(json.dumps(exact), encoding="utf-8")
-        export_district_slice(slice_id=cluster_id, center_xy=tuple(cluster["center_xy"]),
-                             k_tiles=len(exact), tiles_path=exact_path, out_dir=ir_dir)
-        # Pedestrian navmesh is compiled once for the whole city by targets.fivem_gtav.navmesh_compiler
-        # (per-cluster navmeshes clashed on shared cells and failed on unwelded geometry).
-        report = compile_slice_to_fivem(ir_dir, out_dir, game=game, generate_navmesh=False)
-        report.update({"cluster_id": cluster_id, "cluster_hash": cluster_hash, "incremental_skip": False})
-        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        results.append(report)
-    manifest = {"total_v1_clusters": len(clusters), "built_clusters": sum(not r.get("incremental_skip") for r in results),
-                "skipped_cached_clusters": sum(bool(r.get("incremental_skip")) for r in results),
-                "total_entities": sum(int(r.get("entity_count", r.get("entities", 0)) or 0) for r in results),
-                "streaming_sizes": [r.get("streaming_sizes", r.get("file_sizes", {})) for r in results], "clusters": results}
+        todo.append((idx, cluster, [by_id[i] for i in cluster["tile_ids"]], cluster_hash))
+
+    started = time.time()
+    if workers > 1 and len(todo) > 1:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+
+        from src.gis.ground import load_ground_field
+
+        load_ground_field(DEFAULT_BASE, DEFAULT_TILES)   # once here; the workers read its disk cache
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(_build_one, cluster, exact, chash, game, str(master_ir_root), str(fivem_out_root)): idx
+                       for idx, cluster, exact, chash in todo}
+            for n, fut in enumerate(as_completed(futures), 1):
+                idx = futures[fut]
+                results[idx] = fut.result()
+                print(f"[build] {n}/{len(todo)} {selected[idx]['cluster_id']} ({time.time() - started:.0f}s)", flush=True)
+    else:
+        for n, (idx, cluster, exact, chash) in enumerate(todo, 1):
+            results[idx] = _build_one(cluster, exact, chash, game, str(master_ir_root), str(fivem_out_root))
+            print(f"[build] {n}/{len(todo)} {cluster['cluster_id']} ({time.time() - started:.0f}s)", flush=True)
+
+    done = [r for r in results if r is not None]
+    manifest = {"total_v1_clusters": len(clusters), "built_clusters": sum(not r.get("incremental_skip") for r in done),
+                "skipped_cached_clusters": sum(bool(r.get("incremental_skip")) for r in done),
+                "total_entities": sum(int(r.get("entity_count", r.get("entities", 0)) or 0) for r in done),
+                "streaming_sizes": [r.get("streaming_sizes", r.get("file_sizes", {})) for r in done], "clusters": done}
     manifest_path = fivem_out_root.parent / "v1_build_manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -159,6 +198,8 @@ def main() -> None:
     parser.add_argument("--game", default="gta5_enhanced")
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--force", action="store_true", help="rebuild even if the cache says unchanged")
+    parser.add_argument("--workers", type=int, default=default_workers(),
+                        help="clusters built in parallel (default: half the CPU threads, max 8)")
     args = parser.parse_args()
     clusters = plan_district_clusters()
     if args.district:
@@ -166,7 +207,8 @@ def main() -> None:
     if args.plan_only:
         print(json.dumps(clusters, indent=2))
     else:
-        print(json.dumps(build_clusters(clusters, max_clusters=args.max_clusters, game=args.game, force=args.force), indent=2))
+        print(json.dumps(build_clusters(clusters, max_clusters=args.max_clusters, game=args.game, force=args.force,
+                                        workers=args.workers), indent=2))
 
 
 if __name__ == "__main__":

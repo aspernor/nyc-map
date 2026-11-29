@@ -231,7 +231,7 @@ def build_road_graph(
 
     field = load_ground_field(preview_dir, tiles_path, terrain=terrain)
     ground = TileGround(tiles, built if built is not None else built_tile_ids(fivem_out), terrain, field)
-    return graph_from_records(streets, base, ground, terrain.height_m)
+    return graph_from_records(streets, base, ground, field.regional_m)
 
 
 def graph_from_records(streets: list[list[float]], base: list[dict[str, Any]], ground: TileGround, terrain_h) -> RoadGraph:

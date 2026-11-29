@@ -1,5 +1,6 @@
 local spawnPresets = {}
 local spawnedOnce = false
+local spawnFinished = false  -- set once spawnAt has placed the player (the fall catch waits for it)
 local noclip = false
 local noclipSpeed = 1.0
 local qaCam = nil
@@ -75,6 +76,7 @@ function spawnAt(x, y, z, heading, label)
     if IsScreenFadedOut() or IsScreenFadingOut() then
         DoScreenFadeIn(250)
     end
+    spawnFinished = true
     print(('[city_spawn] Spawned at %s (x=%.1f, y=%.1f, z=%.1f)'):format(label or 'coords', x, y, finalZ))
     return true
 end
@@ -117,8 +119,9 @@ if Config.EnableFallCatch ~= false then
         while true do
             Wait(500)
             local ped = PlayerPedId()
-            -- Only after the first spawn: while loading, the game parks the player at the world origin.
-            if spawnedOnce and not noclip and not qaCam and not IsEntityDead(ped) and not IsPedInFlyingVehicle(ped) then
+            -- Only once a spawn has finished: while loading (and while the first spawn loads the player
+            -- model) the game parks the player at the world origin.
+            if spawnFinished and not noclip and not qaCam and not IsEntityDead(ped) and not IsPedInFlyingVehicle(ped) then
                 local p = GetEntityCoords(ped)
                 local below = GetGroundZFor_3dCoord(p.x, p.y, p.z + 3.0, false)
                 local above, groundZ = false, 0.0

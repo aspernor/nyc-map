@@ -16,8 +16,10 @@ into standalone, commercially clean FiveM map resources:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import struct
@@ -280,7 +282,11 @@ def _compile_pbr_ytd(
     game_target: GameTarget,
     texconv_path: Path,
 ) -> tuple[list[str], int]:
-    """Encode PBR `.png` textures to mipmapped BC7 `.dds` via `texconv` and pack `.ytd`."""
+    """Encode PBR `.png` textures to mipmapped BC7 `.dds` via `texconv` and pack `.ytd`.
+
+    Every slice uses the same palette textures, so the finished `.ytd` is cached by a hash of its source
+    images (``YTD_CACHE_DIR``): only the first slice pays for `texconv`'s BC7 encoding.
+    """
     scratch_dir.mkdir(parents=True, exist_ok=True)
     try:
         png_files: list[Path] = []
@@ -302,6 +308,11 @@ def _compile_pbr_ytd(
                 fp = fallback_src / f"{stem}.png"
                 Image.new("RGBA", (64, 64), rgba).save(fp)
                 png_files.append(fp)
+
+        cache_key = _ytd_cache_key(png_files + existing_dds_files, game_target)
+        cached = _ytd_cache_get(cache_key, out_ytd_path)
+        if cached is not None:
+            return cached
 
         dds_paths: list[Path] = list(existing_dds_files)
         if png_files:
@@ -357,9 +368,52 @@ def _compile_pbr_ytd(
         out_ytd_path.parent.mkdir(parents=True, exist_ok=True)
         save_ytd(ytd_obj, out_ytd_path, game=game_target.value)
         ytd_bytes = out_ytd_path.stat().st_size
-        return [t.name for t in textures], ytd_bytes
+        names = [t.name for t in textures]
+        _ytd_cache_put(cache_key, out_ytd_path, names)
+        return names, ytd_bytes
     finally:
         shutil.rmtree(scratch_dir, ignore_errors=True)
+
+
+YTD_CACHE_VERSION = 1
+YTD_CACHE_DIR = Path(os.environ.get("NYC_YTD_CACHE", r"D:\nyc-map-build\ytd_cache"))
+
+
+def _ytd_cache_key(sources: list[Path], game_target: GameTarget) -> str | None:
+    if not YTD_CACHE_DIR.parent.is_dir():
+        return None
+    h = hashlib.sha256(f"v{YTD_CACHE_VERSION}|{game_target.value}|BC7_UNORM|m0".encode())
+    for src in sorted(sources, key=lambda p: p.name.lower()):
+        h.update(src.name.lower().encode())
+        h.update(src.read_bytes())
+    return h.hexdigest()[:32]
+
+
+def _ytd_cache_get(key: str | None, out_ytd_path: Path) -> tuple[list[str], int] | None:
+    if key is None:
+        return None
+    ytd, names = YTD_CACHE_DIR / f"{key}.ytd", YTD_CACHE_DIR / f"{key}.json"
+    if not (ytd.is_file() and names.is_file()):
+        return None
+    out_ytd_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ytd, out_ytd_path)
+    return json.loads(names.read_text(encoding="utf-8")), out_ytd_path.stat().st_size
+
+
+def _ytd_cache_put(key: str | None, ytd_path: Path, names: list[str]) -> None:
+    if key is None:
+        return
+    try:
+        YTD_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        # write-then-rename, so parallel slice builds never read a half-written file
+        tmp = YTD_CACHE_DIR / f"{key}.{os.getpid()}.tmp"
+        shutil.copyfile(ytd_path, tmp)
+        os.replace(tmp, YTD_CACHE_DIR / f"{key}.ytd")
+        tmpj = YTD_CACHE_DIR / f"{key}.{os.getpid()}.json.tmp"
+        tmpj.write_text(json.dumps(names), encoding="utf-8")
+        os.replace(tmpj, YTD_CACHE_DIR / f"{key}.json")
+    except OSError:
+        pass
 
 
 def _match_material_textures(
