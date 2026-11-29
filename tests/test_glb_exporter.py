@@ -277,6 +277,36 @@ def test_export_block_glb_spec_compliance_and_clean_ip(tmp_path: Path):
         assert not sock["socket"].lower().startswith("prop_")
 
 
+def test_source_water_cells_emit_water_not_asphalt(tmp_path: Path):
+    """A source water cell must survive Master IR as a semantic, non-solid surface."""
+    grid = {
+        "n": 2,
+        "z": [0.0] * 9,
+        # Row-major cells: the upper-right cell is source-backed water.
+        "surface": ["land", "land", "land", "water"],
+    }
+    spec = {
+        "block_id": "shoreline_test_hd",
+        "district_id": "city",
+        "buildings": [],
+        "ground_quad": {
+            "footprint_xy": [[0.0, 0.0], [20.0, 0.0], [20.0, 20.0], [0.0, 20.0]],
+            "grid": grid,
+        },
+        "prop_sockets": [],
+    }
+    out_glb, out_meta = tmp_path / "shoreline.glb", tmp_path / "shoreline.json"
+    summary = export_block_glb(spec, out_glb, out_meta)
+    _raw, gltf, _bin = _unpack_glb(out_glb)
+    materials = [m["name"] for m in gltf["materials"]]
+    primitive_materials = {materials[p["material"]] for p in gltf["meshes"][0]["primitives"]}
+
+    assert "WaterSurface" in materials
+    assert {"Ground_Asphalt", "WaterSurface"} <= primitive_materials
+    assert any(p["material"] == "WaterSurface" and p["collision_tag"] == "collision_none"
+               for p in summary["primitives"])
+
+
 def test_export_block_glb_enforces_triangle_budget_and_clean_ip(tmp_path: Path):
     spec = {
         "block_id": "budget_test",

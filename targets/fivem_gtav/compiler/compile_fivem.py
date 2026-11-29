@@ -128,7 +128,13 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
     "Fence_Metal": "collision_fence_metal",
+    "WaterSurface": "collision_none",
 }
+
+# RAGE water is supplied by ``city_world_loader/data/water.xml``.  The Master
+# IR water primitive is a visual shoreline diagnostic and must not create a
+# static floor above that water, or players/boats will snag on it.
+NON_COLLIDING_MATERIAL_NAMES: frozenset[str] = frozenset({"watersurface"})
 
 COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
     "collision_ground_asphalt": BoundMaterialType.TARMAC,
@@ -152,6 +158,7 @@ _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "ground_concrete": (166, 164, 158, 255),
     "ground_parking": (31, 33, 36, 255),
     "fence_metal": (34, 37, 40, 255),
+    "watersurface": (32, 104, 143, 255),
 }
 
 _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -164,6 +171,7 @@ _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "ground_concrete": ("ground_concrete", "sidewalk", "paving"),
     "ground_parking": ("ground_parking", "parking"),
     "fence_metal": ("fence_metal", "fence", "iron", "metal"),
+    "watersurface": ("watersurface", "water", "river", "harbour"),
 }
 
 _SAFE_NAME_RE = re.compile(r"[^a-z0-9_]+")
@@ -610,6 +618,8 @@ def _compile_glb_to_ybn(
     for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
         mat_obj = getattr(geom.visual, "material", None)
         mat_name = str(getattr(mat_obj, "name", "") or "")
+        if mat_name.strip().lower() in NON_COLLIDING_MATERIAL_NAMES:
+            continue
         collision_tag = meta_mat_to_tag.get(mat_name)
         if collision_tag is None:
             for known_mat, known_tag in meta_mat_to_tag.items():

@@ -50,6 +50,10 @@ class TerrainGrid:
     def __init__(self, rec: dict[str, Any]):
         self.x0, self.y0, self.step = rec["x0"], rec["y0"], rec["step"]
         self.nx, self.ny, self.h = rec["nx"], rec["ny"], rec["h"]
+        # ``city_terrain.py`` records a source land-cover class at every grid
+        # point.  Class 4 is real water; retaining it through Master IR keeps
+        # rivers/harbours from being emitted as asphalt.
+        self.land_cover = [int(v) for v in rec.get("lc", [])]
         self.k = 0.1
 
     def height_m(self, x: float, y: float) -> float:
@@ -61,6 +65,21 @@ class TerrainGrid:
         v = (h[j * n + i] * (1 - fx) * (1 - fy) + h[j * n + i + 1] * fx * (1 - fy)
              + h[(j + 1) * n + i] * (1 - fx) * fy + h[(j + 1) * n + i + 1] * fx * fy)
         return v * self.k
+
+    def land_cover_at(self, x: float, y: float) -> int:
+        """Return nearest source land-cover class (4 means open water).
+
+        Land cover is intentionally sampled, not interpolated: a shoreline is
+        a categorical boundary.  A source grid without ``lc`` remains dry
+        land, which preserves backwards compatibility for synthetic fixtures.
+        """
+        if len(self.land_cover) != self.nx * self.ny:
+            return 0
+        i = round((x - self.x0) / self.step)
+        j = round((y - self.y0) / self.step)
+        if i < 0 or j < 0 or i >= self.nx or j >= self.ny:
+            return 0
+        return self.land_cover[j * self.nx + i]
 
 
 # --------------------------------------------------------------------------- geometry
@@ -99,8 +118,20 @@ def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int)
         for a in range(n + 1):
             x, y = from_uv(cu - HALF + 2 * HALF * a / n, cv - HALF + 2 * HALF * b / n)
             zs.append(round(ground.height_m(x, y) - origin[2], 3))
+    terrain = getattr(ground, "terrain", ground)
+    land_cover_at = getattr(terrain, "land_cover_at", None)
+    surface = []
+    for b in range(n):
+        for a in range(n):
+            # A categorical sample at the centre of each emitted ground cell
+            # yields a shore aligned to the source terrain grid, without
+            # inventing water where no source calls for it.
+            x, y = from_uv(cu - HALF + 2 * HALF * (a + 0.5) / n,
+                           cv - HALF + 2 * HALF * (b + 0.5) / n)
+            is_water = callable(land_cover_at) and land_cover_at(x, y) == 4
+            surface.append("water" if is_water else "land")
     return {"footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in _pad_corners(cu, cv)],
-            "z": 0.0, "grid": {"n": n, "z": zs}, "uv_origin": [origin[0], origin[1]]}
+            "z": 0.0, "grid": {"n": n, "z": zs, "surface": surface}, "uv_origin": [origin[0], origin[1]]}
 
 
 def _seated(pts: list[tuple[float, float]], top_ref: float, height: float, ground: Any) -> tuple[float, float]:

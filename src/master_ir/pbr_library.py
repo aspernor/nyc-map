@@ -42,6 +42,7 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "parking": (31, 33, 36),
         "stripe": (228, 228, 222),
         "iron": (34, 37, 40),
+        "water": (32, 104, 143),
     },
     "sunbelt_stucco_deco": {
         "brick": (214, 170, 128),
@@ -57,6 +58,7 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "parking": (44, 43, 45),
         "stripe": (236, 228, 200),
         "iron": (48, 52, 54),
+        "water": (48, 126, 151),
     },
     "midwest_masonry": {
         "brick": (118, 72, 54),
@@ -72,6 +74,7 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "parking": (30, 31, 33),
         "stripe": (224, 224, 216),
         "iron": (32, 34, 36),
+        "water": (38, 92, 126),
     },
 }
 
@@ -378,6 +381,20 @@ def _mat_fence_metal(p: dict, rng: np.random.Generator, size: int) -> dict[str, 
     return _pack(albedo, height, ao, rough, metal, 2.6)
 
 
+def _mat_water(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Subtle, seamless procedural river/harbour surface; no copied imagery."""
+    waves = _fbm(rng, size, 3, 5)
+    ripples = _fbm(rng, size, 18, 3)
+    sheen = np.clip(0.72 + 0.32 * waves + 0.10 * ripples, 0.0, 1.25)
+    base = _rgb(p["water"])[None, None, :]
+    albedo = base * sheen[..., None]
+    height = 0.40 * waves + 0.20 * ripples
+    ao = 0.88 + 0.12 * waves
+    rough = 0.10 + 0.16 * ripples
+    metal = np.zeros((size, size))
+    return _pack(albedo, height, ao, rough, metal, 1.4)
+
+
 _BUILDERS: dict[str, Callable[[dict, np.random.Generator, int], dict[str, np.ndarray]]] = {
     "WallSurface_Brick": _mat_brick,
     "WallSurface_Glass": _mat_glass,
@@ -388,6 +405,7 @@ _BUILDERS: dict[str, Callable[[dict, np.random.Generator, int], dict[str, np.nda
     "Ground_Concrete": _mat_sidewalk_concrete,
     "Ground_Parking": _mat_parking_lot,
     "Fence_Metal": _mat_fence_metal,
+    "WaterSurface": _mat_water,
 }
 
 

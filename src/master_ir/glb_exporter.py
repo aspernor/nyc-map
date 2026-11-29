@@ -41,6 +41,7 @@ LANDSCAPE_MATERIAL_ORDER: tuple[str, ...] = (
     "Ground_Concrete",
     "Ground_Parking",
     "Fence_Metal",
+    "WaterSurface",
 )
 
 MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
@@ -125,6 +126,15 @@ MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "WaterSurface": {
+        "name": "WaterSurface",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.06, 0.25, 0.34, 0.78],
+            "metallicFactor": 0.05,
+            "roughnessFactor": 0.16,
+        },
+        "doubleSided": True,
+    },
 }
 
 COLLISION_TAGS: dict[str, str] = {
@@ -137,6 +147,9 @@ COLLISION_TAGS: dict[str, str] = {
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
     "Fence_Metal": "collision_fence_metal",
+    # Water is visual/game-water data, never static mesh collision.  The
+    # FiveM compiler explicitly omits this tag from YBN triangle generation.
+    "WaterSurface": "collision_none",
 }
 
 _WALL_TYPE_ALIASES: dict[str, str] = {
@@ -490,13 +503,44 @@ def _build_ground_grid_submesh(ground_quad: dict[str, Any]) -> dict[str, Any]:
 
 
 def _build_ground_submesh(ground_quad: Any) -> dict[str, Any]:
+    """Return one compatibility mesh containing all ground surface classes.
+
+    The exporter uses ``_build_ground_submeshes`` to preserve material class;
+    this public helper remains useful to geometry-only callers and tests.
+    """
+    merged: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    for mesh in _build_ground_submeshes(ground_quad).values():
+        _append_submesh(merged, mesh)
+    return merged
+
+
+def _build_ground_submeshes(ground_quad: Any) -> dict[str, dict[str, Any]]:
+    """Split a ground grid into semantic material meshes without changing its heights."""
     if isinstance(ground_quad, (list, tuple)) and ground_quad and isinstance(ground_quad[0], dict):
-        merged: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+        merged: dict[str, dict[str, Any]] = {}
         for patch in ground_quad:
-            _append_submesh(merged, _build_ground_submesh(patch))
+            for material, mesh in _build_ground_submeshes(patch).items():
+                bucket = merged.setdefault(material, {"positions": [], "normals": [], "uvs": [], "indices": []})
+                _append_submesh(bucket, mesh)
         return merged
     if isinstance(ground_quad, dict) and ground_quad.get("grid") is not None:
-        return _build_ground_grid_submesh(ground_quad)
+        mesh = _build_ground_grid_submesh(ground_quad)
+        grid = ground_quad["grid"]
+        n = int(grid["n"])
+        surface = grid.get("surface")
+        if surface is None:
+            return {"Ground_Asphalt": mesh}
+        if len(surface) != n * n:
+            raise ValueError(f"ground grid n={n} needs {n * n} surface classes, got {len(surface)}")
+        split: dict[str, dict[str, Any]] = {}
+        for cell, kind in enumerate(surface):
+            material = "WaterSurface" if str(kind).lower() == "water" else "Ground_Asphalt"
+            bucket = split.setdefault(material, {
+                "positions": mesh["positions"], "normals": mesh["normals"], "uvs": mesh["uvs"], "indices": [],
+            })
+            start = cell * 6
+            bucket["indices"].extend(mesh["indices"][start:start + 6])
+        return {material: mesh for material, mesh in split.items() if mesh["indices"]}
     flat_xy, z_up = _extract_ground_quad_polygon(ground_quad)
     pts = _parse_footprint_xy(flat_xy)
     area2 = _signed_area_2d(pts)
@@ -517,12 +561,21 @@ def _build_ground_submesh(ground_quad: Any) -> dict[str, Any]:
     for ia, ib, ic in _triangulate_ccw_polygon(pts):
         indices.extend([ia, ib, ic])
 
-    return {
+    return {"Ground_Asphalt": {
         "positions": positions,
         "normals": normals,
         "uvs": uvs,
         "indices": indices,
-    }
+    }}
+
+
+def _ground_has_water(ground_quad: Any) -> bool:
+    if isinstance(ground_quad, (list, tuple)):
+        return any(_ground_has_water(patch) for patch in ground_quad)
+    if not isinstance(ground_quad, dict):
+        return False
+    grid = ground_quad.get("grid")
+    return isinstance(grid, dict) and any(str(s).lower() == "water" for s in grid.get("surface", []))
 
 
 def _append_submesh(bucket: dict[str, list[Any]], submesh: dict[str, Any]) -> None:
@@ -620,6 +673,7 @@ def export_block_glb(
         block_spec.get("arch_details")
         or block_spec.get("real_features")
         or block_spec.get("extra_submeshes")
+        or _ground_has_water(block_spec.get("ground_quad"))
     )
     active_materials = MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER if use_extended else MATERIAL_ORDER
 
@@ -630,8 +684,8 @@ def export_block_glb(
 
     has_ground_quad = block_spec.get("ground_quad") is not None
     if has_ground_quad:
-        ground_mesh = _build_ground_submesh(block_spec["ground_quad"])
-        _append_submesh(buckets["Ground_Asphalt"], ground_mesh)
+        for material, ground_mesh in _build_ground_submeshes(block_spec["ground_quad"]).items():
+            _append_submesh(buckets[material], ground_mesh)
 
     buildings = block_spec.get("buildings", [])
     for bld in buildings:

@@ -23,6 +23,7 @@ from targets.fivem_gtav.compiler.compile_mlo import compile_mlo_to_fivem
 def test_extended_landscape_pbr_maps_seamless(tmp_path: Path):
     res = generate_pbr_palette("northeast_brick_limestone_glass", tmp_path, 128)
     assert "Ground_Parking" in LANDSCAPE_MATERIAL_ORDER
+    assert "WaterSurface" in LANDSCAPE_MATERIAL_ORDER
     for mat in LANDSCAPE_MATERIAL_ORDER:
         assert mat in res["materials"]
         for kind in ("albedo", "normal", "orm"):
