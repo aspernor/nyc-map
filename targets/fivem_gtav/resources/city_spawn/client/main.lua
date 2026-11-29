@@ -155,6 +155,21 @@ if Config.EnableTpCommand then
         print(('[city_spawn] qatime %02d:%02d'):format(math.floor(h) % 24, math.floor(m) % 60))
     end, false)
 
+    -- QA weather, for comparing views in the same conditions: qaweather CLEAR | EXTRASUNNY | FOGGY ... | off
+    RegisterCommand('qaweather', function(_, args)
+        local kind = (args[1] or ''):upper()
+        if kind == '' or kind == 'OFF' then
+            ClearOverrideWeather()
+            ClearWeatherTypePersist()
+            print('[city_spawn] qaweather: back to the normal weather cycle')
+            return
+        end
+        SetWeatherTypeOvertimePersist(kind, 0.0)
+        SetWeatherTypeNowPersist(kind)
+        SetOverrideWeather(kind)
+        print('[city_spawn] qaweather ' .. kind)
+    end, false)
+
     -- QA check of the city's road network (city_paths) and pedestrian navmesh (city_navmesh):
     -- qapath <x> <y>  finds the nearest road node to you and to (x, y), asks GTA for the driving
     -- distance between them over our path nodes, checks the navmesh around you, and sets a waypoint.

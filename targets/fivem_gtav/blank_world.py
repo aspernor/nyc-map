@@ -424,6 +424,7 @@ def select_blank_names(
         if ext == "ymap" and use_spatial:
             tier_lods: list[str] = []
             tier_lights: list[tuple[float, str]] = []
+            tier_far_lights: list[tuple[float, str]] = []
             tier_hd_candidates: list[tuple[float, str]] = []
             for stem, source in index_files.get("ymap", {}).items():
                 if f"{stem}.ymap" in exclude_set:
@@ -458,10 +459,14 @@ def select_blank_names(
                     # Blank 100% of LOD & SLOD container ymaps island-wide (Mount Chiliad, hills, skyline)
                     tier_lods.append(stem)
                 elif (cf & _CF_MASK_LOD_LIGHTS) != 0:
+                    eb = m.get("ebox")
+                    ldist = round(float(z_focus.distance(sbox_fn(*eb))), 2) if _valid_box(eb) else 0.0
                     if geom is None or z_ymap_hull.intersects(geom):
-                        eb = m.get("ebox")
-                        ldist = round(float(z_focus.distance(sbox_fn(*eb))), 2) if _valid_box(eb) else 0.0
                         tier_lights.append((ldist, stem))
+                    else:
+                        # LOD lights show for kilometres at night. Blank the ones far from the city too,
+                        # but last, so a tight budget drops these before any HD ymap.
+                        tier_far_lights.append((ldist, stem))
                 else:
                     # Skip HD ymaps strictly inside HeistIsland's [-1000..8000, -8000..6200] cullbox when already culled
                     if culled_hashes and box_coords and box_coords[0] >= -950.0 and box_coords[2] <= 7950.0:
@@ -476,10 +481,12 @@ def select_blank_names(
 
             cap = ymap_budget if ymap_budget is not None else (POOL_LIMITS["ymap"] - CITY_RESERVE["ymap"] - 50)
             tier_lights.sort()
+            tier_far_lights.sort()
             tier_hd_candidates.sort()
             tier_hd_zero = [st for d, st in tier_hd_candidates if d == 0.0]
             tier_hd_rest = [st for d, st in tier_hd_candidates if d > 0.0]
-            ordered = [*tier_lods, *tier_hd_zero, *(st for _, st in tier_lights), *tier_hd_rest]
+            ordered = [*tier_lods, *tier_hd_zero, *(st for _, st in tier_lights), *tier_hd_rest,
+                       *(st for _, st in tier_far_lights)]
             selected["ymap"] = sorted(ordered[:cap])
             continue
 

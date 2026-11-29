@@ -167,7 +167,12 @@ def test_spatial_and_ipl_pruning_filters_distant_and_ipl_entries():
         },
     }
     selected = bw.select_blank_names(files, meta=meta, tile_coords=[(-244.9, 135.8), (650.0, 650.0)])
-    assert selected["ymap"] == ["apa_bt1_01", "cs1_01", "cs1_slod3", "dt1_01_strm_0", "lodlights_small001"]
+    # LOD lights far from the city are blanked too (visible on the night horizon), but they are the
+    # first thing a tight budget drops.
+    assert selected["ymap"] == ["apa_bt1_01", "cs1_01", "cs1_slod3", "dt1_01_strm_0", "lodlights_paleto",
+                                "lodlights_small001"]
+    capped = bw.select_blank_names(files, meta=meta, tile_coords=[(-244.9, 135.8), (650.0, 650.0)], ymap_budget=5)
+    assert "lodlights_paleto" not in capped["ymap"] and "dt1_01_strm_0" in capped["ymap"]
     assert selected["ybn"] == ["apa_ch2_04_10", "dt1_01_0"]
     assert bw.extract_ipl_names({"files": files, "meta": meta}) == ["hei_carrier"]
 

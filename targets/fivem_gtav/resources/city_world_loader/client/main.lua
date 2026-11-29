@@ -39,9 +39,10 @@ CreateThread(function()
     if Config.SuppressVanillaAmbient then
         StartAudioScene('CHARACTER_CHANGE_IN_SKY_SCENE')
         SetAudioFlag('DisableFlightMusic', true)
-        -- Night-time "distant cars" are head/tail light dots the game draws along its built-in
-        -- Los Santos road data, not along our city_paths nodes.
-        SetDistantCarsEnabled(false)
+        -- At night the game draws distant vehicle head/tail lights along its built-in Los Santos road
+        -- data, not our city_paths: red/white dots all over NYC and a row along the old north coast
+        -- highway (checked in game 2026-11-29; SetDistantCarsEnabled(false) did not remove them).
+        DisableVehicleDistantlights(true)
         DistantCopCarSirens(false)
         SetGarbageTrucks(false)
         SetRandomBoats(false)
@@ -64,6 +65,7 @@ CreateThread(function()
             SetRandomBoats(false)
         end
         if Config.SuppressVanillaAmbient then
+            DisableVehicleDistantlights(true)
             DistantCopCarSirens(false)
             SetGarbageTrucks(false)
             SetRandomBoats(false)
