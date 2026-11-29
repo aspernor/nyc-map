@@ -15,6 +15,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from shapely.geometry import LineString, Point
+from shapely.strtree import STRtree
+
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
@@ -41,6 +44,45 @@ DEFAULT_PALETTE = "northeast_brick_limestone_glass"
 DEFAULT_OUT = Path(r"D:\nyc-map-build\master_ir\nyc_midtown_3x3")
 DEFAULT_PBR_DIR = Path(r"D:\nyc-map-build\master_ir\textures") / DEFAULT_PALETTE
 _CORNERS = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+_GRASS_LAND_COVER = frozenset({1, 2, 3, 5, 6})  # park, wood, cemetery, beach, lawn
+
+
+class RoadSurfaceIndex:
+    """Fast source-backed road-surface lookup for emitted ground cells.
+
+    ``city-streets.json`` contains source road centre lines as
+    ``[width_m, x1, y1, ...]``. Buffering them once per slice gives the
+    generator a real road footprint instead of painting every unclassified
+    square metre of a tile as asphalt.
+    """
+
+    def __init__(self, streets: list[list[float]]):
+        surfaces = []
+        for rec in streets:
+            if len(rec) < 5:
+                continue
+            try:
+                width = float(rec[0])
+                points = [(float(rec[idx]), float(rec[idx + 1])) for idx in range(1, len(rec) - 1, 2)]
+            except (TypeError, ValueError):
+                continue
+            if width <= 0.0 or len(points) < 2:
+                continue
+            line = LineString(points)
+            if not line.is_empty and line.length > 0.01:
+                surfaces.append(line.buffer(width * 0.5))
+        self._tree = STRtree(surfaces) if surfaces else None
+
+    @classmethod
+    def from_path(cls, streets_path: Path) -> "RoadSurfaceIndex":
+        try:
+            rows = json.loads(streets_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rows = []
+        return cls(rows if isinstance(rows, list) else [])
+
+    def contains(self, x: float, y: float) -> bool:
+        return self._tree is not None and len(self._tree.query(Point(x, y), predicate="intersects")) > 0
 
 
 # --------------------------------------------------------------------------- terrain
@@ -107,7 +149,8 @@ def _pad_corners(cu: float, cv: float) -> list[tuple[float, float]]:
     return [from_uv(cu + a * HALF, cv + b * HALF) for a, b in _CORNERS]
 
 
-def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int) -> dict[str, Any]:
+def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int,
+                 road_surfaces: RoadSurfaceIndex | None = None) -> dict[str, Any]:
     """The block's ground as an ``n x n`` grid following the city ground field (local to ``origin``).
 
     Every block samples the same field on the same 140 m lattice, so neighbours share their edge
@@ -128,8 +171,27 @@ def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int)
             # inventing water where no source calls for it.
             x, y = from_uv(cu - HALF + 2 * HALF * (a + 0.5) / n,
                            cv - HALF + 2 * HALF * (b + 0.5) / n)
-            is_water = callable(land_cover_at) and land_cover_at(x, y) == 4
-            surface.append("water" if is_water else "land")
+            land_cover = land_cover_at(x, y) if callable(land_cover_at) else 0
+            if land_cover == 4:
+                # Do not invent a road across source water; bridges are emitted
+                # separately by the infrastructure slicer.
+                surface.append("water")
+            elif road_surfaces is None:
+                # Synthetic/legacy export retains its former all-asphalt base.
+                surface.append("asphalt")
+            elif road_surfaces.contains(x, y):
+                surface.append("asphalt")
+            elif land_cover in _GRASS_LAND_COVER:
+                surface.append("grass")
+            elif land_cover == 7:
+                surface.append("concrete")
+            elif land_cover == 8:
+                surface.append("asphalt")
+            else:
+                # Non-road ground inside a real tile is a yard/open parcel,
+                # not an invented 140 m asphalt slab. Planimetric sidewalks,
+                # lots and building footprints layer over this base precisely.
+                surface.append("grass")
     return {"footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in _pad_corners(cu, cv)],
             "z": 0.0, "grid": {"n": n, "z": zs, "surface": surface}, "uv_origin": [origin[0], origin[1]]}
 
@@ -305,6 +367,7 @@ def export_district_slice(
     from src.gis.ground import load_ground_field
     city_tiles = Path(city_tiles_path) if city_tiles_path else REPO / "pipeline" / "work" / "tiles_v6.json"
     ground_field = load_ground_field(preview_dir, city_tiles if city_tiles.is_file() else tiles_path, terrain=terrain)
+    road_surfaces = RoadSurfaceIndex.from_path(preview_dir / "city-streets.json") if real_nyc_features else None
 
     cx0, cy0 = center_xy
     chosen = sorted(tiles, key=lambda t: math.hypot(t["gc"][0] - cx0, t["gc"][1] - cy0))[:k_tiles]
@@ -400,7 +463,7 @@ def export_district_slice(
         hd_spec: dict[str, Any] = {
             "block_id": f"block_{tid}_hd", "district_id": slice_id,
             "buildings": hd_buildings,
-            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, HD_GROUND_N),
+            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, HD_GROUND_N, road_surfaces),
             "prop_sockets": sockets,
         }
         if real_nyc_features:
@@ -416,7 +479,7 @@ def export_district_slice(
             "block_id": f"block_{tid}_lod", "district_id": slice_id,
             "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT]
                          + [_local_building(b, [cx, cy, cz], True) for b in infra],
-            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, LOD_GROUND_N), "prop_sockets": [],
+            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, LOD_GROUND_N, road_surfaces), "prop_sockets": [],
         }
         chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin, "real_nyc": real_nyc_features})
         files = (hd_glb, hd_meta, lod_glb, lod_meta)
@@ -440,7 +503,8 @@ def export_district_slice(
     cluster_origin = [round(sum(o[i] for o in origins) / n, 2) for i in range(3)]
     # The SLOD ground covers exactly the slice's own blocks (a coarse grid per block), not its bounding
     # rectangle, which overlapped neighbouring slices and water.
-    slod_ground = [_ground_grid(*to_uv(*t["gc"]), cluster_origin, ground_field, SLOD_GROUND_N) for t in chosen]
+    slod_ground = [_ground_grid(*to_uv(*t["gc"]), cluster_origin, ground_field, SLOD_GROUND_N, road_surfaces)
+                   for t in chosen]
     slod_spec = {
         "block_id": f"{slice_id}_slod", "district_id": slice_id,
         "buildings": [_local_building(b, cluster_origin, True) for b in all_blds if b["height"] >= SLOD_MIN_HEIGHT]

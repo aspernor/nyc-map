@@ -533,8 +533,17 @@ def _build_ground_submeshes(ground_quad: Any) -> dict[str, dict[str, Any]]:
         if len(surface) != n * n:
             raise ValueError(f"ground grid n={n} needs {n * n} surface classes, got {len(surface)}")
         split: dict[str, dict[str, Any]] = {}
+        surface_materials = {
+            "water": "WaterSurface",
+            "grass": "Ground_Grass",
+            "concrete": "Ground_Concrete",
+            "parking": "Ground_Parking",
+            "asphalt": "Ground_Asphalt",
+            # Older serialized specs called all dry ground ``land``.
+            "land": "Ground_Asphalt",
+        }
         for cell, kind in enumerate(surface):
-            material = "WaterSurface" if str(kind).lower() == "water" else "Ground_Asphalt"
+            material = surface_materials.get(str(kind).lower(), "Ground_Asphalt")
             bucket = split.setdefault(material, {
                 "positions": mesh["positions"], "normals": mesh["normals"], "uvs": mesh["uvs"], "indices": [],
             })
@@ -569,13 +578,14 @@ def _build_ground_submeshes(ground_quad: Any) -> dict[str, dict[str, Any]]:
     }}
 
 
-def _ground_has_water(ground_quad: Any) -> bool:
+def _ground_has_landscape_surface(ground_quad: Any) -> bool:
     if isinstance(ground_quad, (list, tuple)):
-        return any(_ground_has_water(patch) for patch in ground_quad)
+        return any(_ground_has_landscape_surface(patch) for patch in ground_quad)
     if not isinstance(ground_quad, dict):
         return False
     grid = ground_quad.get("grid")
-    return isinstance(grid, dict) and any(str(s).lower() == "water" for s in grid.get("surface", []))
+    return isinstance(grid, dict) and any(str(s).lower() in {"water", "grass", "concrete", "parking"}
+                                         for s in grid.get("surface", []))
 
 
 def _append_submesh(bucket: dict[str, list[Any]], submesh: dict[str, Any]) -> None:
@@ -673,7 +683,7 @@ def export_block_glb(
         block_spec.get("arch_details")
         or block_spec.get("real_features")
         or block_spec.get("extra_submeshes")
-        or _ground_has_water(block_spec.get("ground_quad"))
+        or _ground_has_landscape_surface(block_spec.get("ground_quad"))
     )
     active_materials = MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER if use_extended else MATERIAL_ORDER
 

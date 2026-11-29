@@ -14,7 +14,7 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from src.gis.slice_exporter import export_district_slice  # noqa: E402
+from src.gis.slice_exporter import RoadSurfaceIndex, export_district_slice  # noqa: E402
 from src.master_ir.glb_exporter import MATERIAL_ORDER  # noqa: E402
 from src.master_ir.pbr_library import PALETTES, generate_pbr_palette  # noqa: E402
 
@@ -73,6 +73,12 @@ def test_regional_palettes_differ(tmp_path):
     assert len(set(hashes.values())) == len(PALETTES)
     with pytest.raises(ValueError):
         generate_pbr_palette("nonexistent", tmp_path / "x")
+
+
+def test_real_street_surface_index_does_not_paint_open_ground_as_asphalt():
+    roads = RoadSurfaceIndex([[10.0, 0.0, 0.0, 100.0, 0.0]])
+    assert roads.contains(50.0, 4.9)
+    assert not roads.contains(50.0, 5.2)
 
 
 def test_slice_manifest_structure(slice_manifest):
