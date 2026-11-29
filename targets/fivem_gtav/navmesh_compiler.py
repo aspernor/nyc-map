@@ -94,6 +94,19 @@ def weld(mesh: trimesh.Trimesh, decimals: int = WELD_DECIMALS) -> trimesh.Trimes
     m.update_faces(m.nondegenerate_faces())
     m.update_faces(m.unique_faces())
     m.remove_unreferenced_vertices()
+    # Real DoITT footprints can overlap or abut at the same roof height, which leaves 3+ triangles on one
+    # edge; fivefury rejects those ("reciprocal edge duplicate/missing"). Drop the over-shared faces.
+    for _ in range(6):
+        faces = np.asarray(m.faces)
+        if len(faces) == 0:
+            break
+        edges = np.sort(faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
+        _, inverse, counts = np.unique(edges, axis=0, return_inverse=True, return_counts=True)
+        over = (counts[np.asarray(inverse).reshape(-1)] > 2).reshape(-1, 3).any(axis=1)
+        if not over.any():
+            break
+        m.update_faces(~over)
+        m.remove_unreferenced_vertices()
     return m
 
 

@@ -4,9 +4,19 @@
   "sockets": {
     "streetlight_double_ny": "prop_streetlight_01",
     "streetlight_single_ny": "prop_streetlight_03",
+    "courtyard_light_ny": "prop_streetlight_03",
     "fire_hydrant_ny": "prop_fire_hydrant_1",
     "trash_dumpster_ny": "prop_dumpster_01a",
+    "trash_bin_street_ny": "prop_bin_01a",
     "traffic_signal_ny": "prop_traffic_01a",
-    "bench_park_ny": "prop_bench_01a"
+    "bench_park_ny": "prop_bench_01a",
+    "bench_courtyard_ny": "prop_bench_06",
+    "bench_park_wood_ny": "prop_bench_08",
+    "basketball_hoop_ny": "prop_basketball_net",
+    "court_fence_link_ny": "prop_fnclink_02a",
+    "tree_courtyard_oak_ny": "prop_tree_oak_01",
+    "tree_street_maple_ny": "prop_tree_maple_02",
+    "tree_maple_large_ny": "prop_tree_maple_03",
+    "tree_birch_ny": "prop_tree_birch_01"
   }
 }

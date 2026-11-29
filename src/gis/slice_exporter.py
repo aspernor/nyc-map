@@ -239,6 +239,7 @@ def export_district_slice(
     facade_palette: str = DEFAULT_PALETTE,
     pbr_dir: Path | str | None = None,
     city_tiles_path: Path | str | None = None,
+    real_nyc_features: bool = False,
 ) -> dict[str, Any]:
     """Export a HD/LOD/SLOD Master IR slice of the ``k_tiles`` nearest tiles.
 
@@ -280,6 +281,11 @@ def export_district_slice(
     infra_all = build_infrastructure(base, ground_field.regional_m)  # decks on the regional surface
     total_infra_spans = 0
     slod_infra: list[dict[str, Any]] = []
+    real_feat_index: dict[int, dict[str, Any]] = {}
+    if real_nyc_features:
+        from src.gis.real_block_features import load_tile_features_index
+
+        real_feat_index = load_tile_features_index()
 
     for t in chosen:
         tid = t["id"]
@@ -288,7 +294,39 @@ def export_district_slice(
         cz = round(ground_field.height_m(cx, cy), 2)
         world_origin = [round(cx, 2), round(cy, 2), cz]
         origins.append(world_origin)
-        blds = _gather_buildings((cu, cv), buildings, base, ground_field)
+
+        feat = real_feat_index.get(int(tid)) if real_nyc_features else None
+        if feat and feat.get("buildings"):
+            from shapely.geometry import Polygon as _ShPoly
+
+            # Keep iconic stepped landmark spires ('lm' in city-base.json) and use 1:1 DoITT footprints elsewhere
+            lm_blds = _gather_buildings((cu, cv), [], base, ground_field)
+            lm_polys = [_ShPoly(b["pts"]).buffer(1.5) for b in lm_blds if len(b.get("pts", [])) >= 3]
+            blds = list(lm_blds)
+            for rb in feat["buildings"]:
+                parts = rb.get("parts") or []
+                outer_area = _ShPoly(rb["pts"]).area if len(rb["pts"]) >= 3 else 0.0
+                parts_area = sum(_ShPoly(p["pts"]).area for p in parts if len(p.get("pts", [])) >= 3)
+                sub_items = parts if (len(parts) >= 2 and parts_area >= 0.65 * outer_area) else [rb]
+                for item in sub_items:
+                    abs_pts = [(cx + float(px), cy + float(py)) for px, py in item["pts"]]
+                    if len(abs_pts) < 3:
+                        continue
+                    poly_g = _ShPoly(abs_pts)
+                    if lm_polys and any(lp.intersects(poly_g) for lp in lm_polys):
+                        continue
+                    top_ref = ground_field.height_m(*_centroid(abs_pts))
+                    bz, bh = _seated(abs_pts, top_ref, float(item["height"]), ground_field)
+                    blds.append({
+                        "pts": abs_pts,
+                        "height": bh,
+                        "btype": str(item["btype"]),
+                        "base_z": bz,
+                        "has_parts": item is not rb,
+                    })
+        else:
+            blds = _gather_buildings((cu, cv), buildings, base, ground_field)
+
         all_blds.extend(blds)
         infra = infrastructure_for_tile(infra_all, cu, cv)
         infra_decks = [p for p in infra if p["part"] == "deck"]
@@ -297,19 +335,48 @@ def export_district_slice(
 
         hd_glb, hd_meta = blocks / f"block_{tid}_hd.glb", blocks / f"block_{tid}_hd.json"
         lod_glb, lod_meta = blocks / f"block_{tid}_lod.glb", blocks / f"block_{tid}_lod.json"
-        hd_spec = {
+        sockets = _sockets(cu, cv, (cx, cy), ground_field, cz)
+        if feat and feat.get("prop_sockets_local"):
+            for ps in feat["prop_sockets_local"]:
+                lx, ly = float(ps["lx"]), float(ps["ly"])
+                sz = round(ground_field.height_m(cx + lx, cy + ly) - cz, 3)
+                sockets.append({
+                    "socket": str(ps["socket"]),
+                    "x": round(lx, 3),
+                    "y": round(ly, 3),
+                    "z": sz,
+                    "heading_deg": float(ps.get("heading_deg", 0.0)),
+                })
+
+        hd_buildings = []
+        for b in blds + infra:
+            lb = _local_building(b, [cx, cy, cz], False)
+            if b.get("has_parts"):
+                lb["has_parts"] = True
+            hd_buildings.append(lb)
+
+        hd_spec: dict[str, Any] = {
             "block_id": f"block_{tid}_hd", "district_id": slice_id,
-            "buildings": [_local_building(b, [cx, cy, cz], False) for b in blds + infra],
+            "buildings": hd_buildings,
             "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, HD_GROUND_N),
-            "prop_sockets": _sockets(cu, cv, (cx, cy), ground_field, cz),
+            "prop_sockets": sockets,
         }
+        if real_nyc_features:
+            hd_spec["arch_details"] = True
+            if feat:
+                hd_spec["real_features"] = {
+                    k: feat[k]
+                    for k in ("sidewalks", "parking_lots", "athletic_courts", "grass_lawns", "fences")
+                    if feat.get(k)
+                }
+
         lod_spec = {
             "block_id": f"block_{tid}_lod", "district_id": slice_id,
             "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT]
                          + [_local_building(b, [cx, cy, cz], True) for b in infra],
             "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, LOD_GROUND_N), "prop_sockets": [],
         }
-        chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin})
+        chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin, "real_nyc": real_nyc_features})
         files = (hd_glb, hd_meta, lod_glb, lod_meta)
         if cache.get(str(tid)) != chash or not all(f.exists() for f in files):
             _export(hd_spec, hd_glb, hd_meta,

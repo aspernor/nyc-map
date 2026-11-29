@@ -124,10 +124,18 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "WallSurface_Concrete": "collision_concrete_wall",
     "RoofSurface_Tar": "collision_roof_tar",
     "Ground_Asphalt": "collision_ground_asphalt",
+    "Ground_Grass": "collision_ground_grass",
+    "Ground_Concrete": "collision_ground_concrete",
+    "Ground_Parking": "collision_ground_parking",
+    "Fence_Metal": "collision_fence_metal",
 }
 
 COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
     "collision_ground_asphalt": BoundMaterialType.TARMAC,
+    "collision_ground_grass": BoundMaterialType.GRASS,
+    "collision_ground_concrete": BoundMaterialType.PAVING_SLAB,
+    "collision_ground_parking": BoundMaterialType.TARMAC_PAINTED,
+    "collision_fence_metal": BoundMaterialType.METAL_RAILING,
     "collision_masonry_wall": BoundMaterialType.CONCRETE,
     "collision_concrete_wall": BoundMaterialType.CONCRETE,
     "collision_roof_tar": BoundMaterialType.CONCRETE,
@@ -140,6 +148,10 @@ _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "wallsurface_concrete": (158, 156, 148, 255),
     "roofsurface_tar": (46, 48, 51, 255),
     "ground_asphalt": (36, 36, 38, 255),
+    "ground_grass": (68, 104, 52, 255),
+    "ground_concrete": (166, 164, 158, 255),
+    "ground_parking": (31, 33, 36, 255),
+    "fence_metal": (34, 37, 40, 255),
 }
 
 _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -148,6 +160,10 @@ _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "wallsurface_concrete": ("wallsurface_concrete", "concrete", "stone", "limestone"),
     "roofsurface_tar": ("roofsurface_tar", "tar", "roof"),
     "ground_asphalt": ("ground_asphalt", "asphalt", "road", "ground"),
+    "ground_grass": ("ground_grass", "grass", "lawn", "turf"),
+    "ground_concrete": ("ground_concrete", "sidewalk", "paving"),
+    "ground_parking": ("ground_parking", "parking"),
+    "fence_metal": ("fence_metal", "fence", "iron", "metal"),
 }
 
 _SAFE_NAME_RE = re.compile(r"[^a-z0-9_]+")
@@ -375,7 +391,7 @@ def _compile_pbr_ytd(
         shutil.rmtree(scratch_dir, ignore_errors=True)
 
 
-YTD_CACHE_VERSION = 1
+YTD_CACHE_VERSION = 2
 YTD_CACHE_DIR = Path(os.environ.get("NYC_YTD_CACHE", r"D:\nyc-map-build\ytd_cache"))
 
 
@@ -643,11 +659,17 @@ def _compile_glb_to_ybn(
 
 _WALKABLE_MATERIAL_NAMES: frozenset[str] = frozenset({
     "ground_asphalt",
+    "ground_grass",
+    "ground_concrete",
+    "ground_parking",
     "roofsurface_tar",
 })
 
 _WALKABLE_COLLISION_TAGS: frozenset[str] = frozenset({
     "collision_ground_asphalt",
+    "collision_ground_grass",
+    "collision_ground_concrete",
+    "collision_ground_parking",
     "collision_roof_tar",
 })
 

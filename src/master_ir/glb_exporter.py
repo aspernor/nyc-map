@@ -36,6 +36,13 @@ MATERIAL_ORDER: tuple[str, ...] = (
     "Ground_Asphalt",
 )
 
+LANDSCAPE_MATERIAL_ORDER: tuple[str, ...] = (
+    "Ground_Grass",
+    "Ground_Concrete",
+    "Ground_Parking",
+    "Fence_Metal",
+)
+
 MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
     "WallSurface_Brick": {
         "name": "WallSurface_Brick",
@@ -82,6 +89,42 @@ MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "Ground_Grass": {
+        "name": "Ground_Grass",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.27, 0.42, 0.21, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.90,
+        },
+        "doubleSided": False,
+    },
+    "Ground_Concrete": {
+        "name": "Ground_Concrete",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.65, 0.64, 0.61, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
+    "Ground_Parking": {
+        "name": "Ground_Parking",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.13, 0.13, 0.14, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
+    "Fence_Metal": {
+        "name": "Fence_Metal",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.14, 0.15, 0.16, 1.0],
+            "metallicFactor": 0.80,
+            "roughnessFactor": 0.42,
+        },
+        "doubleSided": False,
+    },
 }
 
 COLLISION_TAGS: dict[str, str] = {
@@ -90,6 +133,10 @@ COLLISION_TAGS: dict[str, str] = {
     "WallSurface_Concrete": "collision_concrete_wall",
     "RoofSurface_Tar": "collision_roof_tar",
     "Ground_Asphalt": "collision_ground_asphalt",
+    "Ground_Grass": "collision_ground_grass",
+    "Ground_Concrete": "collision_ground_concrete",
+    "Ground_Parking": "collision_ground_parking",
+    "Fence_Metal": "collision_fence_metal",
 }
 
 _WALL_TYPE_ALIASES: dict[str, str] = {
@@ -98,8 +145,11 @@ _WALL_TYPE_ALIASES: dict[str, str] = {
     "residential": "WallSurface_Brick",
     "brownstone": "WallSurface_Brick",
     "tenement": "WallSurface_Brick",
+    "project": "WallSurface_Brick",
+    "project_tower": "WallSurface_Brick",
     "mixed": "WallSurface_Brick",
     "0": "WallSurface_Brick",
+    "5": "WallSurface_Brick",
     "glass": "WallSurface_Glass",
     "office": "WallSurface_Glass",
     "commercial": "WallSurface_Glass",
@@ -112,9 +162,11 @@ _WALL_TYPE_ALIASES: dict[str, str] = {
     "industrial": "WallSurface_Concrete",
     "warehouse": "WallSurface_Concrete",
     "civic": "WallSurface_Concrete",
+    "school": "WallSurface_Concrete",
     "limestone": "WallSurface_Concrete",
     "stone": "WallSurface_Concrete",
     "2": "WallSurface_Concrete",
+    "3": "WallSurface_Concrete",
 }
 
 _FORBIDDEN_PROP_PREFIXES: tuple[str, ...] = (
@@ -564,24 +616,50 @@ def export_block_glb(
     district_id = str(block_spec.get("district_id") or "district_unnamed")
     budget_limit = int(block_spec.get("max_tris", max_tris))
 
+    use_extended = bool(
+        block_spec.get("arch_details")
+        or block_spec.get("real_features")
+        or block_spec.get("extra_submeshes")
+    )
+    active_materials = MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER if use_extended else MATERIAL_ORDER
+
     buckets: dict[str, dict[str, list[Any]]] = {
         mat: {"positions": [], "normals": [], "uvs": [], "indices": []}
-        for mat in MATERIAL_ORDER
+        for mat in active_materials
     }
+
+    has_ground_quad = block_spec.get("ground_quad") is not None
+    if has_ground_quad:
+        ground_mesh = _build_ground_submesh(block_spec["ground_quad"])
+        _append_submesh(buckets["Ground_Asphalt"], ground_mesh)
 
     buildings = block_spec.get("buildings", [])
     for bld in buildings:
         height = float(bld["height"])
         base_z = float(bld.get("base_z", 0.0))
         wall_mat = _resolve_wall_material(bld.get("btype"))
-        extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
-        _append_submesh(buckets[wall_mat], extruded["wall_surface"])
-        _append_submesh(buckets["RoofSurface_Tar"], extruded["roof_surface"])
+        if not bld.get("skip_shell"):
+            extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
+            _append_submesh(buckets[wall_mat], extruded["wall_surface"])
+            _append_submesh(buckets["RoofSurface_Tar"], extruded["roof_surface"])
 
-    has_ground_quad = block_spec.get("ground_quad") is not None
-    if has_ground_quad:
-        ground_mesh = _build_ground_submesh(block_spec["ground_quad"])
-        _append_submesh(buckets["Ground_Asphalt"], ground_mesh)
+    if block_spec.get("real_features") or block_spec.get("arch_details"):
+        from .nyc_architecture import emit_real_nyc_block_details
+
+        emit_real_nyc_block_details(
+            buckets,
+            buildings,
+            ground_quad=block_spec.get("ground_quad"),
+            real_features=block_spec.get("real_features"),
+            arch_details=bool(block_spec.get("arch_details")),
+            max_tris=budget_limit,
+        )
+
+    for extra_sub in block_spec.get("extra_submeshes", []) or []:
+        target_mat = str(extra_sub.get("material", "WallSurface_Concrete"))
+        if target_mat not in buckets:
+            target_mat = "WallSurface_Concrete"
+        _append_submesh(buckets[target_mat], extra_sub)
 
     # Validate prop sockets Clean-IP
     normalized_sockets: list[dict[str, Any]] = []
@@ -613,7 +691,7 @@ def export_block_glb(
     primitives: list[dict[str, Any]] = []
     primitive_summaries: list[dict[str, Any]] = []
 
-    for mat_idx, mat_name in enumerate(MATERIAL_ORDER):
+    for mat_idx, mat_name in enumerate(active_materials):
         bucket = buckets[mat_name]
         if not bucket["indices"]:
             continue
@@ -753,7 +831,7 @@ def export_block_glb(
                 "primitives": primitives,
             }
         ],
-        "materials": [MATERIAL_DEFINITIONS[name] for name in MATERIAL_ORDER],
+        "materials": [MATERIAL_DEFINITIONS[name] for name in active_materials],
         "buffers": [
             {"byteLength": len(bin_buf)},
         ],
@@ -792,7 +870,7 @@ def export_block_glb(
             "max_tris_budget": budget_limit,
             "within_budget": total_tris <= budget_limit,
         },
-        "materials": list(MATERIAL_ORDER),
+        "materials": list(active_materials),
         "primitives": primitive_summaries,
         "collision_tags": sorted({p["collision_tag"] for p in primitive_summaries}),
         "prop_sockets": normalized_sockets,

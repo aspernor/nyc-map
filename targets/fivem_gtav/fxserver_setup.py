@@ -70,6 +70,7 @@ def setup_fxserver(
     compiled_map_dirs: list[Path] | None = None,
     server_port: int = 30120,
     license_key: str | None = None,
+    reload_changed: bool = True,
 ) -> dict:
     """Copy core and city resources into a local server-data tree and write config."""
     fxserver_root = Path(fxserver_root)
@@ -146,6 +147,12 @@ def setup_fxserver(
         if generated in copied_city:
             resources_to_ensure.append(generated)
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
+    resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_mlo_")))
+    if (source_resources / "city_qa_remote").is_dir():
+        if _sync_resource(source_resources / "city_qa_remote", city_destination / "city_qa_remote"):
+            changed_city.append("city_qa_remote")
+        copied_city.append("city_qa_remote")
+        resources_to_ensure.append("city_qa_remote")
     # The blank world starts after everything of ours. It shares no file names with them (it skips
     # every name another resource streams), and FiveM caps the map-file pool growth at +5,000: if the
     # pool ever runs out, the last registrations (far-away blanks) miss out, never the city.
@@ -173,7 +180,7 @@ def setup_fxserver(
 
     # Tell the running server (through city_devreload) which resources changed, in start order.
     reload_names = [name for name in resources_to_ensure if name in changed_city and name != DEV_RELOAD]
-    if reload_names:
+    if reload_names and reload_changed:
         stamp = {"stamp": time.time(), "resources": reload_names}
         (city_destination / DEV_RELOAD / RELOAD_STAMP).write_text(json.dumps(stamp), encoding="utf-8")
     gen9_cmd = (
@@ -205,8 +212,9 @@ if __name__ == "__main__":
     parser.add_argument("--fxserver-root", type=Path, default=DEFAULT_FXSERVER_ROOT)
     parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--port", type=int, default=30120)
+    parser.add_argument("--no-reload", action="store_true", help="stage files without writing city_devreload stamp")
     args = parser.parse_args()
-    result = setup_fxserver(args.fxserver_root, args.repo_root, server_port=args.port)
+    result = setup_fxserver(args.fxserver_root, args.repo_root, server_port=args.port, reload_changed=not args.no_reload)
     print(f"Prepared {result['server_data']} with {len(result['city_resources'])} city resources.")
     changed = result["changed_resources"]
     print(f"Live reload requested for: {', '.join(changed)}" if changed else "No resource files changed.")

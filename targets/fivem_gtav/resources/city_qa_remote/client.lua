@@ -1,0 +1,127 @@
+local pendingCapture = {}
+local hideHudActive = false
+
+CreateThread(function()
+    while true do
+        if hideHudActive then
+            Wait(0)
+            HideHudAndRadarThisFrame()
+        else
+            Wait(250)
+        end
+    end
+end)
+
+RegisterNUICallback('captureDone', function(data, cb)
+    cb({ ok = true })
+    local id = data and data.id
+    if id and pendingCapture[id] ~= nil then
+        pendingCapture[id] = data
+    end
+end)
+
+local function sendChunked(reqId, shotName, b64, telemetry)
+    local chunkSize = 20000
+    local total = b64 and #b64 or 0
+    local parts = math.max(1, math.ceil(total / chunkSize))
+    for idx = 1, parts do
+        local slice = total > 0 and b64:sub((idx - 1) * chunkSize + 1, idx * chunkSize) or ''
+        TriggerServerEvent('city_qa_remote:chunk', reqId, shotName or '', idx, parts, slice, idx == parts and telemetry or nil)
+        Wait(30)
+    end
+end
+
+RegisterNetEvent('city_qa_remote:run', function(req)
+    CreateThread(function()
+        local reqId = tostring(req.id or GetGameTimer())
+        local cmds = req.commands or {}
+        if req.hide_hud ~= nil then
+            hideHudActive = req.hide_hud == true
+        end
+
+        for _, cmd in ipairs(cmds) do
+            ExecuteCommand(cmd)
+            Wait(req.step_wait_ms or 150)
+        end
+
+        if req.stream_xyz and #req.stream_xyz >= 3 then
+            local sx, sy, sz = tonumber(req.stream_xyz[1]), tonumber(req.stream_xyz[2]), tonumber(req.stream_xyz[3])
+            RequestCollisionAtCoord(sx, sy, sz)
+            NewLoadSceneStartSphere(sx, sy, sz, req.stream_radius or 220.0, 0)
+            local deadline = GetGameTimer() + (req.stream_timeout_ms or 3500)
+            while GetGameTimer() < deadline do
+                RequestCollisionAtCoord(sx, sy, sz)
+                if IsNewLoadSceneLoaded() then break end
+                Wait(50)
+            end
+            NewLoadSceneStop()
+            -- Re-pin streaming focus to scripted cam if active (NewLoadSceneStop clears focus)
+            local activeCam = GetRenderingCam()
+            if activeCam ~= -1 then
+                local cc = GetCamCoord(activeCam)
+                SetFocusPosAndVel(cc.x, cc.y, cc.z, 0.0, 0.0, 0.0)
+            end
+        end
+
+        Wait(req.settle_ms or 900)
+
+        local ped = PlayerPedId()
+        local pos = GetEntityCoords(ped)
+        local camPos = GetFinalRenderedCamCoord()
+        local camRot = GetFinalRenderedCamRot(2)
+        local foundG, groundZ = GetGroundZFor_3dCoord(camPos.x, camPos.y, camPos.z + 100.0, false)
+        local foundPedG, pedGroundZ = GetGroundZFor_3dCoord(pos.x, pos.y, pos.z + 100.0, false)
+        local interiorId = GetInteriorFromEntity(ped)
+        local camInteriorId = GetInteriorAtCoords(camPos.x, camPos.y, camPos.z)
+        local roomHash = interiorId ~= 0 and GetRoomKeyFromEntity(ped) or 0
+
+        local telemetry = {
+            ok = true,
+            ped = { x = pos.x, y = pos.y, z = pos.z, ground_found = foundPedG == 1 or foundPedG == true, ground_z = pedGroundZ },
+            cam = { x = camPos.x, y = camPos.y, z = camPos.z, pitch = camRot.x, heading = camRot.z, ground_found = foundG == 1 or foundG == true, ground_z = groundZ },
+            interior_ped = interiorId,
+            interior_cam = camInteriorId,
+            room_hash = roomHash,
+        }
+        if type(req.check_models) == 'table' then
+            local models = {}
+            for _, mname in ipairs(req.check_models) do
+                local h = GetHashKey(mname)
+                models[mname] = (IsModelInCdimage(h) == 1 or IsModelInCdimage(h) == true) and (IsModelValid(h) == 1 or IsModelValid(h) == true)
+            end
+            telemetry.models = models
+        end
+
+        if req.screenshot then
+            pendingCapture[reqId] = false
+            SendNUIMessage({
+                type = 'capture',
+                id = reqId,
+                width = req.width or 1280,
+                height = req.height or 720,
+                quality = req.quality or 0.82,
+            })
+            local deadline = GetGameTimer() + 5000
+            while pendingCapture[reqId] == false and GetGameTimer() < deadline do
+                Wait(50)
+            end
+            local cap = pendingCapture[reqId]
+            pendingCapture[reqId] = nil
+            if type(cap) == 'table' and cap.ok and type(cap.dataUrl) == 'string' then
+                local comma = cap.dataUrl:find(',', 1, true)
+                local b64 = comma and cap.dataUrl:sub(comma + 1) or cap.dataUrl
+                telemetry.screenshot_ok = true
+                telemetry.b64_len = #b64
+                if req.restore_hud ~= false then hideHudActive = false end
+                sendChunked(reqId, req.screenshot, b64, telemetry)
+                return
+            else
+                telemetry.screenshot_ok = false
+                telemetry.screenshot_error = type(cap) == 'table' and cap.error or 'timeout'
+            end
+        end
+
+        if req.restore_hud ~= false then hideHudActive = false end
+        sendChunked(reqId, '', '', telemetry)
+    end)
+end)
