@@ -194,7 +194,17 @@ def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
 
 
 def _sockets(cu: float, cv: float, origin_xy: tuple[float, float], ground: Any = None,
-             origin_z: float = 0.0) -> list[dict[str, Any]]:
+             origin_z: float = 0.0, *, include_placeholder_sockets: bool = True) -> list[dict[str, Any]]:
+    """Return legacy placeholder sockets only when no surveyed source is in use.
+
+    A repeated fixed street-furniture layout is a useful synthetic-city
+    fallback, but it is not permissible in a real-location build: it puts
+    traffic signals in parks and trees/sidewalks/roads in the wrong place.  In
+    real-feature mode, sockets must come from a surveyed/open-data source or a
+    documented source override; absent data means absent props.
+    """
+    if not include_placeholder_sockets:
+        return []
     s = SOCKET_INSET
     layout = [
         ("streetlight_double_ny", -s, -s, 29.0), ("streetlight_double_ny", s, -s, 29.0),
@@ -335,7 +345,8 @@ def export_district_slice(
 
         hd_glb, hd_meta = blocks / f"block_{tid}_hd.glb", blocks / f"block_{tid}_hd.json"
         lod_glb, lod_meta = blocks / f"block_{tid}_lod.glb", blocks / f"block_{tid}_lod.json"
-        sockets = _sockets(cu, cv, (cx, cy), ground_field, cz)
+        sockets = _sockets(cu, cv, (cx, cy), ground_field, cz,
+                           include_placeholder_sockets=not real_nyc_features)
         if feat and feat.get("prop_sockets_local"):
             for ps in feat["prop_sockets_local"]:
                 lx, ly = float(ps["lx"]), float(ps["ly"])
