@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DISTRICTS = REPO / "config" / "districts.json"
@@ -18,7 +18,32 @@ DEFAULT_TILES = REPO / "pipeline" / "work" / "tiles_v6.json"
 DEFAULT_BASE = REPO / "preview"
 DEFAULT_MASTER = Path(r"D:\nyc-map-build\master_ir")
 DEFAULT_FIVEM = Path(r"D:\nyc-map-build\fivem_out\resources")
-MAX_WORKERS = 1
+# A compiler worker can hold multiple world meshes and RAGE conversion buffers
+# at once.  This must remain compatible with the 16 GB development machine.
+MAX_WORKERS = 2
+RAW_FEATURE_INDEX = Path(r"D:\nyc-map-build\raw_data\nyc\tile_features_v1.pkl")
+
+# The cluster cache is an *output* cache, so it must be invalidated whenever an
+# input that can affect generated geometry, materials, sockets, or target
+# conversion changes.  Leaving these out made it possible to retain an old
+# placeholder city after improving the generator unless every caller happened
+# to remember ``--force``.  Keep this list intentionally small and explicit:
+# editing a QA-only utility should not rebuild the city, while every build-time
+# module is a cache input.
+BUILD_GENERATION_SOURCES = (
+    REPO / "pipeline" / "scripts" / "common.py",
+    REPO / "src" / "gis" / "slice_exporter.py",
+    REPO / "src" / "gis" / "ground.py",
+    REPO / "src" / "gis" / "road_grading.py",
+    REPO / "src" / "gis" / "road_graph.py",
+    REPO / "src" / "gis" / "infrastructure_slicer.py",
+    REPO / "src" / "gis" / "real_block_features.py",
+    REPO / "src" / "master_ir" / "glb_exporter.py",
+    REPO / "src" / "master_ir" / "nyc_architecture.py",
+    REPO / "src" / "master_ir" / "pbr_library.py",
+    REPO / "targets" / "fivem_gtav" / "compiler" / "compile_fivem.py",
+    REPO / "targets" / "fivem_gtav" / "prop_map.json",
+)
 
 AREA_DISTRICT = {
     "manhattan": "manhattan", "the bronx": "bronx", "bronx": "bronx",
@@ -96,6 +121,45 @@ def _hash_cluster(cluster: dict[str, Any], game: str, source_hash: str) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def _build_hash_inputs() -> tuple[Path, ...]:
+    """Return every stable file that can change a built cluster's contents.
+
+    The plan data is deliberately included alongside the generator source.
+    ``tile_features_v1.pkl`` is the local, open-data-derived feature index used
+    for real sidewalks, parking, lawns, trees and courts; it belongs in the
+    hash even though it lives under the D: build volume rather than the repo.
+    Missing optional inputs are harmless and are omitted by ``_source_hash``.
+    """
+    return (
+        DEFAULT_DISTRICTS,
+        DEFAULT_TILES,
+        DEFAULT_BASE / "city-base.json",
+        DEFAULT_BASE / "city-buildings.json",
+        DEFAULT_BASE / "city-streets.json",
+        DEFAULT_BASE / "city-terrain.json",
+        RAW_FEATURE_INDEX,
+        *BUILD_GENERATION_SOURCES,
+    )
+
+
+def _source_hash(inputs: Iterable[Path] | None = None) -> str:
+    """Content hash build inputs with their stable paths, not timestamps."""
+    digest = hashlib.sha256()
+    for source in inputs if inputs is not None else _build_hash_inputs():
+        path = Path(source)
+        if not path.is_file():
+            continue
+        try:
+            label = path.resolve().relative_to(REPO.resolve()).as_posix()
+        except ValueError:
+            label = str(path.resolve()).replace("\\", "/").lower()
+        digest.update(label.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
 def _build_one(cluster: dict[str, Any], exact: list[dict[str, Any]], cluster_hash: str, game: str,
                master_ir_root: str, fivem_out_root: str) -> dict[str, Any]:
     """Export + compile one cluster (top level, so parallel workers can run it)."""
@@ -121,29 +185,25 @@ def _build_one(cluster: dict[str, Any], exact: list[dict[str, Any]], cluster_has
 
 
 def default_workers() -> int:
-    """Half the CPU threads, at most 8: clusters are independent, and this leaves room for the game."""
-    return max(1, min(8, (os.cpu_count() or 2) // 2))
+    """Use at most two heavyweight compiler workers on the 16 GB build host."""
+    return max(1, min(MAX_WORKERS, (os.cpu_count() or 2) // 2))
 
 
 def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None = None,
                    game: str = "gta5_enhanced", master_ir_root: Path = DEFAULT_MASTER,
                    fivem_out_root: Path = DEFAULT_FIVEM, force: bool = False, workers: int = 1) -> dict[str, Any]:
-    """Export + compile each cluster. The incremental cache only hashes source data, so after a change
-    to the exporter or compiler code pass ``force=True`` (``--force``) to rebuild everything.
+    """Export + compile each cluster using content-addressed source inputs.
 
     ``workers > 1`` builds clusters in parallel processes (``--workers``; the CLI defaults to
-    ``default_workers()``). The city ground field is built once first and shared through its disk cache.
+    ``default_workers()``).  It is bounded by ``MAX_WORKERS`` to protect the
+    build host. The city ground field is built once first and shared through
+    its disk cache.
     """
     master_ir_root, fivem_out_root = Path(master_ir_root), Path(fivem_out_root)
+    workers = max(1, min(int(workers), MAX_WORKERS))
     tiles = json.loads(DEFAULT_TILES.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tiles}
-    source_digest = hashlib.sha256()
-    for source in (DEFAULT_DISTRICTS, DEFAULT_TILES, DEFAULT_BASE / "city-base.json",
-                   DEFAULT_BASE / "city-buildings.json", DEFAULT_BASE / "city-terrain.json"):
-        if source.is_file():
-            source_digest.update(source.name.encode())
-            source_digest.update(source.read_bytes())
-    source_hash = source_digest.hexdigest()
+    source_hash = _source_hash()
     selected = clusters[:max_clusters] if max_clusters is not None else clusters
 
     results: list[dict[str, Any] | None] = [None] * len(selected)
@@ -200,7 +260,7 @@ def main() -> None:
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--force", action="store_true", help="rebuild even if the cache says unchanged")
     parser.add_argument("--workers", type=int, default=default_workers(),
-                        help="clusters built in parallel (default: half the CPU threads, max 8)")
+                        help="clusters built in parallel (default: up to 2; capped at 2 for 16 GB RAM)")
     args = parser.parse_args()
     clusters = plan_district_clusters()
     if args.district:

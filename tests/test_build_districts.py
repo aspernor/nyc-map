@@ -50,6 +50,43 @@ def test_build_clusters_incremental_skip(tmp_path, monkeypatch):
     assert len([c for c in calls if c[0] == "compile"]) == 4
 
 
+def test_build_cache_includes_generator_and_real_feature_inputs(tmp_path, monkeypatch):
+    """A changed exporter/data input must never silently retain an old city."""
+    trigger = tmp_path / "generator_or_feature_input.py"
+    trigger.write_text("version = 1\n", encoding="utf-8")
+    monkeypatch.setattr(builder, "BUILD_GENERATION_SOURCES",
+                        (*builder.BUILD_GENERATION_SOURCES, trigger))
+    calls = []
+
+    def export(**kwargs):
+        calls.append(kwargs["slice_id"])
+        kwargs["out_dir"].mkdir(parents=True, exist_ok=True)
+        (kwargs["out_dir"] / "slice_manifest.json").write_text("{}", encoding="utf-8")
+
+    def compile_slice(src, dst, *, game, generate_navmesh=True):
+        dst.mkdir(parents=True, exist_ok=True)
+        return {"entity_count": 1, "streaming_sizes": {}}
+
+    monkeypatch.setattr("src.gis.slice_exporter.export_district_slice", export)
+    monkeypatch.setattr("targets.fivem_gtav.compiler.compile_fivem.compile_slice_to_fivem", compile_slice)
+    clusters = builder.plan_district_clusters()[:1]
+    roots = {"master_ir_root": tmp_path / "ir", "fivem_out_root": tmp_path / "out" / "resources"}
+    first = builder.build_clusters(clusters, **roots)
+    cached = builder.build_clusters(clusters, **roots)
+    trigger.write_text("version = 2\n", encoding="utf-8")
+    rebuilt = builder.build_clusters(clusters, **roots)
+
+    assert first["built_clusters"] == 1
+    assert cached["skipped_cached_clusters"] == 1
+    assert rebuilt["built_clusters"] == 1
+    assert calls == [clusters[0]["cluster_id"], clusters[0]["cluster_id"]]
+
+
+def test_worker_limit_respects_build_host_memory(monkeypatch):
+    monkeypatch.setattr(builder.os, "cpu_count", lambda: 64)
+    assert builder.default_workers() == 2
+
+
 def test_world_loader_has_clean_ambient_suppression():
     root = ROOT / "targets" / "fivem_gtav" / "resources" / "city_world_loader"
     config = (root / "config.lua").read_text(encoding="utf-8")
