@@ -375,7 +375,76 @@ def _extract_ground_quad_polygon(ground_quad: Any) -> tuple[list[float], float]:
     raise ValueError(f"Unsupported ground_quad format: {type(ground_quad).__name__}")
 
 
+def _build_ground_grid_submesh(ground_quad: dict[str, Any]) -> dict[str, Any]:
+    """Terrain-following ground: a quad split into ``n x n`` cells with a height per grid point.
+
+    ``footprint_xy`` holds the 4 corners c0..c3 (c0->c1 is the grid's first axis, c0->c3 the second);
+    ``grid = {"n": n, "z": [(n + 1) ** 2 heights, row-major along c0->c1]}``. Optional ``uv_origin`` is
+    the world offset of the local frame, so texture coordinates continue across neighbouring blocks.
+    Neighbouring blocks that sample one height function on the same lattice share their edge vertices
+    exactly, so the ground is continuous (no steps, no cracks).
+    """
+    pts = _parse_footprint_xy(ground_quad["footprint_xy"])
+    if len(pts) != 4:
+        raise ValueError("ground grid needs exactly 4 footprint corners")
+    grid = ground_quad["grid"]
+    n = int(grid["n"])
+    zs = [float(z) for z in grid["z"]]
+    if n < 1 or len(zs) != (n + 1) ** 2:
+        raise ValueError(f"ground grid n={n} needs {(n + 1) ** 2} heights, got {len(zs)}")
+    (x0, y0), (x1, y1), _, (x3, y3) = pts
+    ex, ey = (x1 - x0, y1 - y0), (x3 - x0, y3 - y0)
+    cross = ex[0] * ey[1] - ex[1] * ey[0]
+    if abs(cross) < 1e-8:
+        raise ValueError("Degenerate ground grid with near-zero area")
+    ox, oy = (float(c) for c in ground_quad.get("uv_origin", (0.0, 0.0)))
+
+    game_pts: list[tuple[float, float, float]] = []
+    for b in range(n + 1):
+        for a in range(n + 1):
+            s, t = a / n, b / n
+            game_pts.append((x0 + s * ex[0] + t * ey[0], y0 + s * ex[1] + t * ey[1], zs[b * (n + 1) + a]))
+
+    tris: list[tuple[int, int, int]] = []
+    for b in range(n):
+        for a in range(n):
+            i0 = b * (n + 1) + a
+            i1, i3 = i0 + 1, i0 + n + 1
+            i2 = i3 + 1
+            for tri in ((i0, i1, i2), (i0, i2, i3)):
+                tris.append(tri if cross > 0 else (tri[0], tri[2], tri[1]))  # CCW seen from above
+
+    acc = [[0.0, 0.0, 0.0] for _ in game_pts]
+    for ia, ib, ic in tris:
+        pa, pb, pc = game_pts[ia], game_pts[ib], game_pts[ic]
+        ux, uy, uz = pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]
+        vx, vy, vz = pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        for i in (ia, ib, ic):
+            acc[i][0] += nx
+            acc[i][1] += ny
+            acc[i][2] += nz
+    normals = []
+    for nx, ny, nz in acc:
+        length = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+        normals.append([nx / length, nz / length, -ny / length])  # game (x, y, z-up) -> glTF (x, z, -y)
+
+    return {
+        "positions": [_to_gltf_coords(x, y, z) for x, y, z in game_pts],
+        "normals": normals,
+        "uvs": [[float((x + ox) / UV_TILE_METRES), float((y + oy) / UV_TILE_METRES)] for x, y, _ in game_pts],
+        "indices": [i for tri in tris for i in tri],
+    }
+
+
 def _build_ground_submesh(ground_quad: Any) -> dict[str, Any]:
+    if isinstance(ground_quad, (list, tuple)) and ground_quad and isinstance(ground_quad[0], dict):
+        merged: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+        for patch in ground_quad:
+            _append_submesh(merged, _build_ground_submesh(patch))
+        return merged
+    if isinstance(ground_quad, dict) and ground_quad.get("grid") is not None:
+        return _build_ground_grid_submesh(ground_quad)
     flat_xy, z_up = _extract_ground_quad_polygon(ground_quad)
     pts = _parse_footprint_xy(flat_xy)
     area2 = _signed_area_2d(pts)

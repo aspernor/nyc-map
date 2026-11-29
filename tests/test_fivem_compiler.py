@@ -351,8 +351,11 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
         assert arch_def.bs_radius > 0.0
 
     assert set(by_arch.keys()) == set(expected_ydrs)
-    assert math.isclose(by_arch["harlem_slice_slod"].lod_dist, 1800.0, abs_tol=1e-4)
-    assert math.isclose(by_arch["harlem_w125_t0_lod"].lod_dist, 550.0, abs_tol=1e-4)
+    assert math.isclose(by_arch["harlem_slice_slod"].lod_dist, 4000.0, abs_tol=1e-4)
+    # Block LODs must reach across the whole slice once the SLOD hands over (550 m from the slice
+    # centre): 550 + farthest block (tile 1, 140 m away) + 100 m block radius = 790 m.
+    assert math.isclose(by_arch["harlem_w125_t0_lod"].lod_dist, 790.0, abs_tol=1e-4)
+    assert math.isclose(by_arch["harlem_w125_t1_lod"].lod_dist, 790.0, abs_tol=1e-4)
     assert math.isclose(by_arch["harlem_w125_t0_hd"].lod_dist, 180.0, abs_tol=1e-4)
     # The HD .ybn is static world collision, not an archetype physics dictionary (a link would
     # place it a second time relative to the entity).
@@ -384,6 +387,8 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert slod_ent.parent_index == -1
     assert hash_matches(slod_ent.archetype_name, "harlem_slice_slod")
     assert slod_ent.position == fivefury.Vector3(100.0, 200.0, 0.0)
+    assert math.isclose(slod_ent.lod_dist, 4000.0, abs_tol=1e-4)
+    assert math.isclose(slod_ent.child_lod_dist, 550.0, abs_tol=1e-4)
 
     t0_lod, t1_lod = lod_ymap.entities[0], lod_ymap.entities[1]
     assert t0_lod.lod_level == YmapLodLevel.DEPTH_LOD
@@ -392,6 +397,7 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert t1_lod.lod_level == YmapLodLevel.DEPTH_LOD
     assert t1_lod.parent_index == 0
     assert hash_matches(t1_lod.archetype_name, "harlem_w125_t1_lod")
+    assert math.isclose(t0_lod.lod_dist, 790.0, abs_tol=1e-4) and math.isclose(t1_lod.lod_dist, 790.0, abs_tol=1e-4)
 
     t0_hd, t1_hd = ymap.entities[0], ymap.entities[1]
     assert t0_hd.lod_level == YmapLodLevel.DEPTH_HD

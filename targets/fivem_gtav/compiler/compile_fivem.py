@@ -22,6 +22,7 @@ import re
 import shutil
 import struct
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
@@ -72,8 +73,10 @@ MAX_YTD_BYTES = 14 * 1024 * 1024  # 14 MB FiveM streaming TXD budget cap
 MAX_YDR_BYTES = 8 * 1024 * 1024   # 8 MB FiveM streaming YDR budget cap
 
 HD_LOD_DIST = 180.0
-LOD_LOD_DIST = 550.0
-SLOD_LOD_DIST = 1800.0
+LOD_LOD_DIST = 550.0           # minimum; each slice raises it to cover the slice (see _lod_reach)
+SLOD_LOD_DIST = 4000.0         # the slice's skyline box model shows out to here (was 1800)
+SLOD_CHILD_LOD_DIST = 550.0    # closer than this to the slice centre, its block LOD models take over
+LOD_TILE_RADIUS = 100.0        # half-diagonal of a 140 m block (99 m)
 HD_TEXTURE_DIST = 120.0
 ORPHAN_PROP_LOD_DIST = 90.0
 
@@ -318,6 +321,13 @@ def _compile_pbr_ytd(
                 *[str(p) for p in png_files],
             ]
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            for _retry in range(3):
+                # A source PNG briefly locked by another process (antivirus scan, another build)
+                # fails texconv with 0x80070020; it passes on a retry.
+                if proc.returncode == 0 or "80070020" not in (proc.stdout or "") + (proc.stderr or ""):
+                    break
+                time.sleep(2.0)
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
             if proc.returncode != 0:
                 raise RuntimeError(
                     f"texconv failed (exit {proc.returncode}): {proc.stdout}\n{proc.stderr}"
@@ -592,6 +602,7 @@ def _extract_tile_walkable_meshes_yup(
     hd_glb_path: Path,
     hd_meta: dict[str, Any],
     tile_origin: tuple[float, float, float],
+    only_materials: set[str] | None = None,
 ) -> list[trimesh.Trimesh]:
     """Extract walkable (`Ground_Asphalt` / `RoofSurface_Tar`) primitives shifted to `tile_origin` in glTF Y-up space.
 
@@ -613,6 +624,8 @@ def _extract_tile_walkable_meshes_yup(
     for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
         mat_obj = getattr(geom.visual, "material", None)
         mat_name = str(getattr(mat_obj, "name", "") or "")
+        if only_materials is not None and mat_name.strip().lower() not in only_materials:
+            continue
         collision_tag = meta_mat_to_tag.get(mat_name)
         if collision_tag is None:
             for known_mat, known_tag in meta_mat_to_tag.items():
@@ -635,7 +648,7 @@ def _extract_tile_walkable_meshes_yup(
         else:
             fallback_meshes.append(shifted_mesh)
 
-    if walkable_meshes:
+    if walkable_meshes or only_materials is not None:
         return walkable_meshes
     return fallback_meshes
 
@@ -688,6 +701,13 @@ def _compile_slice_navmesh_ynvs(
         ynv_sizes[f"{stream_dir.name}/{dest_path.name}"] = dest_path.stat().st_size
 
     return dict(sorted(ynv_sizes.items()))
+
+
+def _lod_reach(slice_origin: Any, lod_positions: list[Any]) -> float:
+    """LOD draw distance that covers the whole slice once the SLOD has handed over to its children."""
+    ox, oy = float(slice_origin[0]), float(slice_origin[1])
+    far = max((math.hypot(float(p.x) - ox, float(p.y) - oy) for p in lod_positions), default=0.0)
+    return float(round(max(LOD_LOD_DIST, SLOD_CHILD_LOD_DIST + far + LOD_TILE_RADIUS)))
 
 
 def _extract_prop_sockets(hd_glb_path: Path, hd_meta: dict[str, Any]) -> list[dict[str, Any]]:
@@ -974,12 +994,13 @@ def compile_slice_to_fivem(
             flags=int(YmapEntityFlags.IS_FIXED),
             parent_index=-1,
             lod_dist=SLOD_LOD_DIST,
-            child_lod_dist=LOD_LOD_DIST,
+            child_lod_dist=SLOD_CHILD_LOD_DIST,
             lod_level=YmapLodLevel.DEPTH_SLOD1,
             num_children=len(tiles_raw),
         )
     ]
     lod_ymap_entities: list[EntityDef] = []
+    lod_archetype_defs: list[BaseArchetypeDef] = []
     hd_ymap_entities: list[EntityDef] = []
 
     hd_physics_dicts: list[str] = []
@@ -1055,6 +1076,7 @@ def compile_slice_to_fivem(
                 bs_radius=lod_bs_radius,
             )
         )
+        lod_archetype_defs.append(archetypes[-1])
 
         # Compile HD `.ydr` & `.ybn`
         hd_ydr_path = stream_dir / f"{hd_arch}.ydr"
@@ -1154,6 +1176,14 @@ def compile_slice_to_fivem(
                     num_children=0,
                 )
             )
+
+    # Inside SLOD_CHILD_LOD_DIST of the slice centre the SLOD hides and every block LOD must draw, even
+    # blocks on the far side of the slice, or the far side shows holes. Their reach covers the slice.
+    lod_reach = _lod_reach(cluster_origin, [e.position for e in lod_ymap_entities])
+    for e in lod_ymap_entities:
+        e.lod_dist = lod_reach
+    for a in lod_archetype_defs:
+        a.lod_dist = lod_reach
 
     hd_ymap_entities.extend(prop_entities)
 

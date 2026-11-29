@@ -44,6 +44,10 @@ def test_build_clusters_incremental_skip(tmp_path, monkeypatch):
     assert second["skipped_cached_clusters"] == 2
     assert len([c for c in calls if c[0] == "compile"]) == 2
     assert json.loads((tmp_path / "out" / "v1_build_manifest.json").read_text())["skipped_cached_clusters"] == 2
+    forced = builder.build_clusters(clusters, master_ir_root=tmp_path / "ir",
+                                    fivem_out_root=tmp_path / "out" / "resources", force=True)
+    assert forced["built_clusters"] == 2 and forced["skipped_cached_clusters"] == 0
+    assert len([c for c in calls if c[0] == "compile"]) == 4
 
 
 def test_world_loader_has_clean_ambient_suppression():

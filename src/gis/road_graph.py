@@ -6,8 +6,9 @@ Built from the same data as the compiled city, so nodes sit on the roads players
 * the straight ``seam`` streets between blocks and the ``xway`` expressways and road ``bridge``
   decks from ``preview/city-base.json`` (elevated rail and tunnels are not drivable in the map).
 
-Heights match the compiler: every 140 m tile's ground is a flat pad at the terrain height of the
-tile centre (``slice_exporter``), and expressway and bridge decks follow ``infrastructure_slicer``.
+Heights match the compiler: ground roads follow the city's continuous ground surface
+(``src.gis.ground``, the same one ``slice_exporter`` builds), and expressway and bridge decks follow
+``infrastructure_slicer``.
 Only roads on compiled tiles are kept, so the GPS never routes across water or unbuilt districts.
 
 Street fragments end a few metres short of the seam streets (each block is a copy of a real 120 m
@@ -93,9 +94,14 @@ def built_tile_ids(fivem_out: Path = DEFAULT_FIVEM_OUT) -> set[int]:
 
 
 class TileGround:
-    """Flat ground height of the compiled tile under a point (None off the built city)."""
+    """Ground height under a point on the compiled city (None off the built city).
 
-    def __init__(self, tiles: list[dict[str, Any]], built: set[int], terrain: TerrainGrid):
+    With ``ground`` (``src.gis.ground.GroundField``) this is the same continuous, terrain-following
+    surface the slice exporter builds; without it, each tile's flat pad at its centre height (legacy).
+    """
+
+    def __init__(self, tiles: list[dict[str, Any]], built: set[int], terrain: TerrainGrid, ground: Any = None):
+        self.ground = ground
         self.cells: dict[tuple[int, int], float] = {}
         for t in tiles:
             if t["id"] not in built:
@@ -105,7 +111,10 @@ class TileGround:
 
     def z_at(self, x: float, y: float) -> float | None:
         u, v = to_uv(x, y)
-        return self.cells.get((round(u / PITCH), round(v / PITCH)))
+        flat = self.cells.get((round(u / PITCH), round(v / PITCH)))
+        if flat is None or self.ground is None:
+            return flat
+        return round(self.ground.height_m(x, y), 2)
 
     def footprint(self) -> Any:
         pads = []
@@ -218,7 +227,10 @@ def build_road_graph(
     base = json.loads((preview_dir / "city-base.json").read_text(encoding="utf-8"))
     terrain = TerrainGrid(json.loads((preview_dir / "city-terrain.json").read_text(encoding="utf-8"))[0])
     tiles = json.loads(Path(tiles_path).read_text(encoding="utf-8"))
-    ground = TileGround(tiles, built if built is not None else built_tile_ids(fivem_out), terrain)
+    from src.gis.ground import load_ground_field
+
+    field = load_ground_field(preview_dir, tiles_path, terrain=terrain)
+    ground = TileGround(tiles, built if built is not None else built_tile_ids(fivem_out), terrain, field)
     return graph_from_records(streets, base, ground, terrain.height_m)
 
 

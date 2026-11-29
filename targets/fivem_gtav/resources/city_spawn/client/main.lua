@@ -53,13 +53,19 @@ function spawnAt(x, y, z, heading, label)
     SetEntityCoordsNoOffset(ped, x, y, z, false, false, false)
     SetEntityHeading(ped, heading or 0.0)
 
-    local deadline = GetGameTimer() + 4000
+    -- Wait for the ground's collision and keep probing until it answers: the terrain-following
+    -- collision files are bigger and on a cold start took longer than the old 4 s wait (the player was
+    -- then dropped from the preset height).
+    local deadline = GetGameTimer() + 12000
+    local found, groundZ = false, 0.0
     while GetGameTimer() < deadline do
         RequestCollisionAtCoord(x, y, z)
-        if HasCollisionLoadedAroundEntity(ped) then break end
-        Wait(50)
+        if HasCollisionLoadedAroundEntity(ped) then
+            found, groundZ = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, z + 120.0, false)
+            if found then break end
+        end
+        Wait(100)
     end
-    local found, groundZ = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, z + 120.0, false)
     local finalZ = found and (groundZ + 1.0) or z
     SetEntityCoordsNoOffset(ped, x, y, finalZ, false, false, false)
     FreezeEntityPosition(ped, noclip)
@@ -95,6 +101,50 @@ CreateThread(function()
     Wait(500)
     initialSpawn()
 end)
+
+-- Fall-through safety catch: if a player (or their vehicle) ever ends up under the city's ground,
+-- put them back on top. "Under the map" means: no ground below their feet but ground above them.
+-- Walking under an elevated highway still has the street below, and flying is skipped. In water
+-- (the sea plane is everywhere, also under the city) the ground must also be above them 30 m away on
+-- all four sides: bridge and expressway decks are narrower than that, so swimming under one is fine.
+local function groundAbove(x, y, z)
+    local found, gz = GetGroundZFor_3dCoord(x, y, z + 400.0, false)
+    return found and gz > z + 2.0, gz
+end
+
+if Config.EnableFallCatch ~= false then
+    CreateThread(function()
+        while true do
+            Wait(500)
+            local ped = PlayerPedId()
+            -- Only after the first spawn: while loading, the game parks the player at the world origin.
+            if spawnedOnce and not noclip and not qaCam and not IsEntityDead(ped) and not IsPedInFlyingVehicle(ped) then
+                local p = GetEntityCoords(ped)
+                local below = GetGroundZFor_3dCoord(p.x, p.y, p.z + 3.0, false)
+                local above, groundZ = false, 0.0
+                if not below then
+                    above, groundZ = groundAbove(p.x, p.y, p.z)
+                    if above and IsEntityInWater(ped) then
+                        for _, d in ipairs({ { 30.0, 0.0 }, { -30.0, 0.0 }, { 0.0, 30.0 }, { 0.0, -30.0 } }) do
+                            if not groundAbove(p.x + d[1], p.y + d[2], p.z) then
+                                above = false
+                                break
+                            end
+                        end
+                    end
+                end
+                if above then
+                    local veh = GetVehiclePedIsIn(ped, false)
+                    local target = (veh ~= 0) and veh or ped
+                    SetEntityCoordsNoOffset(target, p.x, p.y, groundZ + 1.5, false, false, false)
+                    SetEntityVelocity(target, 0.0, 0.0, 0.0)
+                    print(('[city_spawn] fall catch: moved from z=%.1f back onto the ground at z=%.1f (x=%.1f, y=%.1f)'):format(
+                        p.z, groundZ, p.x, p.y))
+                end
+            end
+        end
+    end)
+end
 
 RegisterCommand('spawns', function()
     local ids = {}; for _, s in ipairs(spawnPresets) do ids[#ids + 1] = s.id end

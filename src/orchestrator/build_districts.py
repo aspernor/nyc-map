@@ -96,7 +96,9 @@ def _hash_cluster(cluster: dict[str, Any], game: str, source_hash: str) -> str:
 
 def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None = None,
                    game: str = "gta5_enhanced", master_ir_root: Path = DEFAULT_MASTER,
-                   fivem_out_root: Path = DEFAULT_FIVEM) -> dict[str, Any]:
+                   fivem_out_root: Path = DEFAULT_FIVEM, force: bool = False) -> dict[str, Any]:
+    """Export + compile each cluster. The incremental cache only hashes source data, so after a change
+    to the exporter or compiler code pass ``force=True`` (``--force``) to rebuild everything."""
     # Imports stay local so planning works without compiler runtime dependencies.
     from src.gis.slice_exporter import export_district_slice
     from targets.fivem_gtav.compiler.compile_fivem import compile_slice_to_fivem
@@ -119,7 +121,7 @@ def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None =
         ir_dir = master_ir_root / cluster_id
         out_dir = fivem_out_root / f"city_map_{cluster_id}"
         report_path = out_dir / "build_report.json"
-        if report_path.exists():
+        if report_path.exists() and not force:
             try:
                 previous = json.loads(report_path.read_text(encoding="utf-8"))
                 if previous.get("cluster_hash") == cluster_hash:
@@ -156,6 +158,7 @@ def main() -> None:
     parser.add_argument("--max-clusters", type=int)
     parser.add_argument("--game", default="gta5_enhanced")
     parser.add_argument("--plan-only", action="store_true")
+    parser.add_argument("--force", action="store_true", help="rebuild even if the cache says unchanged")
     args = parser.parse_args()
     clusters = plan_district_clusters()
     if args.district:
@@ -163,7 +166,7 @@ def main() -> None:
     if args.plan_only:
         print(json.dumps(clusters, indent=2))
     else:
-        print(json.dumps(build_clusters(clusters, max_clusters=args.max_clusters, game=args.game), indent=2))
+        print(json.dumps(build_clusters(clusters, max_clusters=args.max_clusters, game=args.game, force=args.force), indent=2))
 
 
 if __name__ == "__main__":

@@ -26,8 +26,16 @@ from src.master_ir.glb_exporter import export_block_glb  # noqa: E402
 
 HALF = PITCH / 2.0                 # 70 m half-cell
 SOCKET_INSET = 58.0                # sidewalk perimeter inset from block centre
-LOD_MIN_HEIGHT = 12.0
-SLOD_MIN_HEIGHT = 28.0
+# Every building goes into the LOD and SLOD models as a simple box (~10 triangles each). They used to
+# keep only buildings >= 12 m (LOD) and >= 28 m (SLOD), which dropped 71.5% / 97.8% of the city past
+# 180 m / 550 m and left most clusters' SLOD a flat rectangle.
+LOD_MIN_HEIGHT = 0.0
+SLOD_MIN_HEIGHT = 0.0
+# Terrain-following ground grids (cells per 140 m block side). The LOD and SLOD lattices are subsets
+# of the HD one, so all three agree where they meet.
+HD_GROUND_N = 28                   # 5 m
+LOD_GROUND_N = 7                   # 20 m
+SLOD_GROUND_N = 2                  # 70 m
 ZONE_RADIUS_M = 600.0
 DEFAULT_PALETTE = "northeast_brick_limestone_glass"
 DEFAULT_OUT = Path(r"D:\nyc-map-build\master_ir\nyc_midtown_3x3")
@@ -80,9 +88,31 @@ def _pad_corners(cu: float, cv: float) -> list[tuple[float, float]]:
     return [from_uv(cu + a * HALF, cv + b * HALF) for a, b in _CORNERS]
 
 
+def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int) -> dict[str, Any]:
+    """The block's ground as an ``n x n`` grid following the city ground field (local to ``origin``).
+
+    Every block samples the same field on the same 140 m lattice, so neighbours share their edge
+    heights exactly: no steps and no cracks between blocks.
+    """
+    zs = []
+    for b in range(n + 1):
+        for a in range(n + 1):
+            x, y = from_uv(cu - HALF + 2 * HALF * a / n, cv - HALF + 2 * HALF * b / n)
+            zs.append(round(ground.height_m(x, y) - origin[2], 3))
+    return {"footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in _pad_corners(cu, cv)],
+            "z": 0.0, "grid": {"n": n, "z": zs}, "uv_origin": [origin[0], origin[1]]}
+
+
+def _seated(pts: list[tuple[float, float]], top_ref: float, height: float, ground: Any) -> tuple[float, float]:
+    """Base and height for a building on sloped ground: the base goes down to the lowest ground under its
+    footprint (a foundation, so no side floats) and the roof stays ``height`` above the ground at its centre."""
+    lowest = min([ground.height_m(x, y) for x, y in pts] + [top_ref])
+    return lowest, height + (top_ref - lowest)
+
+
 def _gather_buildings(tile_uv: tuple[float, float], buildings: list[list[float]],
-                      base: list[dict[str, Any]], terrain: TerrainGrid) -> list[dict[str, Any]]:
-    """Absolute-coordinate building records inside one 140 m UV cell."""
+                      base: list[dict[str, Any]], terrain: Any) -> list[dict[str, Any]]:
+    """Absolute-coordinate building records inside one 140 m UV cell (``terrain``: any ``height_m``)."""
     cu, cv = tile_uv
     out: list[dict[str, Any]] = []
     for rec in buildings:
@@ -91,8 +121,8 @@ def _gather_buildings(tile_uv: tuple[float, float], buildings: list[list[float]]
             continue
         u, v = to_uv(*_centroid(pts))
         if abs(u - cu) <= HALF and abs(v - cv) <= HALF:
-            out.append({"pts": pts, "height": float(rec[0]), "btype": str(rec[1]),
-                        "base_z": terrain.height_m(*_centroid(pts))})
+            base_z, height = _seated(pts, terrain.height_m(*_centroid(pts)), float(rec[0]), terrain)
+            out.append({"pts": pts, "height": height, "btype": str(rec[1]), "base_z": base_z})
     for r in base:
         if r.get("k") != "lm":
             continue
@@ -107,8 +137,11 @@ def _gather_buildings(tile_uv: tuple[float, float], buildings: list[list[float]]
             mh = float(p.get("mh", 0) or 0)
             height = float(p["h"]) - mh
             if abs(u - cu) <= HALF and abs(v - cv) <= HALF and height > 0:
-                out.append({"pts": pts, "height": height, "btype": btype,
-                            "base_z": terrain_z + mh})
+                if mh > 0:
+                    base_z = terrain_z + mh
+                else:
+                    base_z, height = _seated(pts, terrain_z, height, terrain)
+                out.append({"pts": pts, "height": height, "btype": btype, "base_z": base_z})
     return out
 
 
@@ -126,6 +159,17 @@ def _local_building(b: dict[str, Any], origin: list[float], simplify: bool) -> d
     return out
 
 
+def _ground_tris(ground_quad: Any) -> int:
+    patches = ground_quad if isinstance(ground_quad, list) else [ground_quad]
+    total = 0
+    for g in patches:
+        if isinstance(g, dict) and g.get("grid"):
+            total += 2 * int(g["grid"]["n"]) ** 2
+        elif g is not None:
+            total += 4  # flat pad, generous
+    return total
+
+
 def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
     """Drop the lowest buildings until the spec fits; returns number dropped."""
     from src.master_ir.glb_exporter import extrude_footprint_mesh  # local: avoid cycles
@@ -138,7 +182,7 @@ def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
             continue
         valid.append(b)
         tris.append((len(m["wall_surface"]["indices"]) + len(m["roof_surface"]["indices"])) // 3)
-    ground = 2 + 2  # pad quad, generous
+    ground = _ground_tris(spec.get("ground_quad"))
     order = sorted(range(len(valid)), key=lambda i: (not valid[i].get("infra"), -valid[i]["height"]))
     keep, total = [], ground
     for i in order:
@@ -149,7 +193,8 @@ def _fit_budget(spec: dict[str, Any], max_tris: int) -> int:
     return len(bld) - len(spec["buildings"])
 
 
-def _sockets(cu: float, cv: float, origin_xy: tuple[float, float]) -> list[dict[str, Any]]:
+def _sockets(cu: float, cv: float, origin_xy: tuple[float, float], ground: Any = None,
+             origin_z: float = 0.0) -> list[dict[str, Any]]:
     s = SOCKET_INSET
     layout = [
         ("streetlight_double_ny", -s, -s, 29.0), ("streetlight_double_ny", s, -s, 29.0),
@@ -161,8 +206,9 @@ def _sockets(cu: float, cv: float, origin_xy: tuple[float, float]) -> list[dict[
     out = []
     for name, du, dv, heading in layout:
         x, y = from_uv(cu + du, cv + dv)
+        z = round(ground.height_m(x, y) - origin_z, 3) if ground is not None else 0.0  # on the ground
         out.append({"socket": name, "x": round(x - origin_xy[0], 3), "y": round(y - origin_xy[1], 3),
-                    "z": 0.0, "heading_deg": heading})
+                    "z": z, "heading_deg": heading})
     return out
 
 
@@ -206,6 +252,10 @@ def export_district_slice(
     base = json.loads((preview_dir / "city-base.json").read_text(encoding="utf-8"))
     buildings = json.loads((preview_dir / "city-buildings.json").read_text(encoding="utf-8"))
     terrain = TerrainGrid(json.loads((preview_dir / "city-terrain.json").read_text(encoding="utf-8"))[0])
+    # One continuous ground height for the whole city (terrain grid + each block's real street-level
+    # bumps); see src/gis/ground.py. Everything that sits on the ground uses it.
+    from src.gis.ground import load_ground_field
+    ground_field = load_ground_field(preview_dir, tiles_path, terrain=terrain)
 
     cx0, cy0 = center_xy
     chosen = sorted(tiles, key=lambda t: math.hypot(t["gc"][0] - cx0, t["gc"][1] - cy0))[:k_tiles]
@@ -219,7 +269,6 @@ def export_district_slice(
 
     tile_entries: list[dict[str, Any]] = []
     all_blds: list[dict[str, Any]] = []
-    all_pad_pts: list[tuple[float, float]] = []
     origins: list[list[float]] = []
     infra_all = build_infrastructure(base, terrain.height_m)
     total_infra_spans = 0
@@ -229,31 +278,29 @@ def export_district_slice(
         tid = t["id"]
         cx, cy = t["gc"]
         cu, cv = to_uv(cx, cy)
-        cz = round(terrain.height_m(cx, cy), 2)
+        cz = round(ground_field.height_m(cx, cy), 2)
         world_origin = [round(cx, 2), round(cy, 2), cz]
         origins.append(world_origin)
-        blds = _gather_buildings((cu, cv), buildings, base, terrain)
+        blds = _gather_buildings((cu, cv), buildings, base, ground_field)
         all_blds.extend(blds)
         infra = infrastructure_for_tile(infra_all, cu, cv)
         infra_decks = [p for p in infra if p["part"] == "deck"]
         slod_infra.extend(infra_decks)
         total_infra_spans += len(infra_decks)
-        pad = _pad_corners(cu, cv)
-        all_pad_pts.extend(pad)
 
         hd_glb, hd_meta = blocks / f"block_{tid}_hd.glb", blocks / f"block_{tid}_hd.json"
         lod_glb, lod_meta = blocks / f"block_{tid}_lod.glb", blocks / f"block_{tid}_lod.json"
-        ground = {"footprint_xy": [[round(x - cx, 3), round(y - cy, 3)] for x, y in pad], "z": 0.0}
         hd_spec = {
             "block_id": f"block_{tid}_hd", "district_id": slice_id,
             "buildings": [_local_building(b, [cx, cy, cz], False) for b in blds + infra],
-            "ground_quad": ground, "prop_sockets": _sockets(cu, cv, (cx, cy)),
+            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, HD_GROUND_N),
+            "prop_sockets": _sockets(cu, cv, (cx, cy), ground_field, cz),
         }
         lod_spec = {
             "block_id": f"block_{tid}_lod", "district_id": slice_id,
             "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT]
                          + [_local_building(b, [cx, cy, cz], True) for b in infra],
-            "ground_quad": ground, "prop_sockets": [],
+            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, LOD_GROUND_N), "prop_sockets": [],
         }
         chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin})
         files = (hd_glb, hd_meta, lod_glb, lod_meta)
@@ -275,12 +322,9 @@ def export_district_slice(
     # ---- SLOD: one combined mesh for the whole slice
     n = len(origins)
     cluster_origin = [round(sum(o[i] for o in origins) / n, 2) for i in range(3)]
-    uvs = [to_uv(x, y) for x, y in all_pad_pts]
-    u0, u1 = min(p[0] for p in uvs), max(p[0] for p in uvs)
-    v0, v1 = min(p[1] for p in uvs), max(p[1] for p in uvs)
-    slod_ground = {"footprint_xy": [[round(x - cluster_origin[0], 3), round(y - cluster_origin[1], 3)]
-                                    for x, y in (from_uv(u0, v0), from_uv(u1, v0), from_uv(u1, v1), from_uv(u0, v1))],
-                   "z": 0.0}
+    # The SLOD ground covers exactly the slice's own blocks (a coarse grid per block), not its bounding
+    # rectangle, which overlapped neighbouring slices and water.
+    slod_ground = [_ground_grid(*to_uv(*t["gc"]), cluster_origin, ground_field, SLOD_GROUND_N) for t in chosen]
     slod_spec = {
         "block_id": f"{slice_id}_slod", "district_id": slice_id,
         "buildings": [_local_building(b, cluster_origin, True) for b in all_blds if b["height"] >= SLOD_MIN_HEIGHT]
