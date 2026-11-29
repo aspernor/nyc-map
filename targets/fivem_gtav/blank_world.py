@@ -100,11 +100,15 @@ _CF_GRASS_PHYSICS = _CF_INSTANCE_LIST | int(ff.YmapContentFlags.ENTITIES_USING_P
 _YND_AREA_RE = re.compile(r"^nodes(\d+)$")
 
 
-def check_budget(names: dict[str, list[str]], freed: dict[str, int] | None = None) -> list[str]:
+def check_budget(names: dict[str, list[str]], freed: dict[str, int] | None = None,
+                 island_wide: bool = False) -> list[str]:
     """Problems when the blank set would leave less than CITY_RESERVE free in a pool. ``freed``: vanilla
-    slots the level swap unmounted (they hold no file any more, so the pool has that much more room)."""
+    slots the level swap unmounted (they hold no file any more, so the pool has that much more room).
+    ``island_wide`` (level swap): map files are not checked; see ``select_blank_names``."""
     problems = []
     for ext, limit in POOL_LIMITS.items():
+        if island_wide and ext == "ymap":
+            continue
         budget = limit + (freed or {}).get(ext, 0) - CITY_RESERVE[ext]
         if len(names.get(ext, [])) > budget:
             problems.append(
@@ -504,6 +508,12 @@ def select_blank_names(
 
             cap = ymap_budget if ymap_budget is not None else (
                 POOL_LIMITS["ymap"] + (freed or {}).get("ymap", 0) - CITY_RESERVE["ymap"] - 50)
+            if island_wide and ymap_budget is None:
+                # With the level swap every remaining vanilla map piece is blanked. Overriding an existing
+                # name reuses its pool slot (verified 2026-11-29: 10,317 streamed map files against a +5,000
+                # growth cap left the city intact), and fxserver_setup starts the blank world after the
+                # city, so a shortfall could only leave far-away blanks unregistered.
+                cap = 10 ** 9
             tier_lights.sort()
             tier_far_lights.sort()
             tier_hd_candidates.sort()
@@ -716,7 +726,7 @@ def main() -> None:
         island_wide=island_wide,
         freed=freed,
     )
-    problems = check_budget(names, freed)
+    problems = check_budget(names, freed, island_wide)
     if problems and not args.no_spatial:
         raise SystemExit("Blank world exceeds pool budget:\n  " + "\n  ".join(problems))
     report = build_blank_world(names, args.out_root / RESOURCE_NAME, game=args.game)

@@ -141,14 +141,16 @@ def setup_fxserver(
     resources_to_ensure = ["chat", "sessionmanager"]
     if LEVEL in copied_city:
         resources_to_ensure.append(LEVEL)
-    # The blank world starts before the city so the city's own streamed files register after it.
-    if BLANK_WORLD in copied_city:
-        resources_to_ensure.append(BLANK_WORLD)
     resources_to_ensure.extend(["city_world_loader", "city_postals", "city_spawn"])
     for generated in (PATHS, NAVMESH):
         if generated in copied_city:
             resources_to_ensure.append(generated)
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
+    # The blank world starts after everything of ours. It shares no file names with them (it skips
+    # every name another resource streams), and FiveM caps the map-file pool growth at +5,000: if the
+    # pool ever runs out, the last registrations (far-away blanks) miss out, never the city.
+    if BLANK_WORLD in copied_city:
+        resources_to_ensure.append(BLANK_WORLD)
     resources_to_ensure.append(DEV_RELOAD)
     cfg = [
         f'endpoint_add_tcp "0.0.0.0:{server_port}"',
