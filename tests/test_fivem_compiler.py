@@ -239,7 +239,8 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     # 1. Verify top-level files & fxmanifest.lua
     fxmanifest = out_dir / "fxmanifest.lua"
     report_file = out_dir / "build_report.json"
-    stream_dir = out_dir / "stream"
+    stream_folder = "stream_enhanced" if game_target == "gta5_enhanced" else "stream"
+    stream_dir = out_dir / stream_folder
     assert fxmanifest.is_file()
     assert report_file.is_file()
     assert not (out_dir / ".tmp_texconv").exists()
@@ -248,7 +249,7 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert "fx_version 'cerulean'" in fx_text
     assert "game 'gta5'" in fx_text
     assert "this_is_a_map 'yes'" in fx_text
-    assert "data_file 'DLC_ITYP_REQUEST' 'stream/harlem_slice.ytyp'" in fx_text
+    assert f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/harlem_slice.ytyp'" in fx_text
 
     # 2. Verify streaming budget gates & report consistency
     saved_report = json.loads(report_file.read_text(encoding="utf-8"))
@@ -313,13 +314,18 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
         assert ybn.game.value == game_target
         assert ybn.bound.child_count >= 1
 
+    # Collision is static map collision at its real world position: tile 0's local box
+    # (-4, -4, 0)..(46, 24, 38) shifted by its world origin (100, 200, 0). In local coordinates
+    # every tile's collision stacked on the world origin in game.
     ybn_t0 = read_ybn(stream_dir / "harlem_w125_t0_hd.ybn")
-    assert math.isclose(ybn_t0.bound.box_min.x, -4.0, abs_tol=1e-3)
-    assert math.isclose(ybn_t0.bound.box_min.y, -4.0, abs_tol=1e-3)
+    assert math.isclose(ybn_t0.bound.box_min.x, 96.0, abs_tol=1e-3)
+    assert math.isclose(ybn_t0.bound.box_min.y, 196.0, abs_tol=1e-3)
     assert math.isclose(ybn_t0.bound.box_min.z, 0.0, abs_tol=1e-3)
-    assert math.isclose(ybn_t0.bound.box_max.x, 46.0, abs_tol=1e-3)
-    assert math.isclose(ybn_t0.bound.box_max.y, 24.0, abs_tol=1e-3)
+    assert math.isclose(ybn_t0.bound.box_max.x, 146.0, abs_tol=1e-3)
+    assert math.isclose(ybn_t0.bound.box_max.y, 224.0, abs_tol=1e-3)
     assert math.isclose(ybn_t0.bound.box_max.z, 38.0, abs_tol=1e-3)
+    ybn_t1 = read_ybn(stream_dir / "harlem_w125_t1_hd.ybn")
+    assert ybn_t1.bound.box_min.x > 200.0  # tile 1 sits at world x = 240
     child_mats = {
         BoundMaterialType(int(m.type))
         for child in ybn_t0.bound.active_children
@@ -348,8 +354,10 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     assert math.isclose(by_arch["harlem_slice_slod"].lod_dist, 1800.0, abs_tol=1e-4)
     assert math.isclose(by_arch["harlem_w125_t0_lod"].lod_dist, 550.0, abs_tol=1e-4)
     assert math.isclose(by_arch["harlem_w125_t0_hd"].lod_dist, 180.0, abs_tol=1e-4)
-    assert hash_matches(by_arch["harlem_w125_t0_hd"].physics_dictionary, "harlem_w125_t0_hd")
-    assert hash_matches(by_arch["harlem_w125_t1_hd"].physics_dictionary, "harlem_w125_t1_hd")
+    # The HD .ybn is static world collision, not an archetype physics dictionary (a link would
+    # place it a second time relative to the entity).
+    assert int(by_arch["harlem_w125_t0_hd"].physics_dictionary) == 0
+    assert int(by_arch["harlem_w125_t1_hd"].physics_dictionary) == 0
 
     # 7. Verify 3-file RAGE parent-linked .ymap chain (_slod <- _lod <- harlem_slice) + props
     slod_ymap_path = stream_dir / "harlem_slice_slod.ymap"
@@ -421,7 +429,7 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
     ynv_files = sorted(stream_dir.glob("*.ynv"))
     assert len(ynv_files) == report["ynv_count"]
     for ynv_path in ynv_files:
-        rel_key = f"stream/{ynv_path.name}"
+        rel_key = f"{stream_folder}/{ynv_path.name}"
         assert rel_key in report["files"]
         assert report["files"][rel_key] == ynv_path.stat().st_size > 0
         ynv = read_ynv(ynv_path)
@@ -476,11 +484,11 @@ def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
 
     cli_report = json.loads((out_dir / "build_report.json").read_text(encoding="utf-8"))
     assert cli_report["ynv_count"] == 0
-    assert list((out_dir / "stream").glob("*.ynv")) == []
+    assert list((out_dir / "stream_enhanced").glob("*.ynv")) == []
 
-    ymap = read_ymap((out_dir / "stream" / "harlem_slice.ymap").read_bytes())
+    ymap = read_ymap((out_dir / "stream_enhanced" / "harlem_slice.ymap").read_bytes())
     assert ymap.entities[1].position == fivefury.Vector3(240.0, 200.0, 0.0)
-    gxt = read_gxt2(out_dir / "stream" / "harlem_slice.gxt2")
+    gxt = read_gxt2(out_dir / "stream_enhanced" / "harlem_slice.gxt2")
     assert gxt.get("FORDHAM") == "Fordham Road"
 
 
@@ -505,7 +513,7 @@ def test_audit_fivem_resources_passes_single_slice_and_catches_duplicates(tmp_pa
         "fx_version 'cerulean'\ngame 'gta5'\nthis_is_a_map 'yes'\n",
         encoding="utf-8",
     )
-    dup_src = res_a / "stream" / "harlem_w125_t0_hd.ydr"
+    dup_src = res_a / "stream_enhanced" / "harlem_w125_t0_hd.ydr"
     dup_dst = res_b / "stream" / "harlem_w125_t0_hd.ydr"
     dup_dst.write_bytes(dup_src.read_bytes())
 

@@ -2,11 +2,9 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
-replace_level_meta 'data/gta5'
-
 files {
     'data/water.xml',
-    'data/gta5.meta',
+    'data/ipls.json',
 }
 
 shared_script 'config.lua'

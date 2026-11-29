@@ -53,13 +53,7 @@ def _extract_declared_ytyps(fxmanifest_text: str) -> list[str]:
 
 def _resolve_declared_ytyp(res_dir: Path, raw_ytyp: str) -> Path:
     """Resolve a `.ytyp` path declared in `fxmanifest.lua` relative to `res_dir`."""
-    direct = res_dir / raw_ytyp
-    if direct.is_file():
-        return direct
-    in_stream = res_dir / "stream" / Path(raw_ytyp).name
-    if in_stream.is_file():
-        return in_stream
-    return direct
+    return res_dir / raw_ytyp
 
 
 def audit_fivem_resources(resources_dirs: Sequence[Path | str] | Path | str) -> dict[str, Any]:
@@ -109,14 +103,15 @@ def audit_fivem_resources(resources_dirs: Sequence[Path | str] | Path | str) -> 
                         "reason": "missing_declared_ytyp",
                     })
 
-        stream_dir = res_dir / "stream"
-        if not stream_dir.is_dir():
+        stream_dirs = [d for d in (res_dir / "stream_enhanced", res_dir / "stream") if d.is_dir()]
+        if not stream_dirs:
             continue
 
         stream_files = sorted(
             (
                 p
-                for p in stream_dir.rglob("*")
+                for sdir in stream_dirs
+                for p in sdir.rglob("*")
                 if p.is_file() and p.suffix.lower() in STREAM_EXTENSIONS
             ),
             key=lambda p: p.as_posix().lower(),

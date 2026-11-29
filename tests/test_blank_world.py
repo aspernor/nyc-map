@@ -117,11 +117,73 @@ def test_legacy_target_uses_plain_stream_folder(tmp_path):
     assert not (tmp_path / "res" / "stream_enhanced").exists()
 
 
-def test_world_loader_replaces_level_meta_for_the_base_map():
+def test_world_loader_avoids_crashing_level_meta_and_ships_ipl_list():
     manifest = (RESOURCES / "city_world_loader" / "fxmanifest.lua").read_text(encoding="utf-8")
     code = "\n".join(line for line in manifest.splitlines() if not line.strip().startswith("--"))
-    assert "replace_level_meta 'data/gta5'" in code
-    assert "'data/gta5.meta'" in code and "'data/water.xml'" in code
+    assert "replace_level_meta" not in code
+    assert "'data/ipls.json'" in code and "'data/water.xml'" in code
+    client = (RESOURCES / "city_world_loader" / "client" / "main.lua").read_text(encoding="utf-8")
+    assert "RemoveIpl" in client
+    assert "OnEnterSp" not in client
+    assert "SetArtificialLightsState(true)" not in client
+
+
+def test_spatial_and_ipl_pruning_filters_distant_and_ipl_entries():
+    files = {
+        "ymap": {
+            "dt1_01_strm_0": "x64i.rpf/levels/gta5/_citye/dt1.rpf/dt1_01_strm_0.ymap",
+            "apa_bt1_01": "update/x64/dlcpacks/mpapartment/dlc.rpf/apa_bt1_01.ymap",
+            "cs1_01": "x64h.rpf/levels/gta5/_hills/cs1.rpf/cs1_01.ymap",
+            "cs1_01_strm_0": "x64h.rpf/levels/gta5/_hills/cs1.rpf/cs1_01_strm_0.ymap",
+            "cs1_slod3": "x64h.rpf/levels/gta5/_hills/cs1.rpf/cs1_slod3.ymap",
+            "hei_carrier": "update/x64/dlcpacks/mpheist/dlc.rpf/hei_carrier.ymap",
+            "lodlights_small001": "x64e.rpf/levels/gta5/lodlights.rpf/lodlights_small001.ymap",
+            "lodlights_paleto": "x64e.rpf/levels/gta5/lodlights.rpf/lodlights_paleto.ymap",
+        },
+        "ybn": {
+            "dt1_01_0": "x64i.rpf/levels/gta5/_citye/dt1.rpf/dt1_01_0.ybn",
+            "apa_ch2_04_10": "update/x64/dlcpacks/mpapartment/dlc.rpf/x64/levels/gta5/_hills/apa_ch2_04_10.ybn",
+            "cs1_01_0": "x64h.rpf/levels/gta5/_hills/cs1.rpf/cs1_01_0.ybn",
+            "ma@dt1_01_0": "x64i.rpf/levels/gta5/_citye/dt1.rpf/ma@dt1_01_0.ybn",
+        },
+        "ynd": {"nodes1": "x64e.rpf/levels/gta5/paths.rpf/nodes1.ynd"},
+    }
+    meta = {
+        "ymap": {
+            "dt1_01_strm_0": {"flags": 0, "cflags": 65, "ebox": [-300.0, 0.0, -150.0, 200.0], "sbox": [-500.0, -100.0, 50.0, 400.0]},
+            "apa_bt1_01": {"flags": 2, "cflags": 18, "ebox": [-400.0, 0.0, -100.0, 300.0], "sbox": [-2000.0, -1500.0, 1500.0, 2000.0]},
+            "cs1_01": {"flags": 2, "cflags": 18, "ebox": [-500.0, 5200.0, 500.0, 6200.0], "sbox": [-8000.0, -2000.0, 8000.0, 14000.0]},
+            "cs1_01_strm_0": {"flags": 0, "cflags": 65, "ebox": [-500.0, 6200.0, -200.0, 6500.0], "sbox": [-700.0, 6000.0, 0.0, 6700.0]},
+            "cs1_slod3": {"flags": 0, "cflags": 4, "ebox": [-2000.0, 4000.0, 2000.0, 7500.0], "sbox": None},
+            "hei_carrier": {"flags": 1, "cflags": 65, "ebox": [-250.0, 50.0, -100.0, 150.0], "sbox": None},
+            "lodlights_small001": {"flags": 0, "cflags": 128, "ebox": [-500.0, -500.0, 500.0, 500.0], "sbox": [-900.0, -900.0, 900.0, 900.0]},
+            "lodlights_paleto": {"flags": 0, "cflags": 128, "ebox": [-500.0, 6200.0, 0.0, 6600.0], "sbox": [-900.0, 5800.0, 400.0, 7000.0]},
+        },
+        "ybn": {
+            "dt1_01_0": {"bbox": [-300.0, 0.0, -150.0, 200.0]},
+            "apa_ch2_04_10": {"bbox": [444.0, 582.0, 734.0, 801.0]},
+            "cs1_01_0": {"bbox": [-500.0, 6200.0, -200.0, 6500.0]},
+            "ma@dt1_01_0": {"bbox": [-300.0, 0.0, -150.0, 200.0]},
+        },
+    }
+    selected = bw.select_blank_names(files, meta=meta, tile_coords=[(-244.9, 135.8), (650.0, 650.0)])
+    assert selected["ymap"] == ["apa_bt1_01", "cs1_01", "cs1_slod3", "dt1_01_strm_0", "lodlights_small001"]
+    assert selected["ybn"] == ["apa_ch2_04_10", "dt1_01_0"]
+    assert bw.extract_ipl_names({"files": files, "meta": meta}) == ["hei_carrier"]
+
+
+def test_occluders_near_the_city_are_blanked():
+    # Vanilla occluders are invisible, but they stop the renderer drawing our buildings behind them.
+    files = {"ymap": {
+        "bh1_occl_00": "x64i.rpf/levels/gta5/_citye/bh1.rpf/bh1_occl_00.ymap",
+        "cs6_occl_02": "x64h.rpf/levels/gta5/_hills/cs6.rpf/cs6_occl_02.ymap",
+    }}
+    meta = {"ymap": {
+        "bh1_occl_00": {"flags": 0, "cflags": 32, "ebox": [-300.0, 0.0, -150.0, 200.0], "sbox": [-400.0, -100.0, -50.0, 300.0]},
+        "cs6_occl_02": {"flags": 0, "cflags": 32, "ebox": [5000.0, 7000.0, 5200.0, 7200.0], "sbox": [4900.0, 6900.0, 5300.0, 7300.0]},
+    }}
+    selected = bw.select_blank_names(files, meta=meta, tile_coords=[(-244.9, 135.8)])
+    assert selected["ymap"] == ["bh1_occl_00"]
 
 
 def test_level_meta_keeps_original_structure_and_disables_map_geometry():

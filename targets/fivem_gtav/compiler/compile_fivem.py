@@ -505,8 +505,16 @@ def _compile_glb_to_ybn(
     *,
     hd_meta: dict[str, Any],
     game_target: GameTarget,
+    world_offset: tuple[float, float, float] = (0.0, 0.0, 0.0),
 ) -> int:
-    """Compile an HD block `.glb` into a static BVH `.ybn` with mapped RAGE surface materials."""
+    """Compile an HD block `.glb` into a static BVH `.ybn` with mapped RAGE surface materials.
+
+    The collision is written at its real world position (`world_offset` = the tile origin). GTA V /
+    FiveM load a streamed `.ybn` as static map collision at the coordinates inside the file; tiles
+    written in local coordinates all stacked on the world origin in game (2026-11-28 test: players
+    fell through every street and stood on a 158 m "roof" beside the origin).
+    """
+    ox, oy, oz = (float(v) for v in world_offset)
     scene = trimesh.load(glb_path, force="scene", process=False)
 
     meta_mat_to_tag: dict[str, str] = dict(MATERIAL_TO_COLLISION_TAG)
@@ -544,7 +552,7 @@ def _compile_glb_to_ybn(
         det_node = float(np.linalg.det(node_mat[:3, :3]))
 
         vec_pool = [
-            Vector3(float(row[0]), float(row[1]), float(row[2]))
+            Vector3(float(row[0]) + ox, float(row[1]) + oy, float(row[2]) + oz)
             for row in verts_gta
         ]
         faces = np.asarray(geom.faces, dtype=np.int64)
@@ -648,12 +656,20 @@ def _compile_slice_navmesh_ynvs(
         else trimesh.util.concatenate(walkable_meshes)
     )
     stream_dir.mkdir(parents=True, exist_ok=True)
-    emitted = trimesh_to_ynvs(
-        combined_mesh,
-        stream_dir,
-        game=game_target,
-        process=False,
-    )
+    try:
+        emitted = trimesh_to_ynvs(
+            combined_mesh,
+            stream_dir,
+            game=game_target,
+            process=False,
+        )
+    except Exception as exc:  # fivefury network validation can reject odd geometry
+        import sys
+        print(f"WARNING: navmesh skipped for {stream_dir.parent.name}: {str(exc)[:200]}",
+              file=sys.stderr)
+        for stale in stream_dir.glob("navmesh[[]*[]].ynv"):
+            stale.unlink()
+        return {}
 
     ynv_sizes: dict[str, int] = {}
     for item in emitted:
@@ -669,7 +685,7 @@ def _compile_slice_navmesh_ynvs(
             )
             dest_path = stream_dir / f"navmesh[{file_x}][{file_y}].ynv"
             item.save(dest_path)
-        ynv_sizes[f"stream/{dest_path.name}"] = dest_path.stat().st_size
+        ynv_sizes[f"{stream_dir.name}/{dest_path.name}"] = dest_path.stat().st_size
 
     return dict(sorted(ynv_sizes.items()))
 
@@ -795,14 +811,14 @@ def _verify_lod_hierarchy(
     }
 
 
-def _write_fxmanifest(out_resource_dir: Path, slice_id: str) -> Path:
+def _write_fxmanifest(out_resource_dir: Path, slice_id: str, stream_folder: str = "stream") -> Path:
     fx_path = out_resource_dir / "fxmanifest.lua"
     content = (
         "fx_version 'cerulean'\n"
         "game 'gta5'\n"
         "this_is_a_map 'yes'\n"
         "\n"
-        f"data_file 'DLC_ITYP_REQUEST' 'stream/{slice_id}.ytyp'\n"
+        f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/{slice_id}.ytyp'\n"
     )
     fx_path.write_text(content, encoding="utf-8", newline="\n")
     return fx_path
@@ -850,8 +866,12 @@ def compile_slice_to_fivem(
     txd_name = f"{slice_id}_pbr"
 
     out_resource_dir.mkdir(parents=True, exist_ok=True)
-    stream_dir = out_resource_dir / "stream"
+    stream_folder = "stream_enhanced" if game_target is GameTarget.GTA5_ENHANCED else "stream"
+    stream_dir = out_resource_dir / stream_folder
     stream_dir.mkdir(parents=True, exist_ok=True)
+    other_stream_dir = out_resource_dir / ("stream" if stream_folder == "stream_enhanced" else "stream_enhanced")
+    if other_stream_dir.is_dir():
+        shutil.rmtree(other_stream_dir)
 
     # 1. Compile shared PBR texture dictionary (`stream/<slice_id>_pbr.ytd`)
     pbr_dir = _resolve_slice_path(slice_dir, manifest.get("pbr_dir", "pbr"))
@@ -923,7 +943,7 @@ def compile_slice_to_fivem(
         available_textures=ytd_texture_names,
         game_target=game_target,
     )
-    ydr_sizes[f"stream/{slod_arch}.ydr"] = slod_ydr_bytes
+    ydr_sizes[f"{stream_folder}/{slod_arch}.ydr"] = slod_ydr_bytes
     archetypes.append(
         BaseArchetypeDef(
             name=slod_arch,
@@ -1018,7 +1038,7 @@ def compile_slice_to_fivem(
             available_textures=ytd_texture_names,
             game_target=game_target,
         )
-        ydr_sizes[f"stream/{lod_arch}.ydr"] = lod_ydr_bytes
+        ydr_sizes[f"{stream_folder}/{lod_arch}.ydr"] = lod_ydr_bytes
         archetypes.append(
             BaseArchetypeDef(
                 name=lod_arch,
@@ -1045,7 +1065,7 @@ def compile_slice_to_fivem(
             available_textures=ytd_texture_names,
             game_target=game_target,
         )
-        ydr_sizes[f"stream/{hd_arch}.ydr"] = hd_ydr_bytes
+        ydr_sizes[f"{stream_folder}/{hd_arch}.ydr"] = hd_ydr_bytes
 
         hd_ybn_path = stream_dir / f"{hd_arch}.ybn"
         hd_ybn_bytes = _compile_glb_to_ybn(
@@ -1053,9 +1073,11 @@ def compile_slice_to_fivem(
             hd_ybn_path,
             hd_meta=hd_meta,
             game_target=game_target,
+            world_offset=tile_origin,
         )
-        ybn_sizes[f"stream/{hd_arch}.ybn"] = hd_ybn_bytes
-        hd_physics_dicts.append(hd_arch)
+        ybn_sizes[f"{stream_folder}/{hd_arch}.ybn"] = hd_ybn_bytes
+        # Static world-space collision: no physics-dictionary link, which would place it a second
+        # time relative to the entity.
 
         if generate_navmesh:
             walkable_meshes.extend(
@@ -1068,7 +1090,7 @@ def compile_slice_to_fivem(
                 asset_name=hd_arch,
                 asset_type=drawable_asset_type,
                 texture_dictionary=txd_name,
-                physics_dictionary=hd_arch,
+                physics_dictionary=0,
                 lod_dist=HD_LOD_DIST,
                 hd_texture_dist=HD_TEXTURE_DIST,
                 flags=fixed_flags,
@@ -1227,7 +1249,7 @@ def compile_slice_to_fivem(
         gxt2_bytes = gxt2_path.stat().st_size
 
     # 8. Write `fxmanifest.lua`
-    fxmanifest_path = _write_fxmanifest(out_resource_dir, slice_id)
+    fxmanifest_path = _write_fxmanifest(out_resource_dir, slice_id, stream_folder)
     fxmanifest_bytes = fxmanifest_path.stat().st_size
 
     # 9. Audit streaming budgets & LOD hierarchy and write `build_report.json`
@@ -1239,17 +1261,17 @@ def compile_slice_to_fivem(
 
     all_files: dict[str, int] = {
         "fxmanifest.lua": fxmanifest_bytes,
-        f"stream/{txd_name}.ytd": ytd_bytes,
+        f"{stream_folder}/{txd_name}.ytd": ytd_bytes,
         **ydr_sizes,
         **ybn_sizes,
-        f"stream/{slice_id}.ytyp": ytyp_bytes,
-        f"stream/{slod_ymap_name}.ymap": slod_ymap_bytes,
-        f"stream/{lod_ymap_name}.ymap": lod_ymap_bytes,
-        f"stream/{slice_id}.ymap": ymap_bytes,
+        f"{stream_folder}/{slice_id}.ytyp": ytyp_bytes,
+        f"{stream_folder}/{slod_ymap_name}.ymap": slod_ymap_bytes,
+        f"{stream_folder}/{lod_ymap_name}.ymap": lod_ymap_bytes,
+        f"{stream_folder}/{slice_id}.ymap": ymap_bytes,
         **ynv_sizes,
     }
     if gxt2_bytes is not None:
-        all_files[f"stream/{slice_id}.gxt2"] = gxt2_bytes
+        all_files[f"{stream_folder}/{slice_id}.gxt2"] = gxt2_bytes
 
     report: dict[str, Any] = {
         "slice_id": slice_id,

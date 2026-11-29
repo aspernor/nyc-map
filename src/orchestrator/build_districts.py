@@ -134,7 +134,9 @@ def build_clusters(clusters: list[dict[str, Any]], *, max_clusters: int | None =
         exact_path.write_text(json.dumps(exact), encoding="utf-8")
         export_district_slice(slice_id=cluster_id, center_xy=tuple(cluster["center_xy"]),
                              k_tiles=len(exact), tiles_path=exact_path, out_dir=ir_dir)
-        report = compile_slice_to_fivem(ir_dir, out_dir, game=game)
+        # Pedestrian navmesh is compiled once for the whole city by targets.fivem_gtav.navmesh_compiler
+        # (per-cluster navmeshes clashed on shared cells and failed on unwelded geometry).
+        report = compile_slice_to_fivem(ir_dir, out_dir, game=game, generate_navmesh=False)
         report.update({"cluster_id": cluster_id, "cluster_hash": cluster_hash, "incremental_skip": False})
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         results.append(report)

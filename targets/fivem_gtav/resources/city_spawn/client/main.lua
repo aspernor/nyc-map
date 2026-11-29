@@ -2,6 +2,7 @@ local spawnPresets = {}
 local spawnedOnce = false
 local noclip = false
 local noclipSpeed = 1.0
+local qaCam = nil
 
 for key, value in pairs(Config.CustomTextEntries or {}) do AddTextEntry(key, value) end
 
@@ -38,8 +39,14 @@ function spawnAt(x, y, z, heading, label)
     ClearPlayerWantedLevel(PlayerId())
     SetEntityInvincible(ped, true)
     SetEntityVisible(ped, true, false)
+    SetPlayerControl(PlayerId(), true, 0)
+    if qaCam then
+        DestroyCam(qaCam, false)
+        qaCam = nil
+    end
     RenderScriptCams(false, false, 0, true, true)
     DestroyAllCams(true)
+    ClearFocus()
 
     RequestCollisionAtCoord(x, y, z)
     FreezeEntityPosition(ped, true)
@@ -57,6 +64,8 @@ function spawnAt(x, y, z, heading, label)
     SetEntityCoordsNoOffset(ped, x, y, finalZ, false, false, false)
     FreezeEntityPosition(ped, noclip)
     SetEntityCollision(ped, not noclip, not noclip)
+    SetGameplayCamRelativeHeading(0.0)
+    SetGameplayCamRelativePitch(-5.0, 1.0)
     if IsScreenFadedOut() or IsScreenFadingOut() then
         DoScreenFadeIn(250)
     end
@@ -130,10 +139,52 @@ if Config.EnableTpCommand then
         end
     end, false)
 
+    -- QA time of day, for checking night lighting: qatime <hour> [minute]   (qatime off = server clock)
+    RegisterCommand('qatime', function(_, args)
+        if args[1] == 'off' then
+            NetworkClearClockTimeOverride()
+            print('[city_spawn] qatime: following the server clock again')
+            return
+        end
+        local h, m = tonumber(args[1]), tonumber(args[2]) or 0
+        if not h then
+            print('[city_spawn] Usage: qatime <hour> [minute] | qatime off')
+            return
+        end
+        NetworkOverrideClockTime(math.floor(h) % 24, math.floor(m) % 60, 0)
+        print(('[city_spawn] qatime %02d:%02d'):format(math.floor(h) % 24, math.floor(m) % 60))
+    end, false)
+
+    -- QA check of the city's road network (city_paths) and pedestrian navmesh (city_navmesh):
+    -- qapath <x> <y>  finds the nearest road node to you and to (x, y), asks GTA for the driving
+    -- distance between them over our path nodes, checks the navmesh around you, and sets a waypoint.
+    RegisterCommand('qapath', function(_, args)
+        local tx, ty = tonumber(args[1]), tonumber(args[2])
+        if not (tx and ty) then
+            print('[city_spawn] Usage: qapath <x> <y>')
+            return
+        end
+        local p = GetEntityCoords(PlayerPedId())
+        local minX, minY = math.min(p.x, tx) - 300.0, math.min(p.y, ty) - 300.0
+        local maxX, maxY = math.max(p.x, tx) + 300.0, math.max(p.y, ty) + 300.0
+        local deadline = GetGameTimer() + 8000
+        while not AreNodesLoadedForArea(minX, minY, maxX, maxY) and GetGameTimer() < deadline do
+            RequestPathNodesInAreaThisFrame(minX, minY, maxX, maxY)
+            Wait(0)
+        end
+        local okA, a = GetClosestVehicleNode(p.x, p.y, p.z, 0, 3.0, 0)
+        local okB, b = GetClosestVehicleNode(tx, ty, 30.0, 0, 3.0, 0)
+        local dist = (okA and okB) and CalculateTravelDistanceBetweenPoints(a.x, a.y, a.z, b.x, b.y, b.z) or -1.0
+        local navmesh = IsNavmeshLoadedInArea(p.x - 60.0, p.y - 60.0, p.z - 30.0, p.x + 60.0, p.y + 60.0, p.z + 60.0)
+        SetNewWaypoint(tx, ty)
+        print(('[city_spawn] qapath nodes loaded=%s | near you=%s (%.0f, %.0f, %.1f) | near target=%s (%.0f, %.0f, %.1f) | route distance=%.0f m (straight line %.0f m) | navmesh here=%s'):format(
+            tostring(AreNodesLoadedForArea(minX, minY, maxX, maxY)), tostring(okA), a.x, a.y, a.z, tostring(okB), b.x, b.y, b.z,
+            dist, #(vector2(p.x, p.y) - vector2(tx, ty)), tostring(navmesh)))
+    end, false)
+
     -- QA camera: a free camera anywhere, with the world streamed around it, for map screenshots.
     -- qacam <x> <y> <z> [pitch] [heading] [fov]   e.g. qacam -200 0 900 -55 0
     -- qacam off
-    local qaCam = nil
     RegisterCommand('qacam', function(_, args)
         if #args == 0 or args[1] == 'off' then
             if qaCam then
@@ -161,9 +212,20 @@ if Config.EnableTpCommand then
 end
 
 if Config.EnableNoclipCommand then
+    local function keyHeld(ctrl)
+        return IsControlPressed(0, ctrl) or IsDisabledControlPressed(0, ctrl)
+    end
     RegisterCommand('noclip', function()
         noclip = not noclip
+        if qaCam then
+            RenderScriptCams(false, false, 0, true, true)
+            DestroyCam(qaCam, false)
+            qaCam = nil
+        end
+        ClearFocus()
+        SetPlayerControl(PlayerId(), true, 0)
         local ped = PlayerPedId()
+        ClearPedTasksImmediately(ped)
         SetEntityCollision(ped, not noclip, not noclip)
         FreezeEntityPosition(ped, noclip)
         print('[city_spawn] Noclip: ' .. (noclip and 'ON (WASD + Space/Ctrl + Shift)' or 'OFF'))
@@ -172,14 +234,26 @@ if Config.EnableNoclipCommand then
         while true do
             if not noclip then Wait(250) else
                 Wait(0)
-                local ped=PlayerPedId(); local cam=GetGameplayCamRot(2); local heading=math.rad(cam.z); local pitch=math.rad(cam.x)
-                local forward=vector3(-math.sin(heading)*math.cos(pitch),math.cos(heading)*math.cos(pitch),math.sin(pitch))
-                local right=vector3(math.cos(heading),math.sin(heading),0.0); local pos=GetEntityCoords(ped); local move=vector3(0,0,0)
-                if IsControlPressed(0,32) then move=move+forward end; if IsControlPressed(0,33) then move=move-forward end
-                if IsControlPressed(0,35) then move=move+right end; if IsControlPressed(0,34) then move=move-right end
-                if IsControlPressed(0,22) then move=move+vector3(0,0,1) end; if IsControlPressed(0,36) then move=move-vector3(0,0,1) end
-                local speed=IsControlPressed(0,21) and 4.0 or 1.0
-                if #move > 0 then SetEntityCoordsNoOffset(ped,pos.x+move.x*speed,pos.y+move.y*speed,pos.z+move.z*speed,true,true,true) end
+                local ped = PlayerPedId()
+                FreezeEntityPosition(ped, true)
+                SetEntityCollision(ped, false, false)
+                local cam = GetGameplayCamRot(2)
+                local heading = math.rad(cam.z)
+                local pitch = math.rad(cam.x)
+                local forward = vector3(-math.sin(heading) * math.cos(pitch), math.cos(heading) * math.cos(pitch), math.sin(pitch))
+                local right = vector3(math.cos(heading), math.sin(heading), 0.0)
+                local pos = GetEntityCoords(ped)
+                local move = vector3(0.0, 0.0, 0.0)
+                if keyHeld(32) then move = move + forward end
+                if keyHeld(33) then move = move - forward end
+                if keyHeld(35) then move = move + right end
+                if keyHeld(34) then move = move - right end
+                if keyHeld(22) then move = move + vector3(0.0, 0.0, 1.0) end
+                if keyHeld(36) then move = move - vector3(0.0, 0.0, 1.0) end
+                local speed = keyHeld(21) and 4.0 or 1.0
+                if #move > 0 then
+                    SetEntityCoordsNoOffset(ped, pos.x + move.x * speed, pos.y + move.y * speed, pos.z + move.z * speed, true, true, true)
+                end
             end
         end
     end)

@@ -26,7 +26,9 @@ def test_build_clusters_incremental_skip(tmp_path, monkeypatch):
         out.mkdir(parents=True, exist_ok=True)
         (out / "slice_manifest.json").write_text(json.dumps({"slice_id": kwargs["slice_id"]}))
 
-    def compile_slice(src, dst, *, game):
+    def compile_slice(src, dst, *, game, generate_navmesh=True):
+        # The navmesh is built once for the whole city (navmesh_compiler), never per cluster.
+        assert generate_navmesh is False
         calls.append(("compile", src.name))
         dst.mkdir(parents=True, exist_ok=True)
         report = {"entity_count": 4, "streaming_sizes": {"bytes": 32}}

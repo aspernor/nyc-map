@@ -1,4 +1,24 @@
+local function unloadAllVanillaIpls()
+    for _, ipl in ipairs(Config.UnloadIpls or {}) do
+        RemoveIpl(ipl)
+    end
+    local raw = LoadResourceFile(GetCurrentResourceName(), 'data/ipls.json')
+    if raw then
+        local ok, discovered = pcall(json.decode, raw)
+        if ok and type(discovered) == 'table' then
+            for _, ipl in ipairs(discovered) do
+                RemoveIpl(ipl)
+            end
+        end
+    end
+end
+
 CreateThread(function()
+    -- Ensure artificial lights stay enabled for our own city lights (lodlights/distantlights are blanked via ymaps).
+    if SetArtificialLightsState then
+        pcall(SetArtificialLightsState, false)
+    end
+
     local bounds = Config.WorldBounds
     ExtendWorldBoundaryForPlayer(bounds.minX, bounds.minY, 0.0)
     ExtendWorldBoundaryForPlayer(bounds.maxX, bounds.maxY, 0.0)
@@ -6,15 +26,22 @@ CreateThread(function()
     LoadWaterFromPath(GetCurrentResourceName(), Config.WaterXmlFile)
 
     if Config.HideVanillaMap then
-        for _, ipl in ipairs(Config.UnloadIpls or {}) do
-            RemoveIpl(ipl)
+        -- Rockstar's built-in HeistIsland mapdata cullbox culls 6,021 vanilla mainland .ymap
+        -- containers inside [-1000..8000, -8000..6200] at zero MapDataStore pool cost while
+        -- leaving custom add-on city slices untouched.
+        if SetMapdatacullboxEnabled then
+            pcall(SetMapdatacullboxEnabled, 'HeistIsland', true)
+            pcall(SetMapdatacullboxEnabled, 'heistisland', true)
         end
+        unloadAllVanillaIpls()
     end
 
     if Config.SuppressVanillaAmbient then
         StartAudioScene('CHARACTER_CHANGE_IN_SKY_SCENE')
-        SetAudioFlag('LoadMPData', true)
         SetAudioFlag('DisableFlightMusic', true)
+        -- Night-time "distant cars" are head/tail light dots the game draws along its built-in
+        -- Los Santos road data, not along our city_paths nodes.
+        SetDistantCarsEnabled(false)
         DistantCopCarSirens(false)
         SetGarbageTrucks(false)
         SetRandomBoats(false)
@@ -23,7 +50,12 @@ CreateThread(function()
         SetCreateRandomCopsOnScenarios(false)
     end
 
+    local sessionIplsCleared = false
     while true do
+        if Config.HideVanillaMap and not sessionIplsCleared and NetworkIsSessionStarted() then
+            unloadAllVanillaIpls()
+            sessionIplsCleared = true
+        end
         if Config.DisableVanillaTrains then
             SetRandomTrains(false)
             SetTrainsForceDoorsOpen(false)

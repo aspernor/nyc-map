@@ -11,6 +11,8 @@ DEFAULT_FXSERVER_ROOT = Path(r"D:\nyc-map-build\fxserver")
 CORE_RESOURCES = ("mapmanager", "chat", "spawnmanager", "sessionmanager", "basic-gamemode", "hardcap")
 CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn", "city_devreload")
 BLANK_WORLD = "city_blank_world"
+PATHS = "city_paths"  # road network for GPS and AI traffic (targets/fivem_gtav/paths_compiler.py)
+NAVMESH = "city_navmesh"  # one pedestrian navmesh for the whole city (targets/fivem_gtav/navmesh_compiler.py)
 DEV_RELOAD = "city_devreload"
 RELOAD_STAMP = "reload_stamp.json"
 _SKIP_PARTS = {".git", "__pycache__"}
@@ -107,12 +109,6 @@ def setup_fxserver(
             _copy_resource(candidates[0], core_destination / name)
 
     source_resources = repo_root / "targets" / "fivem_gtav" / "resources"
-    # The world loader's level file is generated from the local game files and not committed.
-    level_meta = source_resources / "city_world_loader" / "data" / "gta5.meta"
-    if not level_meta.is_file():
-        from targets.fivem_gtav.level_meta_generator import generate_clean_level_meta
-
-        generate_clean_level_meta(out_meta_path=level_meta)
     copied_city = []
     changed_city = []
     for name in CITY_RESOURCES:
@@ -146,6 +142,9 @@ def setup_fxserver(
     if BLANK_WORLD in copied_city:
         resources_to_ensure.append(BLANK_WORLD)
     resources_to_ensure.extend(["city_world_loader", "city_postals", "city_spawn"])
+    for generated in (PATHS, NAVMESH):
+        if generated in copied_city:
+            resources_to_ensure.append(generated)
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
     resources_to_ensure.append(DEV_RELOAD)
     cfg = [

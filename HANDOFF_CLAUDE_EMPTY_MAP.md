@@ -1,77 +1,87 @@
-# Handoff: emptying vanilla Los Santos on GTA V Enhanced (Claude Code, 2026-11-28)
+# Handoff: Emptying Vanilla Los Santos on GTA V Enhanced (`agent/claude-blank-world`)
 
-Branch: `agent/claude-blank-world` (from `main` at 7fc5644). One commit (`dd90101`, compiler import
-fix); everything else is **uncommitted** on that branch. All 66 tests pass
-(`D:\nyc-map-build\.venv\Scripts\python.exe -B -m pytest`).
+Branch: `agent/claude-blank-world` (2 commits on top of `main`, plus uncommitted changes below).
+All **67** tests pass (`D:\nyc-map-build\.venv\Scripts\python.exe -B -m pytest`), isolated to `tmp_path` so `pytest` never deploys to `D:\nyc-map-build\fxserver`.
 
-Goal: an empty world with only the city's own resources, no vanilla Los Santos (no models, no
-collision, no lights), on FiveM for GTA V Enhanced.
+## 1. Forensic Diagnosis of `replace_level_meta` Crashes (Do NOT Re-test Variants 1–6)
 
-## What works (verified in game)
+Disassembly of the crash minidumps in `%APPDATA%\FiveM for GTAV Enhanced\gta5enhanced\crashes\` confirmed why `replace_level_meta` crashed:
+* **Tests 1, 2, 4, 5 (`GTA5_Enhanced.exe+0xc6faca`):** Crash 2–3 s after spawn (`test byte ptr [rcx + rax*2], 4` with `RAX = 0xffffffff`) when `INIT_SESSION` / `MO_JIM_L11` DLC map change-sets look up unallocated `.ymap`/`.ytyp` slots from stripped `*_metadata.rpf` archives.
+* **Test 6 (`5ea0edf3-53c1-4413-a175-c260aa76b972.dmp`, `GTA5_Enhanced.exe+0xfea20f`):** Crashes ~51 s after spawn with write AV at `[RAX + 0x68]` (`RAX = 0`, `RDX = 0xb0fd = 45,309`). `+0xfea20f` is `fwAssetStore<T>::RemoveRef(slot)` on `GTA5_Enhanced.exe+0x444afe0` (`DrawableStore`/`TxdStore`). Keeping `*_metadata.rpf` while disabling geometry `.rpf`s leaves dangling archetype -> drawable/TXD slot indices; when streaming evicts/settles ~50 s in, `GetAt(45309)` sees bitmap bit `45,309 == 0`, returns `NULL`, and `lock dec word ptr [rax + 0x68]` faults.
+* `replace_level_meta` and `data/gta5.meta` have been removed from `city_world_loader`.
 
-| Feature | Where | Notes |
-|---|---|---|
-| Live reload, no server or game restart | `resources/city_devreload/`, `fxserver_setup.py` | `fxserver_setup.py` now copies only changed files and writes `reload_stamp.json`; the dev-only `city_devreload` resource restarts the changed resources within a second. `cityreload [names]` also works from F8. Needs `add_ace resource.city_devreload command allow` and `set city_devreload_enabled 1` (setup writes both). Verified for map, world-loader and spawn resources. |
-| Blank map files hide Los Santos visually | `blank_world.py` | 11,045 empty `.ymap` files with the vanilla names, built from the local game files (names only, nothing copied). Each blank ymap's streaming box is parked at z = -9000; with zero-size boxes at the origin the game crashed seconds after spawning. Screenshot: `D:\nyc-map-build\qa\01_midtown_alone_no_los_santos.jpg`. |
-| QA commands | `resources/city_spawn/client/main.lua` | `qacam x y z [pitch] [heading] [fov]` / `qacam off` (free camera, streams the world around it); `qamodel <name...>` (checks a model, e.g. DLC vehicles, still loads). |
+## 2. Proven In-Engine Findings (Verified Across 12 Live Probes on GTA V Enhanced)
 
-## What failed, and why
+1. **`SetMapdatacullboxEnabled('HeistIsland', true)` works on FiveM Enhanced (`fivem-client.dll`):**
+   * Rockstar's `update/update.rpf:x64/data/mapdatacullboxes.ymt` (`CIplCullBoxFile`) entry `[369]` (`heistisland`, AABB `[-1000..+8000, -8000..+6200, -600..+3000]`) culls **1,494** vanilla mainland container/ymap hashes (**6,021** active `.ymap`s, including distant horizon prop specks) at **0 `MapDataStore` pool cost** and **0 crashes** (all `.rpf` archives remain mounted in `DrawableStore`/`TxdStore`).
+   * **Proven safe for custom city slices:** With `HeistIsland` enabled (`probe_6`), our custom `nyc_midtown_3x3` and `nyc_dumbo_bridges_3x3` drawables and collision remained loaded (`midtown_spawn_z = 9.41`, `block_376_hd`/`block_401_hd`/`block_402_hd` all `HasModelLoaded == true`).
+   * **What `HeistIsland` does NOT cull:**
+     * `StaticBounds` (`.ybn` collision): Testing `0` blank `.ybn`s with `HeistIsland` enabled (`probe_7`) left vanilla invisible hill collision at `(600, 600)` (`z ≈ 129–135`), whereas blank `.ybn`s let the player drop cleanly through to water (`z < 0`).
+     * `lodlights_*` / `distlodlights_*` (`YmapContentFlags.MASK_LOD_LIGHTS = 384`), MP DLC overlays not in the 2020 Cayo Perico list (`hei_sc1_*`, `apa_*`, `lr_*`), and containers west of `x = -1000` (e.g. Hoboken at `x = -1231`). Note: FiveM Enhanced has **no** `data_file` mounter for custom `CIplCullBoxFile` `.ymt`s.
+2. **MP Map Mode & `YmapContentFlags`:**
+   * FiveM always runs in GTA Online MP map mode (`MO_JIM_L11`), so `OnEnterSp()` does not unload `mpHeist` (`hei_*`), `mpApartment` (`apa_*`), or `mpLowrider` (`lr_*`). Both base and MP overlays must be included (`DEFAULT_SKIP_SOURCES` now skips only `mph4_`, `/levels/mpheist4/`, `/_prologue/`).
+   * `fivefury.YmapContentFlags`: `ENTITIES_HD = 1`, `ENTITIES_LOD = 2`, `ENTITIES_CONTAINER_LOD = 4` (`MASK_LODS = 6`), `MLO = 8`, `BLOCKINFO = 16`, `OCCLUDER = 32`, `ENTITIES_USING_PHYSICS = 64`, `LOD_LIGHTS = 128`, `DISTANT_LOD_LIGHTS = 256` (`MASK_LOD_LIGHTS = 384`), `ENTITIES_CRITICAL = 512`, `INSTANCE_LIST = 1024`.
+   * Distant terrain/Chiliad (`cs1_01..16`, `hei_cs1_lod`, `apa_ch2_lod..4`) have `cflags = 18` (`BLOCKINFO | ENTITIES_LOD`) or `20` (`BLOCKINFO | ENTITIES_CONTAINER_LOD`) with `streamingExtents` (`sbox`) spanning `±21,800 m`. Selection must test `MASK_LODS` (`cf & 6 != 0`) and `sbox` (not `ebox`).
+3. **Three Critical Live-Reload (`city_devreload`) Gotchas Discovered:**
+   * **Pool caps are allocated once at `FiveM.exe` connect/startup** from `info.json["pools"]`. If a live reload grows `city_blank_world` beyond the pool size the client started with, or if `city_blank_world` (`.ybn`) is restarted repeatedly in the same session, `StaticBounds` slots fill up and push custom city `.ybn`s out until the next game start.
+   * **Global SLOD eviction requires a `50,000 m` focus jump:** Because vanilla SLOD `streamingExtents` span `±21,800 m`, live-reloading `city_blank_world` will not evict already-resident SLODs unless streaming focus temporarily leaves `±22 km` (e.g. `SetFocusPosAndVel(50000, 50000, 50000)` for ~2 s, then `ClearFocus()`).
+   * **Do NOT `restart city_map_*` while a client is connected:** `city_map_*` resources declare `data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/<slice>.ytyp'`. Live-restarting a `.ytyp` resource unbinds its `physics_dictionary` / archetypes in the connected session (`midtown_spawn_z` dropped from `9.41` to `1.40` the instant `city_map_nyc_midtown_3x3` was manually restarted at `17:02:50`, requiring a fresh connect to restore Midtown towers/collision).
+4. **`city_spawn` Fixes (`tp` & `noclip`):**
+   * `spawnAt()` was calling `DestroyAllCams(true)` without `ClearFocus()` or resetting `qaCam = nil`. After using `qacam -245 -900 800`, `tp midtown` left RAGE's streaming focus stuck `1,303 m` away (`> 550 m` LOD dist), preventing Midtown's HD/LOD towers from streaming! Fixed in `city_spawn/client/main.lua`, along with `SetPlayerControl`, `SetGameplayCamRelativeHeading(0.0)`, and `IsDisabledControlPressed` in `noclip`.
 
-**Pool limits (from the client log).** Every streamed file takes a pool slot, and FiveM caps the
-growth: `MapDataStore` +5,000, `StaticBounds` +10,000. Blanking everything needs 11,045 ymaps and
-13,479 ybns. The ymap overflow did not visibly hurt (city chunk still showed), but the ybn
-overflow pushed the city's own collision out (player falls through Midtown). `blank_world.py` has a
-budget check (`POOL_LIMITS`, `CITY_RESERVE`).
+## 3. Current Staged State on `D:\nyc-map-build\fxserver` (Uncommitted on `agent/claude-blank-world`)
 
-**Level file (`replace_level_meta`) experiments.** Each needs a full game restart.
+* **Cached scan files on `D:`:**
+  * `D:\nyc-map-build\blank_world\spatial_scan.json`: Full 122-archive scan (`11,045` ymap, `13,479` ybn, `274` ynd with `flags`, `cflags`, `ebox`, `sbox`, `bbox`).
+  * `D:\nyc-map-build\blank_world\heistisland_hashes.json`: `1,494` container/ymap hashes extracted from `HeistIsland` in `mapdatacullboxes.ymt`.
+* **Live server (`http://127.0.0.1:30120/info.json`):** Running `cfx-server.exe` (`gamename: gta5enhanced`) with:
+  * `MapDataStore`: **`3,756` / `5,000`** (`3,750` blank + `6` city `.ymap`s -> **`1,244` free**; can be tightened further via `--ymap-budget` since `HeistIsland` culls `6,021` mainland `.ymap`s).
+  * `StaticBounds`: **`6,027` / `10,000`** (`6,009` blank across the full 81-cluster NYC convex hull + `18` city `.ybn`s -> **`3,973` free**).
+  * `MapTypesStore`: **`2`**, `DrawableStore`: **`38`**, `TxdStore`: **`30`**.
+  * Both `city_map_nyc_midtown_3x3` and `city_map_nyc_dumbo_bridges_3x3` compiled into `stream_enhanced/` with `data_file 'DLC_ITYP_REQUEST' 'stream_enhanced/<slice>.ytyp'`.
+* **Why a fresh client connect is needed right now:** The user's previous in-game session started with smaller pools (`+2,554` / `+3,827`) and had `city_map_nyc_midtown_3x3` restarted mid-session at `17:02:50` (unbinding its `.ytyp`). One cold launch against the currently running server will load the `3,756` / `6,027` pools and bind `nyc_midtown_3x3.ytyp` + `nyc_dumbo_bridges_3x3.ytyp` cleanly.
 
-| # | Level file | Result |
-|---|---|---|
-| 1 | Gemini's generator (rebuilt file, base map plus navmesh/paths/popzones/etc. stripped) | Crash 2 s after spawn |
-| 2 | Rebuilt file, only map geometry folders stripped | Crash 2 s after spawn |
-| 3 | Game's original `gta5.meta`, unchanged | **Works** (control: the mechanism itself is fine on Enhanced) |
-| 4 | Original file + `<disabledFiles>` listing all `_citye/_cityw/_hills/_prologue` archives | Crash 2 s after spawn |
-| 5 | As 4, but keep the 4 shared-asset `*_xr/xref` archives | Crash 2 s after spawn |
-| 6 | As 5, but also keep every `*_metadata.rpf` (placements), so only model/collision archives are off | **No immediate crash**; crashed after 51 s with an access violation at `GTA5_Enhanced.exe+0xfea20f`. Los Santos not yet checked visually in this run. |
+## 4. Remaining Checks Before Commit & Merge
+1. Cold-launch FiveM Enhanced once against `127.0.0.1:30120` (server is already up and staged) and verify:
+   * `tp midtown` & `tp dumbo`: Midtown skyscrapers (`tiles 375, 377, 400, 402` up to `375 m`) and DUMBO render and have solid collision; no vanilla buildings/props.
+   * `qacam -245 -900 800 -35 0 70`: Only our two city chunks visible; no Los Santos, Vinewood Hills, Mount Chiliad, or distant horizon specks.
+   * `qacam off`, `tp 600 600 150`, `noclip` off: Player falls to water (`z <= 0`), no invisible hill ground at `z ≈ 129`.
+   * Night lights check (no vanilla `lodlights`/`distlodlights` grid, while `SetArtificialLightsState` stays `false` so our own city lights work).
+2. Commit onto `agent/claude-blank-world` once verified in game (do not commit any `gta5.meta`; merge to `main` only after user confirmation).
 
-Best explanation for 1–5: DLC packs run change sets that edit base-map placements, and Enhanced
-crashes when those placements are missing. Test 6 keeps placements; its late crash is probably
-something loading a model/texture from a switched-off archive (unconfirmed; texture parent
-dictionaries are a suspect).
+## 5. V1 full-city build (added by Sonnet session)
+* Built all 81 v1 clusters (bronx 23, brooklyn_core 34, manhattan 21, queens_west 3) via `python -B -m src.orchestrator.build_districts` plus midtown/dumbo = 83 city_map_* resources.
+* File totals: 249 .ymap, 1278 .ybn -> projected MapDataStore 3999/5000, StaticBounds 7287/10000 (projection; info.json still shows old 3756/6027 until the server is restarted).
+* compile_fivem.py now skips a cluster's .ynv navmesh (with a WARNING) if fivefury validation fails; 13-14 clusters have no ped navmesh (bronx c08/c22, brooklyn c02/10/12/14/16/18/20/29, manhattan c03/13/14/21).
+* Not yet verified in game; needs server restart + cold client start. Not committed. 67 pytest pass.
 
-`level_meta_generator.py` now builds variant 6 (`build_level_meta`, `KEEP_SUBSTRINGS`). The
-generated `data/gta5.meta` is git-ignored and regenerated by `fxserver_setup.py` when missing.
+## 6. Offline QA and fixes (Claude Code, evening 2026-11-28; no game running, so NOT verified in game)
+* **Old test chunks removed from deployment.** `city_map_nyc_midtown_3x3` and `city_map_nyc_dumbo_bridges_3x3` duplicated all 18 of their blocks on top of the real clusters (manhattan c07–c11, c13–c15; brooklyn_core c07–c08). Moved to `D:\nyc-map-build\fivem_out_archive\` (build) and `...\<name>.deployed` (server copy); reversible. The server now runs the 81 real clusters only.
+* **Coverage check around all 12 spawn points** (`spatial_scan.json`, 250 m around each spawn): every visible vanilla piece is blanked, culled by the HeistIsland cullbox, or a script-only IPL. The gap was **vanilla occluders** (`*_occl_*`, content flag 32): invisible boxes the renderer uses to skip what is behind them. They were skipped, so they could hide our own buildings where Los Santos stood. Fixed: `select_blank_names` now blanks occluders inside the city hull (165 of 199). Test: `test_occluders_near_the_city_are_blanked`.
+* **Budget cap was dropping 544 HD pieces** (e.g. the airport `ap1_*` blocks): the uncapped list is 4,294 `.ymap`, the cap was 3,750 (`CITY_RESERVE["ymap"] = 1200`). The city needs 3 `.ymap` per cluster (81 clusters = 243; planned expansions about +120), so `CITY_RESERVE["ymap"]` is now 450. Blank set: **4,460 `.ymap`, 6,009 `.ybn`, 274 `.ynd`**, nothing dropped.
+* **Server pools after a restart (info.json):** `MapDataStore 4,703 / 5,000`, `StaticBounds 7,269 / 10,000`. Map-file headroom is about 300 slots (about 100 more clusters); collision headroom about 2,700 slots.
+* **Asset audit** (`asset_audit.audit_fivem_resources` over all 82 deployed resources): no oversized files, no missing manifests or `.ytyp`. **805 duplicate `navmesh[X][Y].ynv` names** across neighbouring clusters (2–4 copies each); only one copy loads, so pedestrian/AI navigation has dead spots at cluster edges. The compiler should build one navmesh per cell across all clusters. No `.ymap`/`.ybn`/`.ydr` name collisions.
+* **Interiors are still not blanked** (25 near the Midtown spawn, 89 near Hoboken). Check in game for floating rooms or invisible walls.
+* **Cull boxes, checked (dead end for further savings):** `x64/data/mapdatacullboxes.ymt` (in `update.rpf`) defines 370 cull boxes (dumped to `D:\nyc-map-build\blank_world\cullboxes.json`). Scanning all 1,154 game scripts for the names recovered 5 (`cullbox_names.json`), including `HeistIsland` (already used) and `Prologue_Main` (North Yankton). The other large boxes are default-on and never toggled by scripts: they look like Rockstar's automatic performance culling, which only hides far-off containers while the camera is inside a region. No further zero-cost reduction is available this way.
+* **Check in game:** cull boxes appear to apply while the camera is inside their box. HeistIsland's box starts at x = -1,000; the Hoboken spawn is at x = -1,231. If that reading is right, HD vanilla pieces just east of x = -950 that are skipped because the cullbox covers them could reappear when standing on the far west side. Look east from `tp hoboken`.
+* **Still needed:** one cold game start (two admin prompts on this PC) to run the in-game checks in section 4. 68 pytest pass. Not committed.
 
-## Current state of the test server (D:\nyc-map-build\fxserver)
+## 7. Water, traffic paths, pedestrian navmesh (Claude Code, 2026-11-28 night; built offline, NOT verified in game)
+* **Water** (`targets/fivem_gtav/water_generator.py`): `city_world_loader/data/water.xml` is now generated from `Config.WorldBounds` (x -8,000..8,000, y -8,000..10,000): 288 quads of 1 km at z = 0. Previously it covered only ±4,000, leaving no sea south of Coney Island / the Rockaways (y ~ -4,240) or east of x 4,000.
+* **Traffic paths / GPS** (`src/gis/road_graph.py`, `targets/fivem_gtav/paths_compiler.py`, new resource `city_paths`): road graph from `preview/city-streets.json` fragments (width code = metres), `city-base.json` `seam` streets, `xway` expressways and road `bridge` decks (elevated rail, rail bridges and tunnels excluded). Loose fragment ends are extended up to 30 m to meet the next road. Node heights match the compiler: each tile's ground is a flat pad at the terrain height of the tile centre; deck heights use `infrastructure_slicer`'s profile. Result: 24,933 nodes, 28,138 links, 591 km, 150 `nodes<area>.ynd` files (78.5% in one connected network; the rest are islands without a modelled bridge or tunnel). Lanes: 1 each way (<18 m), 2 (avenues, seams, bridges), 3 (expressways); all links GPS both ways. The blank world now blanks only 163 vanilla `.ynd` (it skips names `city_paths` provides). Rerun `paths_compiler` then `blank_world` after any city rebuild.
+* **Pedestrian navmesh** (`targets/fivem_gtav/navmesh_compiler.py`, new resource `city_navmesh`): one navmesh for the whole city from every cluster's walkable surfaces, welded to 1 cm (fixes fivefury's "reciprocal edge duplicate/missing" rejections that left 14 clusters without navmesh). 1,425 unique cells from 81,152 walkable triangles; the 2,429 per-cluster copies were removed and `build_districts` now compiles clusters with `generate_navmesh=False`. Rerun `navmesh_compiler` after any city rebuild.
+* **Audit after deploy:** 84 resources, 16,234 streamed files, 223 MB, **0 duplicate file names**, nothing oversized, no missing manifests.
+* **Server:** restarted; runs 81 clusters + `city_paths` + `city_navmesh`; pools `MapDataStore 4,703 / 5,000`, `StaticBounds 7,269 / 10,000`. 74 pytest pass. Not committed.
+* **Check in game:** set a GPS waypoint across Manhattan (route should follow streets and seams), drive an expressway ramp, watch the shoreline at Coney Island, and spawn a ped to see it walk across cluster edges.
+* **Known limitation:** each tile is a flat pad at its centre height, so neighbouring tiles can differ in height at the seams (a step in the road). That's a slicer issue, not a path issue.
 
-* Running in a Claude Code terminal tab; it may stop when that session closes. Start it again
-  with `D:\nyc-map-build\fxserver\start_server_gen9.bat`.
-* `city_world_loader` has `replace_level_meta` on (the committed manifest) with the **test-6**
-  level file, which crashes the game after about 50 s.
-* `city_blank_world` is deployed **empty** (0 blank files).
-* To go back to the known-good visual state (Los Santos hidden, old collision still there):
-  remove `replace_level_meta` and the `gta5.meta` entry from `city_world_loader/fxmanifest.lua`,
-  then run `python -B -m targets.fivem_gtav.blank_world --scope all --types ymap` and
-  `python -B -m targets.fivem_gtav.fxserver_setup`, and restart the game.
-
-## Open problems
-
-1. Remove vanilla collision within the `StaticBounds` budget, or make test 6 stable (zero files).
-2. Minimap / pause map still show Los Santos; area names (e.g. "West Vinewood") are vanilla.
-3. Distant and LOD lights at night not checked.
-4. The compiler still writes the deprecated `stream/` folder (server warns to use `stream_enhanced/`).
-5. `tests/test_fxserver_and_spawn.py::test_setup_fxserver_populates_requested_resources` runs
-   `setup_fxserver` against the live server on D:, so every test run deploys to it.
-
-## PC environment notes (this machine)
-
-* Every game start shows two admin (UAC) prompts: FiveM, then the Rockstar Games Launcher. The
-  launcher demands admin on this PC even with no compatibility flags. FiveM refuses to run
-  elevated. The user approved removing the per-user `RUNASADMIN` flags from
-  `C:\Program Files\Rockstar Games\Launcher\Launcher.exe` and `LauncherPatcher.exe`
-  (HKCU AppCompatFlags\Layers); nothing else was changed. Making the launcher folder writable
-  would stop the prompts but would let any program gain SYSTEM, so it was not done.
-* `%LOCALAPPDATA%\FiveM for GTAV Enhanced` is a junction to `D:\FiveM for GTAV Enhanced`.
-  FiveM started from a sandboxed agent shell cannot follow it; start FiveM from a normal shell:
-  `& "$env:LOCALAPPDATA\FiveM for GTAV Enhanced\FiveM.exe" "cfx://connect/127.0.0.1:30120"`.
-* Earlier handoff copies that landed in the repo were moved to `D:\nyc-map-build\claude_handoff`.
+## 8. In-game test and collision fix (Claude Code, 2026-11-28 late evening)
+* **Verified in game** (cold start, 81 clusters + `city_paths` + `city_navmesh`): Los Santos is gone from the air, the NYC city renders, no crash, no pool warnings, the old LS hill collision at (600, 600) is gone. GPS uses our nodes: `qapath` Midtown to Harlem gives a 1,907 m route for 1,614 m straight line, to FiDi 1,666 m for 1,528 m. Navmesh reports loaded.
+* **Bug found: every street had no collision.** Players fell through roads (408.9, 304.5 dropped to z = -62) and stood on a 158 m "roof" near the world origin (50.7, -52.9; real street there is z 9.2). Cause: `compile_fivem._compile_glb_to_ybn` wrote each tile's `.ybn` in tile-local coordinates and linked it as the HD archetype's physics dictionary. FiveM loads a streamed `.ybn` as static map collision at the coordinates inside the file, so all ~1,300 tiles' collision stacked on the origin.
+* **Fix:** the `.ybn` is now written at the tile's world position (`world_offset = tile_origin`); the HD archetype's `physics_dictionary` is 0 and the HD ymap's `physics_dictionaries` is empty (a link would place it twice). Test `test_fivem_compiler` now expects world-space bounds. Clusters were recompiled from the existing master IR (the `build_districts` cache hashes source data only, not compiler code, so a plain rerun skips everything; it needs a compiler-version term in `_hash_cluster` or a force flag). Paths, navmesh and the blank world don't depend on the `.ybn`, so they were not rebuilt.
+* **QA commands added to `city_spawn`:** `qacam <x> <y> <z> [pitch] [heading] [fov]` / `qacam off` (free camera with streaming), `qamodel <names>`, `qapath <x> <y>` (road nodes, route distance, navmesh, sets a waypoint).
+* **Verified in game after the fix** (cold start): Midtown spawn finds ground (z 8.3; before it found none and fell back to 20.0). (50.7, -52.9) stands at z 10.6, (408.9, 304.5) at z 4.3, (600, 600) at z 4.1, all still there after 7 s. Check `check_ybn.py`-style: all 1,260 HD tiles' collision boxes contain their entity. Pools unchanged (MapDataStore 4,703 / 5,000, StaticBounds 7,269 / 10,000).
+* **Hoboken edge:** looking east, south, north and west from 120-200 m above `tp hoboken` shows only NYC; no vanilla pieces near x = -950.
+* **Night (`qatime 23`):** sky and city glow fine. Small white/red light points over the city are our own props (`prop_streetlight_01/03`, `prop_traffic_01a`; 11,340 props) drawn as distant light points; looking north over the empty former LS area (camera 0, 3200, 300) shows none, apart from a few on the far horizon that match the 11 far-north `*lodlights*` ymaps the blank world still skips (y 4,100-7,200, outside the city hull). `city_world_loader` now also calls `SetDistantCarsEnabled(false)` (vanilla distant traffic lights follow LS road data, not ours).
+* **Seen, not fixed:** from ~300 m up, blocks 600+ m away show only a few buildings, so LOD/SLOD coverage at distance looks thin. Worth a separate look at the LOD ymap chain and lod distances.
+* **New QA command:** `qatime <hour> [minute]` / `qatime off`.
