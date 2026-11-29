@@ -22,7 +22,10 @@ local function loadModel(modelName)
     return hash
 end
 
-function spawnAt(x, y, z, heading, label)
+-- probeZ: where to search down for the ground from. Presets search from 120 m above (open city);
+-- `tp x y z` with an explicit height searches from just above it, so it lands on that floor
+-- (e.g. inside an interior) instead of on the roof above it.
+function spawnAt(x, y, z, heading, label, probeZ)
     ShutdownLoadingScreen()
     ShutdownLoadingScreenNui()
     if IsPlayerSwitchInProgress() then StopPlayerSwitch() end
@@ -62,7 +65,7 @@ function spawnAt(x, y, z, heading, label)
     while GetGameTimer() < deadline do
         RequestCollisionAtCoord(x, y, z)
         if HasCollisionLoadedAroundEntity(ped) then
-            found, groundZ = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, z + 120.0, false)
+            found, groundZ = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, (probeZ or (z + 120.0)) + 0.0, false)
             if found then break end
         end
         Wait(100)
@@ -176,7 +179,11 @@ if Config.EnableTpCommand then
         end
         if #args >= 2 then
             local x,y,z=tonumber(args[1]),tonumber(args[2]),tonumber(args[3])
-            if x and y then local p=GetEntityCoords(PlayerPedId()); spawnAt(x,y,z or p.z,GetEntityHeading(PlayerPedId()), 'custom'); return end
+            if x and y then
+                local p = GetEntityCoords(PlayerPedId())
+                spawnAt(x, y, z or p.z, GetEntityHeading(PlayerPedId()), 'custom', z and (z + 2.0) or nil)
+                return
+            end
         end
         print('[city_spawn] Usage: tp <id> or tp <x> <y> [z]')
         TriggerEvent('chat:addMessage', { args = { 'Teleport', 'Usage: /tp <id> or /tp <x> <y> [z]' } })

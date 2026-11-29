@@ -38,9 +38,11 @@ from fivefury import (
     YmapLodLevel,
     Ytyp,
     build_bound_from_triangles,
+    build_ymf_for_ymaps,
     coerce_game_target,
     register_names,
     save_ybn,
+    save_ymf,
     save_ytyp,
 )
 import numpy as np
@@ -347,6 +349,24 @@ def compile_mlo_to_fivem(
     ymap_obj.save(ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
     ymap_bytes = ymap_path.stat().st_size
 
+    # 8. Pack manifest, as every vanilla interior archive ships one (`_manifest.ymf`): it links the
+    # interior to its collision file (CInteriorBoundsFiles, the `.ybn` named after the interior) and flags
+    # the model-definition and placement files as interior data. Without it the game crashed the moment
+    # the interior streamed in (GTA5_Enhanced.exe+0xc6ebe6, ~200 m away; reproduced 2026-11-29).
+    # Named after the interior so several interior resources never replace each other's manifest.
+    manifest_name = f"{mlo_id}_manifest"
+    asset_set[f"stream/{mlo_id}.ybn"] = ybn_res
+    ymf_obj = build_ymf_for_ymaps(
+        [ymap_obj],
+        context=BuildContext(game=game_target, assets=asset_set, strict=True),
+        interior_bounds={mlo_id: [mlo_id]},
+        name=manifest_name,
+    )
+    ymf_obj.manifest.validate().raise_for_errors()
+    ymf_path = stream_dir / f"{manifest_name}.ymf"
+    save_ymf(ymf_obj, ymf_path)
+    ymf_bytes = ymf_path.stat().st_size
+
     fx_path = _write_fxmanifest(out_resource_dir, mlo_id, stream_folder)
     fx_bytes = fx_path.stat().st_size
 
@@ -380,6 +400,7 @@ def compile_mlo_to_fivem(
             f"{stream_folder}/{mlo_id}.ybn": ybn_bytes,
             f"{stream_folder}/{mlo_id}.ytyp": ytyp_bytes,
             f"{stream_folder}/{ymap_name}.ymap": ymap_bytes,
+            f"{stream_folder}/{manifest_name}.ymf": ymf_bytes,
         },
     }
     (out_resource_dir / "build_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fivefury import collision_room_ids, read_ybn, read_ymap, read_ytyp
+from fivefury import MetaHash, collision_room_ids, read_ybn, read_ymap, read_ymf, read_ytyp
+from fivefury.ymf.enums import ManifestFlags
 import numpy as np
 from PIL import Image
 import pytest
@@ -144,6 +145,18 @@ def test_compile_all_three_modular_mlos_roundtrip(tmp_path: Path):
         assert ymap.entities[0].num_exit_portals >= 1
         assert collision_room_ids(ybn) == set(range(expected_rooms))
         assert len(ytyp.archetypes) >= expected_rooms + 1
+
+        # The pack manifest links the interior to its collision and flags it as interior data, as the
+        # vanilla interior archives do; without it the game crashed when the interior streamed in.
+        manifest = read_ymf((stream_dir / f"{mlo_id}_manifest.ymf").read_bytes()).manifest
+        mlo_hash = int(MetaHash.from_value(mlo_id))
+        assert [(int(i.name), [int(b) for b in i.bounds]) for i in manifest.interiors] == [(mlo_hash, [mlo_hash])]
+        imaps = {int(d.imap_name): d for d in manifest.imap_dependencies_2}
+        placement = imaps[int(MetaHash.from_value(f"{mlo_id}_milo_"))]
+        assert [int(t) for t in placement.ityp_dependencies] == [int(MetaHash.from_value(mlo_id))]
+        assert placement.flags & ManifestFlags.INTERIOR_DATA
+        assert any(int(d.ityp_name) == int(MetaHash.from_value(mlo_id)) and d.flags & ManifestFlags.INTERIOR_DATA
+                   for d in manifest.ityp_dependencies_2)
 
 
 def test_drape_polygons_respects_hard_triangle_cap():
