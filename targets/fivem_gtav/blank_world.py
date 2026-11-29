@@ -100,11 +100,12 @@ _CF_GRASS_PHYSICS = _CF_INSTANCE_LIST | int(ff.YmapContentFlags.ENTITIES_USING_P
 _YND_AREA_RE = re.compile(r"^nodes(\d+)$")
 
 
-def check_budget(names: dict[str, list[str]]) -> list[str]:
-    """Problems when the blank set would leave less than CITY_RESERVE free in a pool."""
+def check_budget(names: dict[str, list[str]], freed: dict[str, int] | None = None) -> list[str]:
+    """Problems when the blank set would leave less than CITY_RESERVE free in a pool. ``freed``: vanilla
+    slots the level swap unmounted (they hold no file any more, so the pool has that much more room)."""
     problems = []
     for ext, limit in POOL_LIMITS.items():
-        budget = limit - CITY_RESERVE[ext]
+        budget = limit + (freed or {}).get(ext, 0) - CITY_RESERVE[ext]
         if len(names.get(ext, [])) > budget:
             problems.append(
                 f"{len(names[ext])} blank .{ext} files exceed the budget of {budget} "
@@ -400,8 +401,15 @@ def select_blank_names(
     culled_hashes: set[int] | None = None,
     ymap_budget: int | None = None,
     ybn_budget: int | None = None,
+    island_wide: bool = False,
+    freed: dict[str, int] | None = None,
 ) -> dict[str, list[str]]:
-    """Pick the vanilla names to blank, applying pool-safe spatial & IPL pruning when metadata is provided."""
+    """Pick the vanilla names to blank, applying pool-safe spatial & IPL pruning when metadata is provided.
+
+    ``island_wide`` (with the level swap, which unmounts Los Santos itself): also blank what is left
+    elsewhere on the island -- DLC map pieces outside the city, interiors, grass, occluders, and all map
+    collision -- nearest to the city first, as far as the pools allow (``freed`` slots included).
+    """
     exclude_set = {e.lower() for e in (exclude or set())}
     use_spatial = bool(meta and tile_coords)
 
@@ -426,6 +434,8 @@ def select_blank_names(
             tier_lights: list[tuple[float, str]] = []
             tier_far_lights: list[tuple[float, str]] = []
             tier_hd_candidates: list[tuple[float, str]] = []
+            tier_far: list[tuple[float, str]] = []      # island-wide: outside the city hull
+            tier_maybe_culled: list[tuple[float, str]] = []
             for stem, source in index_files.get("ymap", {}).items():
                 if f"{stem}.ymap" in exclude_set:
                     continue
@@ -441,18 +451,25 @@ def select_blank_names(
                 if (fl & 1) != 0:
                     # Script-controlled IPL -> unloaded at runtime by RemoveIpl in city_world_loader
                     continue
-                if (cf & _CF_MLO) != 0 or "/interiors/" in low or "milo" in stem:
-                    continue
                 box_coords = m.get("sbox") if _valid_box(m.get("sbox")) else m.get("ebox")
                 geom = sbox_fn(*box_coords) if _valid_box(box_coords) else None
+                dist = round(float(z_focus.distance(geom)), 2) if geom is not None else 0.0
+                if (cf & _CF_MLO) != 0 or "/interiors/" in low or "milo" in stem:
+                    if island_wide:
+                        tier_far.append((dist, stem))   # interiors (apartments, garages...)
+                    continue
 
                 if (cf & _CF_OCCLUDER) != 0 or "_occl_" in stem:
                     # Vanilla occluders are invisible boxes the renderer uses to skip whatever is
                     # behind them; left in, they hide parts of our city where Los Santos stood.
                     if geom is None or z_ymap_hull.intersects(geom):
                         tier_lods.append(stem)
+                    elif island_wide:
+                        tier_far.append((dist, stem))
                     continue
                 if cf in (0, _CF_INSTANCE_LIST, _CF_GRASS_PHYSICS) or "_grass_" in stem:
+                    if island_wide:
+                        tier_far.append((dist, stem))   # grass batches on the old hills
                     continue
 
                 if (cf & _CF_MASK_LODS) != 0 or stem.endswith(("_slod", "_slod2", "_slod3", "_slod4")):
@@ -473,20 +490,30 @@ def select_blank_names(
                         base_st = stem.split("_strm_")[0].split("_long_")[0].split("_critical_")[0]
                         rpf_st = low.replace("\\", "/").rsplit("/", 2)[-2].removesuffix(".rpf") if "/" in low else ""
                         if _joaat(stem) in culled_hashes or _joaat(base_st) in culled_hashes or _joaat(rpf_st) in culled_hashes:
+                            # Only the parent name is in the cull box list; whether the game culls the
+                            # child is unproven, so island-wide these are blanked last.
+                            if island_wide:
+                                tier_maybe_culled.append((dist, stem))
                             continue
                     if geom is None:
                         tier_hd_candidates.append((0.0, stem))
                     elif z_ymap_hull.intersects(geom):
-                        tier_hd_candidates.append((round(float(z_focus.distance(geom)), 2), stem))
+                        tier_hd_candidates.append((dist, stem))
+                    elif island_wide:
+                        tier_far.append((dist, stem))
 
-            cap = ymap_budget if ymap_budget is not None else (POOL_LIMITS["ymap"] - CITY_RESERVE["ymap"] - 50)
+            cap = ymap_budget if ymap_budget is not None else (
+                POOL_LIMITS["ymap"] + (freed or {}).get("ymap", 0) - CITY_RESERVE["ymap"] - 50)
             tier_lights.sort()
             tier_far_lights.sort()
             tier_hd_candidates.sort()
+            tier_far.sort()
+            tier_maybe_culled.sort()
             tier_hd_zero = [st for d, st in tier_hd_candidates if d == 0.0]
             tier_hd_rest = [st for d, st in tier_hd_candidates if d > 0.0]
             ordered = [*tier_lods, *tier_hd_zero, *(st for _, st in tier_lights), *tier_hd_rest,
-                       *(st for _, st in tier_far_lights)]
+                       *(st for _, st in tier_far_lights), *(st for _, st in tier_far),
+                       *(st for _, st in tier_maybe_culled)]
             selected["ymap"] = sorted(ordered[:cap])
             continue
 
@@ -496,26 +523,25 @@ def select_blank_names(
                 if f"{stem}.ybn" in exclude_set or not is_map_collision(source):
                     continue
                 low = source.lower()
-                if (
-                    stem.startswith("ma@")
-                    or _is_inactive_cayo_or_prologue(stem, source)
-                    or "/interiors/" in low
-                    or "_int" in stem
-                    or "milo" in stem
-                ):
+                if stem.startswith("ma@") or _is_inactive_cayo_or_prologue(stem, source):
+                    continue
+                if not island_wide and ("/interiors/" in low or "_int" in stem or "milo" in stem):
                     continue
                 bb = (ext_meta.get(stem) or {}).get("bbox")
                 if _valid_box(bb):
                     geom = sbox_fn(*bb)
-                    if not z_ybn_hull.intersects(geom):
+                    if not island_wide and not z_ybn_hull.intersects(geom):
                         continue
                     dist = round(float(z_focus.distance(geom)), 2)
                 else:
                     dist = 0.0
                 ybn_candidates.append((dist, stem))
             ybn_candidates.sort()
-            if ybn_budget is not None:
-                ybn_candidates = ybn_candidates[:ybn_budget]
+            ybn_cap = ybn_budget
+            if ybn_cap is None and island_wide:
+                ybn_cap = POOL_LIMITS["ybn"] + (freed or {}).get("ybn", 0) - CITY_RESERVE["ybn"] - 50
+            if ybn_cap is not None:
+                ybn_candidates = ybn_candidates[:ybn_cap]
             selected["ybn"] = sorted(st for _, st in ybn_candidates)
             continue
 
@@ -661,6 +687,13 @@ def main() -> None:
         args.ipls_out.write_text(json.dumps(ipl_list, indent=2) + "\n", encoding="utf-8")
 
     exclude = streamed_names(args.out_root)
+    # With the level swap (city_level), Los Santos's map archives are not mounted at all: their names no
+    # longer exist in the game, so blanking them would only spend pool slots.
+    from targets.fivem_gtav.level_swap import freed_slots, removed_names
+    swapped = removed_names(args.out_root)
+    exclude |= swapped
+    island_wide = bool(swapped)
+    freed = freed_slots(args.out_root) if island_wide else {}
     types = {t.strip().lower() for t in args.types.split(",") if t.strip()}
     skips = [s.strip().lower() for s in args.skip_sources.split(",") if s.strip()]
     files = {
@@ -680,8 +713,10 @@ def main() -> None:
         culled_hashes=culled_hashes,
         ymap_budget=args.ymap_budget,
         ybn_budget=args.ybn_budget,
+        island_wide=island_wide,
+        freed=freed,
     )
-    problems = check_budget(names)
+    problems = check_budget(names, freed)
     if problems and not args.no_spatial:
         raise SystemExit("Blank world exceeds pool budget:\n  " + "\n  ".join(problems))
     report = build_blank_world(names, args.out_root / RESOURCE_NAME, game=args.game)

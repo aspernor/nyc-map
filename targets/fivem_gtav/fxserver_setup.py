@@ -13,6 +13,7 @@ CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn", "city_devre
 BLANK_WORLD = "city_blank_world"
 PATHS = "city_paths"  # road network for GPS and AI traffic (targets/fivem_gtav/paths_compiler.py)
 NAVMESH = "city_navmesh"  # one pedestrian navmesh for the whole city (targets/fivem_gtav/navmesh_compiler.py)
+LEVEL = "city_level"  # level swap: Los Santos map archives unmounted (targets/fivem_gtav/level_swap.py)
 DEV_RELOAD = "city_devreload"
 RELOAD_STAMP = "reload_stamp.json"
 _SKIP_PARTS = {".git", "__pycache__"}
@@ -138,6 +139,8 @@ def setup_fxserver(
     )
 
     resources_to_ensure = ["chat", "sessionmanager"]
+    if LEVEL in copied_city:
+        resources_to_ensure.append(LEVEL)
     # The blank world starts before the city so the city's own streamed files register after it.
     if BLANK_WORLD in copied_city:
         resources_to_ensure.append(BLANK_WORLD)
