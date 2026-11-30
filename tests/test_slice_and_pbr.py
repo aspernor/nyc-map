@@ -14,7 +14,13 @@ from PIL import Image
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from src.gis.slice_exporter import RoadSurfaceIndex, export_district_slice  # noqa: E402
+from src.gis.slice_exporter import (  # noqa: E402
+    RoadSurfaceIndex,
+    _ground_grid,
+    _gate_source_facade_details,
+    _load_cleared_facade_sources,
+    export_district_slice,
+)
 from src.master_ir.glb_exporter import MATERIAL_ORDER  # noqa: E402
 from src.master_ir.pbr_library import PALETTES, generate_pbr_palette  # noqa: E402
 
@@ -79,6 +85,36 @@ def test_real_street_surface_index_does_not_paint_open_ground_as_asphalt():
     roads = RoadSurfaceIndex([[10.0, 0.0, 0.0, 100.0, 0.0]])
     assert roads.contains(50.0, 4.9)
     assert not roads.contains(50.0, 5.2)
+
+
+def test_contiguous_ground_grid_is_an_elevation_sampler_not_a_generic_grass_mesh():
+    class _Ground:
+        def height_m(self, _x, _y):
+            return 12.0
+
+    result = _ground_grid(0.0, 0.0, [0.0, 0.0, 12.0], _Ground(), 2, source_surface_mode=True)
+    assert result["render_surface"] is False
+    assert result["grid"]["z"] == [0.0] * 9
+
+
+def test_source_facade_details_require_an_individual_cleared_reference(tmp_path):
+    manifest = tmp_path / "facades.json"
+    manifest.write_text(json.dumps({"buildings": [
+        {"source_id": "allowed", "rights_status": "cleared", "coverage": "street_level"},
+        {"source_id": "wrong_coverage", "rights_status": "cleared", "coverage": "aerial"},
+    ]}), encoding="utf-8")
+    buildings = [
+        {"source_id": "allowed", "facade_recipe": {"family": "rowhouse_brownstone"}},
+        {"source_id": "blocked", "facade_recipe": {"family": "mixed_use_streetfront"}},
+        {"source_id": "wrong_coverage", "facade_recipe": {"family": "prewar_apartment"}},
+    ]
+
+    cleared = _load_cleared_facade_sources(manifest)
+    assert cleared == {"allowed"}
+    assert _gate_source_facade_details(buildings, cleared) == 1
+    assert buildings[0]["facade_details_allowed"] is True
+    assert buildings[1]["facade_details_allowed"] is False and "facade_recipe" not in buildings[1]
+    assert buildings[2]["facade_details_allowed"] is False and "facade_recipe" not in buildings[2]
 
 
 def test_slice_manifest_structure(slice_manifest):

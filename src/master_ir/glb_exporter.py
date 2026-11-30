@@ -401,6 +401,90 @@ def extrude_footprint_mesh(footprint_xy: list[float], base_z: float, height: flo
     }
 
 
+def _citygml_roof_submesh(building: dict[str, Any]) -> dict[str, Any] | None:
+    """Turn a compact source-derived CityGML roof recipe into a glTF submesh.
+
+    The GIS exporter stores only roof rings as metre offsets around the matching
+    public building BIN.  Anchoring those offsets on the target footprint keeps
+    the roof/setback form correct when a contiguous district is moved to a safe
+    game-world anchor; no raw CityGML file or copyrighted facade texture is
+    bundled in the target.
+    """
+    massing = building.get("citygml_massing")
+    if not isinstance(massing, dict):
+        return None
+    raw_faces = massing.get("roof_faces")
+    if not isinstance(raw_faces, list):
+        return None
+    try:
+        footprint = _parse_footprint_xy(building["footprint_xy"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    anchor_x = sum(p[0] for p in footprint) / len(footprint)
+    anchor_y = sum(p[1] for p in footprint) / len(footprint)
+    base_z = float(building.get("base_z", 0.0))
+    positions: list[list[float]] = []
+    normals: list[list[float]] = []
+    uvs: list[list[float]] = []
+    indices: list[int] = []
+
+    for raw_face in raw_faces:
+        if not isinstance(raw_face, list):
+            continue
+        points: list[tuple[float, float, float]] = []
+        for p in raw_face:
+            if not isinstance(p, (list, tuple)) or len(p) < 3:
+                continue
+            try:
+                point = (anchor_x + float(p[0]), anchor_y + float(p[1]), base_z + float(p[2]))
+            except (TypeError, ValueError):
+                continue
+            if not all(math.isfinite(v) for v in point):
+                continue
+            if not points or math.dist(point, points[-1]) > 1e-5:
+                points.append(point)
+        if len(points) > 1 and math.dist(points[0], points[-1]) <= 1e-5:
+            points.pop()
+        if len(points) < 3:
+            continue
+        xy = [(p[0], p[1]) for p in points]
+        if abs(_signed_area_2d(xy)) < 0.05:
+            continue
+        # CityGML rings are not consistently wound for an upward normal.
+        if _signed_area_2d(xy) < 0.0:
+            points.reverse()
+            xy.reverse()
+        tris = _triangulate_ccw_polygon(xy)
+        if not tris:
+            continue
+        # Use an upward-facing normal from the first non-collinear triangle.
+        nx = ny = 0.0
+        nz = 1.0
+        for ia, ib, ic in tris:
+            a, b, c = points[ia], points[ib], points[ic]
+            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+            vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+            length = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if length > 1e-7:
+                nx, ny, nz = nx / length, ny / length, nz / length
+                if nz < 0.0:
+                    nx, ny, nz = -nx, -ny, -nz
+                break
+        offset = len(positions)
+        min_x, min_y = min(p[0] for p in points), min(p[1] for p in points)
+        positions.extend(_to_gltf_coords(x, y, z) for x, y, z in points)
+        # game (x,y,z) -> glTF (x,z,-y)
+        normals.extend([[nx, nz, -ny] for _ in points])
+        uvs.extend([[(x - min_x) / UV_TILE_METRES, (y - min_y) / UV_TILE_METRES] for x, y, _z in points])
+        for ia, ib, ic in tris:
+            indices.extend([offset + ia, offset + ib, offset + ic])
+
+    if not indices:
+        return None
+    return {"positions": positions, "normals": normals, "uvs": uvs, "indices": indices}
+
+
 def _resolve_wall_material(btype: Any) -> str:
     if btype is None:
         return "WallSurface_Brick"
@@ -523,6 +607,12 @@ def _build_ground_submeshes(ground_quad: Any) -> dict[str, dict[str, Any]]:
                 bucket = merged.setdefault(material, {"positions": [], "normals": [], "uvs": [], "indices": []})
                 _append_submesh(bucket, mesh)
         return merged
+    # A QA-only source sampler still needs its grid for terrain-aware overlays
+    # (curbs, roads, sidewalks), but must not also draw a fallback base surface
+    # beneath those overlays.  This avoids visually contradictory stacked
+    # classes such as a sidewalk/road apparently sitting on a lawn.
+    if isinstance(ground_quad, dict) and ground_quad.get("render_surface") is False:
+        return {}
     if isinstance(ground_quad, dict) and ground_quad.get("grid") is not None:
         mesh = _build_ground_grid_submesh(ground_quad)
         grid = ground_quad["grid"]
@@ -705,7 +795,10 @@ def export_block_glb(
         if not bld.get("skip_shell"):
             extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
             _append_submesh(buckets[wall_mat], extruded["wall_surface"])
-            _append_submesh(buckets["RoofSurface_Tar"], extruded["roof_surface"])
+            source_roof = _citygml_roof_submesh(bld)
+            # A faceted/setback roof supersedes the former flat generic cap.
+            # Fall back only if the source record cannot be triangulated.
+            _append_submesh(buckets["RoofSurface_Tar"], source_roof or extruded["roof_surface"])
 
     if block_spec.get("real_features") or block_spec.get("arch_details"):
         from .nyc_architecture import emit_real_nyc_block_details

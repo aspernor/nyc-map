@@ -9,8 +9,9 @@ from pathlib import Path
 
 DEFAULT_FXSERVER_ROOT = Path(r"D:\nyc-map-build\fxserver")
 CORE_RESOURCES = ("mapmanager", "chat", "spawnmanager", "sessionmanager", "basic-gamemode", "hardcap")
-CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn", "city_devreload")
 BLANK_WORLD = "city_blank_world"
+CITY_RESOURCES = ("city_world_loader", "city_postals", "city_spawn", "city_devreload")
+DEFAULT_GENERATED_RESOURCES = Path(r"D:\nyc-map-build\fivem_out\resources")
 PATHS = "city_paths"  # road network for GPS and AI traffic (targets/fivem_gtav/paths_compiler.py)
 NAVMESH = "city_navmesh"  # one pedestrian navmesh for the whole city (targets/fivem_gtav/navmesh_compiler.py)
 LEVEL = "city_level"  # level swap: Los Santos map archives unmounted (targets/fivem_gtav/level_swap.py)
@@ -71,6 +72,11 @@ def setup_fxserver(
     server_port: int = 30120,
     license_key: str | None = None,
     reload_changed: bool = True,
+    retire_resources: list[str] | None = None,
+    blank_world_dir: Path | None = None,
+    include_blank_world: bool = True,
+    include_dev_tools: bool = True,
+    spawn_override: tuple[float, float, float, float, str] | None = None,
 ) -> dict:
     """Copy core and city resources into a local server-data tree and write config."""
     fxserver_root = Path(fxserver_root)
@@ -113,16 +119,22 @@ def setup_fxserver(
     source_resources = repo_root / "targets" / "fivem_gtav" / "resources"
     copied_city = []
     changed_city = []
-    for name in CITY_RESOURCES:
+    base_city_resources = tuple(name for name in CITY_RESOURCES if name != DEV_RELOAD)
+    for name in base_city_resources:
         if _sync_resource(source_resources / name, city_destination / name):
             changed_city.append(name)
         copied_city.append(name)
 
     maps = list(compiled_map_dirs or [])
     if compiled_map_dirs is None:
-        output_root = Path(r"D:\nyc-map-build\fivem_out\resources")
+        output_root = DEFAULT_GENERATED_RESOURCES
         if output_root.is_dir():
             maps = [entry for entry in output_root.iterdir() if entry.is_dir()]
+    # Explicit one-map QA deploys must preserve the generated blank-world
+    # resource too.  Otherwise the next clean server start restores Los Santos.
+    selected_blank = Path(blank_world_dir) if blank_world_dir is not None else DEFAULT_GENERATED_RESOURCES / BLANK_WORLD
+    if include_blank_world and selected_blank.is_dir() and not any(Path(entry).name == BLANK_WORLD for entry in maps):
+        maps.append(selected_blank)
     for map_dir in maps:
         map_dir = Path(map_dir)
         if not map_dir.is_dir():
@@ -139,7 +151,11 @@ def setup_fxserver(
         else (_extract_existing_license_key(cfg_path) or "# sv_licenseKey optional for local LAN testing")
     )
 
-    resources_to_ensure = ["chat", "sessionmanager"]
+    resources_to_ensure = ["chat"]
+    # Gen9 bundles may provide session handling internally rather than as a
+    # standalone resource.  Never emit a failing `ensure sessionmanager`.
+    if (core_destination / "sessionmanager").is_dir():
+        resources_to_ensure.append("sessionmanager")
     if LEVEL in copied_city:
         resources_to_ensure.append(LEVEL)
     resources_to_ensure.extend(["city_world_loader", "city_postals", "city_spawn"])
@@ -148,7 +164,7 @@ def setup_fxserver(
             resources_to_ensure.append(generated)
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_mlo_")))
-    if (source_resources / "city_qa_remote").is_dir():
+    if include_dev_tools and (source_resources / "city_qa_remote").is_dir():
         if _sync_resource(source_resources / "city_qa_remote", city_destination / "city_qa_remote"):
             changed_city.append("city_qa_remote")
         copied_city.append("city_qa_remote")
@@ -158,7 +174,12 @@ def setup_fxserver(
     # pool ever runs out, the last registrations (far-away blanks) miss out, never the city.
     if BLANK_WORLD in copied_city:
         resources_to_ensure.append(BLANK_WORLD)
-    resources_to_ensure.append(DEV_RELOAD)
+    if include_dev_tools:
+        if _sync_resource(source_resources / DEV_RELOAD, city_destination / DEV_RELOAD):
+            changed_city.append(DEV_RELOAD)
+        if DEV_RELOAD not in copied_city:
+            copied_city.append(DEV_RELOAD)
+        resources_to_ensure.append(DEV_RELOAD)
     cfg = [
         f'endpoint_add_tcp "0.0.0.0:{server_port}"',
         f'endpoint_add_udp "0.0.0.0:{server_port}"',
@@ -168,20 +189,35 @@ def setup_fxserver(
         "sv_lan 1",
         "sv_devMode true",
         preserved_key_line,
-        "# Dev-only live reload (city_devreload): restarts changed city resources without a server restart.",
-        f"add_ace resource.{DEV_RELOAD} command allow",
-        f"set {DEV_RELOAD}_enabled 1",
         "ensure mapmanager",
     ]
+    if spawn_override is not None:
+        x, y, z, heading, label = spawn_override
+        cfg[8:8] = [
+            f'setr city_spawn_x "{float(x):.3f}"',
+            f'setr city_spawn_y "{float(y):.3f}"',
+            f'setr city_spawn_z "{float(z):.3f}"',
+            f'setr city_spawn_heading "{float(heading):.3f}"',
+            f'setr city_spawn_label "{str(label).replace(chr(34), "")}"',
+        ]
+    if include_dev_tools:
+        cfg[8:8] = [
+            "# Dev-only live reload (city_devreload): restarts changed city resources without a server restart.",
+            f"add_ace resource.{DEV_RELOAD} command allow",
+            f"set {DEV_RELOAD}_enabled 1",
+        ]
     cfg.extend(f"ensure {name}" for name in resources_to_ensure)
     cfg_text = "\n".join(cfg) + "\n"
     if not cfg_path.is_file() or cfg_path.read_text(encoding="utf-8", errors="ignore") != cfg_text:
         cfg_path.write_text(cfg_text, encoding="utf-8")
 
     # Tell the running server (through city_devreload) which resources changed, in start order.
-    reload_names = [name for name in resources_to_ensure if name in changed_city and name != DEV_RELOAD]
-    if reload_names and reload_changed:
-        stamp = {"stamp": time.time(), "resources": reload_names}
+    # Include the reloader itself.  Otherwise a corrected server.lua is copied
+    # to disk but the currently running Lua never receives the update.
+    reload_names = [name for name in resources_to_ensure if name in changed_city]
+    retire = [name for name in (retire_resources or []) if name and name != DEV_RELOAD]
+    if (reload_names or retire) and reload_changed and include_dev_tools:
+        stamp = {"stamp": time.time(), "resources": reload_names, "retire": retire}
         (city_destination / DEV_RELOAD / RELOAD_STAMP).write_text(json.dumps(stamp), encoding="utf-8")
     gen9_cmd = (
         '"%~dp0artifacts_gen9\\cfx-server.exe" +exec server.cfg'
@@ -204,6 +240,7 @@ def setup_fxserver(
         "resources": resources_to_ensure,
         "city_resources": copied_city,
         "changed_resources": reload_names,
+        "retired_resources": retire,
     }
 
 

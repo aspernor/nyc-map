@@ -509,11 +509,11 @@ def select_blank_names(
             cap = ymap_budget if ymap_budget is not None else (
                 POOL_LIMITS["ymap"] + (freed or {}).get("ymap", 0) - CITY_RESERVE["ymap"] - 50)
             if island_wide and ymap_budget is None:
-                # With the level swap every remaining vanilla map piece is blanked. Overriding an existing
+                # Do not let a level swap exceed the client-side MapDataStore growth cap.
                 # name reuses its pool slot (verified 2026-11-29: 10,317 streamed map files against a +5,000
                 # growth cap left the city intact), and fxserver_setup starts the blank world after the
                 # city, so a shortfall could only leave far-away blanks unregistered.
-                cap = 10 ** 9
+                cap = min(cap, POOL_LIMITS["ymap"] - CITY_RESERVE["ymap"] - 50)
             tier_lights.sort()
             tier_far_lights.sort()
             tier_hd_candidates.sort()
@@ -549,7 +549,7 @@ def select_blank_names(
             ybn_candidates.sort()
             ybn_cap = ybn_budget
             if ybn_cap is None and island_wide:
-                ybn_cap = POOL_LIMITS["ybn"] + (freed or {}).get("ybn", 0) - CITY_RESERVE["ybn"] - 50
+                ybn_cap = POOL_LIMITS["ybn"] - CITY_RESERVE["ybn"] - 50
             if ybn_cap is not None:
                 ybn_candidates = ybn_candidates[:ybn_cap]
             selected["ybn"] = sorted(st for _, st in ybn_candidates)

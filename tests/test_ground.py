@@ -201,3 +201,22 @@ def test_only_real_water_dips_below_the_sea():
             assert h < 0.0
             seen_water = True
     assert seen_land and seen_water
+
+
+def test_direct_official_dem_mode_preserves_source_elevation_without_legacy_scaling():
+    """A contiguous scope cannot inherit the compressed city's terrain scale."""
+
+    class RegionalTerrain:
+        def height_m(self, _x, _y):
+            return 2.0
+
+    class OfficialDem:
+        def elev(self, _lat, _lon):
+            return 31.75
+
+    x, y = from_uv(0.0, 0.0)
+    field = GroundField(
+        RegionalTerrain(), [{"gc": [x, y], "rc": [2600.0, 8200.0]}], dem=OfficialDem(),
+        to_uv=to_uv, to_ll=to_ll, pitch=PITCH, direct_dem=True,
+    )
+    assert field.height_m(x, y) == 31.75

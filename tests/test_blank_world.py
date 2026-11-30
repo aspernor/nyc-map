@@ -241,6 +241,8 @@ def test_devreload_resource_contract():
         "ExecuteCommand('refresh')",
         "ExecuteCommand('restart ' .. name)",
         "ExecuteCommand('ensure ' .. name)",
+        "ExecuteCommand('stop ' .. name)",
+        "if not names then",
         "LoadResourceFile(SELF, STAMP_FILE)",
         "'city_blank_world'",
     ):

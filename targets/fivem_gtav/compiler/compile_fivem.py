@@ -4,7 +4,7 @@ Compiles engine-agnostic Layer 2 Master IR slices (`slice_manifest.json`, `.glb`
 block meshes, semantic metadata `.json`, and CC0/procedural PBR `.png` textures)
 into standalone, commercially clean FiveM map resources:
 - `fxmanifest.lua`
-- `stream/<slice_id>_pbr.ytd` (BC7 mipmapped texture dictionary via DirectXTex `texconv`)
+- `stream/<slice_id>[_<asset_namespace>]_pbr.ytd` (BC7 mipmapped texture dictionary via DirectXTex `texconv`)
 - `stream/<archetype>.ydr` (HD, LOD, and SLOD drawables for Gen9 or Gen8)
 - `stream/<archetype>.ybn` (HD static triangle BVH physics bounds with surface materials)
 - `stream/<slice_id>.ytyp` (drawable archetype definitions & physics/TXD bindings)
@@ -180,6 +180,16 @@ _SAFE_NAME_RE = re.compile(r"[^a-z0-9_]+")
 def _sanitize_rage_name(raw: str) -> str:
     cleaned = _SAFE_NAME_RE.sub("_", str(raw).strip().lower()).strip("_")
     return cleaned or "unnamed"
+
+
+def _asset_namespace(manifest: dict[str, Any]) -> str:
+    """Return the optional bounded content namespace for hot-reloaded RAGE art."""
+    raw = manifest.get("asset_namespace")
+    return _sanitize_rage_name(raw)[:12] if raw is not None else ""
+
+
+def _namespaced_asset_name(name: str, namespace: str) -> str:
+    return f"{name}_{namespace}" if namespace else name
 
 
 def gltf_yup_to_gta_zup(coords_yup: np.ndarray | list[Any] | tuple[Any, ...]) -> np.ndarray:
@@ -754,6 +764,14 @@ def _compile_slice_navmesh_ynvs(
         if len(walkable_meshes) == 1
         else trimesh.util.concatenate(walkable_meshes)
     )
+    # Adjacent HD ground patches and independently triangulated roof rings can
+    # share an edge more than twice by a few millimetres.  FiveFury rejects
+    # that raw mesh with reciprocal-edge duplicates.  Apply the same bounded
+    # 1 cm weld used by the city-wide navmesh compiler before target emission;
+    # this repairs source seams without moving playable geometry visibly.
+    from targets.fivem_gtav.navmesh_compiler import weld as weld_navmesh
+
+    combined_mesh = weld_navmesh(combined_mesh)
     stream_dir.mkdir(parents=True, exist_ok=True)
     try:
         emitted = trimesh_to_ynvs(
@@ -917,14 +935,34 @@ def _verify_lod_hierarchy(
     }
 
 
-def _write_fxmanifest(out_resource_dir: Path, slice_id: str, stream_folder: str = "stream") -> Path:
+def _write_fxmanifest(
+    out_resource_dir: Path,
+    slice_id: str | None = None,
+    stream_folder: str = "stream",
+    *,
+    ytyp_name: str | None = None,
+) -> Path:
+    """Write the resource manifest for a specific (possibly content-versioned) YTYP.
+
+    ``slice_id`` is retained for the MLO compiler, which uses this common
+    helper with stable asset names.  World-slice builds pass ``ytyp_name``
+    explicitly when the dictionary has a content namespace.
+
+    RAGE identifies map-data and archetype dictionaries by hash, rather than by
+    the FiveM resource directory that happened to deliver them.  The YTYP must
+    therefore share a content namespace with the drawables it defines; otherwise
+    a hot-reloaded resource can keep resolving an old cached archetype table.
+    """
+    effective_ytyp_name = ytyp_name or slice_id
+    if not effective_ytyp_name:
+        raise ValueError("_write_fxmanifest requires slice_id or ytyp_name")
     fx_path = out_resource_dir / "fxmanifest.lua"
     content = (
         "fx_version 'cerulean'\n"
         "game 'gta5'\n"
         "this_is_a_map 'yes'\n"
         "\n"
-        f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/{slice_id}.ytyp'\n"
+        f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/{effective_ytyp_name}.ytyp'\n"
     )
     fx_path.write_text(content, encoding="utf-8", newline="\n")
     return fx_path
@@ -969,7 +1007,8 @@ def compile_slice_to_fivem(
     }
 
     slice_id = _sanitize_rage_name(manifest.get("slice_id") or slice_dir.name)
-    txd_name = f"{slice_id}_pbr"
+    asset_namespace = _asset_namespace(manifest)
+    txd_name = _namespaced_asset_name(f"{slice_id}_pbr", asset_namespace)
 
     out_resource_dir.mkdir(parents=True, exist_ok=True)
     stream_folder = "stream_enhanced" if game_target is GameTarget.GTA5_ENHANCED else "stream"
@@ -1028,6 +1067,7 @@ def compile_slice_to_fivem(
     slod_arch = _sanitize_rage_name(slod_arch_hint or slod_glb_path.stem)
     if slod_arch == "slod":
         slod_arch = f"{slice_id}_slod"
+    slod_arch = _namespaced_asset_name(slod_arch, asset_namespace)
     used_archetypes.add(slod_arch)
 
     ydr_sizes: dict[str, int] = {}
@@ -1131,9 +1171,15 @@ def compile_slice_to_fivem(
             lod_arch = f"{tile_id}_lod" if raw_lod_stem in ("lod", "block") or raw_lod_stem in used_archetypes else raw_lod_stem
         if hd_arch in used_archetypes:
             hd_arch = f"{tile_id}_{tile_idx}_hd"
-        used_archetypes.add(hd_arch)
         if lod_arch in used_archetypes:
             lod_arch = f"{tile_id}_{tile_idx}_lod"
+        hd_arch = _namespaced_asset_name(hd_arch, asset_namespace)
+        lod_arch = _namespaced_asset_name(lod_arch, asset_namespace)
+        if hd_arch in used_archetypes:
+            hd_arch = _namespaced_asset_name(f"{tile_id}_{tile_idx}_hd", asset_namespace)
+        used_archetypes.add(hd_arch)
+        if lod_arch in used_archetypes:
+            lod_arch = _namespaced_asset_name(f"{tile_id}_{tile_idx}_lod", asset_namespace)
         used_archetypes.add(lod_arch)
 
         # Compile LOD `.ydr`
@@ -1273,12 +1319,20 @@ def compile_slice_to_fivem(
 
     hd_ymap_entities.extend(prop_entities)
 
-    slod_ymap_name = f"{slice_id}_slod"
-    lod_ymap_name = f"{slice_id}_lod"
+    # Version every RAGE identity that links a map record to its archetypes.
+    # Merely renaming YDR/YTD files is insufficient: the client can retain the
+    # original YTYP/YMAP hash tables after a resource restart and consequently
+    # keep rendering the old, generic drawables.  The namespace is absent for
+    # stable production builds, preserving their established asset names.
+    ytyp_name = _namespaced_asset_name(slice_id, asset_namespace)
+    slod_ymap_name = _namespaced_asset_name(f"{slice_id}_slod", asset_namespace)
+    lod_ymap_name = _namespaced_asset_name(f"{slice_id}_lod", asset_namespace)
+    hd_ymap_name = ytyp_name
 
     # Register names in fivefury's hash resolver so round-trip inspection resolves cleanly
     register_names([
-        slice_id,
+        ytyp_name,
+        hd_ymap_name,
         slod_ymap_name,
         lod_ymap_name,
         txd_name,
@@ -1287,15 +1341,16 @@ def compile_slice_to_fivem(
         *socket_to_prop.values(),
     ])
 
-    # 4. Save `.ytyp` (`stream/<slice_id>.ytyp`)
-    ytyp_obj = Ytyp(name=slice_id, archetypes=archetypes)
-    ytyp_path = stream_dir / f"{slice_id}.ytyp"
+    # 4. Save `.ytyp` (`stream/<slice_id>[_<namespace>].ytyp`)
+    ytyp_obj = Ytyp(name=ytyp_name, archetypes=archetypes)
+    ytyp_path = stream_dir / f"{ytyp_name}.ytyp"
     save_ytyp(ytyp_obj, ytyp_path)
     ytyp_bytes = ytyp_path.stat().st_size
 
-    # 5. Save 3-tier RAGE parent-linked `.ymap`s (`<slice_id>_slod.ymap` <- `<slice_id>_lod.ymap` <- `<slice_id>.ymap`)
+    # 5. Save 3-tier RAGE parent-linked `.ymap`s.  Each map-data identity is
+    # content-versioned with the dictionaries and drawables above.
     asset_set = AssetSet()
-    asset_set[f"stream/{slice_id}.ytyp"] = ytyp_obj
+    asset_set[f"stream/{ytyp_name}.ytyp"] = ytyp_obj
     build_ctx = BuildContext(game=game_target, assets=asset_set, strict=False)
 
     slod_ymap_obj = Ymap(
@@ -1311,7 +1366,7 @@ def compile_slice_to_fivem(
         entities=lod_ymap_entities,
     )
     ymap_obj = Ymap(
-        name=slice_id,
+        name=hd_ymap_name,
         parent=lod_ymap_name,
         flags=0,
         entities=hd_ymap_entities,
@@ -1320,7 +1375,7 @@ def compile_slice_to_fivem(
 
     slod_ymap_path = stream_dir / f"{slod_ymap_name}.ymap"
     lod_ymap_path = stream_dir / f"{lod_ymap_name}.ymap"
-    ymap_path = stream_dir / f"{slice_id}.ymap"
+    ymap_path = stream_dir / f"{hd_ymap_name}.ymap"
 
     slod_ymap_obj.save(slod_ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
     lod_ymap_obj.save(lod_ymap_path, auto_extents=True, auto_flags=True, context=build_ctx)
@@ -1355,6 +1410,13 @@ def compile_slice_to_fivem(
             stream_dir,
             game_target=game_target,
         )
+    else:
+        # District/world production builds provide navigation from the single
+        # city_navmesh resource.  A resource directory can be rebuilt in place
+        # after a standalone QA compile, so never leave old per-slice cells
+        # behind to collide with that shared navmesh at runtime.
+        for stale in stream_dir.glob("navmesh[[]*[]].ynv"):
+            stale.unlink()
 
     # 7. Save optional `.gxt2` (`stream/<slice_id>.gxt2`) when zones are provided
     zones_map = _parse_zones(manifest.get("zones"))
@@ -1365,7 +1427,11 @@ def compile_slice_to_fivem(
         gxt2_bytes = gxt2_path.stat().st_size
 
     # 8. Write `fxmanifest.lua`
-    fxmanifest_path = _write_fxmanifest(out_resource_dir, slice_id, stream_folder)
+    fxmanifest_path = _write_fxmanifest(
+        out_resource_dir,
+        ytyp_name=ytyp_name,
+        stream_folder=stream_folder,
+    )
     fxmanifest_bytes = fxmanifest_path.stat().st_size
 
     # 9. Audit streaming budgets & LOD hierarchy and write `build_report.json`
@@ -1380,10 +1446,10 @@ def compile_slice_to_fivem(
         f"{stream_folder}/{txd_name}.ytd": ytd_bytes,
         **ydr_sizes,
         **ybn_sizes,
-        f"{stream_folder}/{slice_id}.ytyp": ytyp_bytes,
+        f"{stream_folder}/{ytyp_name}.ytyp": ytyp_bytes,
         f"{stream_folder}/{slod_ymap_name}.ymap": slod_ymap_bytes,
         f"{stream_folder}/{lod_ymap_name}.ymap": lod_ymap_bytes,
-        f"{stream_folder}/{slice_id}.ymap": ymap_bytes,
+        f"{stream_folder}/{hd_ymap_name}.ymap": ymap_bytes,
         **ynv_sizes,
     }
     if gxt2_bytes is not None:
@@ -1391,6 +1457,7 @@ def compile_slice_to_fivem(
 
     report: dict[str, Any] = {
         "slice_id": slice_id,
+        "asset_namespace": asset_namespace or None,
         "game": game_target.value,
         "texture_dictionary": txd_name,
         "tile_count": len(tiles_raw),

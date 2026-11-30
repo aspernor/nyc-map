@@ -498,6 +498,34 @@ def test_cli_entrypoint_and_flexible_manifest_keys(tmp_path: Path):
     assert gxt.get("FORDHAM") == "Fordham Road"
 
 
+def test_content_namespace_busts_rage_asset_names_for_hot_reload(tmp_path: Path):
+    slice_dir = _build_synthetic_2tile_slice(tmp_path / "namespaced_slice")
+    manifest_path = slice_dir / "slice_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["asset_namespace"] = "source_change_123456"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    out_dir = tmp_path / "namespaced_out"
+    report = compile_slice_to_fivem(slice_dir, out_dir, game="gta5_enhanced", generate_navmesh=False)
+    stream = out_dir / "stream_enhanced"
+    suffix = "source_chang"
+
+    assert report["asset_namespace"] == suffix
+    assert (stream / f"harlem_slice_pbr_{suffix}.ytd").is_file()
+    assert (stream / f"harlem_w125_t0_hd_{suffix}.ydr").is_file()
+    assert (stream / f"harlem_w125_t0_hd_{suffix}.ybn").is_file()
+    assert (stream / f"harlem_slice_{suffix}.ytyp").is_file()
+    assert (stream / f"harlem_slice_{suffix}.ymap").is_file()
+    assert (stream / f"harlem_slice_lod_{suffix}.ymap").is_file()
+    assert (stream / f"harlem_slice_slod_{suffix}.ymap").is_file()
+    assert f"stream_enhanced/harlem_slice_{suffix}.ytyp" in (out_dir / "fxmanifest.lua").read_text(encoding="utf-8")
+    ytyp = read_ytyp((stream / f"harlem_slice_{suffix}.ytyp").read_bytes())
+    assert any(hash_matches(entry.name, f"harlem_w125_t0_hd_{suffix}") for entry in ytyp.archetypes)
+    ymap = read_ymap((stream / f"harlem_slice_{suffix}.ymap").read_bytes())
+    assert hash_matches(ymap.name, f"harlem_slice_{suffix}")
+    assert hash_matches(ymap.parent, f"harlem_slice_lod_{suffix}")
+
+
 def test_audit_fivem_resources_passes_single_slice_and_catches_duplicates(tmp_path: Path):
     slice_dir = _build_synthetic_2tile_slice(tmp_path / "audit_slice")
     res_a = tmp_path / "nyc_harlem_a"
@@ -562,3 +590,18 @@ def test_audit_fivem_resources_passes_single_slice_and_catches_duplicates(tmp_pa
     assert missing_audit["healthy"] is False
     assert len(missing_audit["missing_manifests"]) == 1
     assert missing_audit["missing_manifests"][0]["ytyp"] == "stream/nonexistent.ytyp"
+
+
+def test_no_navmesh_rebuild_removes_cells_left_by_standalone_compile(tmp_path: Path):
+    """A production rebuild must not ship stale per-slice cells from QA."""
+    slice_dir = _build_synthetic_2tile_slice(tmp_path / "navmesh_cleanup_slice")
+    out_dir = tmp_path / "navmesh_cleanup_resource"
+
+    first = compile_slice_to_fivem(slice_dir, out_dir, game="gta5_enhanced", generate_navmesh=True)
+    stream = out_dir / "stream_enhanced"
+    assert first["ynv_count"] >= 1
+    assert list(stream.glob("*.ynv"))
+
+    rebuilt = compile_slice_to_fivem(slice_dir, out_dir, game="gta5_enhanced", generate_navmesh=False)
+    assert rebuilt["ynv_count"] == 0
+    assert list(stream.glob("*.ynv")) == []

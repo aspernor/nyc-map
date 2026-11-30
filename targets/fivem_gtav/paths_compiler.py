@@ -18,7 +18,14 @@ from pathlib import Path
 import fivefury as ff
 from fivefury import GameTarget, Vector3, YndLink, YndLinkShapeFlags, YndLinkTravelFlags, YndNetwork, YndNode, YndNodeSpeed
 
-from src.gis.road_graph import DEFAULT_FIVEM_OUT, RoadGraph, RoadNode, build_road_graph, component_sizes
+from src.gis.road_graph import (
+    DEFAULT_FIVEM_OUT,
+    RoadGraph,
+    RoadNode,
+    build_contiguous_road_graph,
+    build_road_graph,
+    component_sizes,
+)
 
 RESOURCE_NAME = "city_paths"
 MAX_LINK_M = 255  # a link's length is stored in one byte
@@ -105,8 +112,20 @@ def build_paths_resource(graph: RoadGraph, out_dir: Path, game: GameTarget = Gam
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out-root", type=Path, default=DEFAULT_FIVEM_OUT)
+    parser.add_argument("--scope-tiles", type=Path,
+                        help="Contiguous 1:1 tile plan; requires --feature-index and --official-dem.")
+    parser.add_argument("--feature-index", type=Path,
+                        help="Official feature index paired with --scope-tiles.")
+    parser.add_argument("--official-dem", type=Path,
+                        help="Official bare-earth DEM paired with --scope-tiles.")
     args = parser.parse_args()
-    graph = build_road_graph(fivem_out=args.out_root)
+    scope_args = (args.scope_tiles, args.feature_index, args.official_dem)
+    if any(scope_args) and not all(scope_args):
+        parser.error("--scope-tiles, --feature-index, and --official-dem must be supplied together")
+    graph = (
+        build_contiguous_road_graph(args.scope_tiles, args.feature_index, args.official_dem)
+        if args.scope_tiles else build_road_graph(fivem_out=args.out_root)
+    )
     report = build_paths_resource(graph, args.out_root / RESOURCE_NAME)
     print(json.dumps({k: v for k, v in report.items() if k != "files"}, indent=2))
 

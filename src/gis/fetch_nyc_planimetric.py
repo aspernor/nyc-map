@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import hashlib
 import json
 import math
 import subprocess
@@ -60,8 +61,15 @@ def _curl_json(url: str, *, post_data: str | None = None, timeout_s: int = 30) -
     if not (txt.startswith("[") or txt.startswith("{")):
         raise RuntimeError(f"non-JSON response from {url[:90]}: {txt[:140]}")
     data = json.loads(txt)
-    if isinstance(data, dict) and data.get("error") is True:
-        raise RuntimeError(f"API error from {url[:90]}: {data.get('message', '')[:160]}")
+    if isinstance(data, dict) and (
+        data.get("error") is True
+        # Socrata commonly returns {"message", "errorCode", "data"}
+        # rather than a boolean ``error``.  Treat that as a failed request,
+        # never as iterable records (which otherwise writes the three JSON
+        # object keys into a .jsonl cache and corrupts the next build).
+        or ("message" in data and "elements" not in data)
+    ):
+        raise RuntimeError(f"API error from {url[:90]}: {str(data.get('message', ''))[:160]}")
     return data
 
 
@@ -86,6 +94,46 @@ def _rect(cu: float, cv: float, hu: float, hv: float) -> Polygon:
     return Polygon([from_uv(cu + a * hu, cv + b * hv) for a, b in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
 
 
+def _contiguous_windows(tiles: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Build fetch windows for an explicit contiguous-rebuild tile plan.
+
+    These records deliberately bypass the legacy project-placement crop logic:
+    a fidelity plan already provides the exact source centre for every cell.
+    Applying a synthetic/project crop here would break its 1:1 adjacency.
+    """
+    windows: dict[str, dict[str, Any]] = {}
+    for tile in tiles:
+        try:
+            tid = int(tile["id"])
+            rx, ry = (float(v) for v in tile["rc"])
+            size = float(tile.get("tile_size_m", PITCH))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("invalid contiguous tile record") from exc
+        if size <= 0.0:
+            raise ValueError("contiguous tile_size_m must be positive")
+        pad = size * 0.5 + 6.0
+        # The source cell is a rotated U/V square.  Query its full geographic
+        # bounding box so source geometry at its diagonal corners is retained;
+        # ``real_block_features`` subsequently clips it to the exact polygon.
+        ru, rv = to_uv(rx, ry)
+        corners = [to_ll(*from_uv(ru + sx * pad, rv + sy * pad))
+                   for sx in (-1.0, 1.0) for sy in (-1.0, 1.0)]
+        windows[str(tid)] = {
+            "tid": tid,
+            "gc": tile["gc"],
+            "rc": tile["rc"],
+            "rc_win": [round(rx, 3), round(ry, 3)],
+            "bbox_ll": [
+                round(min(p[0] for p in corners), 6), round(min(p[1] for p in corners), 6),
+                round(max(p[0] for p in corners), 6), round(max(p[1] for p in corners), 6),
+            ],
+            "is_project": False,
+            "scope_id": tile.get("scope_id"),
+            "tile_size_m": size,
+        }
+    return windows
+
+
 def compute_tile_real_windows(
     tiles_path: Path = TILES_PATH,
     projects_path: Path = PROJECTS_CHOSEN_PATH,
@@ -100,6 +148,12 @@ def compute_tile_real_windows(
     from the exact same real-world coordinates as its towers.
     """
     tiles = json.loads(Path(tiles_path).read_text(encoding="utf-8"))
+    if any(str(tile.get("source_mode", "")).lower() == "contiguous_1to1" for tile in tiles):
+        windows = _contiguous_windows(tiles)
+        if out_path is not None:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(windows, indent=2) + "\n", encoding="utf-8")
+        return windows
     by_id = {int(t["id"]): t for t in tiles}
     cells = {(int(t["i"]), int(t["j"])): t for t in tiles}
     base = json.loads(Path(base_path).read_text(encoding="utf-8"))
@@ -305,6 +359,111 @@ def _multipolygon_wkt(batch: list[dict[str, Any]]) -> str:
     return "MULTIPOLYGON(" + ",".join(rings) + ")"
 
 
+def _window_request_key(windows: list[dict[str, Any]]) -> str:
+    """Hash the exact geographic source coverage of a scope request.
+
+    A cache name alone is unsafe: a changed contiguous plan could otherwise
+    quietly reuse data from a smaller or wrongly-rotated request and leave
+    real-world corners empty.  The key includes request geometry only, so an
+    unchanged plan remains idempotent.
+    """
+    normalized = [
+        {
+            "tid": int(w["tid"]),
+            "bbox_ll": [round(float(v), 7) for v in w["bbox_ll"]],
+            "rc_win": [round(float(v), 3) for v in w["rc_win"]],
+            "tile_size_m": round(float(w.get("tile_size_m", PITCH)), 3),
+        }
+        for w in sorted(windows, key=lambda row: int(row["tid"]))
+    ]
+    # Version this as source-fetch semantics evolve.  v2 de-duplicates exact
+    # rows returned by overlapping tile-window batches; without it the same
+    # official centreline can appear twice and corrupt road-topology analysis.
+    # v3 added left/right Blockface IDs to the centreline query.  v4 forces a
+    # refresh of the early v3 cache written before those returned attributes
+    # were verified: a cache with only centreline widths cannot be promoted to
+    # a surveyed pavement surface.  v5 scopes every Planimetric polygon layer
+    # to the requested tile windows: the old global paged query stopped at an
+    # arbitrary first 240k rows, which could omit the actual district entirely.
+    # v6 adds authoritative Roadbed polygons and the separate Open Space Other
+    # / Median layers. Roadbed must win over a surface inferred from curbs.
+    payload = {"window_cache_schema": 6, "windows": normalized}
+    return hashlib.sha256(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _stable_row_key(row: dict[str, Any]) -> str:
+    """Canonical identity for one Socrata response row across overlapping windows."""
+    return json.dumps(row, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
+
+
+def _cache_marker(path: Path) -> Path:
+    return path.with_name(path.name + ".request.sha256")
+
+
+def _archive_stale(path: Path, tag: str) -> None:
+    """Preserve invalidated D: source caches instead of silently deleting them."""
+    if not path.exists():
+        return
+    stem = path.name + f".stale_{tag[:12]}"
+    stale = path.with_name(stem)
+    copy_n = 1
+    while stale.exists():
+        stale = path.with_name(f"{stem}_{copy_n:02d}")
+        copy_n += 1
+    path.replace(stale)
+
+
+def _valid_window_cache(out_path: Path, request_key: str | None, *, checkpoint_dir: Path | None = None) -> bool:
+    """Return true only when an existing tile-window cache matches its request."""
+    invalid_payload = (not out_path.is_file() or out_path.stat().st_size <= 1000
+                       or not _valid_checkpoint_rows(out_path))
+    if invalid_payload:
+        # A failed API response can be only a few JSON-string lines.  Its
+        # batch checkpoints must not be reused to recreate that corrupt cache.
+        if out_path.exists():
+            _archive_stale(out_path, "invalid")
+            _archive_stale(_cache_marker(out_path), "invalid")
+        if checkpoint_dir is not None and checkpoint_dir.exists():
+            _archive_stale(checkpoint_dir, "invalid")
+        return False
+    if not request_key:
+        return True
+    marker = _cache_marker(out_path)
+    try:
+        previous = marker.read_text(encoding="utf-8").strip()
+    except OSError:
+        previous = "legacy"
+    if previous == request_key:
+        return True
+    print(f"[refresh] {out_path.name}: source coverage changed ({previous[:12]} -> {request_key[:12]})", flush=True)
+    _archive_stale(out_path, previous or "legacy")
+    _archive_stale(marker, previous or "legacy")
+    if checkpoint_dir is not None:
+        _archive_stale(checkpoint_dir, previous or "legacy")
+    return False
+
+
+def _valid_checkpoint_rows(path: Path) -> bool:
+    """Only reuse a batch checkpoint containing JSON objects, never API text."""
+    try:
+        with path.open("r", encoding="utf-8") as fh:
+            saw_row = False
+            for raw in fh:
+                if not raw.strip():
+                    continue
+                saw_row = True
+                if not isinstance(json.loads(raw), dict):
+                    return False
+            return saw_row
+    except (OSError, ValueError):
+        return False
+
+
+def _write_window_cache_key(out_path: Path, request_key: str | None) -> None:
+    if request_key:
+        _cache_marker(out_path).write_text(request_key + "\n", encoding="utf-8")
+
+
 def _fetch_batched_tile_boxes(
     name: str,
     rid: str,
@@ -316,19 +475,22 @@ def _fetch_batched_tile_boxes(
     batch_size: int = 18,
     max_workers: int = 4,
     extra_and: str = "",
+    request_key: str | None = None,
 ) -> Path:
-    if out_jsonl.is_file() and out_jsonl.stat().st_size > 1000:
+    checkpoint_dir = out_jsonl.parent / f".ckpt_{out_jsonl.stem}"
+    if _valid_window_cache(out_jsonl, request_key, checkpoint_dir=checkpoint_dir):
         print(f"[cache] {out_jsonl.name} ({out_jsonl.stat().st_size / 1e6:.2f} MB)", flush=True)
         return out_jsonl
 
     batches = [windows[i : i + batch_size] for i in range(0, len(windows), batch_size)]
-    checkpoint_dir = out_jsonl.parent / f".ckpt_{out_jsonl.stem}"
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     def fetch_one(b_idx: int, batch: list[dict[str, Any]]) -> Path:
         cfile = checkpoint_dir / f"b_{b_idx:04d}.jsonl"
         if cfile.is_file() and cfile.stat().st_size > 0:
-            return cfile
+            if _valid_checkpoint_rows(cfile):
+                return cfile
+            _archive_stale(cfile, "invalid")
         where = box_clause_fn(batch)
         if extra_and:
             where = f"({where}) AND ({extra_and})"
@@ -377,23 +539,38 @@ def _fetch_batched_tile_boxes(
 
     tmp_out = out_jsonl.with_suffix(".tmp.jsonl")
     total = 0
+    duplicate_count = 0
+    seen_rows: set[str] = set()
     with tmp_out.open("w", encoding="utf-8") as out_fh:
         for i in range(len(batches)):
             cf = checkpoint_dir / f"b_{i:04d}.jsonl"
             if cf.is_file():
-                txt = cf.read_text(encoding="utf-8")
-                out_fh.write(txt)
-                total += txt.count("\n")
+                with cf.open("r", encoding="utf-8") as batch_fh:
+                    for raw in batch_fh:
+                        if not raw.strip():
+                            continue
+                        row = json.loads(raw)
+                        if not isinstance(row, dict):
+                            continue
+                        key = _stable_row_key(row)
+                        if key in seen_rows:
+                            duplicate_count += 1
+                            continue
+                        seen_rows.add(key)
+                        out_fh.write(json.dumps(row, separators=(",", ":")) + "\n")
+                        total += 1
     tmp_out.replace(out_jsonl)
-    print(f"[{name}] merged {total} rows -> {out_jsonl.name} ({out_jsonl.stat().st_size / 1e6:.2f} MB)", flush=True)
+    _write_window_cache_key(out_jsonl, request_key)
+    print(f"[{name}] merged {total} unique rows ({duplicate_count} duplicates removed) -> "
+          f"{out_jsonl.name} ({out_jsonl.stat().st_size / 1e6:.2f} MB)", flush=True)
     return out_jsonl
 
 
 def _fetch_osm_micro_features(
-    windows: list[dict[str, Any]], out_json: Path, *, fetch_missing: bool = True
+    windows: list[dict[str, Any]], out_json: Path, *, fetch_missing: bool = True, request_key: str | None = None,
 ) -> Path:
     """Fetch OSM barriers, courtyard footways, grass, parking, courts & trees around blocks."""
-    if out_json.is_file() and out_json.stat().st_size > 1000:
+    if _valid_window_cache(out_json, request_key):
         print(f"[cache] {out_json.name} ({out_json.stat().st_size / 1e6:.2f} MB)", flush=True)
         return out_json
 
@@ -405,7 +582,7 @@ def _fetch_osm_micro_features(
 
     seen_keys: set[tuple[str, int]] = set()
     elements: list[dict[str, Any]] = []
-    ckpt_dir = out_json.parent / ".ckpt_osm_micro"
+    ckpt_dir = out_json.parent / f".ckpt_osm_micro_{request_key[:12] if request_key else 'legacy'}"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     consecutive_fails = 0
     total_fails = 0
@@ -464,25 +641,48 @@ def _fetch_osm_micro_features(
         time.sleep(0.2)
 
     out_json.write_text(json.dumps({"elements": elements}, separators=(",", ":")), encoding="utf-8")
+    _write_window_cache_key(out_json, request_key)
     return out_json
 
 
 def fetch_all(
-    out_dir: Path = OUT_DIR, *, skip_osm: bool = False, osm_from_checkpoints: bool = False
+    out_dir: Path = OUT_DIR, *, skip_osm: bool = False, osm_from_checkpoints: bool = False,
+    tiles_path: Path = TILES_PATH,
 ) -> dict[str, Path]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     win_path = out_dir / "tile_real_windows.json"
-    windows_dict = compute_tile_real_windows(out_path=win_path)
+    windows_dict = compute_tile_real_windows(tiles_path=tiles_path, out_path=win_path)
     windows = list(windows_dict.values())
+    request_key = _window_request_key(windows)
     print(f"[windows] computed {len(windows)} tiles ({sum(1 for w in windows if w['is_project'])} project tiles)", flush=True)
 
     outputs: dict[str, Path] = {"windows": win_path}
 
-    # 1. Citywide compact Planimetric polygon layers (sidewalks fetched batched per tile below)
+    # 1. Every Planimetric layer must be scoped to these exact tile windows.
+    # A city-wide query is unsafe here: Socrata paging has a hard practical
+    # limit and a partial first page can look like valid data while containing
+    # none of the requested neighbourhood.  That was the source of large
+    # unclassified-ground holes in Sugar Hill.
     compact_specs = [
+        # Official Roadbed polygons are the surveyed road surface. They are
+        # more reliable than reconstructing a road from curb-edge linework.
+        ("roadbeds", "i36f-5ih7", "the_geom", "source_id,feat_code,sub_code,the_geom", ""),
+        # Tax-lot outlines do not establish a material, but they let the
+        # coverage gate distinguish a private parcel awaiting a classified
+        # surface from a genuine public-right-of-way source gap.
+        ("tax_lots", "nst5-iqiu", "the_geom", "bbl,the_geom", ""),
         ("parking_lots", "7cgt-uhhz", "the_geom", "feat_code,the_geom", ""),
         ("open_space", "y6ja-fw4f", "the_geom", "feat_code,landuse,the_geom", ""),
+        # Keep source boundaries and feature codes distinct. The code alone
+        # does not prove grass versus hardscape, so no generic material is
+        # inferred by the feature-index consumer.
+        ("open_space_other", "b7j8-z8a7", "the_geom", "source_id,feature_co,sub_featur,name,the_geom", ""),
+        ("medians", "ees7-4ufv", "the_geom", "source_id,feat_code,sub_code,the_geom", ""),
+        # Official water polygons are distinct from open-space land use.  A
+        # fidelity scope must never infer a river or harbour from a legacy
+        # terrain colour/classification at its unrelated game-world anchor.
+        ("hydrography", "pjs3-c3z5", "the_geom", "source_id,feat_code,sub_code,the_geom", ""),
         ("plazas", "ue2e-9jm2", "the_geom", "the_geom", ""),
         ("retaining_walls", "s2pi-ccum", "the_geom", "the_geom", ""),
         ("athletic_courts", "qnem-b8re", "multipolygon", "primary_sport,basketball,handball,tennis,multipolygon", ""),
@@ -490,13 +690,17 @@ def fetch_all(
     with ThreadPoolExecutor(max_workers=4) as pool:
         futs = {
             pool.submit(
-                _fetch_socrata_paginated,
+                _fetch_batched_tile_boxes,
                 name,
                 rid,
-                gcol,
+                lambda batch, column=gcol: f"intersects({column},'{_multipolygon_wkt(batch)}')",
                 sel,
+                windows,
                 out_dir / f"{name}.jsonl",
-                where_extra=extra,
+                batch_size=15,
+                max_workers=2,
+                extra_and=extra,
+                request_key=request_key,
             ): name
             for name, rid, gcol, sel, extra in compact_specs
         }
@@ -514,6 +718,37 @@ def fetch_all(
         out_dir / "sidewalks.jsonl",
         batch_size=15,
         max_workers=4,
+        request_key=request_key,
+    )
+    # Actual road-bed geometry is mandatory for a contiguous scope.  The old
+    # preview's broad street grid must never paint source parks or parcels as
+    # asphalt merely because it happens to cross a new 1:1 tile.
+    outputs["centerlines"] = _fetch_batched_tile_boxes(
+        "centerlines",
+        "inkn-q76z",
+        lambda batch: f"intersects(the_geom,'{_multipolygon_wkt(batch)}')",
+        "the_geom,physicalid,l_blockfaceid,r_blockfaceid,streetwidth,number_total_lanes,number_park_lanes,segment_type,segment_type_value,nonped,accessible,trafdir",
+        windows,
+        out_dir / "centerlines.jsonl",
+        batch_size=20,
+        max_workers=4,
+        request_key=request_key,
+    )
+    # Centerlines tell us topology and nominal road-bed width, but the
+    # Planimetric pavement-edge survey is the authoritative boundary between
+    # roadway and curb/sidewalk.  Keep the raw linework alongside the
+    # centreline so the feature-index builder can polygonize real pavement
+    # instead of making every road a buffered approximation.
+    outputs["pavement_edges"] = _fetch_batched_tile_boxes(
+        "pavement_edges",
+        "vs44-rznx",
+        lambda batch: f"intersects(the_geom,'{_multipolygon_wkt(batch)}')",
+        "source_id,feat_code,sub_code,blockf_id,conflated,the_geom",
+        windows,
+        out_dir / "pavement_edges.jsonl",
+        batch_size=15,
+        max_workers=4,
+        request_key=request_key,
     )
     outputs["doitt_buildings"] = _fetch_batched_tile_boxes(
         "doitt_buildings",
@@ -524,6 +759,7 @@ def fetch_all(
         out_dir / "doitt_buildings_tiles.jsonl",
         batch_size=20,
         max_workers=4,
+        request_key=request_key,
     )
     outputs["forestry_trees"] = _fetch_batched_tile_boxes(
         "forestry_trees",
@@ -537,6 +773,7 @@ def fetch_all(
         out_dir / "forestry_trees_tiles.jsonl",
         batch_size=20,
         max_workers=4,
+        request_key=request_key,
     )
     outputs["street_trees"] = _fetch_batched_tile_boxes(
         "street_trees",
@@ -551,11 +788,13 @@ def fetch_all(
         batch_size=20,
         max_workers=4,
         extra_and="status='Alive'",
+        request_key=request_key,
     )
 
     if not skip_osm:
         outputs["osm_micro"] = _fetch_osm_micro_features(
-            windows, out_dir / "osm_micro_features.json", fetch_missing=not osm_from_checkpoints
+            windows, out_dir / "osm_micro_features.json", fetch_missing=not osm_from_checkpoints,
+            request_key=request_key,
         )
     return outputs
 
@@ -563,11 +802,14 @@ def fetch_all(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch 1:1 NYC Planimetric, Tree & OSM micro-features.")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    parser.add_argument("--tiles-path", type=Path, default=TILES_PATH,
+                        help="A normal sampled city plan or a contiguous-fidelity tile plan.")
     parser.add_argument("--skip-osm", action="store_true")
     parser.add_argument("--osm-from-checkpoints", action="store_true", help="Merge saved OSM checkpoints only; no Overpass calls.")
     parser.add_argument("--build-index", action="store_true", help="Also build tile_features_v1.pkl after fetch.")
     args = parser.parse_args()
-    res = fetch_all(args.out_dir, skip_osm=args.skip_osm, osm_from_checkpoints=args.osm_from_checkpoints)
+    res = fetch_all(args.out_dir, skip_osm=args.skip_osm, osm_from_checkpoints=args.osm_from_checkpoints,
+                    tiles_path=args.tiles_path)
     print("Fetch complete:", {k: str(v) for k, v in res.items()})
     if args.build_index:
         from src.gis.real_block_features import build_tile_features_index

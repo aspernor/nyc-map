@@ -1,4 +1,5 @@
 -- Dev-only live reload for the city resources. Never ship this to a public server.
+-- The resource can safely restart itself when a staged server.lua revision changes.
 --
 -- 1. Watches reload_stamp.json in this resource's folder. fxserver_setup.py rewrites it after a
 --    deploy, listing the resources whose files changed; they restart within about a second while
@@ -36,9 +37,22 @@ local function cityResources()
     return names
 end
 
-local function reload(names, why)
+local function reload(names, retire, why)
+    -- A content-versioned map revision has a new archetype namespace. Retire
+    -- its predecessor first so connected QA clients never see both revisions.
+    -- This does not restart FXServer or disconnect a player.
+    if retire then
+        for _, name in ipairs(retire) do
+            if name ~= SELF and GetResourceState(name) == 'started' then
+                ExecuteCommand('stop ' .. name)
+            end
+        end
+    end
     ExecuteCommand('refresh')
-    if not names or #names == 0 then
+    -- `nil` means a manual `cityreload` with no names: reload every city
+    -- resource.  An explicit empty list comes from a deploy that only retires
+    -- a previous revision and must never start the entire resource directory.
+    if not names then
         names = cityResources()
     end
     local done = {}
@@ -67,7 +81,8 @@ CreateThread(function()
                 lastStamp = raw
                 local ok, data = pcall(json.decode, raw)
                 local names = (ok and type(data) == 'table' and type(data.resources) == 'table') and data.resources or nil
-                reload(names, 'deploy')
+                local retire = (ok and type(data) == 'table' and type(data.retire) == 'table') and data.retire or nil
+                reload(names, retire, 'deploy')
             end
         end
     end
@@ -78,7 +93,7 @@ RegisterCommand('cityreload', function(source, args)
         print('[city_devreload] disabled: add "set city_devreload_enabled 1" to server.cfg')
         return
     end
-    reload(#args > 0 and args or nil, source == 0 and 'console' or ('player ' .. tostring(source)))
+    reload(#args > 0 and args or nil, nil, source == 0 and 'console' or ('player ' .. tostring(source)))
 end, false)
 
 print(('[city_devreload] ready (%s)'):format(enabled() and 'enabled' or 'disabled'))

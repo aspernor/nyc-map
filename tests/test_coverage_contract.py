@@ -33,6 +33,12 @@ def test_contract_covers_ground_with_compact_one_metre_sweeps(tmp_path):
     assert {line["axis"] for line in contract["pedestrian_sweeps"]} == {"x", "y"}
 
 
+def test_contract_accepts_a_standalone_slice_directory(tmp_path):
+    _tile(tmp_path)
+    contract = build_coverage_contract(tmp_path / "sample", reference_features_path=None)
+    assert contract["summary"]["tiles"] == 1
+
+
 def test_contract_output_is_compact_and_serializable(tmp_path):
     _tile(tmp_path)
     contract = build_coverage_contract(tmp_path, tile_span_m=10, ground_resolution_m=2, sweep_swath_m=20)

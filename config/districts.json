@@ -13,6 +13,45 @@
     "fivem_world_offset_xy": [0.0, 0.0],
     "export_master_format": "glb"
   },
+  "fidelity_rebuild": {
+    "enabled": true,
+    "mode": "contiguous_1to1",
+    "source_tile_size_m": 140.0,
+    "source_tile_spacing_m": 140.0,
+    "game_tile_spacing_m": 140.0,
+    "horizontal_scale": 1.0,
+    "vertical_scale": 1.0,
+    "source_coordinate_rule": "Every source cell is adjacent to its neighbours; no sparse sampling or filler geometry is allowed.",
+    "acceptance_rule": "A fidelity scope requires source-backed geometry, high-resolution bare-earth terrain, and FiveM visual QA before promotion."
+  },
+  "fidelity_scopes": [
+    {
+      "id": "sugar_hill",
+      "name": "Sugar Hill",
+      "enabled": true,
+      "priority": 1,
+      "center_latlon": [40.8303, -73.9437],
+      "grid_tiles": [5, 5],
+      "source_tile_size_m": 140.0,
+      "hd_ground_grid_n": 70,
+      "game_anchor_uv_m": [10148.22, 1806.55],
+      "feature_index_path": "D:\\nyc-map-build\\raw_data\\nyc\\fidelity_scopes\\sugar_hill\\tile_features.pkl",
+      "raw_source_dir": "D:\\nyc-map-build\\raw_data\\nyc\\fidelity_scopes\\sugar_hill\\planimetric",
+      "bare_earth_dem_root": "D:\\nyc-map-build\\raw_data\\nyc\\dem_1ft",
+      "bare_earth_dem_path": "D:\\nyc-map-build\\raw_data\\nyc\\dem_1ft\\DEM_LiDAR_1ft_2010_Improved_NYC_int.tif",
+      "building_massing_root": "D:\\nyc-map-build\\raw_data\\nyc\\building_3d",
+      "building_massing_index_path": "D:\\nyc-map-build\\raw_data\\nyc\\fidelity_scopes\\sugar_hill\\citygml_massing.json",
+      "requirements": [
+        "contiguous_source_coverage",
+        "official_building_footprints_and_heights",
+        "official_3d_building_massing",
+        "official_planimetric_ground_features",
+        "osm_steps_and_pedestrian_paths",
+        "high_resolution_bare_earth_dem",
+        "clean_ip_facade_and_storefront_kits"
+      ]
+    }
+  ],
   "streaming_budget_per_block": {
     "hd_max_tris": 20000,
     "lod_max_tris": 2500,

@@ -473,6 +473,51 @@ def drape_polygons_to_bucket(
     return tris_added
 
 
+def drape_curb_edges_to_bucket(
+    bucket: dict[str, list[Any]],
+    curb_edges: list[dict[str, Any]],
+    sampler: GridHeightSampler,
+    *,
+    road_lift_m: float,
+    walk_lift_m: float,
+    max_tris: int | None = None,
+) -> int:
+    """Emit a vertical curb face on every derived road/sidewalk boundary segment.
+
+    Each face runs from the roadway surface up to the sidewalk surface and faces the road
+    (``nx, ny`` from ``src.gis.curb_edges``), so the step height is exactly the lift difference.
+    """
+    tris = 0
+    for rec in curb_edges:
+        if max_tris is not None and tris + 2 > max_tris:
+            break
+        coords = rec.get("coords") or []
+        if len(coords) < 2:
+            continue
+        (x0, y0), (x1, y1) = (float(coords[0][0]), float(coords[0][1])), (float(coords[-1][0]), float(coords[-1][1]))
+        nx, ny = float(rec.get("nx", 0.0)), float(rec.get("ny", 0.0))
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if seg < 0.05:
+            continue
+        # _append_quad's front face is (p1 - p0) x +Z; flip the run if that points away from the road.
+        dx, dy = x1 - x0, y1 - y0
+        if dy * nx - dx * ny < 0.0:
+            x0, y0, x1, y1 = x1, y1, x0, y0
+        z0, z1 = sampler.z_at(x0, y0), sampler.z_at(x1, y1)
+        _append_quad(
+            bucket,
+            (x0, y0, z0 + road_lift_m),
+            (x1, y1, z1 + road_lift_m),
+            (x1, y1, z1 + walk_lift_m),
+            (x0, y0, z0 + walk_lift_m),
+            (nx, ny, 0.0),
+            seg / UV_TILE_METRES,
+            max(0.01, walk_lift_m - road_lift_m) / UV_TILE_METRES,
+        )
+        tris += 2
+    return tris
+
+
 def drape_fences_to_bucket(
     metal_bucket: dict[str, list[Any]],
     concrete_bucket: dict[str, list[Any]],
@@ -546,8 +591,18 @@ def emit_building_arch_details(
     has_parts: bool = False,
     allow_parapet: bool = True,
     is_mlo_open: bool = False,
+    facade_recipe: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Emit NYC parapet coping, rooftop bulkhead (Concrete top -> never pollutes navmesh), and lobby canopy."""
+    """Emit source-derived clean-IP facade/roof details for one building.
+
+    ``facade_recipe`` is a classification made from the building's public
+    footprint, height and land-use attributes.  It never contains copied
+    signs, address text, a logo, or a photographic facade.  It gives a narrow
+    rowhouse a stoop and vertical window rhythm, a mixed-use building a
+    transparent ground-floor bay, and a larger apartment house a denser
+    regular facade -- instead of assigning every source building the same
+    brick box treatment.
+    """
     if len(pts_raw) < 3 or height < 7.0:
         return {}
     pts = _ensure_ccw(pts_raw)
@@ -575,6 +630,91 @@ def emit_building_arch_details(
             parapet_h = 0.85 if is_project else 0.55
             # Concrete top cap (NOT RoofSurface_Tar, keeping navmesh compilation fast)
             append_oriented_box(wall_bucket, concrete_bucket, mx, my, elen, 0.34, top_z, parapet_h, ux, uy)
+
+    recipe = facade_recipe or {}
+    family = str(recipe.get("family") or "").strip().lower()
+    try:
+        variant = int(recipe.get("variant", 0))
+    except (TypeError, ValueError):
+        variant = 0
+    try:
+        floor_count = max(1, min(120, int(recipe.get("floor_count", round(height / 3.25)))))
+    except (TypeError, ValueError):
+        floor_count = max(1, min(120, round(height / 3.25)))
+
+    # The longest public-footprint edge is an intentionally conservative
+    # facade proxy.  A dedicated frontage source can replace it later, but it
+    # yields visible, deterministic architecture now without inventing a real
+    # shop name or copying a photographed elevation.
+    if longest_edge is not None and family:
+        x0, y0, x1, y1, elen = longest_edge
+        ux, uy = (x1 - x0) / elen, (y1 - y0) / elen
+        nx, ny = uy, -ux  # exterior/right normal of a CCW perimeter
+        floor_h = max(2.55, height / floor_count)
+        facade_z = (sampler.z_at((x0 + x1) * 0.5, (y0 + y1) * 0.5) if sampler is not None else base_z) + 0.10
+
+        # A shallow clean-IP glass inset layer establishes actual window
+        # placement at street level.  It is geometry, not a deceptive texture
+        # or a claimed replica of a particular address.  Cap panels hard so a
+        # dense block stays inside the tile's streaming triangle budget.
+        if family not in ("industrial_lowrise", "campus_tower") and elen >= 4.2:
+            cols = min(5, max(2, int(elen / (3.0 if family == "rowhouse_brownstone" else 3.8))))
+            shown_floors = min(4, max(1, floor_count - (1 if family == "mixed_use_streetfront" else 0)))
+            panel_w = min(1.35, max(0.68, (elen / cols) * 0.46))
+            panel_h = min(1.65, max(1.05, floor_h * 0.53))
+            for level in range(shown_floors):
+                z = facade_z + floor_h * (level + 0.34)
+                # Reserve the ground floor of a mixed-use building for bays.
+                if family == "mixed_use_streetfront" and level == 0:
+                    continue
+                for col in range(cols):
+                    t = (col + 0.5) / cols
+                    px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                    append_oriented_box(
+                        glass_bucket, metal_bucket,
+                        px + nx * 0.045, py + ny * 0.045,
+                        panel_w, 0.09, z, panel_h, ux, uy,
+                    )
+
+        if family == "mixed_use_streetfront" and elen >= 5.0:
+            bays = min(4, max(2, int(elen / 3.2)))
+            bay_w = min(2.25, (elen / bays) * 0.72)
+            bay_h = min(3.6, max(2.6, floor_h * 1.05))
+            for col in range(bays):
+                t = (col + 0.5) / bays
+                px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                append_oriented_box(glass_bucket, metal_bucket, px + nx * 0.06, py + ny * 0.06,
+                                    bay_w, 0.12, facade_z + 0.08, bay_h, ux, uy)
+            # A plain awning/cornice is intentionally unbranded.
+            append_oriented_box(metal_bucket, metal_bucket, (x0 + x1) * 0.5 + nx * 0.42,
+                                (y0 + y1) * 0.5 + ny * 0.42, min(elen * 0.88, 14.0), 0.85,
+                                facade_z + bay_h - 0.12, 0.14, ux, uy)
+
+        if family == "rowhouse_brownstone" and elen >= 4.5:
+            # Small stacked stoop placed outside the inferred frontage; unlike
+            # an arbitrary plaza it is tied to this individual narrow parcel.
+            stair_w = min(3.2, max(1.7, elen * 0.38))
+            for step in range(4):
+                depth = 0.48 + step * 0.30
+                append_oriented_box(
+                    concrete_bucket, concrete_bucket,
+                    (x0 + x1) * 0.5 + nx * (0.34 + depth * 0.5),
+                    (y0 + y1) * 0.5 + ny * (0.34 + depth * 0.5),
+                    stair_w, depth, facade_z, 0.16 * (step + 1), ux, uy,
+                )
+            append_oriented_box(glass_bucket, metal_bucket, (x0 + x1) * 0.5 + nx * 0.055,
+                                (y0 + y1) * 0.5 + ny * 0.055, 1.15, 0.10,
+                                facade_z + 0.62, min(2.25, floor_h * 0.72), ux, uy)
+
+        # Cornice changes the skyline and breaks the repeated flat brick-box
+        # silhouette.  Its small depth is suitable for clean generated art and
+        # does not copy a distinctive protected facade ornament.
+        if family in ("rowhouse_brownstone", "tenement_midrise", "prewar_apartment", "mixed_use_streetfront"):
+            cornice_d = 0.30 + 0.05 * (variant % 3)
+            append_oriented_box(wall_bucket, concrete_bucket,
+                                (x0 + x1) * 0.5 + nx * cornice_d * 0.5,
+                                (y0 + y1) * 0.5 + ny * cornice_d * 0.5,
+                                elen + 0.18, cornice_d, top_z - 0.55, 0.34, ux, uy)
 
     # Central brick/concrete elevator bulkhead & stair penthouse (skip if real OSM building:part tiers already exist)
     min_x, max_x = min(p[0] for p in pts), max(p[0] for p in pts)
@@ -641,12 +781,30 @@ def emit_real_nyc_block_details(
     def current_tris() -> int:
         return sum(len(b["indices"]) // 3 for b in buckets.values())
 
-    # Priority 2: Real 1:1 ground overlays (parking lots, grass lawns, athletic courts, sidewalks + curbs)
+    # Priority 2: Real 1:1 ground overlays.  Road pavement comes first so
+    # the exact surveyed roadway silhouette replaces the coarse ground grid;
+    # sidewalks, parking and landscape are subsequently layered at their
+    # proper elevations.
     if real_features:
+        # Source layers can contain overlapping rows for one physical surface
+        # (notably multi-sport courts).  Canonicalize them once before
+        # tessellation so the renderer never emits stacked ground triangles.
+        from src.gis.ground_topology import canonicalize_ground_features
+        real_features = canonicalize_ground_features(real_features)
         est_rem = max_tris - current_tris()
         # Use finer 14m draping grid unless a dense skyscraper block needs 24m grid to fit budget
         grid_step = 14.0 if est_rem > 10_500 else 26.0
         curb_bucket = buckets["WallSurface_Concrete"] if est_rem > 8_500 else None
+
+        if real_features.get("road_pavements") and current_tris() < max_tris - 2200:
+            drape_polygons_to_bucket(
+                buckets["Ground_Asphalt"],
+                real_features["road_pavements"],
+                sampler,
+                lift_m=0.04,
+                grid_step_m=grid_step,
+                max_tris=max(0, max_tris - current_tris() - 250),
+            )
 
         if real_features.get("parking_lots") and current_tris() < max_tris - 1800:
             drape_polygons_to_bucket(
@@ -679,15 +837,28 @@ def emit_real_nyc_block_details(
                 max_tris=max(0, max_tris - current_tris() - 250),
             )
 
+        # Curbs come from the surveyed road/sidewalk boundary when it was derived; the legacy
+        # "every sidewalk edge" skirt is only a fallback for callers without curb_edges.
+        curb_edges = real_features.get("curb_edges") or []
+        walk_lift = 0.19 if curb_edges else 0.14
         if real_features.get("sidewalks") and current_tris() < max_tris - 900:
             drape_polygons_to_bucket(
                 buckets["Ground_Concrete"],
                 real_features["sidewalks"],
                 sampler,
-                lift_m=0.14,
+                lift_m=walk_lift,
                 grid_step_m=grid_step,
-                curb_bucket=curb_bucket,
-                curb_h=0.14 if curb_bucket is not None else 0.0,
+                curb_bucket=None if curb_edges else curb_bucket,
+                curb_h=0.14 if (curb_bucket is not None and not curb_edges) else 0.0,
+                max_tris=max(0, max_tris - current_tris() - 250),
+            )
+        if curb_edges and current_tris() < max_tris - 300:
+            drape_curb_edges_to_bucket(
+                buckets["Ground_Concrete"],
+                curb_edges,
+                sampler,
+                road_lift_m=0.04,
+                walk_lift_m=walk_lift,
                 max_tris=max(0, max_tris - current_tris() - 250),
             )
 
@@ -715,6 +886,12 @@ def emit_real_nyc_block_details(
         for bld in ranked:
             if bld.get("infra") or bld.get("skip_shell"):
                 continue
+            # Source-fidelity exports explicitly mark buildings whose facade
+            # is not covered by a lawful individual reference.  Retain their
+            # exact massing, but never fill the data gap with generic windows,
+            # stoops, canopies, or storefronts.
+            if bld.get("facade_details_allowed") is False:
+                continue
             rem = max_tris - current_tris()
             if rem < 280:
                 break
@@ -734,4 +911,5 @@ def emit_real_nyc_block_details(
                 has_parts=bool(bld.get("has_parts")),
                 allow_parapet=allow_parapets and rem > 1600,
                 is_mlo_open=bool(bld.get("mlo_open_portal")),
+                facade_recipe=bld.get("facade_recipe") if isinstance(bld.get("facade_recipe"), dict) else None,
             )

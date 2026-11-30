@@ -20,6 +20,54 @@ from src.master_ir.pbr_library import generate_pbr_palette
 from targets.fivem_gtav.compiler.compile_mlo import compile_mlo_to_fivem
 
 
+def test_official_centerline_street_width_is_converted_from_feet_to_metres():
+    """A common 40 ft NYC roadbed must not become a 40 m asphalt slab."""
+    from src.gis.real_block_features import _centerline_width_m
+
+    assert _centerline_width_m("40") == pytest.approx(12.192)
+    assert _centerline_width_m(None) == 7.0
+    assert _centerline_width_m("1") == 3.5
+
+
+def test_matching_pavement_edges_make_a_roadbed_without_a_width_guess():
+    from shapely.geometry import LineString, Point
+    from src.gis.real_block_features import _roadbed_between_edges
+
+    centre = LineString([(0.0, 0.0), (0.0, 20.0)])
+    left = LineString([(-4.0, 0.0), (-4.0, 20.0)])
+    # Opposite curb is digitized in the other direction, as it commonly is in
+    # the source data.  The construction must choose the low-cost join order.
+    right = LineString([(4.0, 20.0), (4.0, 0.0)])
+    faces = _roadbed_between_edges(centre, left, right)
+
+    assert len(faces) == 1
+    assert faces[0].area == pytest.approx(160.0)
+    assert faces[0].contains(Point(0.0, 10.0))
+
+
+def test_surveyed_tree_requires_a_surveyed_sidewalk_or_lawn_surface():
+    """A tree census point alone must not create a prop in a road/void."""
+    from shapely.geometry import Point, Polygon
+    from src.gis.real_block_features import _tree_point_has_supported_surface
+
+    sidewalk = Polygon([(0, 0), (4, 0), (4, 8), (0, 8)])
+    lawn = Polygon([(8, 0), (14, 0), (14, 8), (8, 8)])
+    support = sidewalk.union(lawn)
+    assert _tree_point_has_supported_surface(Point(2.0, 3.0), support)
+    # A normal census/GPS offset remains valid at a curb-tree pit edge.
+    assert _tree_point_has_supported_surface(Point(4.5, 3.0), support)
+    assert not _tree_point_has_supported_surface(Point(6.0, 3.0), support)
+
+
+def test_source_jsonl_reader_ignores_non_record_api_text(tmp_path: Path):
+    """A failed API object must not crash a later feature-index rebuild."""
+    from src.gis.real_block_features import _load_jsonl_rows
+
+    path = tmp_path / "rows.jsonl"
+    path.write_text('"message"\n{"feat_code":"3800"}\n', encoding="utf-8")
+    assert list(_load_jsonl_rows(path)) == [{"feat_code": "3800"}]
+
+
 def test_extended_landscape_pbr_maps_seamless(tmp_path: Path):
     res = generate_pbr_palette("northeast_brick_limestone_glass", tmp_path, 128)
     assert "Ground_Parking" in LANDSCAPE_MATERIAL_ORDER
@@ -56,6 +104,12 @@ def test_sloped_real_nyc_features_drape_within_budget(tmp_path: Path):
         "ground_quad": ground_quad,
         "arch_details": True,
         "real_features": {
+            "road_pavements": [
+                {
+                    "outer": [[-66.0, 54.0], [66.0, 54.0], [66.0, 66.0], [-66.0, 66.0]],
+                    "holes": [],
+                }
+            ],
             "sidewalks": [
                 {
                     "outer": [[-66.0, -66.0], [66.0, -66.0], [66.0, 66.0], [-66.0, 66.0]],
@@ -97,7 +151,7 @@ def test_sloped_real_nyc_features_drape_within_budget(tmp_path: Path):
     assert summary["stats"]["within_budget"] is True
     assert summary["stats"]["total_tris"] < 20_000
     mats = {p["material"] for p in summary["primitives"]}
-    assert {"WallSurface_Brick", "WallSurface_Concrete", "Ground_Concrete", "Ground_Parking", "Ground_Grass", "Fence_Metal"} <= mats
+    assert {"WallSurface_Brick", "WallSurface_Concrete", "Ground_Asphalt", "Ground_Concrete", "Ground_Parking", "Ground_Grass", "Fence_Metal"} <= mats
 
 
 def test_real_tile_features_index_when_present():
@@ -114,6 +168,63 @@ def test_real_tile_features_index_when_present():
     assert len(wagner["sidewalks"]) >= 1
     assert len(wagner["grass_lawns"]) >= 1
     assert len(wagner["prop_sockets_local"]) >= 5
+
+
+def test_empty_real_feature_tile_never_receives_a_legacy_filler_building():
+    """An empty surveyed tile is meaningful (park, plaza, water, vacant land)."""
+    from src.gis.slice_exporter import _gather_real_feature_buildings
+
+    class FlatGround:
+        def height_m(self, _x, _y):
+            return 4.0
+
+    result = _gather_real_feature_buildings((0.0, 0.0), {"buildings": []}, [], FlatGround(), (100.0, 200.0))
+    assert result == []
+
+
+def test_source_lawn_repair_keeps_all_valid_pieces_instead_of_dropping_it():
+    from shapely.geometry import Polygon
+    from src.gis.real_block_features import _polys_to_dicts
+
+    # A self-touching source ring can split while being repaired.  Both pieces
+    # must survive so a real courtyard/park is not erased from the map.
+    bow_tie = Polygon([(0, 0), (6, 6), (0, 6), (6, 0), (0, 0)])
+    records = _polys_to_dicts([bow_tie], simplify_tol=0.0)
+    assert len(records) == 2
+    assert all(len(record["outer"]) >= 3 for record in records)
+
+
+def test_real_feature_building_points_are_shifted_from_tile_local_to_world_coordinates():
+    from src.gis.slice_exporter import _gather_real_feature_buildings
+
+    class FlatGround:
+        def height_m(self, _x, _y):
+            return 4.0
+
+    feature = {"buildings": [{"pts": [[-2, -3], [2, -3], [2, 3], [-2, 3]], "height": 12, "btype": "0"}]}
+    result = _gather_real_feature_buildings((0.0, 0.0), feature, [], FlatGround(), (100.0, 200.0))
+    assert len(result) == 1
+    assert result[0]["pts"] == [(98.0, 197.0), (102.0, 197.0), (102.0, 203.0), (98.0, 203.0)]
+
+
+def test_source_facade_recipe_and_citygml_roof_replace_generic_box_cap(tmp_path: Path):
+    """A source recipe gives a narrow parcel a real stoop rhythm and a non-flat roof."""
+    base = {
+        "block_id": "facade_source_test",
+        "district_id": "sugar_hill",
+        "ground_quad": {"footprint_xy": [[-8, -8], [8, -8], [8, 8], [-8, 8]], "z": 0.0},
+        "arch_details": True,
+        "prop_sockets": [],
+    }
+    plain = {**base, "buildings": [{"footprint_xy": [[-3, -5], [3, -5], [3, 5], [-3, 5]], "base_z": 0, "height": 12, "btype": "0"}]}
+    source = {**base, "buildings": [{
+        "footprint_xy": [[-3, -5], [3, -5], [3, 5], [-3, 5]], "base_z": 0, "height": 12, "btype": "0",
+        "facade_recipe": {"family": "rowhouse_brownstone", "variant": 2, "floor_count": 3},
+        "citygml_massing": {"roof_faces": [[[-3, -5, 11], [3, -5, 11], [0, 5, 14], [-3, -5, 11]]]},
+    }]}
+    plain_summary = export_block_glb(plain, tmp_path / "plain.glb")
+    source_summary = export_block_glb(source, tmp_path / "source.glb")
+    assert source_summary["stats"]["total_tris"] > plain_summary["stats"]["total_tris"]
 
 
 def test_compile_all_three_modular_mlos_roundtrip(tmp_path: Path):
@@ -173,3 +284,26 @@ def test_drape_polygons_respects_hard_triangle_cap():
     assert 0 < n <= 500
     assert (len(bucket["indices"]) + len(curbs["indices"])) // 3 <= 500
     assert len(bucket["positions"]) == len(bucket["normals"]) == len(bucket["uvs"])
+
+
+def test_curb_edges_follow_road_sidewalk_boundary_only():
+    from src.gis.curb_edges import derive_curb_edges
+    from src.master_ir.nyc_architecture import GridHeightSampler, drape_curb_edges_to_bucket
+
+    road = {"outer": [[-25.0, -6.0], [25.0, -6.0], [25.0, 6.0], [-25.0, 6.0]]}
+    walk = {"outer": [[-25.0, 6.0], [25.0, 6.0], [25.0, 12.0], [-25.0, 12.0]]}
+    far_lawn_walk = {"outer": [[-25.0, 18.0], [25.0, 18.0], [25.0, 24.0], [-25.0, 24.0]]}
+    edges = derive_curb_edges([road], [walk, far_lawn_walk], window_half_m=25.0)
+    assert edges, "touching road/sidewalk must produce curbs"
+    for e in edges:
+        (x0, y0), (x1, y1) = e["coords"]
+        assert abs(y0 - 6.0) < 0.05 and abs(y1 - 6.0) < 0.05  # only the shared boundary
+        assert e["ny"] < -0.9  # faces the roadway (towards -y)
+    # a sidewalk that does not touch the road yields no curb
+    assert derive_curb_edges([road], [far_lawn_walk], window_half_m=25.0) == []
+
+    bucket = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    n = drape_curb_edges_to_bucket(bucket, edges, GridHeightSampler(None), road_lift_m=0.04, walk_lift_m=0.19)
+    assert n == 2 * len(edges)
+    zs = sorted({round(p[1], 3) for p in bucket["positions"]})  # glTF Y is up
+    assert zs == [0.04, 0.19]

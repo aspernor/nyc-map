@@ -1,6 +1,24 @@
 local pendingCapture = {}
 local hideHudActive = false
 
+-- Map QA needs comparable frames.  A capture can otherwise land in rain,
+-- dawn, or the high-altitude haze layer and make valid geometry look missing.
+-- These natives affect only the local client and are released after every
+-- request, so normal play is not permanently altered.
+local function applyVisualBaseline()
+    NetworkOverrideClockTime(12, 0, 0)
+    SetWeatherTypePersist('CLEAR')
+    SetWeatherTypeNowPersist('CLEAR')
+    SetWeatherTypeNow('CLEAR')
+    SetOverrideWeather('CLEAR')
+end
+
+local function clearVisualBaseline()
+    ClearOverrideWeather()
+    ClearWeatherTypePersist()
+    NetworkClearClockTimeOverride()
+end
+
 CreateThread(function()
     while true do
         if hideHudActive then
@@ -21,13 +39,19 @@ RegisterNUICallback('captureDone', function(data, cb)
 end)
 
 local function sendChunked(reqId, shotName, b64, telemetry)
-    local chunkSize = 20000
+    -- Net events are reliable but deliberately have a small payload ceiling.
+    -- Keeping this comfortably below the ceiling also leaves room for the
+    -- request metadata and prevents a high-detail JPEG from disconnecting the
+    -- client with "Reliable network event size overflow".
+    local chunkSize = 6000
     local total = b64 and #b64 or 0
     local parts = math.max(1, math.ceil(total / chunkSize))
     for idx = 1, parts do
         local slice = total > 0 and b64:sub((idx - 1) * chunkSize + 1, idx * chunkSize) or ''
         TriggerServerEvent('city_qa_remote:chunk', reqId, shotName or '', idx, parts, slice, idx == parts and telemetry or nil)
-        Wait(30)
+        -- Pace the upload so a large capture cannot flood the reliable-event
+        -- queue on a normal local FXServer connection.
+        Wait(40)
     end
 end
 
@@ -37,6 +61,10 @@ RegisterNetEvent('city_qa_remote:run', function(req)
         local cmds = req.commands or {}
         if req.hide_hud ~= nil then
             hideHudActive = req.hide_hud == true
+        end
+        if req.visual_baseline == true then
+            applyVisualBaseline()
+            Wait(300)
         end
 
         for _, cmd in ipairs(cmds) do
@@ -113,6 +141,7 @@ RegisterNetEvent('city_qa_remote:run', function(req)
                 telemetry.screenshot_ok = true
                 telemetry.b64_len = #b64
                 if req.restore_hud ~= false then hideHudActive = false end
+                if req.visual_baseline == true then clearVisualBaseline() end
                 sendChunked(reqId, req.screenshot, b64, telemetry)
                 return
             else
@@ -122,6 +151,7 @@ RegisterNetEvent('city_qa_remote:run', function(req)
         end
 
         if req.restore_hud ~= false then hideHudActive = false end
+        if req.visual_baseline == true then clearVisualBaseline() end
         sendChunked(reqId, '', '', telemetry)
     end)
 end)

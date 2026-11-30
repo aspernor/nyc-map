@@ -40,8 +40,12 @@ def run_qa_request(
     stream_xyz: list[float] | None = None,
     check_models: list[str] | None = None,
     settle_ms: int = 1200,
+    width: int = 1920,
+    height: int = 1080,
+    quality: float = 0.9,
     hide_hud: bool = True,
     restore_hud: bool = True,
+    visual_baseline: bool = False,
     timeout_s: float = 20.0,
     fx_city_dir: Path = DEFAULT_FX_RESOURCES,
 ) -> dict[str, Any]:
@@ -53,6 +57,10 @@ def run_qa_request(
         "settle_ms": settle_ms,
         "hide_hud": hide_hud,
         "restore_hud": restore_hud,
+        "width": width,
+        "height": height,
+        "quality": quality,
+        "visual_baseline": visual_baseline,
     }
     if screenshot:
         payload["screenshot"] = screenshot
@@ -91,6 +99,9 @@ def main() -> None:
     parser.add_argument("--screenshot", default=None, help="Output JPEG filename under D:\\nyc-map-build\\qa\\")
     parser.add_argument("--stream", nargs=3, type=float, default=None, metavar=("X", "Y", "Z"))
     parser.add_argument("--settle-ms", type=int, default=1400)
+    parser.add_argument("--width", type=int, default=1920)
+    parser.add_argument("--height", type=int, default=1080)
+    parser.add_argument("--quality", type=float, default=0.9)
     parser.add_argument("--keep-hud", action="store_true")
     args = parser.parse_args()
 
@@ -99,6 +110,9 @@ def main() -> None:
         screenshot=args.screenshot,
         stream_xyz=args.stream,
         settle_ms=args.settle_ms,
+        width=args.width,
+        height=args.height,
+        quality=args.quality,
         hide_hud=not args.keep_hud,
     )
     print(json.dumps(res, indent=2))

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 
 REPO = Path(__file__).resolve().parents[2]
@@ -45,6 +45,7 @@ DEFAULT_OUT = Path(r"D:\nyc-map-build\master_ir\nyc_midtown_3x3")
 DEFAULT_PBR_DIR = Path(r"D:\nyc-map-build\master_ir\textures") / DEFAULT_PALETTE
 _CORNERS = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
 _GRASS_LAND_COVER = frozenset({1, 2, 3, 5, 6})  # park, wood, cemetery, beach, lawn
+_CLEAR_FACADE_REFERENCE_STATUSES = frozenset({"cleared", "open", "commissioned"})
 
 
 class RoadSurfaceIndex:
@@ -80,6 +81,74 @@ class RoadSurfaceIndex:
         except (OSError, ValueError):
             rows = []
         return cls(rows if isinstance(rows, list) else [])
+
+    @classmethod
+    def from_local_features(cls, roads: list[dict[str, Any]], origin_xy: tuple[float, float]) -> "RoadSurfaceIndex":
+        """Build a source-road index from tile-local official centreline records."""
+        surfaces = []
+        ox, oy = origin_xy
+        for road in roads:
+            try:
+                points = [(ox + float(x), oy + float(y)) for x, y in road.get("coords", [])]
+                width = float(road.get("width_m", 0.0))
+            except (TypeError, ValueError):
+                continue
+            if len(points) >= 2 and width > 0.0:
+                surfaces.append(LineString(points).buffer(width * 0.5))
+        result = cls([])
+        result._tree = STRtree(surfaces) if surfaces else None
+        return result
+
+    def contains(self, x: float, y: float) -> bool:
+        return self._tree is not None and len(self._tree.query(Point(x, y), predicate="intersects")) > 0
+
+
+class SourcePolygonIndex:
+    """Source-polygon surface lookup in the target's world coordinates.
+
+    A contiguous scope's game anchor is intentionally independent of its
+    geographic source location.  This index translates a tile-local official
+    polygon exactly once, so water classification can never fall back to the
+    unrelated legacy preview terrain.
+    """
+
+    def __init__(self, polygons: list[Polygon] | None = None):
+        valid = [poly for poly in (polygons or []) if not poly.is_empty and poly.area >= 0.01]
+        self._tree = STRtree(valid) if valid else None
+
+    @property
+    def has_surfaces(self) -> bool:
+        """Whether this index contains any source geometry.
+
+        An empty but explicitly constructed index is meaningful for an inland
+        or roadless source tile.  Callers use this to decide whether a
+        centreline-width fallback is necessary at a scope boundary.
+        """
+        return self._tree is not None
+
+    @classmethod
+    def from_local_features(
+        cls, features: list[dict[str, Any]], origin_xy: tuple[float, float],
+    ) -> "SourcePolygonIndex":
+        ox, oy = origin_xy
+        polygons: list[Polygon] = []
+        for feature in features:
+            try:
+                outer = [(ox + float(x), oy + float(y)) for x, y in feature.get("outer", [])]
+                holes = [
+                    [(ox + float(x), oy + float(y)) for x, y in ring]
+                    for ring in feature.get("holes", [])
+                ]
+            except (AttributeError, TypeError, ValueError):
+                continue
+            if len(outer) < 3:
+                continue
+            polygon = Polygon(outer, holes)
+            if not polygon.is_valid:
+                polygon = polygon.buffer(0)
+            if isinstance(polygon, Polygon):
+                polygons.append(polygon)
+        return cls(polygons)
 
     def contains(self, x: float, y: float) -> bool:
         return self._tree is not None and len(self._tree.query(Point(x, y), predicate="intersects")) > 0
@@ -150,7 +219,9 @@ def _pad_corners(cu: float, cv: float) -> list[tuple[float, float]]:
 
 
 def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int,
-                 road_surfaces: RoadSurfaceIndex | None = None) -> dict[str, Any]:
+                 road_surfaces: RoadSurfaceIndex | None = None,
+                 water_surfaces: SourcePolygonIndex | None = None,
+                 *, source_surface_mode: bool = False) -> dict[str, Any]:
     """The block's ground as an ``n x n`` grid following the city ground field (local to ``origin``).
 
     Every block samples the same field on the same 140 m lattice, so neighbours share their edge
@@ -172,7 +243,13 @@ def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int,
             x, y = from_uv(cu - HALF + 2 * HALF * (a + 0.5) / n,
                            cv - HALF + 2 * HALF * (b + 0.5) / n)
             land_cover = land_cover_at(x, y) if callable(land_cover_at) else 0
-            if land_cover == 4:
+            # For a contiguous scope this is the only acceptable water test:
+            # the official hydrography polygon, transformed from the same
+            # source window as roads/buildings.  ``water_surfaces`` may be an
+            # intentionally empty index for an inland tile.
+            if water_surfaces is not None and water_surfaces.contains(x, y):
+                surface.append("water")
+            elif not source_surface_mode and land_cover == 4:
                 # Do not invent a road across source water; bridges are emitted
                 # separately by the infrastructure slicer.
                 surface.append("water")
@@ -181,6 +258,11 @@ def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int,
                 surface.append("asphalt")
             elif road_surfaces.contains(x, y):
                 surface.append("asphalt")
+            elif source_surface_mode:
+                # Exact sidewalks/lots/courts are draped from their source
+                # polygons above this neutral underlying land.  Do not borrow
+                # a park/asphalt class from the compressed preview city.
+                surface.append("grass")
             elif land_cover in _GRASS_LAND_COVER:
                 surface.append("grass")
             elif land_cover == 7:
@@ -192,8 +274,20 @@ def _ground_grid(cu: float, cv: float, origin: list[float], ground: Any, n: int,
                 # not an invented 140 m asphalt slab. Planimetric sidewalks,
                 # lots and building footprints layer over this base precisely.
                 surface.append("grass")
-    return {"footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in _pad_corners(cu, cv)],
-            "z": 0.0, "grid": {"n": n, "z": zs, "surface": surface}, "uv_origin": [origin[0], origin[1]]}
+    result = {
+        "footprint_xy": [[round(x - origin[0], 3), round(y - origin[1], 3)] for x, y in _pad_corners(cu, cv)],
+        "z": 0.0,
+        "grid": {"n": n, "z": zs, "surface": surface},
+        "uv_origin": [origin[0], origin[1]],
+    }
+    if source_surface_mode:
+        # The grid is still the authoritative elevation sampler for source
+        # polygons, collision and curbs.  It must not be rendered, though:
+        # painting its unclassified cells as grass beneath exact pavement made
+        # real sidewalks/courts look like stacked slabs on a lawn.  Accepted
+        # fidelity tiles draw only their canonical source polygons instead.
+        result["render_surface"] = False
+    return result
 
 
 def _seated(pts: list[tuple[float, float]], top_ref: float, height: float, ground: Any) -> tuple[float, float]:
@@ -238,6 +332,122 @@ def _gather_buildings(tile_uv: tuple[float, float], buildings: list[list[float]]
     return out
 
 
+def _gather_real_feature_buildings(tile_uv: tuple[float, float], feature: dict[str, Any] | None,
+                                  base: list[dict[str, Any]], terrain: Any,
+                                  tile_origin_xy: tuple[float, float]) -> list[dict[str, Any]]:
+    """Return only source-backed buildings for a real-data tile.
+
+    A missing (or deliberately empty) DoITT feature list is meaningful: parks,
+    plazas, water edges and vacant parcels legitimately contain no building.
+    Replacing it with the legacy synthetic building list makes those places
+    look occupied and prevents visual QA from detecting the missing source
+    coverage.  Landmark records are retained where their own ``city-base``
+    footprint is explicitly available; ordinary buildings come solely from the
+    real feature index.
+    """
+    lm_blds = _gather_buildings(tile_uv, [], base, terrain)
+    if not feature:
+        return lm_blds
+
+    from shapely.geometry import Polygon as _ShPoly
+
+    lm_polys = [_ShPoly(b["pts"]).buffer(1.5) for b in lm_blds if len(b.get("pts", [])) >= 3]
+    out = list(lm_blds)
+    tile_x, tile_y = tile_origin_xy
+    for rb in feature.get("buildings") or []:
+        parts = rb.get("parts") or []
+        outer_area = _ShPoly(rb["pts"]).area if len(rb.get("pts", [])) >= 3 else 0.0
+        parts_area = sum(_ShPoly(p["pts"]).area for p in parts if len(p.get("pts", [])) >= 3)
+        sub_items = parts if (len(parts) >= 2 and parts_area >= 0.65 * outer_area) else [rb]
+        for item in sub_items:
+            # The feature index deliberately stores compact tile-local
+            # coordinates; Master IR building meshes are world-space here.
+            abs_pts = [(tile_x + float(px), tile_y + float(py)) for px, py in item.get("pts", [])]
+            if len(abs_pts) < 3:
+                continue
+            poly_g = _ShPoly(abs_pts)
+            if lm_polys and any(lp.intersects(poly_g) for lp in lm_polys):
+                continue
+            top_ref = terrain.height_m(*_centroid(abs_pts))
+            bz, bh = _seated(abs_pts, top_ref, float(item["height"]), terrain)
+            out.append({
+                "pts": abs_pts,
+                "height": bh,
+                "btype": str(item["btype"]),
+                "base_z": bz,
+                "has_parts": item is not rb,
+                "source_id": item.get("source_id"),
+                "facade_recipe": item.get("facade_recipe"),
+            })
+    return out
+
+
+def _load_citygml_massing(path: Path | str | None) -> dict[str, dict[str, Any]]:
+    """Load an optional compact, scope-only CityGML-derived massing index."""
+    if path is None:
+        return {}
+    source = Path(path)
+    if not source.is_file():
+        return {}
+    try:
+        payload = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    records = payload.get("massing_records") if isinstance(payload, dict) else None
+    if not isinstance(records, dict):
+        return {}
+    return {str(key): value for key, value in records.items() if isinstance(value, dict)}
+
+
+def _load_cleared_facade_sources(path: Path | str | None) -> set[str]:
+    """Return only building IDs with lawful facade-reference clearance.
+
+    Footprints, height and CityGML roofs are authoritative physical geometry.
+    They are not evidence for a building's window rhythm, stoop, storefront,
+    or ornament.  This gate prevents the old generic ``facade_recipe`` from
+    being emitted until an explicit metadata-only reference record authorizes
+    the design work for that individual source building.
+    """
+    if path is None or not Path(path).is_file():
+        return set()
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    rows = payload.get("buildings") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        return set()
+    cleared: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        source_id = str(row.get("source_id") or "").strip()
+        status = str(row.get("rights_status") or "").strip().lower()
+        coverage = str(row.get("coverage") or "").strip().lower()
+        if source_id and status in _CLEAR_FACADE_REFERENCE_STATUSES and coverage in {"street_level", "facade", "scan"}:
+            cleared.add(source_id)
+    return cleared
+
+
+def _gate_source_facade_details(buildings: list[dict[str, Any]], cleared_source_ids: set[str]) -> int:
+    """Mark real-source buildings that may receive bespoke facade geometry.
+
+    The function removes classification-only recipes for unreferenced source
+    buildings.  Their exact shell and CityGML roof remain in the Master IR;
+    only invented visual decoration is withheld.
+    """
+    allowed = 0
+    for building in buildings:
+        source_id = str(building.get("source_id") or "").strip()
+        is_allowed = bool(source_id and source_id in cleared_source_ids)
+        building["facade_details_allowed"] = is_allowed
+        if not is_allowed:
+            building.pop("facade_recipe", None)
+        else:
+            allowed += 1
+    return allowed
+
+
 def _local_building(b: dict[str, Any], origin: list[float], simplify: bool) -> dict[str, Any]:
     infra = bool(b.get("infra_kind"))
     pts = _oriented_box(b["pts"]) if simplify and not infra else b["pts"]  # decks are rotated: keep exact
@@ -249,6 +459,15 @@ def _local_building(b: dict[str, Any], origin: list[float], simplify: bool) -> d
     }
     if infra:
         out["infra"] = True
+    if b.get("source_id"):
+        out["source_id"] = str(b["source_id"])
+    if isinstance(b.get("facade_recipe"), dict):
+        out["facade_recipe"] = b["facade_recipe"]
+    # Full CityGML roof faces are HD-only.  LOD/SLOD intentionally retain the
+    # exact footprint/height but omit detailed roof facets to preserve their
+    # streaming budgets.
+    if not simplify and isinstance(b.get("citygml_massing"), dict):
+        out["citygml_massing"] = b["citygml_massing"]
     return out
 
 
@@ -343,6 +562,13 @@ def export_district_slice(
     pbr_dir: Path | str | None = None,
     city_tiles_path: Path | str | None = None,
     real_nyc_features: bool = False,
+    feature_index_path: Path | str | None = None,
+    official_dem_path: Path | str | None = None,
+    direct_dem: bool = False,
+    hd_ground_n: int | None = None,
+    citygml_massing_path: Path | str | None = None,
+    facade_reference_manifest_path: Path | str | None = None,
+    asset_namespace: str | None = None,
 ) -> dict[str, Any]:
     """Export a HD/LOD/SLOD Master IR slice of the ``k_tiles`` nearest tiles.
 
@@ -366,7 +592,21 @@ def export_district_slice(
     # see src/gis/ground.py and src/gis/road_grading.py. Everything that sits on the ground uses it.
     from src.gis.ground import load_ground_field
     city_tiles = Path(city_tiles_path) if city_tiles_path else REPO / "pipeline" / "work" / "tiles_v6.json"
-    ground_field = load_ground_field(preview_dir, city_tiles if city_tiles.is_file() else tiles_path, terrain=terrain)
+    contiguous = any(str(t.get("source_mode", "")).lower() == "contiguous_1to1" for t in tiles)
+    if contiguous:
+        from src.gis.contiguous_rebuild import validate_contiguous_tiles
+
+        validate_contiguous_tiles(tiles, expected_tile_size_m=PITCH)
+        if not direct_dem or official_dem_path is None:
+            raise ValueError("a contiguous 1:1 export requires an official bare-earth DEM in direct_dem mode")
+        # Legacy landmark/deck placements are in the compressed-world frame;
+        # retaining them would contaminate the standalone real-world scope.
+        base, buildings = [], []
+    ground_field = load_ground_field(
+        preview_dir, city_tiles if city_tiles.is_file() else tiles_path, terrain=terrain,
+        official_dem_path=official_dem_path, require_official_dem=contiguous, direct_dem=direct_dem,
+        graded=not contiguous,
+    )
     road_surfaces = RoadSurfaceIndex.from_path(preview_dir / "city-streets.json") if real_nyc_features else None
 
     cx0, cy0 = center_xy
@@ -382,14 +622,17 @@ def export_district_slice(
     tile_entries: list[dict[str, Any]] = []
     all_blds: list[dict[str, Any]] = []
     origins: list[list[float]] = []
-    infra_all = build_infrastructure(base, ground_field.regional_m)  # decks on the regional surface
+    infra_all = build_infrastructure(base, ground_field.regional_m) if not contiguous else []
     total_infra_spans = 0
     slod_infra: list[dict[str, Any]] = []
     real_feat_index: dict[int, dict[str, Any]] = {}
     if real_nyc_features:
         from src.gis.real_block_features import load_tile_features_index
 
-        real_feat_index = load_tile_features_index()
+        real_feat_index = load_tile_features_index(Path(feature_index_path) if feature_index_path else None)
+    citygml_massing = _load_citygml_massing(citygml_massing_path)
+    cleared_facade_sources = _load_cleared_facade_sources(facade_reference_manifest_path)
+    facade_detail_buildings = 0
 
     for t in chosen:
         tid = t["id"]
@@ -400,36 +643,18 @@ def export_district_slice(
         origins.append(world_origin)
 
         feat = real_feat_index.get(int(tid)) if real_nyc_features else None
-        if feat and feat.get("buildings"):
-            from shapely.geometry import Polygon as _ShPoly
-
-            # Keep iconic stepped landmark spires ('lm' in city-base.json) and use 1:1 DoITT footprints elsewhere
-            lm_blds = _gather_buildings((cu, cv), [], base, ground_field)
-            lm_polys = [_ShPoly(b["pts"]).buffer(1.5) for b in lm_blds if len(b.get("pts", [])) >= 3]
-            blds = list(lm_blds)
-            for rb in feat["buildings"]:
-                parts = rb.get("parts") or []
-                outer_area = _ShPoly(rb["pts"]).area if len(rb["pts"]) >= 3 else 0.0
-                parts_area = sum(_ShPoly(p["pts"]).area for p in parts if len(p.get("pts", [])) >= 3)
-                sub_items = parts if (len(parts) >= 2 and parts_area >= 0.65 * outer_area) else [rb]
-                for item in sub_items:
-                    abs_pts = [(cx + float(px), cy + float(py)) for px, py in item["pts"]]
-                    if len(abs_pts) < 3:
-                        continue
-                    poly_g = _ShPoly(abs_pts)
-                    if lm_polys and any(lp.intersects(poly_g) for lp in lm_polys):
-                        continue
-                    top_ref = ground_field.height_m(*_centroid(abs_pts))
-                    bz, bh = _seated(abs_pts, top_ref, float(item["height"]), ground_field)
-                    blds.append({
-                        "pts": abs_pts,
-                        "height": bh,
-                        "btype": str(item["btype"]),
-                        "base_z": bz,
-                        "has_parts": item is not rb,
-                    })
+        if contiguous and feat is None:
+            raise ValueError(f"contiguous fidelity tile {tid} has no source feature record")
+        if real_nyc_features:
+            blds = _gather_real_feature_buildings((cu, cv), feat, base, ground_field, (cx, cy))
         else:
             blds = _gather_buildings((cu, cv), buildings, base, ground_field)
+        for bld in blds:
+            source_id = bld.get("source_id")
+            if source_id is not None and str(source_id) in citygml_massing:
+                bld["citygml_massing"] = citygml_massing[str(source_id)]
+        if real_nyc_features:
+            facade_detail_buildings += _gate_source_facade_details(blds, cleared_facade_sources)
 
         all_blds.extend(blds)
         infra = infrastructure_for_tile(infra_all, cu, cv)
@@ -460,28 +685,50 @@ def export_district_slice(
                 lb["has_parts"] = True
             hd_buildings.append(lb)
 
+        tile_pavement = (SourcePolygonIndex.from_local_features(feat.get("road_pavements", []), (cx, cy))
+                         if feat else None)
+        tile_roads = (tile_pavement if tile_pavement is not None and tile_pavement.has_surfaces
+                      else RoadSurfaceIndex.from_local_features(feat["roads"], (cx, cy))
+                      if feat and feat.get("roads") else road_surfaces)
+        tile_water = (SourcePolygonIndex.from_local_features(feat.get("water_bodies", []), (cx, cy))
+                      if contiguous and feat is not None else None)
+        tile_real_features = ({
+            k: feat[k]
+            for k in ("road_pavements", "sidewalks", "parking_lots", "athletic_courts", "grass_lawns", "fences")
+            if feat and feat.get(k)
+        } if real_nyc_features else {})
         hd_spec: dict[str, Any] = {
             "block_id": f"block_{tid}_hd", "district_id": slice_id,
             "buildings": hd_buildings,
-            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, HD_GROUND_N, road_surfaces),
+            "ground_quad": _ground_grid(
+                cu, cv, world_origin, ground_field, hd_ground_n or HD_GROUND_N, tile_roads, tile_water,
+                source_surface_mode=contiguous,
+            ),
             "prop_sockets": sockets,
         }
         if real_nyc_features:
-            hd_spec["arch_details"] = True
-            if feat:
-                hd_spec["real_features"] = {
-                    k: feat[k]
-                    for k in ("sidewalks", "parking_lots", "athletic_courts", "grass_lawns", "fences")
-                    if feat.get(k)
-                }
+            # Do not let public footprint/height classifications silently turn
+            # into generic apartment fronts.  Individual cleared facade
+            # references are required for decorative geometry.
+            hd_spec["arch_details"] = any(b.get("facade_details_allowed") for b in blds)
+            hd_spec["real_features"] = tile_real_features
 
         lod_spec = {
             "block_id": f"block_{tid}_lod", "district_id": slice_id,
             "buildings": [_local_building(b, [cx, cy, cz], True) for b in blds if b["height"] >= LOD_MIN_HEIGHT]
                          + [_local_building(b, [cx, cy, cz], True) for b in infra],
-            "ground_quad": _ground_grid(cu, cv, world_origin, ground_field, LOD_GROUND_N, road_surfaces), "prop_sockets": [],
+            "ground_quad": _ground_grid(
+                cu, cv, world_origin, ground_field, LOD_GROUND_N, tile_roads, tile_water,
+                source_surface_mode=contiguous,
+            ), "prop_sockets": [],
         }
-        chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin, "real_nyc": real_nyc_features})
+        if real_nyc_features:
+            # LOD retains the same canonical surfaces as HD.  The render grid
+            # is sampler-only for both, so it can never resurrect the old
+            # tile-wide generic grass plane at distance.
+            lod_spec["real_features"] = tile_real_features
+        chash = _hash({"hd": hd_spec, "lod": lod_spec, "origin": world_origin, "real_nyc": real_nyc_features,
+                       "facade_reference_ids": sorted(cleared_facade_sources)})
         files = (hd_glb, hd_meta, lod_glb, lod_meta)
         if cache.get(str(tid)) != chash or not all(f.exists() for f in files):
             _export(hd_spec, hd_glb, hd_meta,
@@ -503,8 +750,22 @@ def export_district_slice(
     cluster_origin = [round(sum(o[i] for o in origins) / n, 2) for i in range(3)]
     # The SLOD ground covers exactly the slice's own blocks (a coarse grid per block), not its bounding
     # rectangle, which overlapped neighbouring slices and water.
-    slod_ground = [_ground_grid(*to_uv(*t["gc"]), cluster_origin, ground_field, SLOD_GROUND_N, road_surfaces)
-                   for t in chosen]
+    slod_ground = []
+    for t in chosen:
+        feature = real_feat_index.get(int(t["id"])) if real_nyc_features else None
+        if contiguous and feature is None:
+            raise ValueError(f"contiguous fidelity tile {t['id']} has no source feature record")
+        pavement = (SourcePolygonIndex.from_local_features(feature.get("road_pavements", []), tuple(t["gc"]))
+                    if feature else None)
+        roads = (pavement if pavement is not None and pavement.has_surfaces
+                 else RoadSurfaceIndex.from_local_features(feature["roads"], tuple(t["gc"]))
+                 if feature and feature.get("roads") else road_surfaces)
+        water = (SourcePolygonIndex.from_local_features(feature.get("water_bodies", []), tuple(t["gc"]))
+                 if contiguous and feature is not None else None)
+        slod_ground.append(_ground_grid(
+            *to_uv(*t["gc"]), cluster_origin, ground_field, SLOD_GROUND_N, roads, water,
+            source_surface_mode=contiguous,
+        ))
     slod_spec = {
         "block_id": f"{slice_id}_slod", "district_id": slice_id,
         "buildings": [_local_building(b, cluster_origin, True) for b in all_blds if b["height"] >= SLOD_MIN_HEIGHT]
@@ -527,7 +788,20 @@ def export_district_slice(
         "center_xy": list(center_xy), "cluster_origin": cluster_origin,
         "slod_block": {"glb": f"blocks/{slod_glb.name}", "meta": f"blocks/{slod_meta.name}"},
         "tiles": tile_entries, "zones": zones, "total_infra_spans": total_infra_spans,
+        "facade_detail_policy": {
+            "mode": "individual_source_reference_required" if real_nyc_features else "legacy_export",
+            "cleared_source_count": len(cleared_facade_sources),
+            "detail_building_count": facade_detail_buildings,
+        },
     }
+    # Preserve a content-addressed identity for Layer 3.  FiveM can retain a
+    # previous drawable by its archetype hash after a resource restart; a new
+    # namespace lets a rebuilt cluster register fresh art without changing the
+    # stable, server-agnostic resource name.
+    if asset_namespace:
+        clean_namespace = "".join(ch for ch in str(asset_namespace).lower() if ch.isalnum() or ch == "_")[:12]
+        if clean_namespace:
+            manifest["asset_namespace"] = clean_namespace
     (out_dir / "slice_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
 

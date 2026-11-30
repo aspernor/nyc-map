@@ -307,6 +307,26 @@ def test_source_water_cells_emit_water_not_asphalt(tmp_path: Path):
                for p in summary["primitives"])
 
 
+def test_sampler_only_ground_patch_is_not_rendered(tmp_path: Path):
+    """QA terrain samplers may drape overlays without leaking a second base surface."""
+    hidden = {
+        "footprint_xy": [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
+        "grid": {"n": 1, "z": [0.0, 0.0, 0.0, 0.0], "surface": ["asphalt"]},
+        "render_surface": False,
+    }
+    backdrop = {
+        "footprint_xy": [[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0]],
+        "grid": {"n": 1, "z": [-0.5, -0.5, -0.5, -0.5], "surface": ["concrete"]},
+    }
+    out = tmp_path / "sampler_only.glb"
+    export_block_glb({"block_id": "sampler_only", "district_id": "qa", "buildings": [],
+                      "ground_quad": [hidden, backdrop], "prop_sockets": []}, out)
+    _raw, gltf, _bin = _unpack_glb(out)
+    materials = [m["name"] for m in gltf["materials"]]
+    primitive_materials = {materials[p["material"]] for p in gltf["meshes"][0]["primitives"]}
+    assert primitive_materials == {"Ground_Concrete"}
+
+
 def test_export_block_glb_enforces_triangle_budget_and_clean_ip(tmp_path: Path):
     spec = {
         "block_id": "budget_test",

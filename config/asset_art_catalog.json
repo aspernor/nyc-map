@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "purpose": "Clean-IP image-reference briefs for future 3D asset conversion. These are not runtime assets and must pass topology, license, scale, collision, LOD, and FiveM capture QA before use.",
+  "output_root": "D:\\nyc-map-build\\asset_reference\\generated",
+  "image_contract": {
+    "format": "one consistent asset per sheet, six turntable panels: front, front-right, right, rear, rear-left, top",
+    "background": "plain neutral studio gray, no cast backdrop objects",
+    "camera": "consistent orthographic product views, object centered with full silhouette visible",
+    "constraints": [
+      "No text, logos, brands, municipal insignia, route labels, license plates, watermarks, or recognizable proprietary trade dress.",
+      "Create an original, generic northeastern-US urban design. Do not copy a named real-world product.",
+      "Keep scale, material seams, attachment points, and occluded surfaces physically plausible for later mesh cleanup."
+    ]
+  },
+  "workflow": [
+    "Generate the same brief once with Codex/OpenAI image generation and once with Gemini image generation.",
+    "Reject sheets with inconsistent geometry between panels, unreadable invented markings, or hidden/merged attachments.",
+    "Use only rights-cleared generated sheets as image-to-3D input; retain generator, prompt, date, and source record.",
+    "Treat image-to-3D output as a draft. Retopologize, set real dimensions, UVs, collision, pivot, LODs, and clean PBR textures before target export."
+  ],
+  "assets": [
+    {
+      "id": "streetlight_single_northeast_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [0.45, 0.9, 8.5],
+      "prompt": "A single-arm pedestrian streetlight for a dense northeastern US city: tapered octagonal dark cast-metal pole, modest flared base, gently curved 1.2 m outreach arm, compact rectangular LED luminaire, subtle bolts and service panel, weathered but maintained. Original generic design, no logos or labels."
+    },
+    {
+      "id": "streetlight_double_northeast_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [1.4, 1.4, 9.5],
+      "prompt": "A double-arm intersection streetlight for a dense northeastern US city: sturdy dark cast-metal pole, two symmetric short outreach arms, compact LED luminaires, small base access panel and bolts. Original generic design, no logos or labels."
+    },
+    {
+      "id": "traffic_signal_mast_arm_generic_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [8.0, 0.8, 7.2],
+      "prompt": "A generic urban traffic-signal mast-arm assembly: dark painted steel pole, horizontal curved-corner mast arm, three simple vertical signal heads, pedestrian signal housings, plain mounting brackets and accessible controller cabinet. Original design with blank lenses and no agency markings, logos, or text."
+    },
+    {
+      "id": "fire_hydrant_generic_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [0.38, 0.38, 0.95],
+      "prompt": "A compact generic cast-iron city fire hydrant: rounded domed cap, two side hose ports, one front port, hexagonal operating nut, bolted lower flange, chipped red enamel over dark primer. Original design, no municipal letters, logos, or serial text."
+    },
+    {
+      "id": "litter_bin_street_generic_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [0.55, 0.55, 1.0],
+      "prompt": "A generic urban public litter bin: perforated dark powder-coated steel basket, rounded rain hood, thick vertical supports, removable inner liner, anchored base, mild weathering. Original design, no logos, text, recycling symbols, or branding."
+    },
+    {
+      "id": "mail_collection_box_lore_safe_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P1",
+      "dimensions_m": [0.62, 0.62, 1.15],
+      "prompt": "An original lore-safe urban mail collection box: compact dark green enamel steel, rounded top, narrow letter slot, secure hinged access door, simple keyed lock, bolted plinth. No real postal colors, names, logos, insignia, or text."
+    },
+    {
+      "id": "park_bench_slatted_cast_iron_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P0",
+      "dimensions_m": [1.8, 0.65, 0.85],
+      "prompt": "A durable city park bench: five weathered hardwood slats, simple black cast-iron side legs, small ground anchors, gently curved backrest, believable grain and worn edges. Original generic design, no plaques, logos, or text."
+    },
+    {
+      "id": "sidewalk_tree_guard_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P1",
+      "dimensions_m": [1.25, 1.25, 0.8],
+      "prompt": "A square urban sidewalk tree guard: dark painted welded steel frame, four short corner posts, horizontal rails, simple open center for a tree trunk, bolted feet, slight surface rust at joints. Original generic design."
+    },
+    {
+      "id": "bike_rack_u_loop_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P1",
+      "dimensions_m": [0.8, 0.12, 0.85],
+      "prompt": "A simple inverted-U urban bicycle rack: thick galvanized tubular steel, two flush sidewalk mounting plates, small scratches and weathering. Original generic design, no branding."
+    },
+    {
+      "id": "bollard_cast_iron_v1",
+      "kind": "target_prop_candidate",
+      "priority": "P1",
+      "dimensions_m": [0.22, 0.22, 0.9],
+      "prompt": "A classic but original city sidewalk bollard: dark cast iron, tapered cylindrical shaft, rounded cap, flared bolted base, modest wear and paint chips. No symbols, crests, letters, or logos."
+    },
+    {
+      "id": "brownstone_stoop_module_v1",
+      "kind": "procedural_kit_reference",
+      "priority": "P0",
+      "dimensions_m": [4.5, 3.2, 3.0],
+      "prompt": "An original northeastern rowhouse entrance module: shallow stone stoop, six broad steps, simple wrought-metal railings, recessed entry surround, basement areaway, brown sandstone texture. No address, signage, or copied landmark details."
+    },
+    {
+      "id": "fire_escape_module_v1",
+      "kind": "procedural_kit_reference",
+      "priority": "P0",
+      "dimensions_m": [3.0, 1.4, 8.0],
+      "prompt": "A generic northeastern apartment fire-escape module: dark steel grated platform, ladder, diagonal braces, railings, wall anchors, simple repeating construction suitable for a modular facade. No signage or logos."
+    },
+    {
+      "id": "street_tree_broadleaf_kit_v1",
+      "kind": "procedural_biome_reference",
+      "priority": "P0",
+      "dimensions_m": [6.0, 6.0, 10.0],
+      "prompt": "A healthy mature temperate broadleaf street tree suitable for a northeastern city: upright trunk, realistic branching, irregular rounded canopy, seasonal deep-green leaves, exposed root flare. Isolated neutral studio presentation, no planter or sidewalk."
+    },
+    {
+      "id": "road_surface_system",
+      "kind": "gis_generated_geometry",
+      "priority": "P0",
+      "reason": "Road widths, lanes, markings, curbs, crosswalks, drainage, and slopes must follow source geometry; do not image-to-3D this category."
+    },
+    {
+      "id": "sidewalk_curb_system",
+      "kind": "gis_generated_geometry",
+      "priority": "P0",
+      "reason": "Sidewalk and curb geometry must join roads, building entrances, paths, lots, and terrain continuously; use reusable PBR materials only."
+    },
+    {
+      "id": "terrain_park_water_system",
+      "kind": "gis_generated_geometry",
+      "priority": "P0",
+      "reason": "Terrain, park land cover, path networks, shorelines, and water require elevation/land/water geometry and runtime water; props cannot substitute for them."
+    }
+  ]
+}

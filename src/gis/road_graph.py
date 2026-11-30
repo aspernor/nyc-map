@@ -44,6 +44,9 @@ DEFAULT_FIVEM_OUT = Path(r"D:\nyc-map-build\fivem_out\resources")
 HALF = PITCH / 2.0
 SEAM_WIDTH_M = 20.0          # the gap between two 120 m windows in a 140 m cell
 EXTEND_M = 30.0              # how far a loose street end may be extended to meet another road
+JUNCTION_PARALLEL_COS = 0.94 # do not bridge nearby parallel carriageways/medians
+JUNCTION_MAX_M = 24.0        # no invented cross-block connector beyond a paved junction
+ENDPOINT_SNAP_M = 1.5        # retain survey-contiguous segments with a sub-metre digitization gap
 NODE_SPACING_M = 30.0        # GTA nodes are a few tens of metres apart; links must stay < 255 m
 MIN_COMPONENT_M = 250.0      # drop isolated scraps shorter than this
 RAMP_JOIN_M = 45.0           # expressway / bridge ends join the nearest ground node within this
@@ -168,6 +171,85 @@ def _extend_loose_ends(lines: list[LineString], reach: float = EXTEND_M) -> list
     return out
 
 
+def _pavement_junction_connectors(clipped: list[tuple[LineString, float, str]]) -> list[LineString]:
+    """Join offset official centreline ends only inside overlapping road pavement.
+
+    NYC planimetric centerlines often stop at the curb-side edge of an
+    intersection instead of geometrically crossing the other street's
+    centreline.  Their surveyed widths still establish that the two road beds
+    meet.  A connector is therefore valid only when (a) the source endpoint is
+    loose, (b) its distance to the other centreline fits within the two road
+    half-widths, and (c) the roads are not nearly parallel lanes divided by a
+    median.  This restores actual intersections without inventing routes over
+    parcels, sidewalks, or parks.
+    """
+    if not clipped:
+        return []
+    lines = [entry[0] for entry in clipped]
+    widths = [float(entry[1]) for entry in clipped]
+    tree = STRtree(lines)
+    endpoint_counts: dict[tuple[int, int], int] = {}
+    endpoints: list[tuple[int, tuple[float, float], tuple[float, float]]] = []
+    for idx, line in enumerate(lines):
+        coords = list(line.coords)
+        if len(coords) < 2:
+            continue
+        for point, adjacent in ((coords[0], coords[1]), (coords[-1], coords[-2])):
+            xy = (float(point[0]), float(point[1]))
+            endpoint_counts[(round(xy[0] * 10), round(xy[1] * 10))] = (
+                endpoint_counts.get((round(xy[0] * 10), round(xy[1] * 10)), 0) + 1
+            )
+            endpoints.append((idx, xy, (float(adjacent[0]), float(adjacent[1]))))
+
+    out: list[LineString] = []
+    seen: set[tuple[tuple[int, int], tuple[int, int]]] = set()
+    for idx, point_xy, adjacent_xy in endpoints:
+        point_key = (round(point_xy[0] * 10), round(point_xy[1] * 10))
+        if endpoint_counts[point_key] > 1:
+            continue
+        source_width = widths[idx]
+        query_radius = min(JUNCTION_MAX_M, source_width * 0.5 + 22.5)
+        point = Point(point_xy)
+        for other_idx in tree.query(point.buffer(query_radius)):
+            other_idx = int(other_idx)
+            if other_idx == idx:
+                continue
+            other = lines[other_idx]
+            distance = point.distance(other)
+            pavement_reach = min(JUNCTION_MAX_M, (source_width + widths[other_idx]) * 0.5)
+            if distance <= 0.05 or distance > pavement_reach:
+                continue
+            along = other.project(point)
+            target = other.interpolate(along)
+            # Estimate tangents at the two possible joining surfaces.  Nearly
+            # parallel roadbeds are a divided avenue/median, not a turn.
+            sx, sy = point_xy[0] - adjacent_xy[0], point_xy[1] - adjacent_xy[1]
+            source_len = math.hypot(sx, sy)
+            coords = list(other.coords)
+            if along <= 0.001:
+                tx, ty = coords[1][0] - coords[0][0], coords[1][1] - coords[0][1]
+            elif along >= other.length - 0.001:
+                tx, ty = coords[-1][0] - coords[-2][0], coords[-1][1] - coords[-2][1]
+            else:
+                probe = min(2.0, other.length * 0.25)
+                left, right = other.interpolate(max(0.0, along - probe)), other.interpolate(min(other.length, along + probe))
+                tx, ty = right.x - left.x, right.y - left.y
+            target_len = math.hypot(tx, ty)
+            if source_len <= 1e-6 or target_len <= 1e-6:
+                continue
+            if (distance > ENDPOINT_SNAP_M
+                    and abs((sx * tx + sy * ty) / (source_len * target_len)) >= JUNCTION_PARALLEL_COS):
+                continue
+            target_xy = (float(target.x), float(target.y))
+            target_key = (round(target_xy[0] * 10), round(target_xy[1] * 10))
+            key = tuple(sorted((point_key, target_key)))
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(LineString([point_xy, target_xy]))
+    return out
+
+
 def _ground_lines(streets: list[list[float]], base: list[dict[str, Any]]) -> list[tuple[LineString, float, str]]:
     lines: list[tuple[LineString, float, str]] = []
     for rec in streets:
@@ -234,6 +316,87 @@ def build_road_graph(
     return graph_from_records(streets, base, ground, field.regional_m)
 
 
+def contiguous_road_records(
+    tiles: list[dict[str, Any]],
+    feature_index: dict[int, dict[str, Any]],
+) -> list[list[float]]:
+    """Translate official contiguous-scope centreline fragments into game coordinates.
+
+    A fidelity scope has an intentionally independent game anchor, but its
+    source and game grids have the same rotation and one-metre scale.  The
+    feature index stores each official centreline relative to the tile's source
+    centre, so those local deltas can be placed at the corresponding game
+    centre without any legacy-city scaling or seam-road invention.
+    """
+    rows: list[list[float]] = []
+    for tile in tiles:
+        if str(tile.get("source_mode", "")).lower() != "contiguous_1to1":
+            raise ValueError("contiguous road records require contiguous_1to1 tile plans")
+        tid = int(tile["id"])
+        feature = feature_index.get(tid)
+        if not feature:
+            continue
+        source_centre = feature.get("rc_win")
+        declared_source = tile.get("rc")
+        if (isinstance(source_centre, (list, tuple)) and len(source_centre) >= 2
+                and isinstance(declared_source, (list, tuple)) and len(declared_source) >= 2
+                and max(abs(float(source_centre[i]) - float(declared_source[i])) for i in range(2)) > 0.15):
+            raise ValueError(f"feature index source centre does not match contiguous tile {tid}")
+        ox, oy = (float(value) for value in tile["gc"][:2])
+        for road in feature.get("roads") or []:
+            try:
+                width = min(45.0, max(3.5, float(road.get("width_m", 0.0))))
+                local = [(float(point[0]), float(point[1])) for point in road.get("coords") or []]
+            except (AttributeError, IndexError, TypeError, ValueError):
+                continue
+            if len(local) < 2:
+                continue
+            row = [round(width, 3)]
+            for x, y in local:
+                row.extend((round(ox + x, 3), round(oy + y, 3)))
+            rows.append(row)
+    return rows
+
+
+def build_contiguous_road_graph(
+    tiles_path: Path,
+    feature_index_path: Path,
+    official_dem_path: Path,
+    *,
+    preview_dir: Path = DEFAULT_PREVIEW,
+) -> RoadGraph:
+    """Build a driveable graph directly from one scope's official road data.
+
+    This deliberately bypasses legacy preview streets, synthetic seam roads,
+    and compressed terrain.  Nodes occupy the same 1:1 game location and DEM
+    height as the roads emitted by ``slice_exporter`` for the scope.
+    """
+    preview_dir = Path(preview_dir)
+    tiles_path = Path(tiles_path)
+    tiles = json.loads(tiles_path.read_text(encoding="utf-8"))
+    if not tiles:
+        raise ValueError("contiguous road graph requires at least one tile")
+    from src.gis.real_block_features import load_tile_features_index
+    from src.gis.ground import load_ground_field
+
+    features = load_tile_features_index(Path(feature_index_path))
+    streets = contiguous_road_records(tiles, features)
+    if not streets:
+        raise ValueError("contiguous feature index contains no official road centreline records")
+    terrain = TerrainGrid(json.loads((preview_dir / "city-terrain.json").read_text(encoding="utf-8"))[0])
+    field = load_ground_field(
+        preview_dir,
+        tiles_path,
+        terrain=terrain,
+        official_dem_path=Path(official_dem_path),
+        require_official_dem=True,
+        direct_dem=True,
+        graded=False,
+    )
+    ground = TileGround(tiles, {int(tile["id"]) for tile in tiles}, terrain, field)
+    return graph_from_records(streets, [], ground, field.regional_m)
+
+
 def graph_from_records(streets: list[list[float]], base: list[dict[str, Any]], ground: TileGround, terrain_h) -> RoadGraph:
     city = ground.footprint()
     raw = _ground_lines(streets, base)
@@ -245,6 +408,7 @@ def graph_from_records(streets: list[list[float]], base: list[dict[str, Any]], g
                 clipped.append((g, width, kind))
     lines = [c[0] for c in clipped]
     connectors = _extend_loose_ends(lines)
+    connectors.extend(_pavement_junction_connectors(clipped))
     noded = unary_union(lines + connectors)
     pieces = list(getattr(noded, "geoms", [noded]))
     width_tree = STRtree(lines)

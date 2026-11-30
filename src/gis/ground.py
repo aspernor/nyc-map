@@ -95,10 +95,11 @@ class GroundField:
     def __init__(self, terrain: Any, tiles: Iterable[dict[str, Any]], *,
                  dem: Any | None = None, to_uv: Callable, to_ll: Callable, pitch: float,
                  regional_scale: float = REGIONAL_SCALE, local_scale: float = LOCAL_SCALE,
-                 no_detail: Iterable[tuple[int, int]] = ()):
+                 no_detail: Iterable[tuple[int, int]] = (), direct_dem: bool = False):
         self.terrain, self.dem = terrain, dem
         self.to_uv, self.to_ll, self.pitch = to_uv, to_ll, pitch
         self.regional_scale, self.local_scale = regional_scale, local_scale
+        self.direct_dem = bool(direct_dem)
         self.tiles: dict[tuple[int, int], dict[str, Any]] = {}
         for t in tiles:
             u, v = to_uv(*t["gc"])
@@ -175,7 +176,28 @@ class GroundField:
         relief = max(-DETAIL_MAX, min(DETAIL_MAX, (e - anchor[1]) * self.local_scale))
         return w, anchor[0] + relief, e
 
+    def direct_real_elevation(self, x: float, y: float) -> float | None:
+        """Sample the exact source terrain for a contiguous 1:1 tile.
+
+        This deliberately does not blend, cap local relief, or apply the
+        legacy city compression.  It is only enabled for a scope whose source
+        and game tile grids have already passed the contiguous-plan contract.
+        """
+        if self.dem is None:
+            return None
+        u, v = self.to_uv(x, y)
+        tile = self.tiles.get((round(u / self.pitch), round(v / self.pitch)))
+        if tile is None:
+            return None
+        rx = float(tile["rc"][0]) + (x - float(tile["gc"][0]))
+        ry = float(tile["rc"][1]) + (y - float(tile["gc"][1]))
+        return self._real(rx, ry)
+
     def height_m(self, x: float, y: float) -> float:
+        if self.direct_dem:
+            direct = self.direct_real_elevation(x, y)
+            if direct is not None:
+                return direct
         raw = self.terrain.height_m(x, y)
         h = self.regional_scale * raw
         loc = self.local(x, y)
@@ -199,7 +221,8 @@ _FIELDS: dict[tuple[str, str, str], GroundField] = {}
 
 
 def load_ground_field(preview_dir: Path, tiles_path: Path, *, dem_dir: Path | str | None = DEFAULT_DEM15_DIR,
-                      terrain: Any | None = None, graded: bool = True) -> GroundField:
+                      official_dem_path: Path | str | None = None, require_official_dem: bool = False,
+                      direct_dem: bool = False, terrain: Any | None = None, graded: bool = True) -> GroundField:
     """Build (once per inputs) the city's ground field. Without the zoom-15 tiles it is just the regional surface.
 
     ``tiles_path`` must list the whole city (not one slice): road grading spans the whole road network,
@@ -212,21 +235,35 @@ def load_ground_field(preview_dir: Path, tiles_path: Path, *, dem_dir: Path | st
         sys.path.insert(0, str(repo / "pipeline" / "scripts"))
     from common import PITCH, from_uv, to_ll, to_uv  # noqa: E402
 
-    key = (str(Path(preview_dir).resolve()), str(Path(tiles_path).resolve()), f"{dem_dir}|{graded}")
+    if direct_dem and not official_dem_path:
+        raise ValueError("direct_dem requires an official_dem_path")
+    effective_graded = bool(graded and not direct_dem)
+    dem_key = str(official_dem_path) if official_dem_path else str(dem_dir)
+    key = (str(Path(preview_dir).resolve()), str(Path(tiles_path).resolve()),
+           f"{dem_key}|{effective_graded}|direct={direct_dem}")
     if key not in _FIELDS:
         if terrain is None:
             from src.gis.slice_exporter import TerrainGrid
             terrain = TerrainGrid(json.loads((Path(preview_dir) / "city-terrain.json").read_text(encoding="utf-8"))[0])
         tiles = json.loads(Path(tiles_path).read_text(encoding="utf-8"))
-        dem = TerrariumDem(dem_dir) if dem_dir is not None else None
+        if official_dem_path is not None:
+            from src.gis.nyc_bare_earth_dem import NycBareEarthDem
+
+            dem = NycBareEarthDem(official_dem_path)
+        else:
+            dem = TerrariumDem(dem_dir) if dem_dir is not None else None
         if dem is not None and not dem.available():
+            if require_official_dem:
+                raise FileNotFoundError(f"required official bare-earth DEM is unavailable: {official_dem_path}")
             dem = None
         base_path = Path(preview_dir) / "city-base.json"
-        disk_key = _ground_cache_key(Path(preview_dir), Path(tiles_path), dem.dir if dem else None, graded)
+        dem_cache_path = getattr(dem, "path", getattr(dem, "dir", None)) if dem else None
+        disk_key = _ground_cache_key(Path(preview_dir), Path(tiles_path), dem_cache_path, effective_graded,
+                                     direct_dem=direct_dem)
         cached = _ground_cache_get(disk_key)
         if cached is not None:
             field = GroundField(terrain, tiles, dem=dem, to_uv=to_uv, to_ll=to_ll, pitch=PITCH,
-                                no_detail=cached["no_detail"])
+                                no_detail=cached["no_detail"], direct_dem=direct_dem)
             field.set_corrections(cached["corrections"], cached["lattice_m"])
             field.grading = {**cached["grading"], "from_cache": True}
             _FIELDS[key] = field
@@ -240,9 +277,10 @@ def load_ground_field(preview_dir: Path, tiles_path: Path, *, dem_dir: Path | st
                 cu, cv = to_uv(*t["gc"])
                 if infrastructure_for_tile(infra, cu, cv):
                     no_detail.add((round(cu / PITCH), round(cv / PITCH)))
-        field = GroundField(terrain, tiles, dem=dem, to_uv=to_uv, to_ll=to_ll, pitch=PITCH, no_detail=no_detail)
+        field = GroundField(terrain, tiles, dem=dem, to_uv=to_uv, to_ll=to_ll, pitch=PITCH, no_detail=no_detail,
+                            direct_dem=direct_dem)
         streets_path = Path(preview_dir) / "city-streets.json"
-        if graded and dem is not None and base_path.is_file() and streets_path.is_file():
+        if effective_graded and dem is not None and base_path.is_file() and streets_path.is_file():
             from src.gis.road_graph import TileGround, graph_from_records
             from src.gis.road_grading import grade_field
 
@@ -252,6 +290,8 @@ def load_ground_field(preview_dir: Path, tiles_path: Path, *, dem_dir: Path | st
             field.grading = grade_field(field, graph, to_uv=to_uv, from_uv=from_uv)
             # the same precision the disk cache keeps, so cached and fresh processes build identical ground
             field.set_corrections({k: round(c, 4) for k, c in field.corrections.items()}, field.lattice_m)
+        if direct_dem:
+            field.grading = {"mode": "direct_official_dem", "from_cache": False}
         _ground_cache_put(disk_key, field)
         _FIELDS[key] = field
     return _FIELDS[key]
@@ -263,10 +303,11 @@ GROUND_CACHE_VERSION = 1
 GROUND_CACHE_DIR = Path(os.environ.get("NYC_GROUND_CACHE", r"D:\nyc-map-build\ground_cache"))
 
 
-def _ground_cache_key(preview_dir: Path, tiles_path: Path, dem_dir: Path | None, graded: bool) -> str | None:
+def _ground_cache_key(preview_dir: Path, tiles_path: Path, dem_dir: Path | None, graded: bool,
+                      *, direct_dem: bool = False) -> str | None:
     if not GROUND_CACHE_DIR.parent.is_dir():
         return None
-    h = hashlib.sha256(f"v{GROUND_CACHE_VERSION}|graded={graded}".encode())
+    h = hashlib.sha256(f"v{GROUND_CACHE_VERSION}|graded={graded}|direct={direct_dem}".encode())
     for p in (preview_dir / "city-terrain.json", tiles_path, preview_dir / "city-base.json",
               preview_dir / "city-streets.json"):
         if p.is_file():

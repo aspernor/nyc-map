@@ -253,7 +253,12 @@ def build_coverage_contract(
     aerial: list[dict[str, Any]] = []
     sweeps: list[dict[str, Any]] = []
 
-    for manifest_path in sorted(root.glob("*/slice_manifest.json")):
+    # Callers commonly QA one standalone scope directly.  Accept both that
+    # slice directory and a parent containing many slices; silently producing
+    # an empty "coverage" report for the former defeats the whole audit.
+    manifest_paths = ([root / "slice_manifest.json"] if (root / "slice_manifest.json").is_file()
+                      else sorted(root.glob("*/slice_manifest.json")))
+    for manifest_path in manifest_paths:
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

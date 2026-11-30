@@ -28,3 +28,6 @@ This repository is a **server-agnostic, multi-city 3D world compiler** (starting
   - `D:\nyc-map-build\worktrees\wt-codex` (`agent/codex-fivem`): FiveM Lua resources, `ls_hider`, postals, `.gxt2`, water (`targets/fivem_gtav/resources/`).
   - `D:\nyc-map-build\worktrees\wt-agy` (`agent/agy-exporter`): Master IR (`glTF`/Blender) & RAGE binary compilers (`src/master_ir/`, `targets/fivem_gtav/compiler/`).
 - **Verification Requirement:** Every change must pass `pytest` using `D:\nyc-map-build\.venv\Scripts\python.exe -B -m pytest` before merge.
+
+## 4. Shared Project Skills
+- **Map visual QA & repair:** Read and follow [`skills/map-qa/SKILL.md`](skills/map-qa/SKILL.md) whenever reviewing FiveM map fidelity, inspecting cluster captures, diagnosing terrain/water/road/park/prop defects, or making map-fix changes. It is the shared workflow for Antigravity, Gemini, Codex, and Claude.
