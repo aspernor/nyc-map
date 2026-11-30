@@ -1,0 +1,17 @@
+{
+  "name": "nyc-modular-map-preview",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Interactive Before/After 3D preview server for the Modular NYC FiveM & Project ROME Map Compiler",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check scripts/render_map_png.mjs && node --check scripts/generate_after_preview.mjs",
+    "lint": "node --check server.js && node --check scripts/render_map_png.mjs && node --check scripts/generate_after_preview.mjs",
+    "render:before": "node scripts/render_map_png.mjs preview/before preview/screenshots/before_map.png --label BEFORE",
+    "render:after": "node scripts/render_map_png.mjs preview/after preview/screenshots/after_map.png --slots config/slots_manifest.json --label AFTER"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

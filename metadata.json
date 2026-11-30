@@ -1,0 +1,5 @@
+{
+  "name": "NYC Modular 3D Map Compiler & Preview",
+  "description": "Server-agnostic 3D NYC map compiler and interactive Before/After preview featuring non-uniform borough compression, plug-and-play housing slots, 3D spline roads, and RAGE architectural compilation.",
+  "requestFramePermissions": []
+}

@@ -84,21 +84,78 @@ for t in nj:
     maxj[t["i"]] = max(maxj.get(t["i"], -10 ** 9), t["j"])
 rank = {t["id"]: maxj[t["i"]] - t["j"] for t in nj}   # 0 = the column on the river
 
+# ---------- V2 Non-Uniform Borough Compression & Cut-Region Rules ----------
+CUT_REGIONS = frozenset({"upstate", "rockaways", "city_island"})
+CUT_ISLANDS = frozenset({"City Island", "Rockaways"})
+CUT_BRIDGES = frozenset({"City Island Bridge", "Marine Parkway Bridge"})
+BOROUGH_SCALE_TARGETS = {
+    "manhattan": 0.25,       # ~1:4 primary detail centerpiece
+    "bronx": 0.25,           # ~1:4 primary detail centerpiece (capped north)
+    "brooklyn": 1.0 / 6.0,   # ~1:6 back-to-back neighborhood stitch
+    "queens": 1.0 / 7.5,     # ~1:7.5 compact crescent with South Jamaica pulled inward
+    "staten_island": 0.16,   # compact North Shore civilian/ferry town
+    "new_jersey": 0.12,      # narrow Palisades ridge + waterfront strip, zero turf slots
+}
+NORTH_BRONX_CAP_Y = 3430.0
+NORTH_BRONX_PARKWAY_LOOP = [
+    1040.0, 3260.0, 1180.0, 3380.0, 1460.0, 3425.0, 1820.0, 3430.0,
+    2190.0, 3415.0, 2520.0, 3330.0, 2710.0, 3140.0, 2755.0, 2860.0, 2680.0, 2560.0,
+]
+
+
+def is_cut_region_xy(x: float, y: float) -> bool:
+    """Return True for Upstate, City Island, and Rockaways coordinates cut for v1."""
+    if y > 3640.0:  # Upstate
+        return True
+    if x > 2920.0 and 900.0 < y < 2500.0:  # City Island
+        return True
+    if y < -3420.0 and x > 1180.0:  # Rockaways
+        return True
+    if y < -4370.0 and x > 540.0:
+        return True
+    return False
+
+
+def compress_borough_xy(x: float, y: float) -> tuple[float, float]:
+    """Apply non-uniform borough compression while keeping 1:1 local block scale."""
+    if x < -1650.0 and y < -2650.0:  # Staten Island compact North Shore
+        return -1950.0 + (x + 2080.0) * 0.52, -2680.0 + (y + 3080.0) * 0.52
+    if y < -3750.0 and -1100.0 <= x <= 1250.0:  # Coney Island pulled onto BK shore
+        return 50.0 + (x - 50.0) * 0.68, -2980.0 + (y + 4100.0) * 0.62
+    x_hudson = -880.0 + (y + 1300.0) * 0.34
+    if x < x_hudson - 180.0 and y > -2000.0:  # NJ narrow Palisades + waterfront strip
+        river_edge = x_hudson - 160.0
+        inland = min(420.0, (river_edge - x) * 0.44)
+        return river_edge - inland, y
+    x_east_river = -460.0 if y < -1300.0 else (-460.0 + (y + 1300.0) * 0.52)
+    if y < 1150.0 and x > x_east_river + 40.0:
+        t_bk = max(0.0, min(1.0, (-750.0 - y) / 600.0))
+        w_bk = t_bk * t_bk * (3.0 - 2.0 * t_bk)
+        t_e = max(0.0, min(1.0, (x - (x_east_river + 40.0)) / 220.0))
+        w_e = t_e * t_e * (3.0 - 2.0 * t_e)
+        bk_x, bk_y = -220.0 + (x + 220.0) * (4.0 / 6.0), -1650.0 + (y + 1650.0) * (4.0 / 6.0)
+        qn_x, qn_y = 580.0 + (x - 580.0) * (4.0 / 7.5), -240.0 + (y + 240.0) * 0.64
+        tx = w_bk * bk_x + (1.0 - w_bk) * qn_x
+        ty = w_bk * bk_y + (1.0 - w_bk) * qn_y
+        return x + (tx - x) * w_e, y + (ty - y) * w_e
+    if y > 3200.0:  # North Bronx coastal parkway cap
+        return x, 3200.0 + min(230.0, (y - 3200.0) * 0.52)
+    return x, y
+
+
 KEEP_ALL = {"Liberty State Park", "JC Downtown/Exchange Pl", "Hoboken", "Weehawken"}
 STRIP = {"West New York", "Guttenberg", "North Bergen", "Fairview", "Cliffside Park", "Edgewater", "Fort Lee",
-         "Englewood Cliffs", "Englewood", "Leonia", "Palisades Park", "Union City"}
-ESTATE = {"Fort Lee", "Englewood Cliffs", "Englewood", "Leonia", "Palisades Park", "Edgewater", "Cliffside Park"}
-STADIUM = {"Union City"}
+         "Englewood Cliffs", "Englewood", "Leonia", "Palisades Park"}
+ESTATE = {"Fort Lee", "Englewood Cliffs", "Englewood", "Palisades Park", "Edgewater"}
+STADIUM: set[str] = set()  # NJ trimmed to narrow Palisades ridge + waterfront strip; zero turf slots
 
 
 def classify(t):
     tw, r = town[t["id"]], rank[t["id"]]
-    if tw in KEEP_ALL or (tw in STRIP and r <= 1):
+    if (tw in KEEP_ALL and r <= 1) or (tw in STRIP and r == 0):
         return "keep"
-    if tw in ESTATE:
+    if tw in ESTATE and r <= 1:
         return "estate"
-    if tw in STADIUM:
-        return "stadium"
     return "cut"
 
 

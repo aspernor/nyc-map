@@ -1,0 +1,1218 @@
+[
+  {
+    "slot_id": "bx_rpt",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "highrise_tower",
+    "footprint_polygon_world": [
+      [
+        1199,
+        2693.2
+      ],
+      [
+        1305,
+        2740.4
+      ],
+      [
+        1267.5,
+        2824.4
+      ],
+      [
+        1161.6,
+        2777.3
+      ]
+    ],
+    "pad_z": 6,
+    "curb_entry_points": [
+      [
+        1253.2,
+        2714.1,
+        6
+      ],
+      [
+        1213.3,
+        2803.6,
+        6
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_highbridge",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        1025.8,
+        2218.6
+      ],
+      [
+        1128.2,
+        2264.1
+      ],
+      [
+        1090.7,
+        2348.2
+      ],
+      [
+        988.4,
+        2302.6
+      ]
+    ],
+    "pad_z": 7.2,
+    "curb_entry_points": [
+      [
+        1078.2,
+        2238.6,
+        7.2
+      ],
+      [
+        1038.3,
+        2328.1,
+        7.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_sevside_187",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "tenement_corridor",
+    "footprint_polygon_world": [
+      [
+        1771.7,
+        2745
+      ],
+      [
+        1885,
+        2795.5
+      ],
+      [
+        1845.9,
+        2883.2
+      ],
+      [
+        1732.6,
+        2832.7
+      ]
+    ],
+    "pad_z": 6.4,
+    "curb_entry_points": [
+      [
+        1829.6,
+        2767.5,
+        6.4
+      ],
+      [
+        1788,
+        2860.7,
+        6.4
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_courtlandt",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        1171.4,
+        1759.9
+      ],
+      [
+        1281,
+        1808.7
+      ],
+      [
+        1240.3,
+        1900.1
+      ],
+      [
+        1130.7,
+        1851.3
+      ]
+    ],
+    "pad_z": 3,
+    "curb_entry_points": [
+      [
+        1227.4,
+        1781.6,
+        3
+      ],
+      [
+        1184.3,
+        1878.4,
+        3
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_mott_haven",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        1033.6,
+        1430.3
+      ],
+      [
+        1150.6,
+        1482.3
+      ],
+      [
+        1108.3,
+        1577.3
+      ],
+      [
+        991.3,
+        1525.3
+      ]
+    ],
+    "pad_z": 2.5,
+    "curb_entry_points": [
+      [
+        1093.3,
+        1453.6,
+        2.5
+      ],
+      [
+        1048.6,
+        1554,
+        2.5
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_monterey",
+    "borough": "bronx",
+    "wave": 1,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        1677.5,
+        2472.1
+      ],
+      [
+        1783.5,
+        2519.2
+      ],
+      [
+        1746.1,
+        2603.3
+      ],
+      [
+        1640.1,
+        2556.1
+      ]
+    ],
+    "pad_z": 6.5,
+    "curb_entry_points": [
+      [
+        1731.7,
+        2492.9,
+        6.5
+      ],
+      [
+        1691.9,
+        2582.4,
+        6.5
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_sugar_hill",
+    "borough": "manhattan",
+    "wave": 1,
+    "archetype": "brownstone_tenement",
+    "footprint_polygon_world": [
+      [
+        625,
+        1911.8
+      ],
+      [
+        737,
+        1973.8
+      ],
+      [
+        690.4,
+        2057.8
+      ],
+      [
+        578.5,
+        1995.8
+      ]
+    ],
+    "pad_z": 7.7,
+    "curb_entry_points": [
+      [
+        682.5,
+        1940.2,
+        7.7
+      ],
+      [
+        633,
+        2029.4,
+        7.7
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_polo_grounds",
+    "borough": "manhattan",
+    "wave": 1,
+    "archetype": "highrise_tower",
+    "footprint_polygon_world": [
+      [
+        769.4,
+        2036.3
+      ],
+      [
+        870.9,
+        2092.6
+      ],
+      [
+        824.3,
+        2176.5
+      ],
+      [
+        722.9,
+        2120.3
+      ]
+    ],
+    "pad_z": 1.6,
+    "curb_entry_points": [
+      [
+        821.6,
+        2061.8,
+        1.6
+      ],
+      [
+        772.1,
+        2151,
+        1.6
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_grant",
+    "borough": "manhattan",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        366.3,
+        1524
+      ],
+      [
+        474.8,
+        1584.1
+      ],
+      [
+        426.3,
+        1671.6
+      ],
+      [
+        317.9,
+        1611.5
+      ]
+    ],
+    "pad_z": 2.4,
+    "curb_entry_points": [
+      [
+        422,
+        1551.4,
+        2.4
+      ],
+      [
+        370.6,
+        1644.2,
+        2.4
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_wagner_taft",
+    "borough": "manhattan",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        750.7,
+        1154.4
+      ],
+      [
+        866.2,
+        1218.4
+      ],
+      [
+        817.7,
+        1305.9
+      ],
+      [
+        702.3,
+        1241.9
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        809.9,
+        1183.8,
+        1.2
+      ],
+      [
+        758.5,
+        1276.5,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_brownsville",
+    "borough": "brooklyn",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        823.1,
+        -2253.6
+      ],
+      [
+        951,
+        -2249.2
+      ],
+      [
+        947.4,
+        -2145.2
+      ],
+      [
+        819.4,
+        -2149.7
+      ]
+    ],
+    "pad_z": 2.7,
+    "curb_entry_points": [
+      [
+        887.2,
+        -2254.4,
+        2.7
+      ],
+      [
+        883.3,
+        -2144.5,
+        2.7
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_canarsie",
+    "borough": "brooklyn",
+    "wave": 1,
+    "archetype": "lowrise_residential",
+    "footprint_polygon_world": [
+      [
+        903.7,
+        -2644.1
+      ],
+      [
+        1027.6,
+        -2639.8
+      ],
+      [
+        1024.2,
+        -2539.8
+      ],
+      [
+        900.2,
+        -2544.2
+      ]
+    ],
+    "pad_z": 1.4,
+    "curb_entry_points": [
+      [
+        965.8,
+        -2644.9,
+        1.4
+      ],
+      [
+        962.1,
+        -2539,
+        1.4
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_flatbush",
+    "borough": "brooklyn",
+    "wave": 1,
+    "archetype": "prewar_corridor",
+    "footprint_polygon_world": [
+      [
+        130.6,
+        -2538.9
+      ],
+      [
+        254.5,
+        -2534.6
+      ],
+      [
+        251.2,
+        -2438.6
+      ],
+      [
+        127.3,
+        -2443
+      ]
+    ],
+    "pad_z": 3.6,
+    "curb_entry_points": [
+      [
+        192.7,
+        -2539.7,
+        3.6
+      ],
+      [
+        189.1,
+        -2437.8,
+        3.6
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_bedstuy_marcy",
+    "borough": "brooklyn",
+    "wave": 1,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        199,
+        -1661.9
+      ],
+      [
+        326.9,
+        -1657.4
+      ],
+      [
+        323.4,
+        -1557.5
+      ],
+      [
+        195.5,
+        -1561.9
+      ]
+    ],
+    "pad_z": 1.4,
+    "curb_entry_points": [
+      [
+        263.1,
+        -1662.6,
+        1.4
+      ],
+      [
+        259.3,
+        -1556.7,
+        1.4
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_east_ny_pink",
+    "borough": "brooklyn",
+    "wave": 1,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        1391.4,
+        -2220.2
+      ],
+      [
+        1515.3,
+        -2215.9
+      ],
+      [
+        1511.9,
+        -2116
+      ],
+      [
+        1387.9,
+        -2120.3
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        1453.5,
+        -2221,
+        1.2
+      ],
+      [
+        1449.8,
+        -2115.2,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "qn_queensbridge",
+    "borough": "queens",
+    "wave": 1,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        540.3,
+        -142
+      ],
+      [
+        669.4,
+        -114.5
+      ],
+      [
+        648.6,
+        -16.7
+      ],
+      [
+        519.5,
+        -44.1
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        605.5,
+        -131.2,
+        1.2
+      ],
+      [
+        583.4,
+        -27.5,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "qn_south_jamaica",
+    "borough": "queens",
+    "wave": 1,
+    "archetype": "lowrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        1110.2,
+        -375.8
+      ],
+      [
+        1227.5,
+        -350.9
+      ],
+      [
+        1207.6,
+        -257
+      ],
+      [
+        1090.2,
+        -281.9
+      ]
+    ],
+    "pad_z": 4.5,
+    "curb_entry_points": [
+      [
+        1169.5,
+        -366.3,
+        4.5
+      ],
+      [
+        1148.3,
+        -266.5,
+        4.5
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_gun_hill",
+    "borough": "bronx",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        2212.7,
+        3128
+      ],
+      [
+        2315,
+        3173.6
+      ],
+      [
+        2277.6,
+        3257.6
+      ],
+      [
+        2175.3,
+        3212.1
+      ]
+    ],
+    "pad_z": 8.5,
+    "curb_entry_points": [
+      [
+        2265.1,
+        3148.1,
+        8.5
+      ],
+      [
+        2225.2,
+        3237.6,
+        8.5
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_edenwald",
+    "borough": "bronx",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        2505,
+        2903.4
+      ],
+      [
+        2614.7,
+        2952.2
+      ],
+      [
+        2575.6,
+        3039.9
+      ],
+      [
+        2466,
+        2991.1
+      ]
+    ],
+    "pad_z": 8,
+    "curb_entry_points": [
+      [
+        2561.1,
+        2925.1,
+        8
+      ],
+      [
+        2519.6,
+        3018.2,
+        8
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_forest",
+    "borough": "bronx",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        1409.8,
+        1968.9
+      ],
+      [
+        1515.8,
+        2016.1
+      ],
+      [
+        1478.4,
+        2100.2
+      ],
+      [
+        1372.4,
+        2053
+      ]
+    ],
+    "pad_z": 4.3,
+    "curb_entry_points": [
+      [
+        1464,
+        1989.8,
+        4.3
+      ],
+      [
+        1424.2,
+        2079.3,
+        4.3
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bx_st_marys",
+    "borough": "bronx",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        1310.7,
+        1551.5
+      ],
+      [
+        1416.7,
+        1598.7
+      ],
+      [
+        1379.3,
+        1682.8
+      ],
+      [
+        1273.3,
+        1635.6
+      ]
+    ],
+    "pad_z": 2.9,
+    "curb_entry_points": [
+      [
+        1364.9,
+        1572.4,
+        2.9
+      ],
+      [
+        1325.1,
+        1661.9,
+        2.9
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_st_nicholas",
+    "borough": "manhattan",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        536.6,
+        1518.4
+      ],
+      [
+        638,
+        1574.6
+      ],
+      [
+        593.4,
+        1655.1
+      ],
+      [
+        492,
+        1598.9
+      ]
+    ],
+    "pad_z": 2.2,
+    "curb_entry_points": [
+      [
+        588.8,
+        1543.9,
+        2.2
+      ],
+      [
+        541.2,
+        1629.6,
+        2.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_jefferson",
+    "borough": "manhattan",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        789.5,
+        1031.9
+      ],
+      [
+        891,
+        1088.1
+      ],
+      [
+        846.4,
+        1168.6
+      ],
+      [
+        744.9,
+        1112.3
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        841.7,
+        1057.4,
+        1.2
+      ],
+      [
+        794.2,
+        1143.1,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "mn_smith_baruch",
+    "borough": "manhattan",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        -328.6,
+        -1209.8
+      ],
+      [
+        -223.7,
+        -1151.6
+      ],
+      [
+        -268.3,
+        -1071.2
+      ],
+      [
+        -373.2,
+        -1129.3
+      ]
+    ],
+    "pad_z": 2.2,
+    "curb_entry_points": [
+      [
+        -274.7,
+        -1183.3,
+        2.2
+      ],
+      [
+        -322.2,
+        -1097.6,
+        2.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_howard",
+    "borough": "brooklyn",
+    "wave": 2,
+    "archetype": "highrise_campus",
+    "footprint_polygon_world": [
+      [
+        811.2,
+        -2118.3
+      ],
+      [
+        923.1,
+        -2114.4
+      ],
+      [
+        919.9,
+        -2022.5
+      ],
+      [
+        808,
+        -2026.4
+      ]
+    ],
+    "pad_z": 4.3,
+    "curb_entry_points": [
+      [
+        867.3,
+        -2119.3,
+        4.3
+      ],
+      [
+        863.8,
+        -2021.5,
+        4.3
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_breukelen",
+    "borough": "brooklyn",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        1029.9,
+        -2603.1
+      ],
+      [
+        1145.8,
+        -2599.1
+      ],
+      [
+        1142.6,
+        -2507.1
+      ],
+      [
+        1026.6,
+        -2511.2
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        1088,
+        -2604.1,
+        1.2
+      ],
+      [
+        1084.5,
+        -2506.2,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_red_hook",
+    "borough": "brooklyn",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        -726.7,
+        -2281.6
+      ],
+      [
+        -610.8,
+        -2277.5
+      ],
+      [
+        -614,
+        -2185.6
+      ],
+      [
+        -730,
+        -2189.6
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        -668.6,
+        -2282.5,
+        1.2
+      ],
+      [
+        -672.1,
+        -2184.6,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "bk_coney_island_surfside",
+    "borough": "brooklyn",
+    "wave": 2,
+    "archetype": "highrise_tower",
+    "footprint_polygon_world": [
+      [
+        -187.4,
+        -3024
+      ],
+      [
+        -67.4,
+        -3024
+      ],
+      [
+        -67.4,
+        -2932
+      ],
+      [
+        -187.4,
+        -2932
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        -127.4,
+        -3027,
+        1.2
+      ],
+      [
+        -127.4,
+        -2929,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "qn_ravenswood",
+    "borough": "queens",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        659.7,
+        -23.1
+      ],
+      [
+        773.2,
+        1
+      ],
+      [
+        754.1,
+        91
+      ],
+      [
+        640.6,
+        66.8
+      ]
+    ],
+    "pad_z": 1.3,
+    "curb_entry_points": [
+      [
+        717.1,
+        -14,
+        1.3
+      ],
+      [
+        696.7,
+        81.8,
+        1.3
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "qn_astoria",
+    "borough": "queens",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        720.4,
+        143.2
+      ],
+      [
+        833.9,
+        167.3
+      ],
+      [
+        814.8,
+        257.3
+      ],
+      [
+        701.3,
+        233.1
+      ]
+    ],
+    "pad_z": 1.4,
+    "curb_entry_points": [
+      [
+        777.8,
+        152.3,
+        1.4
+      ],
+      [
+        757.4,
+        248.1,
+        1.4
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "si_park_hill",
+    "borough": "staten_island",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        -2112.8,
+        -3091.6
+      ],
+      [
+        -2005.9,
+        -3076.6
+      ],
+      [
+        -2018.1,
+        -2989.4
+      ],
+      [
+        -2125.1,
+        -3004.5
+      ]
+    ],
+    "pad_z": 5.8,
+    "curb_entry_points": [
+      [
+        -2058.9,
+        -3087.1,
+        5.8
+      ],
+      [
+        -2072,
+        -2994,
+        5.8
+      ]
+    ],
+    "streaming_radius_m": 180
+  },
+  {
+    "slot_id": "si_stapleton",
+    "borough": "staten_island",
+    "wave": 2,
+    "archetype": "midrise_courtyard",
+    "footprint_polygon_world": [
+      [
+        -2014.2,
+        -2933.5
+      ],
+      [
+        -1907.2,
+        -2918.5
+      ],
+      [
+        -1919.5,
+        -2831.3
+      ],
+      [
+        -2026.4,
+        -2846.4
+      ]
+    ],
+    "pad_z": 1.2,
+    "curb_entry_points": [
+      [
+        -1960.3,
+        -2929,
+        1.2
+      ],
+      [
+        -1973.4,
+        -2835.9,
+        1.2
+      ]
+    ],
+    "streaming_radius_m": 180
+  }
+]
