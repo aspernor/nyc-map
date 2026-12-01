@@ -1,0 +1,420 @@
+{
+  "slot_id": "mn_sugar_hill",
+  "blender_version": "5.3.0",
+  "materials_detected": {
+    "WallSurface_Concrete_Plain": "concrete",
+    "Ground_Asphalt": "asphalt",
+    "Ground_Concrete": "concrete",
+    "Ground_Grass": "grass",
+    "Surface_Playground_Red": "playground",
+    "Surface_Court_Asphalt": "court",
+    "Fence_Metal": "fence_metal",
+    "Road_Markings": "road_marking",
+    "WallSurface_BrownBrick_Plain": "building_surface",
+    "WallSurface_Glass": "building_surface",
+    "RoofSurface_Tar": "building_surface",
+    "WallSurface_TanBrick_Plain": "building_surface",
+    "WallSurface_Brick_Plain": "building_surface",
+    "RoofSurface_Green": "building_surface",
+    "Interior_Tile": "other",
+    "Interior_Ceiling": "other",
+    "Interior_Plaster": "building_surface",
+    "Surface_Playground_Yellow": "road_marking",
+    "Ground_Parking": "other",
+    "Surface_BikeLane_Green": "bike_lane"
+  },
+  "summary": {
+    "hollow_roof_shells": 0,
+    "prop_vs_prop_collisions": 0,
+    "prop_vs_building_rooftop_collisions": 0,
+    "prop_vs_building_facade_collisions": 0,
+    "props_inside_swimming_pools": 0,
+    "tangled_self_overlapping_paint_clusters": 0,
+    "crosswalk_marking_over_bike_lane_clusters": 0,
+    "sealed_fence_loops_no_driveway": 0,
+    "slot_boundary_seam_crack_clusters": 22,
+    "interior_room_z_fighting_pairs": 3,
+    "objects_with_degenerate_tris": 2,
+    "manifest_warnings": 1
+  },
+  "manifest_warnings": [
+    "11/12 prop_sockets unrotated (heading_deg == 0.0)"
+  ],
+  "hollow_roof_shells_top20": [],
+  "sealed_fence_loops": [],
+  "props_inside_swimming_pools": [],
+  "slot_seam_cracks_top20": [
+    {
+      "gap_3d_m": 0.04,
+      "z_step_m": 0.04,
+      "material": "WallSurface_Concrete_Plain",
+      "xyz": [
+        0.03,
+        -42.01,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.11,
+      "z_step_m": 0.11,
+      "material": "WallSurface_Concrete_Plain",
+      "xyz": [
+        -0.03,
+        42.01,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.019,
+      "z_step_m": 0.019,
+      "material": "Ground_Asphalt",
+      "xyz": [
+        -55.59,
+        37.64,
+        0.0
+      ]
+    },
+    {
+      "gap_3d_m": 0.456,
+      "z_step_m": 0.0,
+      "material": "Ground_Asphalt",
+      "xyz": [
+        -57.54,
+        19.27,
+        0.0
+      ]
+    },
+    {
+      "gap_3d_m": 0.404,
+      "z_step_m": 0.0,
+      "material": "Ground_Asphalt",
+      "xyz": [
+        -38.74,
+        41.6,
+        0.0
+      ]
+    },
+    {
+      "gap_3d_m": 0.614,
+      "z_step_m": 0.0,
+      "material": "Ground_Asphalt",
+      "xyz": [
+        -17.44,
+        41.39,
+        0.0
+      ]
+    },
+    {
+      "gap_3d_m": 1.213,
+      "z_step_m": 0.1,
+      "material": "Ground_Concrete",
+      "xyz": [
+        56.75,
+        27.93,
+        0.05
+      ]
+    },
+    {
+      "gap_3d_m": 0.273,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        3.52,
+        41.76,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.273,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        28.65,
+        41.76,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 1.204,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        18.14,
+        -40.81,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.941,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        34.62,
+        -41.07,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.201,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        57.82,
+        -7.56,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.167,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        57.88,
+        -19.37,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.11,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        57.98,
+        3.62,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 1.135,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        51.21,
+        40.88,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.11,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        -57.96,
+        -36.25,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.083,
+      "z_step_m": 0.0,
+      "material": "Ground_Concrete",
+      "xyz": [
+        -47.21,
+        -42.01,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.11,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        -26.41,
+        -42.01,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 1.425,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        -13.19,
+        -40.59,
+        0.04
+      ]
+    },
+    {
+      "gap_3d_m": 0.11,
+      "z_step_m": 0.11,
+      "material": "Ground_Concrete",
+      "xyz": [
+        -57.99,
+        8.87,
+        0.04
+      ]
+    }
+  ],
+  "tangled_paint_overlaps_top20": [],
+  "marking_vs_bike_overlaps_top20": [],
+  "prop_vs_prop_collisions_top25": [],
+  "prop_vs_building_collisions_top25": [],
+  "interior_room_z_fighting": [
+    {
+      "object_a": "mn_sugar_hill_room_01_stoop_parlor",
+      "object_b": "mn_sugar_hill_room_02_front_living",
+      "coplanar_tris": 20,
+      "xyz": [
+        11.67,
+        -37.6,
+        1.23
+      ]
+    },
+    {
+      "object_a": "mn_sugar_hill_room_01_stoop_parlor",
+      "object_b": "mn_sugar_hill_room_03_back_kitchen",
+      "coplanar_tris": 5,
+      "xyz": [
+        10.16,
+        -34.92,
+        1.23
+      ]
+    },
+    {
+      "object_a": "mn_sugar_hill_room_02_front_living",
+      "object_b": "mn_sugar_hill_room_03_back_kitchen",
+      "coplanar_tris": 40,
+      "xyz": [
+        12.88,
+        -39.23,
+        1.23
+      ]
+    }
+  ],
+  "degenerate_tris": [
+    {
+      "object": "mn_sugar_hill_surround_parks_courts",
+      "role": "parks",
+      "degenerate_tris": 1
+    },
+    {
+      "object": "mn_sugar_hill_surround_roads_rail_infra",
+      "role": "roads",
+      "degenerate_tris": 35
+    }
+  ],
+  "rendered_defect_hotspots": [
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        0.03,
+        -42.01,
+        0.04
+      ],
+      "detail": "gap=0.040m dz=0.040m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        -0.03,
+        42.01,
+        0.04
+      ],
+      "detail": "gap=0.110m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        -55.59,
+        37.64,
+        0.0
+      ],
+      "detail": "gap=0.019m dz=0.019m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        -57.54,
+        19.27,
+        0.0
+      ],
+      "detail": "gap=0.456m dz=0.000m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        56.75,
+        27.93,
+        0.05
+      ],
+      "detail": "gap=1.213m dz=0.100m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        28.65,
+        41.76,
+        0.04
+      ],
+      "detail": "gap=0.273m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        18.14,
+        -40.81,
+        0.04
+      ],
+      "detail": "gap=1.204m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        57.82,
+        -7.56,
+        0.04
+      ],
+      "detail": "gap=0.201m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        -57.96,
+        -36.25,
+        0.04
+      ],
+      "detail": "gap=0.110m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        -26.41,
+        -42.01,
+        0.04
+      ],
+      "detail": "gap=0.110m dz=0.110m"
+    },
+    {
+      "type": "SLOT_SEAM_CRACK",
+      "severity": 90,
+      "xyz": [
+        58.01,
+        -35.05,
+        0.04
+      ],
+      "detail": "gap=0.110m dz=0.110m"
+    }
+  ],
+  "blend_file": "builds\\mn_sugar_hill\\mn_sugar_hill_1to1_full.blend",
+  "render_engine": "BLENDER_EEVEE",
+  "outputs": {
+    "micro_ortho_sheets": [
+      "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\micro_ortho_NW.png",
+      "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\micro_ortho_NE.png",
+      "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\micro_ortho_SW.png",
+      "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\micro_ortho_SE.png"
+    ],
+    "defect_hotspots_sheet": "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\defect_hotspots_sheet.png",
+    "street_roof_sweep": "builds\\mn_sugar_hill\\qa_renders\\deep_inspect\\street_roof_sweep.png"
+  }
+}
