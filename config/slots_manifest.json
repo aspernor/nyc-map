@@ -41,7 +41,7 @@
     "slot_id": "bx_highbridge",
     "borough": "bronx",
     "wave": 1,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         1025.8,
@@ -79,7 +79,7 @@
     "slot_id": "bx_sevside_187",
     "borough": "bronx",
     "wave": 1,
-    "archetype": "tenement_corridor",
+    "archetype": "brownstone_walkup",
     "footprint_polygon_world": [
       [
         1771.7,
@@ -117,7 +117,7 @@
     "slot_id": "bx_courtlandt",
     "borough": "bronx",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         1171.4,
@@ -155,7 +155,7 @@
     "slot_id": "bx_mott_haven",
     "borough": "bronx",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         1033.6,
@@ -193,7 +193,7 @@
     "slot_id": "bx_monterey",
     "borough": "bronx",
     "wave": 1,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         1677.5,
@@ -231,7 +231,7 @@
     "slot_id": "mn_sugar_hill",
     "borough": "manhattan",
     "wave": 1,
-    "archetype": "brownstone_tenement",
+    "archetype": "brownstone_walkup",
     "footprint_polygon_world": [
       [
         625,
@@ -307,7 +307,7 @@
     "slot_id": "mn_grant",
     "borough": "manhattan",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         366.3,
@@ -345,7 +345,7 @@
     "slot_id": "mn_wagner_taft",
     "borough": "manhattan",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         750.7,
@@ -383,7 +383,7 @@
     "slot_id": "bk_brownsville",
     "borough": "brooklyn",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         823.1,
@@ -421,7 +421,7 @@
     "slot_id": "bk_canarsie",
     "borough": "brooklyn",
     "wave": 1,
-    "archetype": "lowrise_residential",
+    "archetype": "canarsie_detached",
     "footprint_polygon_world": [
       [
         903.7,
@@ -459,7 +459,7 @@
     "slot_id": "bk_flatbush",
     "borough": "brooklyn",
     "wave": 1,
-    "archetype": "prewar_corridor",
+    "archetype": "brownstone_walkup",
     "footprint_polygon_world": [
       [
         130.6,
@@ -497,7 +497,7 @@
     "slot_id": "bk_bedstuy_marcy",
     "borough": "brooklyn",
     "wave": 1,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         199,
@@ -535,7 +535,7 @@
     "slot_id": "bk_east_ny_pink",
     "borough": "brooklyn",
     "wave": 1,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         1391.4,
@@ -573,7 +573,7 @@
     "slot_id": "qn_queensbridge",
     "borough": "queens",
     "wave": 1,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         540.3,
@@ -611,7 +611,7 @@
     "slot_id": "qn_south_jamaica",
     "borough": "queens",
     "wave": 1,
-    "archetype": "lowrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         1110.2,
@@ -649,7 +649,7 @@
     "slot_id": "bx_gun_hill",
     "borough": "bronx",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         2212.7,
@@ -687,7 +687,7 @@
     "slot_id": "bx_edenwald",
     "borough": "bronx",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         2505,
@@ -725,7 +725,7 @@
     "slot_id": "bx_forest",
     "borough": "bronx",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         1409.8,
@@ -763,7 +763,7 @@
     "slot_id": "bx_st_marys",
     "borough": "bronx",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         1310.7,
@@ -801,7 +801,7 @@
     "slot_id": "mn_st_nicholas",
     "borough": "manhattan",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         536.6,
@@ -839,7 +839,7 @@
     "slot_id": "mn_jefferson",
     "borough": "manhattan",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         789.5,
@@ -877,7 +877,7 @@
     "slot_id": "mn_smith_baruch",
     "borough": "manhattan",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         -328.6,
@@ -915,7 +915,7 @@
     "slot_id": "bk_howard",
     "borough": "brooklyn",
     "wave": 2,
-    "archetype": "highrise_campus",
+    "archetype": "cruciform_slab",
     "footprint_polygon_world": [
       [
         811.2,
@@ -953,7 +953,7 @@
     "slot_id": "bk_breukelen",
     "borough": "brooklyn",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         1029.9,
@@ -991,7 +991,7 @@
     "slot_id": "bk_red_hook",
     "borough": "brooklyn",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         -726.7,
@@ -1067,7 +1067,7 @@
     "slot_id": "qn_ravenswood",
     "borough": "queens",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         659.7,
@@ -1105,7 +1105,7 @@
     "slot_id": "qn_astoria",
     "borough": "queens",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         720.4,
@@ -1143,7 +1143,7 @@
     "slot_id": "si_park_hill",
     "borough": "staten_island",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         -2112.8,
@@ -1181,7 +1181,7 @@
     "slot_id": "si_stapleton",
     "borough": "staten_island",
     "wave": 2,
-    "archetype": "midrise_courtyard",
+    "archetype": "nycha_6story",
     "footprint_polygon_world": [
       [
         -2014.2,

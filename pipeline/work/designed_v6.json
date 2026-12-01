@@ -6,35 +6,252 @@
     "city_island"
   ],
   "compression_profile": {
-    "manhattan": { "target_ratio": "1:4", "scale": 0.25 },
-    "bronx": { "target_ratio": "1:4", "scale": 0.25, "north_cap": "van_cortlandt_pelham_coastal_parkway_loop" },
-    "brooklyn": { "target_ratio": "1:6", "scale": 0.1667, "stitch_order": ["downtown_bk", "bed_stuy", "flatbush", "brownsville", "east_ny", "canarsie", "coney_island"] },
-    "queens": { "target_ratio": "1:7.5", "scale": 0.1333, "compact_crescent": ["queensbridge", "astoria", "jackson_heights", "south_jamaica"] },
-    "new_jersey": { "mode": "narrow_palisades_waterfront_strip", "turf_slots": 0 },
-    "staten_island": { "mode": "compact_north_shore_civilian_ferry" }
+    "manhattan": {
+      "target_ratio": "1:4",
+      "scale": 0.25
+    },
+    "bronx": {
+      "target_ratio": "1:4",
+      "scale": 0.25,
+      "north_cap": "van_cortlandt_pelham_coastal_parkway_loop"
+    },
+    "brooklyn": {
+      "target_ratio": "1:6",
+      "scale": 0.1667,
+      "stitch_order": [
+        "downtown_bk",
+        "bed_stuy",
+        "flatbush",
+        "brownsville",
+        "east_ny",
+        "canarsie",
+        "coney_island"
+      ]
+    },
+    "queens": {
+      "target_ratio": "1:7.5",
+      "scale": 0.1333,
+      "compact_crescent": [
+        "queensbridge",
+        "astoria",
+        "jackson_heights",
+        "south_jamaica"
+      ]
+    },
+    "new_jersey": {
+      "mode": "narrow_palisades_waterfront_strip",
+      "turf_slots": 0
+    },
+    "staten_island": {
+      "mode": "compact_north_shore_civilian_ferry"
+    }
   },
   "slots_manifest": "config/slots_manifest.json",
   "north_bronx_parkway_cap": {
     "name": "North Bronx Coastal Parkway Loop",
     "open_water_north": true,
-    "c": [1040.0, 3260.0, 1180.0, 3380.0, 1460.0, 3425.0, 1820.0, 3430.0, 2190.0, 3415.0, 2520.0, 3330.0, 2710.0, 3140.0, 2755.0, 2860.0, 2680.0, 2560.0]
+    "c": [
+      1040,
+      3260,
+      1180,
+      3380,
+      1460,
+      3425,
+      1820,
+      3430,
+      2190,
+      3415,
+      2520,
+      3330,
+      2710,
+      3140,
+      2755,
+      2860,
+      2680,
+      2560
+    ]
   },
   "bridges": [
-    { "n": "Ocean Parkway Causeway", "r": false, "H": 16, "c": [637.5, -2871.1, 643.3, -2581.0] },
-    { "n": "Narrows Bridge", "r": false, "H": 62, "c": [-1948.6, -2687.6, -1134.5, -2890.0] }
+    {
+      "n": "Ocean Parkway Causeway",
+      "r": false,
+      "H": 16,
+      "c": [
+        729.4,
+        -2842.1,
+        634,
+        -2849.3
+      ],
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Narrows Bridge",
+      "r": false,
+      "H": 62,
+      "c": [
+        -1980.1,
+        -2697.8,
+        -996.1,
+        -3117.2
+      ],
+      "snapped_to_road_nodes": true
+    }
   ],
   "ferries": [
-    { "n": "North Shore Civilian Ferry", "c": [-1962.0, -2678.0, -788.8, -1559.1] }
+    {
+      "n": "North Shore Civilian Ferry",
+      "c": [
+        -1962,
+        -2678,
+        -788.8,
+        -1559.1
+      ]
+    }
   ],
   "islands": [
-    { "n": "Coney Island", "real_c": [72.66652629861873, -19543.630171908495], "s": 0.3, "anchor": [28.0, -2980.0] },
-    { "n": "Staten Island", "real_c": [-12029.407660759003, -13934.258420555765], "s": 0.16, "anchor": [-2180.0, -2740.0] }
+    {
+      "n": "Coney Island",
+      "real_c": [
+        72.66652629861873,
+        -19543.630171908495
+      ],
+      "s": 0.3,
+      "anchor": [
+        28,
+        -2980
+      ]
+    },
+    {
+      "n": "Staten Island",
+      "real_c": [
+        -12029.407660759003,
+        -13934.258420555765
+      ],
+      "s": 0.16,
+      "anchor": [
+        -2180,
+        -2740
+      ]
+    }
   ],
   "stadium": null,
   "arena": null,
   "lots": [],
   "site": [],
   "nj_wood": [],
-  "nj_counts": { "keep": 64, "estate": 18, "stadium": 0, "cut": 154 },
-  "estates": 18
+  "nj_counts": {
+    "keep": 64,
+    "estate": 18,
+    "stadium": 0,
+    "cut": 154
+  },
+  "estates": 18,
+  "snapped_river_bridges": [
+    {
+      "n": "Brooklyn Bridge",
+      "c": [
+        -604.2,
+        -1213.7,
+        -311.6,
+        -1513.8,
+        -284.5,
+        -1531.1
+      ],
+      "H": 47.6,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Manhattan Bridge",
+      "c": [
+        -239.4,
+        -1566.7,
+        -441.6,
+        -1104.4
+      ],
+      "H": 51.7,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Williamsburg Bridge",
+      "c": [
+        122.7,
+        -1254.6,
+        5,
+        -1118.8
+      ],
+      "H": 34.3,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Queensboro Bridge",
+      "c": [
+        607.4,
+        -175.9,
+        307.7,
+        142.7
+      ],
+      "H": 42.3,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Roosevelt Island Bridge",
+      "c": [
+        471.3,
+        196,
+        491.7,
+        175.5,
+        512.9,
+        160.5,
+        535.8,
+        146.2,
+        562.3,
+        134.4,
+        588.1,
+        115.9,
+        646,
+        66.1
+      ],
+      "H": 12.3,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Robert F. Kennedy Bridge",
+      "c": [
+        1195.1,
+        1413.5,
+        949.5,
+        1270.8
+      ],
+      "H": 17.6,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Third Avenue Bridge",
+      "c": [
+        926.6,
+        1658.7,
+        907.1,
+        1551.5,
+        863.3,
+        1433.7
+      ],
+      "H": 10,
+      "snapped_to_road_nodes": true
+    },
+    {
+      "n": "Madison Avenue Bridge",
+      "c": [
+        926.6,
+        1658.7,
+        863.4,
+        1656.1,
+        836.4,
+        1646,
+        810.6,
+        1627.3
+      ],
+      "H": 10,
+      "snapped_to_road_nodes": true
+    }
+  ]
 }

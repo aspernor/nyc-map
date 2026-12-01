@@ -408,12 +408,47 @@ def compile_mlo_to_fivem(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compile a Layer 2 MLO Master IR package to FiveM.")
-    parser.add_argument("--mlo-dir", type=Path, required=True)
+    from .compile_fivem import (
+        DEFAULT_ALCHEMIST_PATH,
+        DEFAULT_SLOTS_MANIFEST_PATH,
+        compile_slot_to_fivem,
+        run_alchemist_enhanced,
+    )
+
+    parser = argparse.ArgumentParser(description="Compile a Layer 2 MLO Master IR package or slot to FiveM.")
+    parser.add_argument("--mlo-dir", type=Path, default=None)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--slot", type=str, default=None, help="Compile an isolated MLO slot into [slots]/nyc_slot_<slot_id>_mlo.")
+    parser.add_argument("--slots-manifest", type=Path, default=DEFAULT_SLOTS_MANIFEST_PATH)
+    parser.add_argument("--enhanced", action="store_true", help="Force GTA V Enhanced (Gen9) stream_enhanced/ output via Alchemist adapter.")
+    parser.add_argument("--alchemist", type=Path, default=DEFAULT_ALCHEMIST_PATH)
     parser.add_argument("--game", default="gta5_enhanced", choices=("gta5_enhanced", "gta5"))
     args = parser.parse_args(argv)
-    rep = compile_mlo_to_fivem(args.mlo_dir, args.out_dir, game=args.game)
+
+    if args.slot:
+        rep = compile_slot_to_fivem(
+            slot_id=args.slot,
+            slot_mode="mlo",
+            slots_manifest_path=args.slots_manifest,
+            mlo_dir=args.mlo_dir,
+            out_root=args.out_dir,
+            enhanced=args.enhanced or (args.game == "gta5_enhanced"),
+            game=args.game,
+            alchemist_path=args.alchemist,
+        )
+        print(
+            f"Compiled MLO slot {rep['resource_name']} ({rep['archetype']}): "
+            f"{rep['room_count']} rooms, {rep['portal_count']} portals -> {rep['resource_dir']}"
+        )
+        return 0
+
+    if args.mlo_dir is None:
+        raise SystemExit("Either --mlo-dir or --slot must be provided.")
+
+    target_game = GameTarget.GTA5_ENHANCED if args.enhanced else args.game
+    rep = compile_mlo_to_fivem(args.mlo_dir, args.out_dir, game=target_game)
+    if args.enhanced:
+        run_alchemist_enhanced(args.out_dir, alchemist_path=args.alchemist)
     print(f"Compiled MLO {rep['mlo_id']}: {rep['room_count']} rooms, {rep['portal_count']} portals -> {args.out_dir}")
     return 0
 

@@ -135,11 +135,22 @@ def setup_fxserver(
     selected_blank = Path(blank_world_dir) if blank_world_dir is not None else DEFAULT_GENERATED_RESOURCES / BLANK_WORLD
     if include_blank_world and selected_blank.is_dir() and not any(Path(entry).name == BLANK_WORLD for entry in maps):
         maps.append(selected_blank)
+    slots_destination = resources / "[slots]"
     for map_dir in maps:
         map_dir = Path(map_dir)
         if not map_dir.is_dir():
             raise FileNotFoundError(f"Compiled map resource directory is missing: {map_dir}")
-        if _sync_resource(map_dir, city_destination / map_dir.name):
+        if map_dir.name == "[slots]":
+            slots_destination.mkdir(parents=True, exist_ok=True)
+            for slot_dir in sorted(p for p in map_dir.iterdir() if p.is_dir() and p.name.startswith("nyc_slot_")):
+                if _sync_resource(slot_dir, slots_destination / slot_dir.name):
+                    changed_city.append(slot_dir.name)
+                if slot_dir.name not in copied_city:
+                    copied_city.append(slot_dir.name)
+            continue
+        dest_root = slots_destination if map_dir.name.startswith("nyc_slot_") else city_destination
+        dest_root.mkdir(parents=True, exist_ok=True)
+        if _sync_resource(map_dir, dest_root / map_dir.name):
             changed_city.append(map_dir.name)
         if map_dir.name not in copied_city:
             copied_city.append(map_dir.name)
@@ -162,8 +173,11 @@ def setup_fxserver(
     for generated in (PATHS, NAVMESH):
         if generated in copied_city:
             resources_to_ensure.append(generated)
+    if "nyc_base_world" in copied_city:
+        resources_to_ensure.append("nyc_base_world")
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_map_")))
     resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("city_mlo_")))
+    resources_to_ensure.extend(sorted(name for name in copied_city if name.startswith("nyc_slot_")))
     if include_dev_tools and (source_resources / "city_qa_remote").is_dir():
         if _sync_resource(source_resources / "city_qa_remote", city_destination / "city_qa_remote"):
             changed_city.append("city_qa_remote")
@@ -188,12 +202,15 @@ def setup_fxserver(
         'sv_master1 ""',
         "sv_lan 1",
         "sv_devMode true",
+        "sv_enforceGameBuild 1",
+        "set sv_syncTickRate 60",
         preserved_key_line,
         "ensure mapmanager",
     ]
+    insert_at = cfg.index("ensure mapmanager")
     if spawn_override is not None:
         x, y, z, heading, label = spawn_override
-        cfg[8:8] = [
+        cfg[insert_at:insert_at] = [
             f'setr city_spawn_x "{float(x):.3f}"',
             f'setr city_spawn_y "{float(y):.3f}"',
             f'setr city_spawn_z "{float(z):.3f}"',
@@ -201,12 +218,18 @@ def setup_fxserver(
             f'setr city_spawn_label "{str(label).replace(chr(34), "")}"',
         ]
     if include_dev_tools:
-        cfg[8:8] = [
+        insert_at = cfg.index("ensure mapmanager")
+        cfg[insert_at:insert_at] = [
             "# Dev-only live reload (city_devreload): restarts changed city resources without a server restart.",
             f"add_ace resource.{DEV_RELOAD} command allow",
             f"set {DEV_RELOAD}_enabled 1",
         ]
-    cfg.extend(f"ensure {name}" for name in resources_to_ensure)
+    for name in resources_to_ensure:
+        cfg.append(f"ensure {name}")
+        if name.startswith("nyc_slot_") and name.endswith("_proc"):
+            mlo_swap = name[:-5] + "_mlo"
+            if mlo_swap not in resources_to_ensure:
+                cfg.append(f"# Hot-swap custom MLO: disable {name} and uncomment -> ensure {mlo_swap}")
     cfg_text = "\n".join(cfg) + "\n"
     if not cfg_path.is_file() or cfg_path.read_text(encoding="utf-8", errors="ignore") != cfg_text:
         cfg_path.write_text(cfg_text, encoding="utf-8")

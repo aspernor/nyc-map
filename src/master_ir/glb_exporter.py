@@ -42,6 +42,8 @@ LANDSCAPE_MATERIAL_ORDER: tuple[str, ...] = (
     "Ground_Parking",
     "Fence_Metal",
     "WaterSurface",
+    "RoofSurface_Green",
+    "RoofSurface_Shingle",
 )
 
 MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
@@ -135,17 +137,58 @@ MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": True,
     },
+    "RoofSurface_Green": {
+        "name": "RoofSurface_Green",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.24, 0.44, 0.22, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.88,
+        },
+        "doubleSided": False,
+    },
+    "RoofSurface_Shingle": {
+        "name": "RoofSurface_Shingle",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.36, 0.29, 0.25, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.90,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_WindowEmissive": {
+        "name": "WallSurface_WindowEmissive",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.98, 0.86, 0.58, 1.0],
+            "metallicFactor": 0.10,
+            "roughnessFactor": 0.18,
+        },
+        "emissiveFactor": [0.85, 0.68, 0.36],
+        "doubleSided": False,
+    },
+    "Road_Markings": {
+        "name": "Road_Markings",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.96, 0.96, 0.94, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.72,
+        },
+        "doubleSided": False,
+    },
 }
 
 COLLISION_TAGS: dict[str, str] = {
     "WallSurface_Brick": "collision_masonry_wall",
     "WallSurface_Glass": "collision_glass_curtain",
     "WallSurface_Concrete": "collision_concrete_wall",
+    "WallSurface_WindowEmissive": "collision_glass_curtain",
     "RoofSurface_Tar": "collision_roof_tar",
+    "RoofSurface_Green": "collision_roof_tar",
+    "RoofSurface_Shingle": "collision_roof_tar",
     "Ground_Asphalt": "collision_ground_asphalt",
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
+    "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     # Water is visual/game-water data, never static mesh collision.  The
     # FiveM compiler explicitly omits this tag from YBN triangle generation.
@@ -548,18 +591,72 @@ def _build_ground_grid_submesh(ground_quad: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Degenerate ground grid with near-zero area")
     ox, oy = (float(c) for c in ground_quad.get("uv_origin", (0.0, 0.0)))
 
+    cutout_slots = ground_quad.get("slot_cutouts") or []
+    origin_z = float(ground_quad.get("origin_z", 0.0))
+
+    def _pt_in_ring(px: float, py: float, ring: list[Any]) -> bool:
+        inside = False
+        m = len(ring)
+        if m < 3:
+            return False
+        j = m - 1
+        for i in range(m):
+            xi, yi = float(ring[i][0]), float(ring[i][1])
+            xj, yj = float(ring[j][0]), float(ring[j][1])
+            if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-12) + xi):
+                inside = not inside
+            j = i
+        return inside
+
+    def _dist_ring(px: float, py: float, ring: list[Any]) -> float:
+        best = math.inf
+        m = len(ring)
+        for i in range(m):
+            ax, ay = float(ring[i][0]), float(ring[i][1])
+            bx, by = float(ring[(i + 1) % m][0]), float(ring[(i + 1) % m][1])
+            dx, dy = bx - ax, by - ay
+            seg2 = dx * dx + dy * dy
+            t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+            d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+            if d < best:
+                best = d
+        return best
+
     game_pts: list[tuple[float, float, float]] = []
     for b in range(n + 1):
         for a in range(n + 1):
             s, t = a / n, b / n
-            game_pts.append((x0 + s * ex[0] + t * ey[0], y0 + s * ex[1] + t * ey[1], zs[b * (n + 1) + a]))
+            gx = x0 + s * ex[0] + t * ey[0]
+            gy = y0 + s * ex[1] + t * ey[1]
+            gz = zs[b * (n + 1) + a]
+            if cutout_slots:
+                wx, wy = gx + ox, gy + oy
+                for slot in cutout_slots:
+                    ring = slot.get("footprint_polygon_world") or []
+                    if ring and (_pt_in_ring(wx, wy, ring) or _dist_ring(wx, wy, ring) <= 2.5):
+                        gz = float(slot["pad_z"]) - origin_z
+                        break
+            game_pts.append((gx, gy, gz))
 
+    cell_keep_mask = grid.get("cell_keep_mask")
     tris: list[tuple[int, int, int]] = []
+    cell_emitted: list[bool] = []
     for b in range(n):
         for a in range(n):
+            cell_idx = b * n + a
+            if cell_keep_mask is not None and cell_idx < len(cell_keep_mask) and not cell_keep_mask[cell_idx]:
+                cell_emitted.append(False)
+                continue
             i0 = b * (n + 1) + a
             i1, i3 = i0 + 1, i0 + n + 1
             i2 = i3 + 1
+            if cutout_slots:
+                cx = (game_pts[i0][0] + game_pts[i2][0]) * 0.5 + ox
+                cy = (game_pts[i0][1] + game_pts[i2][1]) * 0.5 + oy
+                if any(_pt_in_ring(cx, cy, slot.get("footprint_polygon_world") or []) for slot in cutout_slots):
+                    cell_emitted.append(False)
+                    continue
+            cell_emitted.append(True)
             for tri in ((i0, i1, i2), (i0, i2, i3)):
                 tris.append(tri if cross > 0 else (tri[0], tri[2], tri[1]))  # CCW seen from above
 
@@ -583,6 +680,7 @@ def _build_ground_grid_submesh(ground_quad: dict[str, Any]) -> dict[str, Any]:
         "normals": normals,
         "uvs": [[float((x + ox) / UV_TILE_METRES), float((y + oy) / UV_TILE_METRES)] for x, y, _ in game_pts],
         "indices": [i for tri in tris for i in tri],
+        "cell_emitted": cell_emitted,
     }
 
 
@@ -632,13 +730,17 @@ def _build_ground_submeshes(ground_quad: Any) -> dict[str, dict[str, Any]]:
             # Older serialized specs called all dry ground ``land``.
             "land": "Ground_Asphalt",
         }
+        cell_emitted = mesh.get("cell_emitted")
+        tri_cursor = 0
         for cell, kind in enumerate(surface):
+            if cell_emitted is not None and not cell_emitted[cell]:
+                continue
             material = surface_materials.get(str(kind).lower(), "Ground_Asphalt")
             bucket = split.setdefault(material, {
                 "positions": mesh["positions"], "normals": mesh["normals"], "uvs": mesh["uvs"], "indices": [],
             })
-            start = cell * 6
-            bucket["indices"].extend(mesh["indices"][start:start + 6])
+            bucket["indices"].extend(mesh["indices"][tri_cursor:tri_cursor + 6])
+            tri_cursor += 6
         return {material: mesh for material, mesh in split.items() if mesh["indices"]}
     flat_xy, z_up = _extract_ground_quad_polygon(ground_quad)
     pts = _parse_footprint_xy(flat_xy)
@@ -680,10 +782,20 @@ def _ground_has_landscape_surface(ground_quad: Any) -> bool:
 
 def _append_submesh(bucket: dict[str, list[Any]], submesh: dict[str, Any]) -> None:
     offset = len(bucket["positions"])
-    bucket["positions"].extend(submesh["positions"])
+    new_pos = submesh["positions"]
+    bucket["positions"].extend(new_pos)
     bucket["normals"].extend(submesh["normals"])
     bucket["uvs"].extend(submesh["uvs"])
     bucket["indices"].extend(idx + offset for idx in submesh["indices"])
+    sub_colors = submesh.get("colors")
+    if sub_colors is not None or "colors" in bucket:
+        bucket_cols = bucket.setdefault("colors", [[1.0, 1.0, 1.0, 1.0]] * offset)
+        if len(bucket_cols) < offset:
+            bucket_cols.extend([[1.0, 1.0, 1.0, 1.0]] * (offset - len(bucket_cols)))
+        if sub_colors is not None and len(sub_colors) == len(new_pos):
+            bucket_cols.extend(sub_colors)
+        else:
+            bucket_cols.extend([[1.0, 1.0, 1.0, 1.0]] * len(new_pos))
 
 
 def _quantize_f32(val: float) -> float:
@@ -773,9 +885,23 @@ def export_block_glb(
         block_spec.get("arch_details")
         or block_spec.get("real_features")
         or block_spec.get("extra_submeshes")
+        or block_spec.get("road_splines")
+        or block_spec.get("unified_streets")
+        or block_spec.get("road_markings")
+        or block_spec.get("parametric_bridges")
+        or block_spec.get("bake_vertex_ao")
         or _ground_has_landscape_surface(block_spec.get("ground_quad"))
     )
-    active_materials = MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER if use_extended else MATERIAL_ORDER
+    extra_special_mats: tuple[str, ...] = ()
+    if block_spec.get("bake_vertex_ao") or block_spec.get("emit_night_windows"):
+        extra_special_mats += ("WallSurface_WindowEmissive",)
+    if block_spec.get("road_markings") or block_spec.get("unified_streets"):
+        extra_special_mats += ("Road_Markings",)
+    active_materials = (
+        MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER + extra_special_mats
+        if use_extended
+        else MATERIAL_ORDER
+    )
 
     buckets: dict[str, dict[str, list[Any]]] = {
         mat: {"positions": [], "normals": [], "uvs": [], "indices": []}
@@ -787,18 +913,99 @@ def export_block_glb(
         for material, ground_mesh in _build_ground_submeshes(block_spec["ground_quad"]).items():
             _append_submesh(buckets[material], ground_mesh)
 
+    bake_ao = bool(block_spec.get("bake_vertex_ao"))
+    if bake_ao:
+        from .nyc_architecture import (
+            bake_rage_vertex_colors,
+            build_building_part_setbacks,
+            build_sloped_gable_roof_submesh,
+            resolve_building_material_variety,
+        )
+
     buildings = block_spec.get("buildings", [])
+    building_materials_used: set[str] = set()
+    roof_variants_used: set[str] = set()
     for bld in buildings:
         height = float(bld["height"])
         base_z = float(bld.get("base_z", 0.0))
         wall_mat = _resolve_wall_material(bld.get("btype"))
+        roof_mat = "RoofSurface_Tar"
+        roof_style = "flat"
+        wall_rgb = None
+        roof_rgb = None
+        if bake_ao:
+            variety = resolve_building_material_variety(bld)
+            wall_mat = variety["wall_material"] if variety["wall_material"] in buckets else wall_mat
+            roof_mat = variety["roof_material"] if variety["roof_material"] in buckets else "RoofSurface_Tar"
+            roof_style = variety.get("roof_style", "flat")
+            wall_rgb = variety["wall_rgb"]
+            roof_rgb = variety["roof_rgb"]
+            building_materials_used.add(variety["wall_variant"])
+            roof_variants_used.add(variety["roof_variant"])
         if not bld.get("skip_shell"):
-            extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
-            _append_submesh(buckets[wall_mat], extruded["wall_surface"])
-            source_roof = _citygml_roof_submesh(bld)
-            # A faceted/setback roof supersedes the former flat generic cap.
-            # Fall back only if the source record cannot be triangulated.
-            _append_submesh(buckets["RoofSurface_Tar"], source_roof or extruded["roof_surface"])
+            if bld.get("building_parts") and bake_ao:
+                build_building_part_setbacks(
+                    buckets,
+                    bld,
+                    wall_mat=wall_mat,
+                    roof_mat=roof_mat,
+                    wall_rgb=wall_rgb,
+                    roof_rgb=roof_rgb,
+                    bake_ao=bake_ao,
+                )
+            else:
+                extruded = extrude_footprint_mesh(bld["footprint_xy"], base_z=base_z, height=height)
+                wall_sub = extruded["wall_surface"]
+                if bake_ao and roof_style == "sloped_gable":
+                    pts_ccw = _parse_footprint_xy(bld["footprint_xy"])
+                    if _signed_area_2d(pts_ccw) < 0.0:
+                        pts_ccw.reverse()
+                    roof_sub = build_sloped_gable_roof_submesh(pts_ccw, base_z + height, roof_rgb=roof_rgb)
+                else:
+                    roof_sub = _citygml_roof_submesh(bld) or extruded["roof_surface"]
+                if bake_ao:
+                    wall_sub["colors"] = bake_rage_vertex_colors(
+                        wall_sub["positions"], wall_sub["normals"],
+                        base_z=base_z, top_z=base_z + height, rgb_tint=wall_rgb,
+                    )
+                    if "colors" not in roof_sub:
+                        roof_sub["colors"] = bake_rage_vertex_colors(
+                            roof_sub["positions"], roof_sub["normals"],
+                            base_z=base_z, top_z=base_z + height, rgb_tint=roof_rgb,
+                        )
+                _append_submesh(buckets[wall_mat], wall_sub)
+                _append_submesh(buckets[roof_mat], roof_sub)
+
+    unified = block_spec.get("unified_streets")
+    if isinstance(unified, dict):
+        if unified.get("asphalt") and unified["asphalt"].get("indices"):
+            _append_submesh(buckets["Ground_Asphalt"], unified["asphalt"])
+        if unified.get("sidewalk_islands") and unified["sidewalk_islands"].get("indices"):
+            target_sw = "Ground_Concrete" if "Ground_Concrete" in buckets else "WallSurface_Concrete"
+            _append_submesh(buckets[target_sw], unified["sidewalk_islands"])
+
+    markings = block_spec.get("road_markings")
+    if isinstance(markings, dict):
+        mark_sub = markings.get("markings_submesh", markings)
+        if mark_sub.get("indices"):
+            target_mk = "Road_Markings" if "Road_Markings" in buckets else "Ground_Concrete"
+            _append_submesh(buckets[target_mk], mark_sub)
+
+    for road_spline in block_spec.get("road_splines", []) or []:
+        if road_spline.get("asphalt") and road_spline["asphalt"].get("indices"):
+            _append_submesh(buckets["Ground_Asphalt"], road_spline["asphalt"])
+        if road_spline.get("curb_sidewalk") and road_spline["curb_sidewalk"].get("indices"):
+            target_sw = "Ground_Concrete" if "Ground_Concrete" in buckets else "WallSurface_Concrete"
+            _append_submesh(buckets[target_sw], road_spline["curb_sidewalk"])
+
+    for bridge_3d in block_spec.get("parametric_bridges", []) or []:
+        if bridge_3d.get("deck") and bridge_3d["deck"].get("indices"):
+            _append_submesh(buckets["Ground_Asphalt"], bridge_3d["deck"])
+        if bridge_3d.get("rails") and bridge_3d["rails"].get("indices"):
+            _append_submesh(buckets["WallSurface_Concrete"], bridge_3d["rails"])
+        if bridge_3d.get("structure") and bridge_3d["structure"].get("indices"):
+            target_st = "Fence_Metal" if "Fence_Metal" in buckets else "WallSurface_Concrete"
+            _append_submesh(buckets[target_st], bridge_3d["structure"])
 
     if block_spec.get("real_features") or block_spec.get("arch_details"):
         from .nyc_architecture import emit_real_nyc_block_details
@@ -937,12 +1144,39 @@ def export_block_glb(
             "max": idx_max,
         })
 
+        attributes: dict[str, int] = {
+            "POSITION": pos_acc,
+            "NORMAL": nrm_acc,
+            "TEXCOORD_0": uv_acc,
+        }
+        has_colors = bool(bucket.get("colors"))
+        if has_colors:
+            raw_cols = list(bucket["colors"])
+            if len(raw_cols) < vert_count:
+                raw_cols.extend([[1.0, 1.0, 1.0, 1.0]] * (vert_count - len(raw_cols)))
+            col_bytes, col_min, col_max = _pack_vec_array(raw_cols[:vert_count], 4)
+            col_off, col_len = _append_aligned_chunk(bin_buf, col_bytes)
+            col_bv = len(buffer_views)
+            buffer_views.append({
+                "buffer": 0,
+                "byteOffset": col_off,
+                "byteLength": col_len,
+                "target": TARGET_ARRAY_BUFFER,
+            })
+            col_acc = len(accessors)
+            accessors.append({
+                "bufferView": col_bv,
+                "byteOffset": 0,
+                "componentType": COMPONENT_FLOAT,
+                "count": vert_count,
+                "type": "VEC4",
+                "min": col_min,
+                "max": col_max,
+            })
+            attributes["COLOR_0"] = col_acc
+
         primitives.append({
-            "attributes": {
-                "POSITION": pos_acc,
-                "NORMAL": nrm_acc,
-                "TEXCOORD_0": uv_acc,
-            },
+            "attributes": attributes,
             "indices": idx_acc,
             "material": mat_idx,
             "mode": 4,  # TRIANGLES
@@ -952,6 +1186,7 @@ def export_block_glb(
             "collision_tag": COLLISION_TAGS[mat_name],
             "tris": idx_count // 3,
             "vertices": vert_count,
+            "has_vertex_colors": has_colors,
         })
 
     # Scene nodes: block mesh at node 0 + abstract prop socket empties
@@ -1027,7 +1262,10 @@ def export_block_glb(
             "max_tris_budget": budget_limit,
             "within_budget": total_tris <= budget_limit,
         },
+        "total_triangles": total_tris,
         "materials": list(active_materials),
+        "building_materials_used": sorted(building_materials_used),
+        "roof_variants_used": sorted(roof_variants_used),
         "primitives": primitive_summaries,
         "collision_tags": sorted({p["collision_tag"] for p in primitive_summaries}),
         "prop_sockets": normalized_sockets,

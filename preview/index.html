@@ -363,6 +363,7 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 (() => {
   const LAT0 = 40.755, LON0 = -73.975, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KY = 110574;
@@ -1189,7 +1190,232 @@ footer.src p { margin: 0 0 6px; max-width: 90ch; }
     hud();
     requestAnimationFrame(loop);
   }
+  const isMasterIrMode = window.location.pathname.startsWith('/master-ir') || new URLSearchParams(window.location.search).get('mode') === 'master-ir';
+
+  function isSoftwareWebGL(gl) {
+    try {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (!dbg) return false;
+      const r = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+      return /SwiftShader|llvmpipe|Software|Mesa/i.test(r);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  canvas.addEventListener('webglcontextlost', (ev) => {
+    ev.preventDefault();
+    setStatus('WebGL context lost. Reloading viewport...');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    setStatus(null);
+  });
+
+  async function startMasterIrGlbViewer() {
+    if (!THREE.GLTFLoader) {
+      setStatus('THREE.GLTFLoader failed to load.');
+      return;
+    }
+    const gl = renderer.getContext();
+    const swGl = isSoftwareWebGL(gl);
+    renderer.setPixelRatio(swGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    // Hide city-wide search/labels clutter and configure clean Master IR slice header
+    const searchBox = document.querySelector('.searchbox');
+    if (searchBox) searchBox.hidden = true;
+    const hdrEyebrow = document.querySelector('header.top .eyebrow');
+    if (hdrEyebrow) hdrEyebrow.textContent = '1:1 MASTER IR (.GLB) SLICE VIEWER · 250M × 250M MORRIS HEIGHTS / BX_RPT VERTICAL SLICE';
+    const hdrH1 = document.querySelector('header.top h1');
+    if (hdrH1) hdrH1.innerHTML = 'MASTER IR <em>1:1 .GLB</em> PREVIEW';
+    const hdrLede = document.querySelector('header.top .lede');
+    if (hdrLede) hdrLede.textContent = 'Directly rendering the exported glTF 2.0 (.glb) meshes compiled for FiveM Enhanced: graded spline streets, carved roadbed terrain, 15 cm beveled rounded curbs, road markings, snapped Harlem River bridge ramp, BIN-varied PLUTO/FISP facades with recessed windows & AO, and the hot-swappable bx_rpt slot.';
+
+    // Tune scene & shadow-casting directional sunlight for the 250 m x 250 m slice
+    scene.fog = new THREE.Fog(0xcad9e2, 260, 1400);
+    water.position.y = 0.4;
+    waterMat.color.set(0x3a6473);
+    hemi.color.set(0xdfeaf4);
+    hemi.groundColor.set(0x524c44);
+    hemi.intensity = 0.85;
+
+    sun.position.set(110, 165, 85);
+    sun.intensity = 1.35;
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(swGl ? 1024 : 2048, swGl ? 1024 : 2048);
+    sun.shadow.camera.near = 20;
+    sun.shadow.camera.far = 520;
+    const shHalf = 165;
+    sun.shadow.camera.left = -shHalf;
+    sun.shadow.camera.right = shHalf;
+    sun.shadow.camera.top = shHalf;
+    sun.shadow.camera.bottom = -shHalf;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.04;
+
+    controls.minDistance = 12;
+    controls.maxDistance = 680;
+    controls.maxPolarAngle = 1.48;
+
+    setStatus('Loading exported Master IR .glb meshes...');
+    const loader = new THREE.GLTFLoader();
+    const loadGlb = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+
+    let summary = null;
+    try {
+      const sres = await fetch('/api/master-ir/bx_rpt');
+      if (sres.ok) summary = await sres.json();
+    } catch (_) {}
+
+    const baseUrl = '/master-ir-assets/bx_rpt_slice/base_world/bx_rpt_base_hd.glb';
+    const slotUrl = '/master-ir-assets/bx_rpt_slice/slot_bx_rpt_proc/nyc_slot_bx_rpt_proc_hd.glb';
+    const boundsUrl = '/master-ir-assets/bx_rpt_slice/slot_bx_rpt_proc/slot_bounds.glb';
+
+    const styleGlbRoot = (root, isWireframe) => {
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = !isWireframe;
+        obj.receiveShadow = !isWireframe;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          if (obj.geometry && obj.geometry.attributes && obj.geometry.attributes.color) {
+            m.vertexColors = true;
+          }
+          if (isWireframe) {
+            m.wireframe = true;
+            m.transparent = true;
+            m.opacity = 0.7;
+            m.color = new THREE.Color(0x38e0a8);
+          } else {
+            const mname = String(m.name || '');
+            if (mname.includes('WindowEmissive')) {
+              m.emissive = new THREE.Color(0xffc96b);
+              m.emissiveIntensity = 0.45;
+              m.roughness = 0.18;
+            } else if (mname.includes('Ground_Asphalt')) {
+              m.roughness = 0.72;
+              m.metalness = 0.06;
+            } else if (mname.includes('Ground_Concrete')) {
+              m.roughness = 0.84;
+              m.metalness = 0.02;
+            }
+          }
+          m.needsUpdate = true;
+        });
+      });
+    };
+
+    try {
+      const [baseGltf, slotGltf, boundsGltf] = await Promise.all([
+        loadGlb(baseUrl),
+        loadGlb(slotUrl),
+        loadGlb(boundsUrl),
+      ]);
+      const baseGroup = baseGltf.scene;
+      const slotGroup = slotGltf.scene;
+      const boundsGroup = boundsGltf.scene;
+      styleGlbRoot(baseGroup, false);
+      styleGlbRoot(slotGroup, false);
+      styleGlbRoot(boundsGroup, true);
+      boundsGroup.visible = false;
+
+      scene.add(baseGroup, slotGroup, boundsGroup);
+
+      // Update stats strip with real vertical slice numbers
+      if (summary) {
+        $('s-size').textContent = '250 × 250 m';
+        $('s-land').textContent = (summary.pad_z != null ? summary.pad_z.toFixed(1) + ' m' : '6.0 m');
+        $('s-bld').textContent = fmt((summary.base_hd_triangles || 0) + (summary.slot_hd_triangles || 0));
+        $('s-bld-was').textContent = 'real Master IR .glb tris';
+        $('s-tow').textContent = (summary.qa && summary.qa.max_road_grade_pct != null) ? summary.qa.max_road_grade_pct + '%' : '<= 15%';
+        $('s-tow-was').textContent = 'max road grade';
+        $('s-proj').textContent = (summary.qa && summary.qa.unified_block_islands != null) ? String(summary.qa.unified_block_islands) : '5';
+        $('s-lm').textContent = (summary.qa && summary.qa.carved_roadbed_cells != null) ? String(summary.qa.carved_roadbed_cells) : '-';
+        $('s-xw').textContent = (summary.building_materials_used || []).length + ' tones';
+        $('s-poi').textContent = (summary.roof_variants_used || []).length + ' roofs';
+      }
+
+      // Build clean camera presets & interactive toggles
+      const vb = $('views');
+      vb.innerHTML = '';
+      const sliceViews = {
+        'Slice Overview': { pos: new THREE.Vector3(165, 130, 175), target: new THREE.Vector3(0, 14, 0) },
+        'River Park Towers Slot': { pos: new THREE.Vector3(92, 62, 82), target: new THREE.Vector3(0, 24, 0) },
+        'Rounded Curbs & Crosswalk': { pos: new THREE.Vector3(-42, 22, 128), target: new THREE.Vector3(-88, 6, 84) },
+        'Snapped Bridge Ramp': { pos: new THREE.Vector3(-148, 32, 134), target: new THREE.Vector3(-102, 7, 84) },
+        'Morris Heights Facades': { pos: new THREE.Vector3(56, 36, 72), target: new THREE.Vector3(106, 16, 0) },
+      };
+      for (const [label, camV] of Object.entries(sliceViews)) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => fly(camV, label));
+        vb.appendChild(b);
+      }
+
+      // Interactive Slot / Bounds / Dusk toggles inside the existing bottom toolbar
+      const instr = document.querySelector('.panel.instr');
+      if (instr) {
+        instr.querySelectorAll('.chip').forEach((el) => el.remove());
+
+        const mkToggle = (text, pressed, onToggle) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = text;
+          btn.setAttribute('aria-pressed', String(pressed));
+          btn.addEventListener('click', () => {
+            const next = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(next));
+            onToggle(next);
+          });
+          instr.appendChild(btn);
+        };
+
+        mkToggle('bx_rpt Slot Loaded', true, (on) => {
+          slotGroup.visible = on;
+        });
+        mkToggle('slot_bounds.glb', false, (on) => {
+          boundsGroup.visible = on;
+        });
+        mkToggle('Dusk Lighting', false, (dusk) => {
+          sun.intensity = dusk ? 0.45 : 1.35;
+          sun.color.set(dusk ? 0xff9d5c : 0xfff0d8);
+          sun.position.set(dusk ? -140 : 110, dusk ? 55 : 165, dusk ? 95 : 85);
+          hemi.intensity = dusk ? 0.32 : 0.85;
+          scene.fog.color.set(dusk ? 0x1b2330 : 0xcad9e2);
+          viewer.style.background = dusk
+            ? 'linear-gradient(180deg, #121a28 0%, #2b3240 62%)'
+            : 'linear-gradient(180deg, var(--sky-top) 0%, var(--sky-horizon) 62%)';
+          [baseGroup, slotGroup].forEach((grp) => grp.traverse((o) => {
+            if (!o.isMesh) return;
+            const ms = Array.isArray(o.material) ? o.material : [o.material];
+            ms.forEach((m) => {
+              if (m && String(m.name || '').includes('WindowEmissive')) {
+                m.emissiveIntensity = dusk ? 1.8 : 0.45;
+              }
+            });
+          }));
+        });
+      }
+
+      jump(sliceViews['Slice Overview']);
+      markView('Slice Overview');
+      setStatus(null);
+    } catch (err) {
+      setStatus('Failed to load Master IR .glb slice: ' + err.message);
+    }
+  }
+
   requestAnimationFrame(loop);
-  start();
+  if (isMasterIrMode) {
+    startMasterIrGlbViewer();
+  } else {
+    start();
+  }
 })();
 </script>

@@ -306,12 +306,19 @@ def load_city_tile_coords(tiles_path: Path = DEFAULT_TILES_JSON) -> list[tuple[f
 
 
 def load_compiled_focus_coords(out_root: Path = DEFAULT_OUT_ROOT) -> list[tuple[float, float]]:
-    """Load `(x, y)` anchor points from compiled `city_map_*` slices in `out_root` plus harbor QA points."""
+    """Load `(x, y)` anchor points from compiled map/slot resources in `out_root` plus harbor QA points."""
     out_root = Path(out_root)
     pts: list[tuple[float, float]] = [(-245.0, 136.0), (-245.0, -900.0), (600.0, 600.0)]
     if not out_root.is_dir():
         return pts
-    for res_dir in sorted(out_root.glob("city_map_*")):
+    candidates: list[Path] = sorted(out_root.glob("city_map_*"))
+    base_world = out_root / "nyc_base_world"
+    if base_world.is_dir():
+        candidates.append(base_world)
+    slots_root = out_root / "[slots]"
+    if slots_root.is_dir():
+        candidates.extend(sorted(slots_root.glob("nyc_slot_*")))
+    for res_dir in candidates:
         for sdir in (res_dir / "stream_enhanced", res_dir / "stream"):
             if not sdir.is_dir():
                 continue
@@ -323,6 +330,59 @@ def load_compiled_focus_coords(out_root: Path = DEFAULT_OUT_ROOT) -> list[tuple[
                 except Exception:
                     continue
     return pts
+
+
+def verify_compressed_bounds_suppression(
+    index_files: dict[str, dict[str, str]],
+    meta: dict[str, dict[str, dict[str, Any]]],
+    tile_coords: Sequence[tuple[float, float]],
+    *,
+    exclude: set[str] | None = None,
+    freed: dict[str, int] | None = None,
+    island_wide: bool = False,
+) -> dict[str, Any]:
+    """Verify vanilla Los Santos rooftops, peds/traffic paths, and minimap LODs are suppressed across compressed NYC bounds."""
+    selected = select_blank_names(
+        index_files,
+        exclude=exclude,
+        meta=meta,
+        tile_coords=tile_coords,
+        island_wide=island_wide,
+        freed=freed,
+    )
+    budget_problems = check_budget(selected, freed=freed, island_wide=island_wide)
+
+    ymap_sel = set(selected.get("ymap", []))
+    ybn_sel = set(selected.get("ybn", []))
+    ynd_sel = set(selected.get("ynd", []))
+    exclude_low = {e.lower() for e in (exclude or set())}
+
+    # Verify 100% of active vanilla LOD skyline ymaps (rooftops/minimap horizon) are suppressed
+    leaked_lods: list[str] = []
+    for stem, src in (index_files.get("ymap") or {}).items():
+        if f"{stem}.ymap" in exclude_low or _is_inactive_cayo_or_prologue(stem, src):
+            continue
+        m = (meta.get("ymap") or {}).get(stem) or {}
+        if (int(m.get("flags", 0)) & 1) != 0:
+            continue
+        if (int(m.get("cflags", 0)) & _CF_MASK_LODS) != 0 and stem not in ymap_sel:
+            leaked_lods.append(stem)
+
+    # Verify all vanilla traffic/ped path .ynd files are blanked (unless excluded as ours)
+    leaked_ynd = [
+        stem
+        for stem in (index_files.get("ynd") or {})
+        if f"{stem}.ynd" not in exclude_low and stem not in ynd_sel
+    ]
+
+    return {
+        "valid": not budget_problems and not leaked_lods and not leaked_ynd,
+        "selected_counts": {k: len(v) for k, v in selected.items()},
+        "budget_problems": budget_problems,
+        "leaked_lods": sorted(leaked_lods),
+        "leaked_ynd": sorted(leaked_ynd),
+        "ybn_suppressed_count": len(ybn_sel),
+    }
 
 
 def extract_ipl_names(index: dict) -> list[str]:

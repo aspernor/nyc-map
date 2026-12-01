@@ -8,12 +8,697 @@ exceeding the 20,000-triangle per-block streaming budget.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Any
 
-from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, box
+try:
+    from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, box
+except ImportError:  # pragma: no cover - pure-Python facade/AO/bridge builders remain available
+    GeometryCollection = MultiPolygon = Polygon = box = None  # type: ignore[assignment]
 
 UV_TILE_METRES = 4.0
+
+# --------------------------------------------------------------------------- BIN-Seeded NYC Material & Roof Variety
+_BRICK_PALETTES: dict[str, tuple[str, tuple[float, float, float]]] = {
+    "red_brick": ("WallSurface_Brick", (0.76, 0.42, 0.34)),
+    "deep_red_brick": ("WallSurface_Brick", (0.62, 0.31, 0.26)),
+    "buff_tan_brick": ("WallSurface_Brick", (0.86, 0.76, 0.58)),
+    "ochre_brick": ("WallSurface_Brick", (0.82, 0.64, 0.44)),
+    "brownstone": ("WallSurface_Brick", (0.56, 0.41, 0.33)),
+    "limestone_masonry": ("WallSurface_Concrete", (0.82, 0.79, 0.72)),
+    "precast_concrete": ("WallSurface_Concrete", (0.70, 0.70, 0.68)),
+    "curtain_glass": ("WallSurface_Glass", (0.58, 0.72, 0.82)),
+}
+
+_ROOF_PALETTES: dict[str, tuple[str, tuple[float, float, float], str]] = {
+    "tar_membrane_dark": ("RoofSurface_Tar", (0.44, 0.45, 0.48), "flat"),
+    "membrane_slate": ("RoofSurface_Tar", (0.56, 0.59, 0.64), "flat"),
+    "membrane_tan": ("RoofSurface_Tar", (0.72, 0.67, 0.58), "flat"),
+    "gravel_ballast": ("RoofSurface_Tar", (0.64, 0.62, 0.59), "flat"),
+    "green_roof": ("RoofSurface_Green", (0.42, 0.68, 0.36), "flat"),
+    "shingle_sloped": ("RoofSurface_Shingle", (0.55, 0.46, 0.40), "sloped_gable"),
+}
+
+_OSM_COLOR_MAP: dict[str, tuple[float, float, float]] = {
+    "red": (0.76, 0.38, 0.32),
+    "brown": (0.56, 0.41, 0.33),
+    "beige": (0.86, 0.78, 0.64),
+    "tan": (0.84, 0.74, 0.56),
+    "yellow": (0.86, 0.76, 0.50),
+    "grey": (0.68, 0.69, 0.70),
+    "gray": (0.68, 0.69, 0.70),
+    "white": (0.90, 0.89, 0.86),
+    "black": (0.34, 0.35, 0.38),
+    "blue": (0.52, 0.68, 0.82),
+    "green": (0.44, 0.60, 0.48),
+}
+
+_BIN_MATERIAL_CACHE: dict[str, dict[str, Any]] = {}
+
+
+def _deterministic_seed_int(seed_key: str) -> int:
+    digest = hashlib.sha256(seed_key.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "little")
+
+
+def _parse_osm_colour(raw: Any) -> tuple[float, float, float] | None:
+    if not raw:
+        return None
+    text = str(raw).strip().lower()
+    if text in _OSM_COLOR_MAP:
+        return _OSM_COLOR_MAP[text]
+    if text.startswith("#") and len(text) == 7:
+        try:
+            r = int(text[1:3], 16) / 255.0
+            g = int(text[3:5], 16) / 255.0
+            b = int(text[5:7], 16) / 255.0
+            return (round(r, 3), round(g, 3), round(b, 3))
+        except ValueError:
+            return None
+    return None
+
+
+def enrich_building_from_nyc_records(
+    building: dict[str, Any],
+    *,
+    pluto_by_bbl: dict[str, dict[str, Any]] | None = None,
+    fisp_by_bin: dict[str, dict[str, Any]] | None = None,
+    green_roof_by_bin: dict[str, float] | None = None,
+    pluto_row: dict[str, Any] | None = None,
+    footprint_row: dict[str, Any] | None = None,
+    fisp_row: dict[str, Any] | None = None,
+    green_roof_row: dict[str, Any] | None = None,
+    osm_tags: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Enrich a building record by BIN/BBL with MapPLUTO, Building Footprints, DOB FISP, green roofs, and OSM tags."""
+    out = dict(building)
+    bin_id = str(out.get("bin") or out.get("BIN") or "").strip()
+    bbl_id = str(out.get("bbl") or out.get("BBL") or "").strip()
+
+    pluto = pluto_row or (pluto_by_bbl.get(bbl_id) if pluto_by_bbl and bbl_id else None)
+    if pluto:
+        for key in ("yearbuilt", "bldgclass", "landuse", "numfloors"):
+            if key in pluto and key not in out:
+                out[key] = pluto[key]
+
+    if footprint_row and "height_roof" in footprint_row:
+        hr = float(footprint_row["height_roof"])
+        out.setdefault("height_roof", hr)
+        out.setdefault("height", hr)
+
+    fisp = fisp_row or (fisp_by_bin.get(bin_id) if fisp_by_bin and bin_id else None)
+    if fisp and "fisp_material" not in out:
+        mat = (
+            fisp.get("exterior_wall_material")
+            or fisp.get("exterior_wall")
+            or fisp.get("material")
+            or fisp.get("fisp_material")
+        )
+        if mat:
+            out["fisp_material"] = str(mat)
+
+    if green_roof_row and "gr_area" in green_roof_row and "gr_area" not in out:
+        out["gr_area"] = float(green_roof_row["gr_area"])
+    elif green_roof_by_bin and bin_id and bin_id in green_roof_by_bin and "gr_area" not in out:
+        out["gr_area"] = float(green_roof_by_bin[bin_id])
+
+    if osm_tags:
+        colour = osm_tags.get("building:colour") or osm_tags.get("building_colour")
+        if colour and "building:colour" not in out:
+            out["building:colour"] = str(colour)
+            out["osm_colour"] = str(colour)
+
+    return out
+
+
+def resolve_building_material_variety(building: dict[str, Any]) -> dict[str, Any]:
+    """Resolve deterministic per-building wall & roof materials/tints from real NYC data.
+
+    Seeded by ``BIN`` (falling back to ``BBL``, ``footprint_id``, or footprint
+    centroid) and cached across rebuilds so adjacent buildings never collapse
+    to uniform brick or flat dark-gray roofs.
+    """
+    bin_id = str(building.get("bin") or building.get("BIN") or "").strip()
+    bbl_id = str(building.get("bbl") or building.get("BBL") or "").strip()
+    fp_id = str(building.get("footprint_id") or building.get("id") or "").strip()
+    if bin_id:
+        seed_key = f"bin:{bin_id}"
+    elif bbl_id:
+        seed_key = f"bbl:{bbl_id}"
+    elif fp_id:
+        seed_key = f"fp:{fp_id}"
+    else:
+        fp = building.get("footprint_xy") or []
+        if fp and isinstance(fp[0], (list, tuple)):
+            cx = sum(float(p[0]) for p in fp) / len(fp)
+            cy = sum(float(p[1]) for p in fp) / len(fp)
+        elif len(fp) >= 2:
+            cx = sum(float(fp[i]) for i in range(0, len(fp) - 1, 2)) / (len(fp) // 2)
+            cy = sum(float(fp[i + 1]) for i in range(0, len(fp) - 1, 2)) / (len(fp) // 2)
+        else:
+            cx, cy = 0.0, 0.0
+        seed_key = f"xy:{round(cx, 1)}:{round(cy, 1)}"
+
+    yearbuilt = int(building.get("yearbuilt") or 0)
+    bldgclass = str(building.get("bldgclass") or "").strip().upper()
+    landuse = str(building.get("landuse") or "").strip()
+    numfloors = float(building.get("numfloors") or 0.0)
+    height = float(building.get("height_roof") or building.get("height") or 12.0)
+    gr_area = float(building.get("gr_area") or 0.0)
+    fisp_mat = str(building.get("fisp_material") or building.get("exterior_wall") or "").strip().lower()
+    osm_colour = building.get("building:colour") or building.get("osm_colour")
+    btype = str(building.get("btype") or "").strip().lower()
+
+    cache_key = f"{seed_key}|{yearbuilt}|{bldgclass}|{landuse}|{round(height,1)}|{round(gr_area,1)}|{fisp_mat}|{osm_colour}|{btype}"
+    if cache_key in _BIN_MATERIAL_CACHE:
+        return dict(_BIN_MATERIAL_CACHE[cache_key])
+
+    h_val = _deterministic_seed_int(seed_key)
+    h_roof = _deterministic_seed_int(seed_key + ":roof")
+
+    # 1. Wall finish selection (DOB FISP > MapPLUTO era/class > height/btype)
+    if "glass" in fisp_mat or "curtain" in fisp_mat or btype in ("1", "glass", "curtain_wall"):
+        wall_variant = "curtain_glass"
+    elif "stone" in fisp_mat or "limestone" in fisp_mat or "terra" in fisp_mat:
+        wall_variant = "limestone_masonry"
+    elif "brownstone" in fisp_mat or (bldgclass.startswith(("A", "B", "C0")) and 0 < yearbuilt <= 1920):
+        wall_variant = "brownstone"
+    elif "concrete" in fisp_mat or "stucco" in fisp_mat or landuse in ("06", "6", "industrial") or btype in ("2", "3", "concrete"):
+        wall_variant = "precast_concrete" if (h_val % 2 == 0) else "limestone_masonry"
+    elif "buff" in fisp_mat or "tan" in fisp_mat:
+        wall_variant = "buff_tan_brick"
+    elif height >= 65.0 and yearbuilt >= 1965:
+        wall_variant = ("curtain_glass", "limestone_masonry", "precast_concrete")[h_val % 3]
+    elif btype in ("5", "project", "project_tower", "nycha"):
+        # Authentic NYCHA / highrise brick variety (red, deep red, buff/tan, ochre brick)
+        wall_variant = ("red_brick", "deep_red_brick", "buff_tan_brick", "ochre_brick")[h_val % 4]
+    elif 0 < yearbuilt <= 1935:
+        wall_variant = ("red_brick", "brownstone", "buff_tan_brick", "limestone_masonry")[h_val % 4]
+    else:
+        wall_variant = ("red_brick", "buff_tan_brick", "ochre_brick", "limestone_masonry", "precast_concrete")[h_val % 5]
+
+    wall_material, base_wall_rgb = _BRICK_PALETTES[wall_variant]
+
+    # Subtle deterministic BIN-seeded hue/value jitter (+/- 7%) unless OSM colour overrides
+    osm_rgb = _parse_osm_colour(osm_colour)
+    if osm_rgb is not None:
+        wall_rgb = osm_rgb
+    else:
+        jitter_r = ((h_val >> 8) % 15 - 7) * 0.01
+        jitter_g = ((h_val >> 16) % 15 - 7) * 0.01
+        jitter_b = ((h_val >> 24) % 15 - 7) * 0.01
+        wall_rgb = (
+            round(min(1.0, max(0.18, base_wall_rgb[0] + jitter_r)), 3),
+            round(min(1.0, max(0.18, base_wall_rgb[1] + jitter_g)), 3),
+            round(min(1.0, max(0.18, base_wall_rgb[2] + jitter_b)), 3),
+        )
+
+    # 2. Roof finish & geometry style (green roof > suburban sloped shingle > varied flat membranes)
+    is_detached_suburban = (
+        bldgclass.startswith(("A0", "A1", "A2", "A5", "B1", "B2"))
+        or (0 < numfloors <= 3.0 and height <= 11.5 and landuse in ("01", "1", "residential"))
+    )
+    if gr_area > 0.0:
+        roof_variant = "green_roof"
+    elif is_detached_suburban and (h_roof % 3 != 0):
+        roof_variant = "shingle_sloped"
+    else:
+        roof_variant = ("tar_membrane_dark", "membrane_slate", "membrane_tan", "gravel_ballast")[h_roof % 4]
+
+    roof_material, base_roof_rgb, roof_style = _ROOF_PALETTES[roof_variant]
+    rj = ((h_roof >> 8) % 13 - 6) * 0.01
+    roof_rgb = (
+        round(min(1.0, max(0.18, base_roof_rgb[0] + rj)), 3),
+        round(min(1.0, max(0.18, base_roof_rgb[1] + rj)), 3),
+        round(min(1.0, max(0.18, base_roof_rgb[2] + rj)), 3),
+    )
+
+    resolved = {
+        "seed_key": seed_key,
+        "wall_variant": wall_variant,
+        "wall_material": wall_material,
+        "wall_rgb": wall_rgb,
+        "roof_variant": roof_variant,
+        "roof_material": roof_material,
+        "roof_rgb": roof_rgb,
+        "roof_style": roof_style,
+        "has_green_roof": gr_area > 0.0,
+    }
+    _BIN_MATERIAL_CACHE[cache_key] = dict(resolved)
+    return resolved
+
+
+# --------------------------------------------------------------------------- Python RAGE Vertex-Color AO Baker
+def bake_rage_vertex_colors(
+    positions_gltf: list[list[float]],
+    normals_gltf: list[list[float]],
+    *,
+    base_z: float = 0.0,
+    top_z: float | None = None,
+    recess_factor: float = 0.0,
+    under_cornice_m: float = 0.75,
+    rgb_tint: tuple[float, float, float] | None = None,
+) -> list[list[float]]:
+    """Bake RAGE-style vertex colors (RGBA float32) for glTF ``COLOR_0``.
+
+    Channels encode lighting/AO cues directly on vertices (zero runtime cost):
+      - **Red (R)**: Ground-contact & crevice AO — darkens building bases
+        (``0.0–1.5 m`` above ``base_z``), recessed window jambs/backs
+        (``recess_factor > 0``), and under-cornice shadow bands.
+      - **Green (G)**: Warm streetlamp bounce strongest near street level
+        (``0.0–5.0 m`` above ``base_z``) on vertical/downward-tilted facades.
+      - **Blue (B)**: Cool moonlight/sky exposure strongest on roofs and upper
+        facades, attenuated inside recessed bays.
+      - **Alpha (A)**: 1.0 (or tint blend weight).
+
+    When ``rgb_tint`` is supplied (per-building BIN-seeded brick/roof color),
+    it modulates the baked channels softly so buildings exhibit both authentic
+    AO shading and real NYC brick/roof color diversity.
+    """
+    if not positions_gltf:
+        return []
+    if top_z is None:
+        top_z = max(p[1] for p in positions_gltf)
+    recess = max(0.0, min(1.0, float(recess_factor)))
+    colors: list[list[float]] = []
+
+    for pos, nrm in zip(positions_gltf, normals_gltf):
+        # glTF Y is game Z-up
+        h_above_ground = float(pos[1]) - float(base_z)
+        h_below_roof = float(top_z) - float(pos[1])
+        ny_up = float(nrm[1])
+
+        # Red: ground-contact AO (0..1.5m) + recessed window AO + under-cornice AO
+        ground_ao = 0.52 + 0.48 * min(1.0, max(0.0, h_above_ground / 1.5))
+        cornice_ao = 0.74 + 0.26 * min(1.0, max(0.0, h_below_roof / max(0.2, under_cornice_m))) if (0.0 < h_below_roof < under_cornice_m and ny_up < 0.7) else 1.0
+        recess_ao = 1.0 - 0.45 * recess
+        r_ao = max(0.20, min(1.0, ground_ao * cornice_ao * recess_ao))
+
+        # Green: warm streetlamp bounce (0..5.0m near curb/storefront)
+        lamp_falloff = max(0.0, 1.0 - max(0.0, h_above_ground) / 5.5)
+        g_bounce = max(0.22, min(1.0, (0.42 + 0.48 * lamp_falloff * (1.0 - 0.35 * max(0.0, ny_up))) * (1.0 - 0.25 * recess)))
+
+        # Blue: moonlight / cool sky exposure (brighter on upper walls & roofs)
+        height_sky = 0.55 + 0.45 * min(1.0, max(0.0, h_above_ground / max(6.0, float(top_z) - float(base_z) + 1e-3)))
+        roof_boost = 1.0 if ny_up > 0.65 else 0.85
+        b_moon = max(0.24, min(1.0, height_sky * roof_boost * (1.0 - 0.38 * recess)))
+
+        if rgb_tint is not None:
+            r_out = max(0.12, min(1.0, r_ao * (0.45 + 0.55 * rgb_tint[0])))
+            g_out = max(0.12, min(1.0, g_bounce * (0.45 + 0.55 * rgb_tint[1])))
+            b_out = max(0.12, min(1.0, b_moon * (0.45 + 0.55 * rgb_tint[2])))
+        else:
+            r_out, g_out, b_out = r_ao, g_bounce, b_moon
+
+        colors.append([round(r_out, 4), round(g_out, 4), round(b_out, 4), 1.0])
+    return colors
+
+
+def build_tiered_facade_3d(
+    buckets: dict[str, dict[str, list[Any]]],
+    pts_ccw: list[tuple[float, float]],
+    base_z: float,
+    height: float,
+    *,
+    wall_mat: str = "WallSurface_Brick",
+    family: str = "tenement_midrise",
+    floor_count: int = 4,
+    wall_rgb: tuple[float, float, float] | None = None,
+    window_recess_m: float = 0.18,
+    storefront_recess_m: float = 0.35,
+) -> dict[str, int]:
+    """Emit true 3D tiered facade relief (no flat box quads) + baked RAGE vertex colors.
+
+    Creates:
+      - Ground-floor recessed storefronts (``0.35 m`` depth) or brownstone stoop
+      - Upper-floor ``15–20 cm`` recessed window openings with 3D stone sills & lintels
+      - Protruding cornice & parapet cap
+    """
+    if len(pts_ccw) < 3 or height < 4.5:
+        return {"recessed_windows": 0, "storefront_bays": 0, "tris_added": 0}
+
+    concrete_bucket = buckets["WallSurface_Concrete"]
+    glass_bucket = buckets["WallSurface_Glass"]
+    wall_bucket = buckets[wall_mat]
+    metal_bucket = buckets.get("Fence_Metal", concrete_bucket)
+
+    # Select primary street-facing edge (longest edge >= 4.0m)
+    best_edge = None
+    for i in range(len(pts_ccw)):
+        x0, y0 = pts_ccw[i]
+        x1, y1 = pts_ccw[(i + 1) % len(pts_ccw)]
+        elen = math.hypot(x1 - x0, y1 - y0)
+        if elen >= 4.0 and (best_edge is None or elen > best_edge[4]):
+            best_edge = (x0, y0, x1, y1, elen)
+    if best_edge is None:
+        return {"recessed_windows": 0, "storefront_bays": 0, "tris_added": 0}
+
+    x0, y0, x1, y1, elen = best_edge
+    ux, uy = (x1 - x0) / elen, (y1 - y0) / elen
+    nx, ny = uy, -ux  # outward normal of CCW perimeter
+    floors = max(1, min(18, int(floor_count)))
+    floor_h = max(2.6, height / floors)
+    recess_w = max(0.15, min(0.20, float(window_recess_m)))
+    recess_sf = max(0.25, float(storefront_recess_m))
+    top_z = base_z + height
+
+    start_tris = sum(len(b["indices"]) // 3 for b in buckets.values())
+    recessed_windows = 0
+    storefront_bays = 0
+
+    def _color_tail(bucket: dict[str, list[Any]], prev_n: int, recess_f: float, tint: tuple[float, float, float] | None) -> None:
+        new_pos = bucket["positions"][prev_n:]
+        new_nrm = bucket["normals"][prev_n:]
+        cols = bake_rage_vertex_colors(
+            new_pos, new_nrm, base_z=base_z, top_z=top_z, recess_factor=recess_f, rgb_tint=tint
+        )
+        bucket.setdefault("colors", [[1.0, 1.0, 1.0, 1.0]] * prev_n)
+        if len(bucket["colors"]) < prev_n:
+            bucket["colors"].extend([[1.0, 1.0, 1.0, 1.0]] * (prev_n - len(bucket["colors"])))
+        bucket["colors"].extend(cols)
+
+    # 1. Ground-floor recessed storefront bays or brownstone stoop
+    emissive_bucket = buckets.get("WallSurface_WindowEmissive")
+    emissive_windows = 0
+    if family in ("brownstone_walkup", "rowhouse", "brownstone") and elen >= 4.2:
+        # 3D stepped brownstone entry stoop + iron railings
+        mx, my = (x0 + x1) * 0.5, (y0 + y1) * 0.5
+        stoop_w = min(2.2, elen * 0.34)
+        for step_i in range(4):
+            step_h = 0.24 * (step_i + 1)
+            step_out = 1.45 - step_i * 0.32
+            prev_s = len(concrete_bucket["positions"])
+            append_oriented_box(
+                concrete_bucket, concrete_bucket,
+                mx + nx * step_out, my + ny * step_out,
+                stoop_w, 0.34, base_z, step_h, ux, uy,
+            )
+            _color_tail(concrete_bucket, prev_s, recess_f=0.25, tint=(0.62, 0.49, 0.41))
+        for side in (-1.0, 1.0):
+            _append_sloped_beam(
+                metal_bucket,
+                mx + ux * side * (stoop_w * 0.52) + nx * 1.55,
+                my + uy * side * (stoop_w * 0.52) + ny * 1.55,
+                base_z + 0.95,
+                mx + ux * side * (stoop_w * 0.52) + nx * 0.15,
+                my + uy * side * (stoop_w * 0.52) + ny * 0.15,
+                base_z + 1.85,
+                0.08,
+                0.12,
+            )
+        storefront_bays += 1
+    elif family in ("mixed_use_streetfront", "tenement_midrise", "prewar_apartment", "highrise_campus") and elen >= 5.0:
+        bays = min(4, max(2, int(elen / 3.4)))
+        bay_w = min(2.4, (elen / bays) * 0.72)
+        bay_h = min(3.4, max(2.4, floor_h * 0.92))
+        for col in range(bays):
+            t = (col + 0.5) / bays
+            px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            # Recessed glass pane inset into wall by storefront_recess_m
+            prev_g = len(glass_bucket["positions"])
+            append_oriented_box(
+                glass_bucket, metal_bucket,
+                px - nx * (recess_sf * 0.5), py - ny * (recess_sf * 0.5),
+                bay_w, 0.06, base_z + 0.15, bay_h, ux, uy,
+            )
+            _color_tail(glass_bucket, prev_g, recess_f=0.75, tint=(0.62, 0.74, 0.84))
+            # Left/right masonry pilasters framing the recessed storefront opening
+            for side in (-1.0, 1.0):
+                prev_w = len(wall_bucket["positions"])
+                append_oriented_box(
+                    wall_bucket, concrete_bucket,
+                    px + ux * side * (bay_w * 0.5 + 0.14) + nx * 0.06,
+                    py + uy * side * (bay_w * 0.5 + 0.14) + ny * 0.06,
+                    0.26, recess_sf + 0.12, base_z, bay_h + 0.25, ux, uy,
+                )
+                _color_tail(wall_bucket, prev_w, recess_f=0.25, tint=wall_rgb)
+            storefront_bays += 1
+
+    # 2. Upper-floor 15-20cm recessed windows with 3D stone sills, lintels & night-emissive accents
+    cols = min(5, max(2, int(elen / 3.2)))
+    shown_floors = min(5, max(1, floors))
+    win_w = min(1.35, max(0.75, (elen / cols) * 0.44))
+    win_h = min(1.70, max(1.05, floor_h * 0.54))
+    for fl in range(1 if storefront_bays > 0 else 0, shown_floors):
+        wz = base_z + floor_h * fl + floor_h * 0.30
+        if wz + win_h + 0.35 >= top_z:
+            break
+        for col in range(cols):
+            t = (col + 0.5) / cols
+            px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            # Deterministic night-lit upper window pattern (~35% lit for authentic NYC evening skyline)
+            is_lit_night = (
+                emissive_bucket is not None
+                and fl >= 1
+                and ((int(round(px * 3 + py * 5)) + fl * 7 + col * 11) % 3 == 0)
+            )
+            target_glass = emissive_bucket if is_lit_night else glass_bucket
+            # Recessed window glazing (inset 18 cm behind outer masonry face)
+            prev_g = len(target_glass["positions"])
+            append_oriented_box(
+                target_glass, metal_bucket,
+                px - nx * (recess_w * 0.5), py - ny * (recess_w * 0.5),
+                win_w, 0.06, wz, win_h, ux, uy,
+            )
+            _color_tail(
+                target_glass,
+                prev_g,
+                recess_f=0.15 if is_lit_night else 0.85,
+                tint=(1.0, 0.88, 0.58) if is_lit_night else (0.56, 0.68, 0.78),
+            )
+            if is_lit_night:
+                emissive_windows += 1
+            # 3D protruding stone sill below window (+0.08 m outward)
+            prev_c = len(concrete_bucket["positions"])
+            append_oriented_box(
+                concrete_bucket, concrete_bucket,
+                px + nx * 0.05, py + ny * 0.05,
+                win_w + 0.18, recess_w + 0.10, wz - 0.12, 0.12, ux, uy,
+            )
+            # 3D protruding lintel above window (+0.10 m outward)
+            append_oriented_box(
+                concrete_bucket, concrete_bucket,
+                px + nx * 0.06, py + ny * 0.06,
+                win_w + 0.22, recess_w + 0.12, wz + win_h, 0.16, ux, uy,
+            )
+            _color_tail(concrete_bucket, prev_c, recess_f=0.30, tint=(0.82, 0.80, 0.75))
+            recessed_windows += 1
+
+    # 3. Protruding roof cornice with under-cornice AO darkening
+    prev_corn = len(wall_bucket["positions"])
+    append_oriented_box(
+        wall_bucket, concrete_bucket,
+        (x0 + x1) * 0.5 + nx * 0.20, (y0 + y1) * 0.5 + ny * 0.20,
+        elen + 0.22, 0.40, top_z - 0.42, 0.34, ux, uy,
+    )
+    _color_tail(wall_bucket, prev_corn, recess_f=0.20, tint=wall_rgb)
+
+    end_tris = sum(len(b["indices"]) // 3 for b in buckets.values())
+    return {
+        "recessed_windows": recessed_windows,
+        "emissive_windows": emissive_windows,
+        "storefront_bays": storefront_bays,
+        "tris_added": end_tris - start_tris,
+    }
+
+
+def build_sloped_gable_roof_submesh(
+    pts_ccw: list[tuple[float, float]],
+    top_z: float,
+    *,
+    ridge_height_m: float = 2.6,
+    roof_rgb: tuple[float, float, float] | None = None,
+) -> dict[str, Any]:
+    """Generate a sloped pitched/hipped shingle roof cap for detached suburban homes."""
+    if len(pts_ccw) < 3:
+        return {"positions": [], "normals": [], "uvs": [], "indices": []}
+    cx = sum(p[0] for p in pts_ccw) / len(pts_ccw)
+    cy = sum(p[1] for p in pts_ccw) / len(pts_ccw)
+    peak_z = float(top_z) + max(1.2, float(ridge_height_m))
+    positions: list[list[float]] = []
+    normals: list[list[float]] = []
+    uvs: list[list[float]] = []
+    indices: list[int] = []
+    n = len(pts_ccw)
+    for i in range(n):
+        ax, ay = pts_ccw[i]
+        bx, by = pts_ccw[(i + 1) % n]
+        pa = (ax, ay, float(top_z))
+        pb = (bx, by, float(top_z))
+        pc = (cx, cy, peak_z)
+        ux, uy, uz = pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]
+        vx, vy, vz = pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        ln = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+        nx, ny, nz = nx / ln, ny / ln, nz / ln
+        if nz < 0.0:
+            nx, ny, nz = -nx, -ny, -nz
+        base = len(positions)
+        positions.extend([_to_gltf(*pa), _to_gltf(*pb), _to_gltf(*pc)])
+        n_g = _nrm_gltf(nx, ny, nz)
+        normals.extend([n_g, n_g, n_g])
+        seg = math.hypot(bx - ax, by - ay)
+        uvs.extend([[0.0, 0.0], [seg / UV_TILE_METRES, 0.0], [0.5 * seg / UV_TILE_METRES, ridge_height_m / UV_TILE_METRES]])
+        indices.extend([base, base + 1, base + 2])
+    colors = bake_rage_vertex_colors(
+        positions, normals, base_z=float(top_z), top_z=peak_z, rgb_tint=roof_rgb
+    )
+    return {"positions": positions, "normals": normals, "uvs": uvs, "indices": indices, "colors": colors}
+
+
+def build_building_part_setbacks(
+    buckets: dict[str, dict[str, list[Any]]],
+    building: dict[str, Any],
+    *,
+    wall_mat: str,
+    roof_mat: str,
+    wall_rgb: tuple[float, float, float] | None = None,
+    roof_rgb: tuple[float, float, float] | None = None,
+    bake_ao: bool = True,
+) -> int:
+    """Extrude NYC 3D / OSM ``building:part`` setback tiers with baked RAGE vertex colors."""
+    from .glb_exporter import _append_submesh, extrude_footprint_mesh
+
+    parts = building.get("building_parts") or []
+    if not isinstance(parts, list) or not parts:
+        return 0
+    base_z = float(building.get("base_z", 0.0))
+    emitted_parts = 0
+    for part in parts:
+        if not isinstance(part, dict) or not part.get("footprint_xy"):
+            continue
+        min_h = float(part.get("min_height", 0.0))
+        top_h = float(part.get("height", 0.0))
+        tier_h = top_h - min_h
+        if tier_h <= 0.5:
+            continue
+        extruded = extrude_footprint_mesh(part["footprint_xy"], base_z=base_z + min_h, height=tier_h)
+        wall_sub = extruded["wall_surface"]
+        roof_sub = extruded["roof_surface"]
+        if bake_ao:
+            wall_sub["colors"] = bake_rage_vertex_colors(
+                wall_sub["positions"], wall_sub["normals"],
+                base_z=base_z + min_h, top_z=base_z + top_h, rgb_tint=wall_rgb,
+            )
+            roof_sub["colors"] = bake_rage_vertex_colors(
+                roof_sub["positions"], roof_sub["normals"],
+                base_z=base_z + min_h, top_z=base_z + top_h, rgb_tint=roof_rgb,
+            )
+        _append_submesh(buckets[wall_mat], wall_sub)
+        _append_submesh(buckets[roof_mat], roof_sub)
+        emitted_parts += 1
+    return emitted_parts
+
+
+def build_parametric_bridge_3d(
+    centerline_xy: list[tuple[float, float]],
+    start_z: float,
+    end_z: float,
+    *,
+    clearance_h: float = 24.0,
+    deck_width_m: float = 17.0,
+    style: str = "suspension",
+    origin_xyz: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> dict[str, Any]:
+    """Generate a parametric 3D bridge (zero Image-to-3D meshes).
+
+    Produces:
+      - Smooth roadway deck spline (asphalt surface + solid underside collision)
+      - Matching left/right steel/concrete guard rails (collision-backed)
+      - Procedural bridge towers, river piers, and suspension cables / trusses
+    """
+    from src.gis.road_grading import smooth_bridge_deck_profile
+
+    profile = smooth_bridge_deck_profile(centerline_xy, start_z, end_z, clearance_h, samples=20)
+    if len(profile) < 2:
+        return {"deck": {}, "structure": {}, "rails": {}, "deck_profile": []}
+
+    ox, oy, oz = (float(origin_xyz[0]), float(origin_xyz[1]), float(origin_xyz[2]))
+    half_w = max(4.0, float(deck_width_m) * 0.5)
+    deck_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    rail_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    struct_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+
+    # 1. Swept 3D roadway deck + guard rails
+    cum_s = 0.0
+    for i in range(len(profile) - 1):
+        ax, ay, az = profile[i]
+        bx, by, bz = profile[i + 1]
+        seg = math.hypot(bx - ax, by - ay)
+        if seg < 0.25:
+            continue
+        tx, ty = (bx - ax) / seg, (by - ay) / seg
+        rx, ry = ty, -tx
+        p0 = (ax - rx * half_w - ox, ay - ry * half_w - oy, az - oz)
+        p1 = (ax + rx * half_w - ox, ay + ry * half_w - oy, az - oz)
+        p2 = (bx + rx * half_w - ox, by + ry * half_w - oy, bz - oz)
+        p3 = (bx - rx * half_w - ox, by - ry * half_w - oy, bz - oz)
+        _append_quad(deck_bucket, p0, p1, p2, p3, (0.0, 0.0, 1.0), deck_width_m / UV_TILE_METRES, seg / UV_TILE_METRES)
+
+        # Left & right guard rails (1.1m tall solid collision barriers)
+        for side in (-1.0, 1.0):
+            gx0 = ax + rx * side * (half_w - 0.25) - ox
+            gy0 = ay + ry * side * (half_w - 0.25) - oy
+            gx1 = bx + rx * side * (half_w - 0.25) - ox
+            gy1 = by + ry * side * (half_w - 0.25) - oy
+            _append_sloped_beam(rail_bucket, gx0, gy0, az - oz, gx1, gy1, bz - oz, 0.35, 1.15)
+        cum_s += seg
+
+    # 2. Procedural bridge piers & towers at 25% and 75% span stations
+    tower_stations = [len(profile) // 4, (3 * len(profile)) // 4]
+    tower_tops: list[tuple[float, float, float, float, float]] = []
+    for idx in tower_stations:
+        tx_p, ty_p, tz_p = profile[idx]
+        nxt = profile[min(len(profile) - 1, idx + 1)]
+        prv = profile[max(0, idx - 1)]
+        dx, dy = nxt[0] - prv[0], nxt[1] - prv[1]
+        d = math.hypot(dx, dy) or 1.0
+        ux, uy = dx / d, dy / d
+        rx, ry = uy, -ux
+        tower_h = max(18.0, float(clearance_h) * 1.15)
+        for side in (-1.0, 1.0):
+            px = tx_p + rx * side * (half_w + 1.2) - ox
+            py = ty_p + ry * side * (half_w + 1.2) - oy
+            # River pier from z=-4m up to deck + tower shaft above deck
+            append_oriented_box(
+                struct_bucket, struct_bucket,
+                px, py, 2.8, 2.8, -4.0 - oz, (tz_p - (-4.0)) + tower_h, ux, uy,
+            )
+        # Crossbeam connecting the twin tower legs above roadway clearance
+        append_oriented_box(
+            struct_bucket, struct_bucket,
+            tx_p - ox, ty_p - oy, 2.2, (half_w + 1.2) * 2.0,
+            tz_p + tower_h - 3.5 - oz, 2.4, ux, uy,
+        )
+        tower_tops.append((tx_p, ty_p, tz_p + tower_h - 1.5, rx, ry))
+
+    # 3. Main suspension cables / truss chords connecting anchorages & tower tops
+    if style == "suspension" and len(tower_tops) == 2:
+        p_start = profile[0]
+        p_mid = profile[len(profile) // 2]
+        p_end = profile[-1]
+        t1, t2 = tower_tops[0], tower_tops[1]
+        for side in (-1.0, 1.0):
+            anchors = [
+                (p_start[0] + t1[3] * side * (half_w + 0.8) - ox, p_start[1] + t1[4] * side * (half_w + 0.8) - oy, p_start[2] + 1.4 - oz),
+                (t1[0] + t1[3] * side * (half_w + 1.0) - ox, t1[1] + t1[4] * side * (half_w + 1.0) - oy, t1[2] - oz),
+                (p_mid[0] + t1[3] * side * (half_w + 0.8) - ox, p_mid[1] + t1[4] * side * (half_w + 0.8) - oy, p_mid[2] + 3.2 - oz),
+                (t2[0] + t2[3] * side * (half_w + 1.0) - ox, t2[1] + t2[4] * side * (half_w + 1.0) - oy, t2[2] - oz),
+                (p_end[0] + t2[3] * side * (half_w + 0.8) - ox, p_end[1] + t2[4] * side * (half_w + 0.8) - oy, p_end[2] + 1.4 - oz),
+            ]
+            for k in range(len(anchors) - 1):
+                a, b = anchors[k], anchors[k + 1]
+                _append_sloped_beam(struct_bucket, a[0], a[1], a[2], b[0], b[1], b[2], 0.45, 0.45)
+
+    return {
+        "deck": deck_bucket,
+        "rails": rail_bucket,
+        "structure": struct_bucket,
+        "deck_profile": profile,
+        "span_m": round(cum_s, 2),
+        "style": style,
+    }
 
 
 def _to_gltf(gx: float, gy: float, gz: float) -> list[float]:
@@ -247,20 +932,20 @@ def _append_sloped_beam(
     _append_quad(bucket, t0, t1, t2, t3, (0.0, 0.0, 1.0), u_s, thickness / UV_TILE_METRES)
 
 
-def _extract_polys(geom: Any) -> list[Polygon]:
-    if geom.is_empty:
+def _extract_polys(geom: Any) -> list[Any]:
+    if Polygon is None or geom.is_empty:
         return []
     if isinstance(geom, Polygon):
         return [geom] if geom.area >= 0.4 else []
     if isinstance(geom, (MultiPolygon, GeometryCollection)):
-        out: list[Polygon] = []
+        out: list[Any] = []
         for g in geom.geoms:
             out.extend(_extract_polys(g))
         return out
     return []
 
 
-def _split_holes_recursive(poly: Polygon, depth: int = 0) -> list[Polygon]:
+def _split_holes_recursive(poly: Any, depth: int = 0) -> list[Any]:
     """Recursively cut a Shapely Polygon with interior holes into simple hole-free Polygons."""
     if not poly.interiors or depth > 7:
         return [poly] if poly.area >= 0.4 else []
@@ -287,14 +972,16 @@ def _split_holes_recursive(poly: Polygon, depth: int = 0) -> list[Polygon]:
     return pieces
 
 
-def _slice_on_grid(poly: Polygon, step_m: float = 14.0) -> list[Polygon]:
+def _slice_on_grid(poly: Any, step_m: float = 14.0) -> list[Any]:
     """Slice a simple polygon across a regular world-XY grid so sloped draping is smooth."""
+    if box is None:
+        return [poly]
     minx, miny, maxx, maxy = poly.bounds
     if maxx - minx <= step_m * 1.1 and maxy - miny <= step_m * 1.1:
         return [poly]
     gx0 = math.floor(minx / step_m) * step_m
     gy0 = math.floor(miny / step_m) * step_m
-    out: list[Polygon] = []
+    out: list[Any] = []
     x = gx0
     while x < maxx - 1e-4:
         nx = x + step_m
@@ -309,7 +996,9 @@ def _slice_on_grid(poly: Polygon, step_m: float = 14.0) -> list[Polygon]:
     return out
 
 
-def _poly_from_raw(raw: Any) -> Polygon | None:
+def _poly_from_raw(raw: Any) -> Any | None:
+    if Polygon is None:
+        return None
     if isinstance(raw, dict):
         ext = raw.get("outer") or raw.get("pts") or raw.get("footprint_xy") or []
         holes = raw.get("holes") or []
@@ -900,6 +1589,19 @@ def emit_real_nyc_block_details(
             except ValueError:
                 continue
             wall_mat = _resolve_wall_material(bld.get("btype"))
+            variety = resolve_building_material_variety(bld)
+            if bld.get("use_tiered_facade_3d", True) and rem > 900:
+                recipe = bld.get("facade_recipe") if isinstance(bld.get("facade_recipe"), dict) else {}
+                build_tiered_facade_3d(
+                    buckets,
+                    _ensure_ccw(pts_clean),
+                    base_z=float(bld.get("base_z", 0.0)),
+                    height=float(bld["height"]),
+                    wall_mat=variety.get("wall_material", wall_mat),
+                    family=str(recipe.get("family") or ("highrise_campus" if str(bld.get("btype")) == "5" else "tenement_midrise")),
+                    floor_count=int(recipe.get("floor_count") or max(1, round(float(bld["height"]) / 3.25))),
+                    wall_rgb=variety.get("wall_rgb"),
+                )
             emit_building_arch_details(
                 buckets,
                 pts_clean,

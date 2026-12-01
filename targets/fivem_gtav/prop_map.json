@@ -3,6 +3,7 @@
   "description": "Maps clean engine-agnostic Layer 2 prop sockets to vanilla GTA V prop archetypes (never baked into master_ir).",
   "sockets": {
     "streetlight_double_ny": "prop_streetlight_01",
+    "streetlight_cobra_ny": "prop_streetlight_01",
     "streetlight_single_ny": "prop_streetlight_03",
     "courtyard_light_ny": "prop_streetlight_03",
     "fire_hydrant_ny": "prop_fire_hydrant_1",
@@ -17,6 +18,10 @@
     "tree_courtyard_oak_ny": "prop_tree_oak_01",
     "tree_street_maple_ny": "prop_tree_maple_02",
     "tree_maple_large_ny": "prop_tree_maple_03",
-    "tree_birch_ny": "prop_tree_birch_01"
+    "tree_birch_ny": "prop_tree_birch_01",
+    "interior_lobby_bench_ny": "prop_bench_06",
+    "interior_mailbox_bank_ny": "prop_postbox_01a",
+    "interior_trash_bin_ny": "prop_bin_01a",
+    "interior_unit_table_ny": "prop_table_03"
   }
 }

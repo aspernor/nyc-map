@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "layer": "master_ir",
+  "engine_agnostic": true,
+  "block_id": "nyc_slot_bx_rpt_proc_hd",
+  "district_id": "bronx",
+  "glb_file": "nyc_slot_bx_rpt_proc_hd.glb",
+  "glb_bytes": 239484,
+  "stats": {
+    "building_count": 5,
+    "has_ground_quad": false,
+    "total_tris": 2290,
+    "total_vertices": 4580,
+    "max_tris_budget": 24000,
+    "within_budget": true
+  },
+  "total_triangles": 2290,
+  "materials": [
+    "WallSurface_Brick",
+    "WallSurface_Glass",
+    "WallSurface_Concrete",
+    "RoofSurface_Tar",
+    "Ground_Asphalt",
+    "Ground_Grass",
+    "Ground_Concrete",
+    "Ground_Parking",
+    "Fence_Metal",
+    "WaterSurface",
+    "RoofSurface_Green",
+    "RoofSurface_Shingle",
+    "WallSurface_WindowEmissive"
+  ],
+  "building_materials_used": [
+    "buff_tan_brick",
+    "limestone_masonry",
+    "precast_concrete"
+  ],
+  "roof_variants_used": [
+    "gravel_ballast",
+    "green_roof",
+    "membrane_slate",
+    "membrane_tan"
+  ],
+  "primitives": [
+    {
+      "material": "WallSurface_Brick",
+      "collision_tag": "collision_masonry_wall",
+      "tris": 176,
+      "vertices": 352,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Glass",
+      "collision_tag": "collision_glass_curtain",
+      "tris": 436,
+      "vertices": 872,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Concrete",
+      "collision_tag": "collision_concrete_wall",
+      "tris": 1404,
+      "vertices": 2808,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "RoofSurface_Tar",
+      "collision_tag": "collision_roof_tar",
+      "tris": 8,
+      "vertices": 16,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "Fence_Metal",
+      "collision_tag": "collision_fence_metal",
+      "tris": 152,
+      "vertices": 304,
+      "has_vertex_colors": false
+    },
+    {
+      "material": "RoofSurface_Green",
+      "collision_tag": "collision_roof_tar",
+      "tris": 2,
+      "vertices": 4,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_WindowEmissive",
+      "collision_tag": "collision_glass_curtain",
+      "tris": 112,
+      "vertices": 224,
+      "has_vertex_colors": true
+    }
+  ],
+  "collision_tags": [
+    "collision_concrete_wall",
+    "collision_fence_metal",
+    "collision_glass_curtain",
+    "collision_masonry_wall",
+    "collision_roof_tar"
+  ],
+  "prop_sockets": []
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "layer": "master_ir",
+  "engine_agnostic": true,
+  "block_id": "bx_rpt_base_slod",
+  "district_id": "bronx",
+  "glb_file": "bx_rpt_base_slod.glb",
+  "glb_bytes": 12884,
+  "stats": {
+    "building_count": 7,
+    "has_ground_quad": false,
+    "total_tris": 70,
+    "total_vertices": 140,
+    "max_tris_budget": 6000,
+    "within_budget": true
+  },
+  "total_triangles": 70,
+  "materials": [
+    "WallSurface_Brick",
+    "WallSurface_Glass",
+    "WallSurface_Concrete",
+    "RoofSurface_Tar",
+    "Ground_Asphalt",
+    "Ground_Grass",
+    "Ground_Concrete",
+    "Ground_Parking",
+    "Fence_Metal",
+    "WaterSurface",
+    "RoofSurface_Green",
+    "RoofSurface_Shingle",
+    "WallSurface_WindowEmissive"
+  ],
+  "building_materials_used": [
+    "limestone_masonry",
+    "ochre_brick",
+    "precast_concrete",
+    "red_brick"
+  ],
+  "roof_variants_used": [
+    "gravel_ballast",
+    "membrane_slate",
+    "membrane_tan",
+    "tar_membrane_dark"
+  ],
+  "primitives": [
+    {
+      "material": "WallSurface_Brick",
+      "collision_tag": "collision_masonry_wall",
+      "tris": 32,
+      "vertices": 64,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Concrete",
+      "collision_tag": "collision_concrete_wall",
+      "tris": 24,
+      "vertices": 48,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "RoofSurface_Tar",
+      "collision_tag": "collision_roof_tar",
+      "tris": 14,
+      "vertices": 28,
+      "has_vertex_colors": true
+    }
+  ],
+  "collision_tags": [
+    "collision_concrete_wall",
+    "collision_masonry_wall",
+    "collision_roof_tar"
+  ],
+  "prop_sockets": []
+}

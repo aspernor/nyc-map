@@ -30,12 +30,20 @@ if str(REPO) not in sys.path:
 sys.path.insert(0, str(REPO / "pipeline" / "scripts"))
 from common import PITCH, from_uv, to_uv  # noqa: E402
 
-from shapely.geometry import LineString, MultiLineString, Point, Polygon  # noqa: E402
-from shapely.ops import unary_union  # noqa: E402
-from shapely.strtree import STRtree  # noqa: E402
+try:
+    from shapely.geometry import LineString, MultiLineString, Point, Polygon  # noqa: E402
+    from shapely.ops import unary_union  # noqa: E402
+    from shapely.strtree import STRtree  # noqa: E402
+except ImportError:  # pragma: no cover - pure-Python spline/bridge helpers remain importable
+    LineString = MultiLineString = Point = Polygon = None  # type: ignore[assignment]
+    unary_union = STRtree = None  # type: ignore[assignment]
 
-from src.gis.infrastructure_slicer import _BRIDGE, _LOW, _XWAY  # noqa: E402
-from src.gis.slice_exporter import TerrainGrid  # noqa: E402
+try:
+    from src.gis.infrastructure_slicer import _BRIDGE, _LOW, _XWAY  # noqa: E402
+    from src.gis.slice_exporter import TerrainGrid  # noqa: E402
+except ImportError:  # pragma: no cover
+    _BRIDGE = _LOW = _XWAY = None  # type: ignore[assignment]
+    TerrainGrid = Any  # type: ignore[assignment,misc]
 
 DEFAULT_PREVIEW = REPO / "preview"
 DEFAULT_TILES = REPO / "pipeline" / "work" / "tiles_v6.json"
@@ -528,3 +536,769 @@ def component_sizes(graph: RoadGraph) -> list[int]:
                     stack.append(n)
         sizes.append(size)
     return sorted(sizes, reverse=True)
+
+
+# --------------------------------------------------------------------------- 3D Spline Road Sweeps & Curb Polylines
+CURB_HEIGHT_M = 0.15         # 15 cm vertical curb rise
+CURB_BEVEL_M = 0.03          # 3 cm beveled curb lip
+GUTTER_DROP_M = -0.02        # 2 cm drainage gutter trough beside curb
+ROAD_CROWN_M = 0.03          # 3 cm asphalt centerline crown
+DEFAULT_SIDEWALK_W_M = 2.8   # outer public sidewalk width up to parcel line
+ROAD_UV_TILE_M = 4.0
+
+EAST_HARLEM_RIVER_BRIDGES = frozenset({
+    "Brooklyn Bridge",
+    "Manhattan Bridge",
+    "Williamsburg Bridge",
+    "Queensboro Bridge",
+    "Robert F. Kennedy Bridge",
+    "Roosevelt Island Bridge",
+    "Third Avenue Bridge",
+    "Madison Avenue Bridge",
+    "Henry Hudson Parkway",
+    "George Washington Bridge Upper Level",
+    "George Washington Bridge Lower Level",
+})
+
+
+def _resample_polyline_xy(pts: list[tuple[float, float]], step_m: float = 10.0) -> list[tuple[float, float]]:
+    if len(pts) < 2:
+        return list(pts)
+    out = [pts[0]]
+    for i in range(len(pts) - 1):
+        ax, ay = pts[i]
+        bx, by = pts[i + 1]
+        seg = math.hypot(bx - ax, by - ay)
+        if seg < 1e-4:
+            continue
+        n = max(1, int(math.ceil(seg / max(1.0, step_m))))
+        for k in range(1, n + 1):
+            t = k / n
+            out.append((ax + (bx - ax) * t, ay + (by - ay) * t))
+    return out
+
+
+def _point_in_ring_xy(x: float, y: float, ring: list[tuple[float, float]] | list[list[float]]) -> bool:
+    inside = False
+    n = len(ring)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = float(ring[i][0]), float(ring[i][1])
+        xj, yj = float(ring[j][0]), float(ring[j][1])
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def sweep_road_spline_3d(
+    centerline_xy: list[tuple[float, float]],
+    road_width_m: float,
+    height_fn,
+    *,
+    sidewalk_width_m: float = DEFAULT_SIDEWALK_W_M,
+    curb_height_m: float = CURB_HEIGHT_M,
+    curb_bevel_m: float = CURB_BEVEL_M,
+    crown_m: float = ROAD_CROWN_M,
+    gutter_drop_m: float = GUTTER_DROP_M,
+    step_m: float = 10.0,
+    origin_xyz: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> dict[str, Any]:
+    """Sweep a 3D road cross-section continuously along a centerline spline.
+
+    Cross-section profile (left -> right across lateral offset ``s``):
+      1. Left outer sidewalk (`-half_road - curb_bevel - sidewalk_w`, `+curb_h`)
+      2. Left inner curb top (`-half_road - curb_bevel`, `+curb_h`)
+      3. Left curb bevel bottom / gutter (`-half_road`, `+gutter_drop`)
+      4. Roadway centerline crown (`0`, `+crown`)
+      5. Right curb bevel bottom / gutter (`+half_road`, `+gutter_drop`)
+      6. Right inner curb top (`+half_road + curb_bevel`, `+curb_h`)
+      7. Right outer sidewalk (`+half_road + curb_bevel + sidewalk_w`, `+curb_h`)
+
+    Produces continuous longitudinal UVs (eliminating Z-fighting and raw
+    planimetric triangulation) and exports left/right curb-edge polylines.
+    """
+    pts = _resample_polyline_xy([(float(p[0]), float(p[1])) for p in centerline_xy], step_m=step_m)
+    if len(pts) < 2:
+        return {
+            "asphalt": {"positions": [], "normals": [], "uvs": [], "indices": []},
+            "curb_sidewalk": {"positions": [], "normals": [], "uvs": [], "indices": []},
+            "curb_polylines": [],
+        }
+
+    ox, oy, oz = (float(origin_xyz[0]), float(origin_xyz[1]), float(origin_xyz[2]))
+    half_w = max(2.5, float(road_width_m) * 0.5)
+    sw = max(1.2, float(sidewalk_width_m))
+
+    # Lateral (offset_m, dz_m, u_lateral) stations
+    asphalt_profile = (
+        (-half_w, gutter_drop_m, 0.0),
+        (0.0, crown_m, half_w / ROAD_UV_TILE_M),
+        (half_w, gutter_drop_m, (2.0 * half_w) / ROAD_UV_TILE_M),
+    )
+    left_curb_profile = (
+        (-half_w - curb_bevel_m - sw, curb_height_m, 0.0),
+        (-half_w - curb_bevel_m, curb_height_m, sw / ROAD_UV_TILE_M),
+        (-half_w, gutter_drop_m, (sw + curb_height_m) / ROAD_UV_TILE_M),
+    )
+    right_curb_profile = (
+        (half_w, gutter_drop_m, 0.0),
+        (half_w + curb_bevel_m, curb_height_m, curb_height_m / ROAD_UV_TILE_M),
+        (half_w + curb_bevel_m + sw, curb_height_m, (sw + curb_height_m) / ROAD_UV_TILE_M),
+    )
+
+    # Precompute smooth mitered right-hand normals & cumulative station lengths
+    stations: list[tuple[float, float, float, float, float, float]] = []
+    cum_s = 0.0
+    for idx, (x, y) in enumerate(pts):
+        if idx > 0:
+            cum_s += math.hypot(x - pts[idx - 1][0], y - pts[idx - 1][1])
+        if idx == 0:
+            tx, ty = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
+        elif idx == len(pts) - 1:
+            tx, ty = pts[-1][0] - pts[-2][0], pts[-1][1] - pts[-2][1]
+        else:
+            tx, ty = pts[idx + 1][0] - pts[idx - 1][0], pts[idx + 1][1] - pts[idx - 1][1]
+        tlen = math.hypot(tx, ty) or 1.0
+        tx, ty = tx / tlen, ty / tlen
+        rx, ry = ty, -tx  # right-hand lateral vector in game XY
+        z = float(height_fn(x, y))
+        stations.append((x, y, z, rx, ry, cum_s))
+
+    def _sweep_strip(profile: tuple[tuple[float, float, float], ...], flip_winding: bool = False) -> dict[str, list[Any]]:
+        pos: list[list[float]] = []
+        nrm: list[list[float]] = []
+        uvs: list[list[float]] = []
+        indices: list[int] = []
+        cols = len(profile)
+        for x, y, z, rx, ry, s_m in stations:
+            v_coord = s_m / ROAD_UV_TILE_M
+            for off, dz, u_lat in profile:
+                gx = (x + rx * off) - ox
+                gy = (y + ry * off) - oy
+                gz = (z + dz) - oz
+                # glTF Y-up: (gx, gz, -gy)
+                pos.append([float(gx), float(gz), float(-gy)])
+                nrm.append([0.0, 1.0, 0.0])
+                uvs.append([float(u_lat), float(v_coord)])
+        for row in range(len(stations) - 1):
+            r0 = row * cols
+            r1 = (row + 1) * cols
+            for col in range(cols - 1):
+                i00, i10 = r0 + col, r0 + col + 1
+                i01, i11 = r1 + col, r1 + col + 1
+                if flip_winding:
+                    indices.extend([i00, i01, i11, i00, i11, i10])
+                else:
+                    indices.extend([i00, i10, i11, i00, i11, i01])
+        return {"positions": pos, "normals": nrm, "uvs": uvs, "indices": indices}
+
+    asphalt = _sweep_strip(asphalt_profile)
+    left_strip = _sweep_strip(left_curb_profile)
+    right_strip = _sweep_strip(right_curb_profile)
+
+    # Merge left + right curbs/sidewalks into one submesh bucket
+    curb_sidewalk = {
+        "positions": list(left_strip["positions"]) + list(right_strip["positions"]),
+        "normals": list(left_strip["normals"]) + list(right_strip["normals"]),
+        "uvs": list(left_strip["uvs"]) + list(right_strip["uvs"]),
+        "indices": list(left_strip["indices"]) + [i + len(left_strip["positions"]) for i in right_strip["indices"]],
+    }
+
+    left_curb_coords = [
+        [round(x - rx * (half_w + curb_bevel_m), 3), round(y - ry * (half_w + curb_bevel_m), 3), round(z + curb_height_m, 3)]
+        for x, y, z, rx, ry, _ in stations
+    ]
+    right_curb_coords = [
+        [round(x + rx * (half_w + curb_bevel_m), 3), round(y + ry * (half_w + curb_bevel_m), 3), round(z + curb_height_m, 3)]
+        for x, y, z, rx, ry, _ in stations
+    ]
+    curb_polylines = [
+        {"side": "left", "coords": left_curb_coords, "road_width_m": float(road_width_m)},
+        {"side": "right", "coords": right_curb_coords, "road_width_m": float(road_width_m)},
+    ]
+
+    return {
+        "asphalt": asphalt,
+        "curb_sidewalk": curb_sidewalk,
+        "curb_polylines": curb_polylines,
+    }
+
+
+def export_curb_edge_polylines(
+    road_records: list[dict[str, Any]] | list[list[float]],
+    height_fn,
+    *,
+    step_m: float = 12.0,
+) -> list[dict[str, Any]]:
+    """Export world-space left/right curb-edge polylines for curb-snapped street props."""
+    out: list[dict[str, Any]] = []
+    for rec in road_records:
+        if isinstance(rec, dict):
+            width = float(rec.get("width_m", 10.0))
+            pts = [(float(p[0]), float(p[1])) for p in (rec.get("coords") or [])]
+        else:
+            if len(rec) < 5:
+                continue
+            width = float(rec[0])
+            pts = _pairs(rec[1:])
+        if len(pts) < 2:
+            continue
+        swept = sweep_road_spline_3d(pts, width, height_fn, step_m=step_m)
+        out.extend(swept["curb_polylines"])
+    return out
+
+
+def filter_curb_prop_sockets(
+    curb_polylines: list[dict[str, Any]],
+    *,
+    spacing_m: float = 32.0,
+    inset_from_curb_m: float = 0.45,
+    excluded_polygons: list[list[tuple[float, float]]] | None = None,
+    road_centerlines: list[tuple[list[tuple[float, float]], float]] | None = None,
+) -> list[dict[str, Any]]:
+    """Snap streetlights, signals, and hydrants strictly to curb splines.
+
+    Rejects any candidate inside parks, athletic courts, building footprints,
+    or drivable roadbeds.  Emits engine-agnostic Layer 2 socket names only.
+    """
+    excluded = excluded_polygons or []
+    roads = road_centerlines or []
+    sockets: list[dict[str, Any]] = []
+
+    def _in_roadbed(px: float, py: float) -> bool:
+        for line_pts, rw in roads:
+            half = max(1.5, rw * 0.5 - 0.15)
+            for i in range(len(line_pts) - 1):
+                ax, ay = line_pts[i]
+                bx, by = line_pts[i + 1]
+                dx, dy = bx - ax, by - ay
+                seg2 = dx * dx + dy * dy
+                t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+                if math.hypot(px - (ax + t * dx), py - (ay + t * dy)) < half:
+                    return True
+        return False
+
+    for poly_rec in curb_polylines:
+        coords = poly_rec.get("coords") or []
+        side = str(poly_rec.get("side", "right"))
+        if len(coords) < 2:
+            continue
+        acc = 0.0
+        next_at = spacing_m * 0.35
+        idx_count = 0
+        for i in range(len(coords) - 1):
+            ax, ay, az = float(coords[i][0]), float(coords[i][1]), float(coords[i][2])
+            bx, by, bz = float(coords[i + 1][0]), float(coords[i + 1][1]), float(coords[i + 1][2])
+            seg = math.hypot(bx - ax, by - ay)
+            if seg < 0.25:
+                continue
+            tx, ty = (bx - ax) / seg, (by - ay) / seg
+            # Outward onto sidewalk (away from asphalt)
+            sx, sy = (ty, -tx) if side == "right" else (-ty, tx)
+            heading_deg = round(math.degrees(math.atan2(-sx, sy)), 2)
+            while acc + seg >= next_at:
+                t = (next_at - acc) / seg
+                px = ax + (bx - ax) * t + sx * inset_from_curb_m
+                py = ay + (by - ay) * t + sy * inset_from_curb_m
+                pz = az + (bz - az) * t
+                if not any(_point_in_ring_xy(px, py, ring) for ring in excluded) and not _in_roadbed(px, py):
+                    socket_kind = (
+                        "traffic_signal_ny" if idx_count == 0
+                        else ("fire_hydrant_ny" if idx_count % 3 == 2 else "streetlight_cobra_ny")
+                    )
+                    sockets.append({
+                        "socket": socket_kind,
+                        "x": round(px, 3),
+                        "y": round(py, 3),
+                        "z": round(pz, 3),
+                        "heading_deg": heading_deg,
+                        "curb_snapped": True,
+                    })
+                    idx_count += 1
+                next_at += spacing_m
+            acc += seg
+    return sockets
+
+
+def snap_river_bridges_to_road_nodes(
+    bridges: list[dict[str, Any]],
+    road_nodes: list[tuple[float, float, float]],
+    *,
+    max_snap_m: float = 95.0,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Snap East River & Harlem River bridge endpoints cleanly to real road nodes.
+
+    Returns ``(snapped_bridges, alignment_report)`` verifying zero horizontal
+    gaps or elevation steps between bridge landings and compressed road nodes.
+    """
+    snapped: list[dict[str, Any]] = []
+    report: list[dict[str, Any]] = []
+    for bridge in bridges:
+        raw_c = bridge.get("c") or []
+        pts = _pairs(raw_c)
+        if len(pts) < 2:
+            snapped.append(dict(bridge))
+            continue
+        new_pts = list(pts)
+        end_metrics = []
+        for end_idx in (0, -1):
+            ex, ey = new_pts[end_idx]
+            best_node = None
+            best_d = math.inf
+            for nx, ny, nz in road_nodes:
+                d = math.hypot(ex - nx, ey - ny)
+                if d < best_d:
+                    best_d = d
+                    best_node = (nx, ny, nz)
+            if best_node is not None and best_d <= max_snap_m:
+                new_pts[end_idx] = (best_node[0], best_node[1])
+                end_metrics.append({"snapped": True, "delta_m": round(best_d, 2), "z": round(best_node[2], 2)})
+            else:
+                end_metrics.append({"snapped": False, "delta_m": round(best_d, 2) if math.isfinite(best_d) else None})
+        flat_c = [round(v, 2) for pt in new_pts for v in pt]
+        rec = {**bridge, "c": flat_c, "end_z": [m.get("z") for m in end_metrics]}
+        snapped.append(rec)
+        report.append({
+            "bridge": bridge.get("n", "unnamed"),
+            "river_crossing": bridge.get("n") in EAST_HARLEM_RIVER_BRIDGES,
+            "ends": end_metrics,
+        })
+    return snapped, report
+
+
+# --------------------------------------------------------------------------- Unified Streets, Rounded Curbs, Markings & S-Curve Ramps
+def _triangulate_poly_with_holes_shapely(poly: Any) -> list[tuple[tuple[float, float], tuple[float, float], tuple[float, float]]]:
+    """Triangulate any Shapely Polygon (even with holes) cleanly into CCW 2D triangles."""
+    if poly is None or poly.is_empty or poly.area < 0.05:
+        return []
+    from shapely.ops import triangulate as shapely_triangulate
+
+    # Constrained-like extraction: filter Delaunay triangles to those whose centroid lies inside poly
+    tris: list[tuple[tuple[float, float], tuple[float, float], tuple[float, float]]] = []
+    # Use small grid split + ear-clipping fallback if Delaunay misses narrow necks
+    from src.master_ir.nyc_architecture import _split_holes_recursive
+    from src.master_ir.glb_exporter import _parse_footprint_xy, _signed_area_2d, _triangulate_ccw_polygon
+
+    for simple in _split_holes_recursive(poly):
+        coords = list(simple.exterior.coords)[:-1]
+        if len(coords) < 3:
+            continue
+        try:
+            pts = _parse_footprint_xy(coords)
+        except ValueError:
+            continue
+        if abs(_signed_area_2d(pts)) < 0.02:
+            continue
+        if _signed_area_2d(pts) < 0.0:
+            pts.reverse()
+        for ia, ib, ic in _triangulate_ccw_polygon(pts):
+            tris.append((pts[ia], pts[ib], pts[ic]))
+    if tris:
+        return tris
+    for tri in shapely_triangulate(poly):
+        if poly.contains(tri.representative_point()):
+            c = list(tri.exterior.coords)[:3]
+            if len(c) == 3:
+                tris.append(((float(c[0][0]), float(c[0][1])), (float(c[1][0]), float(c[1][1])), (float(c[2][0]), float(c[2][1]))))
+    return tris
+
+
+def _to_gltf_local(gx: float, gy: float, gz: float, ox: float, oy: float, oz: float) -> list[float]:
+    return [float(gx - ox), float(gz - oz), float(-(gy - oy))]
+
+
+def build_unified_street_and_block_islands(
+    block_bounds_xy: list[tuple[float, float]],
+    road_splines: list[dict[str, Any]],
+    height_fn,
+    *,
+    curb_height_m: float = CURB_HEIGHT_M,
+    curb_bevel_m: float = 0.05,
+    round_quad_segs: int = 8,
+    origin_xyz: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    excluded_slot_polygons: list[list[tuple[float, float]]] | None = None,
+) -> dict[str, Any]:
+    """Union buffered road splines with rounded corners and extrude 15 cm beveled block islands.
+
+    Instead of overlapping raw road rectangles:
+      1. Buffers every road centerline with ``cap_style='round', join_style='round'``
+         and unions them via ``unary_union`` into one continuous asphalt network.
+      2. Subtracts the unified road polygon (and any excluded slot cutouts) from
+         the city block polygon to yield crisp rounded-corner block islands.
+      3. Extrudes each block island upward by ``curb_height_m`` (default ``0.15 m``)
+         with a beveled curb edge (``curb_bevel_m``) for continuous rounded street
+         corners and raised sidewalks.
+    """
+    if Polygon is None or LineString is None or unary_union is None:
+        raise RuntimeError("Shapely is required for build_unified_street_and_block_islands")
+
+    ox, oy, oz = (float(origin_xyz[0]), float(origin_xyz[1]), float(origin_xyz[2]))
+    block_poly = Polygon([(float(p[0]), float(p[1])) for p in block_bounds_xy]).buffer(0)
+    if block_poly.is_empty:
+        raise ValueError("block_bounds_xy produced an empty polygon")
+
+    road_buffers = []
+    for rec in road_splines:
+        pts = rec.get("centerline_xy") or rec.get("coords") or []
+        if len(pts) < 2:
+            continue
+        rw = max(3.5, float(rec.get("road_width_m", rec.get("width_m", 10.0))))
+        ln = LineString([(float(p[0]), float(p[1])) for p in pts])
+        # cap_style="round" (1) and join_style="round" (1) for continuous rounded street intersections
+        road_buffers.append(ln.buffer(rw * 0.5, cap_style="round", join_style="round", quad_segs=round_quad_segs))
+
+    unified_road = unary_union(road_buffers).intersection(block_poly) if road_buffers else Polygon()
+    slot_union = None
+    if excluded_slot_polygons:
+        slot_polys = [Polygon([(float(p[0]), float(p[1])) for p in ring]).buffer(0) for ring in excluded_slot_polygons if len(ring) >= 3]
+        if slot_polys:
+            slot_union = unary_union(slot_polys)
+            unified_road = unified_road.difference(slot_union)
+
+    islands_geom = block_poly.difference(unified_road)
+    if slot_union is not None:
+        islands_geom = islands_geom.difference(slot_union)
+
+    from src.master_ir.nyc_architecture import _extract_polys
+
+    asphalt_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    sidewalk_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    curb_polylines: list[dict[str, Any]] = []
+
+    # 1. Triangulate unified road network into a single non-overlapping asphalt mesh
+    for rpoly in _extract_polys(unified_road):
+        for p0, p1, p2 in _triangulate_poly_with_holes_shapely(rpoly):
+            base = len(asphalt_bucket["positions"])
+            for gx, gy in (p0, p1, p2):
+                gz = float(height_fn(gx, gy))
+                asphalt_bucket["positions"].append(_to_gltf_local(gx, gy, gz, ox, oy, oz))
+                asphalt_bucket["normals"].append([0.0, 1.0, 0.0])
+                asphalt_bucket["uvs"].append([gx / ROAD_UV_TILE_M, gy / ROAD_UV_TILE_M])
+            asphalt_bucket["indices"].extend([base, base + 1, base + 2])
+
+    # 2. Extrude each rounded-corner block island by curb_height_m (0.15 m) with a beveled curb lip
+    island_polys = _extract_polys(islands_geom)
+    bevel = max(0.01, min(0.12, float(curb_bevel_m)))
+    curb_h = max(0.05, float(curb_height_m))
+
+    for isl in island_polys:
+        top_poly = isl.buffer(-bevel, join_style="round", quad_segs=round_quad_segs)
+        if top_poly.is_empty:
+            top_poly = isl
+        # Top raised sidewalk surface at z + curb_h
+        for tpoly in _extract_polys(top_poly):
+            for p0, p1, p2 in _triangulate_poly_with_holes_shapely(tpoly):
+                base = len(sidewalk_bucket["positions"])
+                for gx, gy in (p0, p1, p2):
+                    gz = float(height_fn(gx, gy)) + curb_h
+                    sidewalk_bucket["positions"].append(_to_gltf_local(gx, gy, gz, ox, oy, oz))
+                    sidewalk_bucket["normals"].append([0.0, 1.0, 0.0])
+                    sidewalk_bucket["uvs"].append([gx / ROAD_UV_TILE_M, gy / ROAD_UV_TILE_M])
+                sidewalk_bucket["indices"].extend([base, base + 1, base + 2])
+
+        # Vertical curb riser + top bevel chamfer around island exterior ring
+        ring = list(isl.exterior.coords)[:-1]
+        if len(ring) >= 3:
+            area2 = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
+            if area2 < 0.0:
+                ring.reverse()
+            curb_coords_3d: list[list[float]] = []
+            for i in range(len(ring)):
+                ax, ay = float(ring[i][0]), float(ring[i][1])
+                bx, by = float(ring[(i + 1) % len(ring)][0]), float(ring[(i + 1) % len(ring)][1])
+                dx, dy = bx - ax, by - ay
+                seg = math.hypot(dx, dy)
+                if seg < 0.05:
+                    continue
+                # Outward normal (toward street) for CCW island ring is (dy, -dx)
+                nx, ny = dy / seg, -dx / seg
+                # Inward bevel offset (into sidewalk)
+                ix, iy = -nx * bevel, -ny * bevel
+                za = float(height_fn(ax, ay))
+                zb = float(height_fn(bx, by))
+                curb_coords_3d.append([round(ax, 3), round(ay, 3), round(za + curb_h, 3)])
+
+                # Lower vertical curb face (z -> z + curb_h * 0.72)
+                z_mid_a = za + curb_h * 0.72
+                z_mid_b = zb + curb_h * 0.72
+                base = len(sidewalk_bucket["positions"])
+                sidewalk_bucket["positions"].extend([
+                    _to_gltf_local(ax, ay, za, ox, oy, oz),
+                    _to_gltf_local(bx, by, zb, ox, oy, oz),
+                    _to_gltf_local(bx, by, z_mid_b, ox, oy, oz),
+                    _to_gltf_local(ax, ay, z_mid_a, ox, oy, oz),
+                ])
+                nrm_v = [float(nx), 0.0, float(-ny)]
+                sidewalk_bucket["normals"].extend([nrm_v, nrm_v, nrm_v, nrm_v])
+                sidewalk_bucket["uvs"].extend([
+                    [0.0, 0.0], [seg / ROAD_UV_TILE_M, 0.0],
+                    [seg / ROAD_UV_TILE_M, (curb_h * 0.72) / ROAD_UV_TILE_M], [0.0, (curb_h * 0.72) / ROAD_UV_TILE_M],
+                ])
+                sidewalk_bucket["indices"].extend([base, base + 1, base + 2, base, base + 2, base + 3])
+
+                # Upper 45-deg beveled curb lip (z + 0.72*curb_h -> z + curb_h inset by bevel)
+                base2 = len(sidewalk_bucket["positions"])
+                sidewalk_bucket["positions"].extend([
+                    _to_gltf_local(ax, ay, z_mid_a, ox, oy, oz),
+                    _to_gltf_local(bx, by, z_mid_b, ox, oy, oz),
+                    _to_gltf_local(bx + ix, by + iy, zb + curb_h, ox, oy, oz),
+                    _to_gltf_local(ax + ix, ay + iy, za + curb_h, ox, oy, oz),
+                ])
+                inv_s = 1.0 / math.sqrt(2.0)
+                nrm_bev = [float(nx * inv_s), float(inv_s), float(-ny * inv_s)]
+                sidewalk_bucket["normals"].extend([nrm_bev, nrm_bev, nrm_bev, nrm_bev])
+                sidewalk_bucket["uvs"].extend([
+                    [0.0, 0.0], [seg / ROAD_UV_TILE_M, 0.0],
+                    [seg / ROAD_UV_TILE_M, bevel / ROAD_UV_TILE_M], [0.0, bevel / ROAD_UV_TILE_M],
+                ])
+                sidewalk_bucket["indices"].extend([base2, base2 + 1, base2 + 2, base2, base2 + 2, base2 + 3])
+
+            if len(curb_coords_3d) >= 2:
+                curb_coords_3d.append(curb_coords_3d[0])
+                curb_polylines.append({"side": "island_ring", "coords": curb_coords_3d})
+
+    return {
+        "asphalt": asphalt_bucket,
+        "sidewalk_islands": sidewalk_bucket,
+        "curb_polylines": curb_polylines,
+        "island_count": len(island_polys),
+        "unified_road_area_m2": round(float(unified_road.area), 2) if not unified_road.is_empty else 0.0,
+        "curb_height_m": curb_h,
+        "curb_bevel_m": bevel,
+    }
+
+
+def generate_road_spline_markings(
+    road_splines: list[dict[str, Any]],
+    height_fn,
+    *,
+    z_offset_m: float = 0.025,
+    origin_xyz: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> dict[str, Any]:
+    """Emit double-yellow centerlines, dashed white lane lines, and intersection crosswalks.
+
+    Returns glTF submeshes with baked vertex colors (yellow centerlines, white dashes
+    & zebra crosswalk bars) cleanly offset by ``z_offset_m`` above the graded asphalt
+    surface so there is zero Z-fighting.
+    """
+    ox, oy, oz = (float(origin_xyz[0]), float(origin_xyz[1]), float(origin_xyz[2]))
+    bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": [], "colors": []}
+    yellow = [0.94, 0.74, 0.14, 1.0]
+    white = [0.94, 0.94, 0.92, 1.0]
+
+    centerline_segs = 0
+    lane_dashes = 0
+    crosswalk_bars = 0
+
+    def _emit_strip(p0: tuple[float, float], p1: tuple[float, float], half_w: float, rgba: list[float]) -> None:
+        dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+        seg = math.hypot(dx, dy)
+        if seg < 0.1:
+            return
+        rx, ry = dy / seg, -dx / seg
+        z0 = float(height_fn(p0[0], p0[1])) + z_offset_m
+        z1 = float(height_fn(p1[0], p1[1])) + z_offset_m
+        base = len(bucket["positions"])
+        corners = [
+            (p0[0] - rx * half_w, p0[1] - ry * half_w, z0),
+            (p0[0] + rx * half_w, p0[1] + ry * half_w, z0),
+            (p1[0] + rx * half_w, p1[1] + ry * half_w, z1),
+            (p1[0] - rx * half_w, p1[1] - ry * half_w, z1),
+        ]
+        for gx, gy, gz in corners:
+            bucket["positions"].append(_to_gltf_local(gx, gy, gz, ox, oy, oz))
+            bucket["normals"].append([0.0, 1.0, 0.0])
+            bucket["uvs"].append([0.5, 0.5])
+            bucket["colors"].append(list(rgba))
+        bucket["indices"].extend([base, base + 1, base + 2, base, base + 2, base + 3])
+
+    for rec in road_splines:
+        raw_pts = rec.get("centerline_xy") or rec.get("coords") or []
+        if len(raw_pts) < 2:
+            continue
+        rw = float(rec.get("road_width_m", rec.get("width_m", 10.0)))
+        pts = _resample_polyline_xy([(float(p[0]), float(p[1])) for p in raw_pts], step_m=4.0)
+        if len(pts) < 2:
+            continue
+
+        # Compute total polyline length
+        cum = [0.0]
+        for i in range(1, len(pts)):
+            cum.append(cum[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+        total_len = cum[-1]
+        if total_len < 6.0:
+            continue
+
+        # 1. Double-yellow centerlines (stop 5.5 m before ends for crosswalk clearance)
+        for i in range(len(pts) - 1):
+            mid_s = 0.5 * (cum[i] + cum[i + 1])
+            if mid_s < 5.0 or mid_s > total_len - 5.0:
+                continue
+            ax, ay = pts[i]
+            bx, by = pts[i + 1]
+            dx, dy = bx - ax, by - ay
+            seg = math.hypot(dx, dy)
+            if seg < 0.2:
+                continue
+            rx, ry = dy / seg, -dx / seg
+            for off in (-0.14, 0.14):
+                _emit_strip((ax + rx * off, ay + ry * off), (bx + rx * off, by + ry * off), 0.07, yellow)
+                centerline_segs += 1
+            # 2. Dashed white lane dividers on wider multi-lane streets (>= 11 m)
+            if rw >= 11.0 and int(mid_s // 4.0) % 2 == 0:
+                lane_off = rw * 0.25
+                for side in (-1.0, 1.0):
+                    _emit_strip(
+                        (ax + rx * side * lane_off, ay + ry * side * lane_off),
+                        (bx + rx * side * lane_off, by + ry * side * lane_off),
+                        0.065,
+                        white,
+                    )
+                    lane_dashes += 1
+
+        # 3. Zebra crosswalks near both intersection ends of the street segment
+        for end_s in (3.2, total_len - 3.2):
+            if end_s <= 1.0 or end_s >= total_len - 1.0:
+                continue
+            seg_i = 0
+            while seg_i + 1 < len(cum) - 1 and cum[seg_i + 1] < end_s:
+                seg_i += 1
+            seg_len = max(1e-6, cum[seg_i + 1] - cum[seg_i])
+            u = max(0.0, min(1.0, (end_s - cum[seg_i]) / seg_len))
+            cx = pts[seg_i][0] + (pts[seg_i + 1][0] - pts[seg_i][0]) * u
+            cy = pts[seg_i][1] + (pts[seg_i + 1][1] - pts[seg_i][1]) * u
+            tx = (pts[seg_i + 1][0] - pts[seg_i][0]) / seg_len
+            ty = (pts[seg_i + 1][1] - pts[seg_i][1]) / seg_len
+            rx, ry = ty, -tx
+            n_bars = max(3, int((rw - 1.4) / 1.1))
+            for k in range(n_bars):
+                lat = -((n_bars - 1) * 0.5) * 1.0 + k * 1.0
+                bx0 = cx + rx * lat - tx * 1.15
+                by0 = cy + ry * lat - ty * 1.15
+                bx1 = cx + rx * lat + tx * 1.15
+                by1 = cy + ry * lat + ty * 1.15
+                _emit_strip((bx0, by0), (bx1, by1), 0.24, white)
+                crosswalk_bars += 1
+
+    return {
+        "markings_submesh": bucket,
+        "centerline_segs": centerline_segs,
+        "lane_dashes": lane_dashes,
+        "crosswalk_bars": crosswalk_bars,
+    }
+
+
+def snap_and_grade_bridge_and_highway_ramps(
+    bridges_and_ramps: list[dict[str, Any]],
+    road_nodes: list[tuple[float, float, float]],
+    *,
+    max_snap_m: float = 150.0,
+    samples: int = 24,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Hard-snap both endpoints of every bridge & highway ramp to real road nodes with S-curve grading.
+
+    Prevents floating or shoreline-dropping ramps by:
+      1. Enforcing same-side shore snapping so no span collapses to zero length.
+      2. Locking ``profile[0]`` and ``profile[-1]`` strictly to the snapped node
+         ``(x, y, z)``.
+      3. Computing a smooth C2 S-curve vertical profile via ``scurve_bridge_ramp_profile``.
+    """
+    from src.gis.road_grading import scurve_bridge_ramp_profile
+
+    graded_items: list[dict[str, Any]] = []
+    reports: list[dict[str, Any]] = []
+
+    for item in bridges_and_ramps:
+        raw_c = item.get("c") or []
+        if raw_c and isinstance(raw_c[0], (list, tuple)):
+            pts = [(float(p[0]), float(p[1])) for p in raw_c]
+        else:
+            pts = _pairs(raw_c)
+        if len(pts) < 2:
+            graded_items.append(dict(item))
+            continue
+
+        new_pts = list(pts)
+        mid_x = 0.5 * (pts[0][0] + pts[-1][0])
+        mid_y = 0.5 * (pts[0][1] + pts[-1][1])
+        end_z = [0.0, 0.0]
+        end_reports: list[dict[str, Any]] = []
+
+        for idx_slot, end_idx in enumerate((0, -1)):
+            ex, ey = new_pts[end_idx]
+            vx, vy = ex - mid_x, ey - mid_y
+            best_node = None
+            best_d = math.inf
+            for nx, ny, nz in road_nodes:
+                # Enforce same-side shore snapping so endpoints cannot collapse onto opposite shore
+                if (nx - mid_x) * vx + (ny - mid_y) * vy <= 0.0:
+                    continue
+                d = math.hypot(ex - nx, ey - ny)
+                if d < best_d:
+                    best_d = d
+                    best_node = (nx, ny, nz)
+            if best_node is not None and best_d <= max_snap_m:
+                new_pts[end_idx] = (best_node[0], best_node[1])
+                end_z[idx_slot] = float(best_node[2])
+                end_reports.append({
+                    "snapped": True,
+                    "snap_delta_m": round(best_d, 2),
+                    "node_xy": [round(best_node[0], 2), round(best_node[1], 2)],
+                    "z": round(float(best_node[2]), 2),
+                })
+            else:
+                # Fallback to nearest node overall if strictly same-side had none
+                fallback_node = None
+                fb_d = math.inf
+                for nx, ny, nz in road_nodes:
+                    d = math.hypot(ex - nx, ey - ny)
+                    if d < fb_d:
+                        fb_d = d
+                        fallback_node = (nx, ny, nz)
+                if fallback_node is not None and fb_d <= max_snap_m:
+                    new_pts[end_idx] = (fallback_node[0], fallback_node[1])
+                    end_z[idx_slot] = float(fallback_node[2])
+                    end_reports.append({
+                        "snapped": True,
+                        "snap_delta_m": round(fb_d, 2),
+                        "node_xy": [round(fallback_node[0], 2), round(fallback_node[1], 2)],
+                        "z": round(float(fallback_node[2]), 2),
+                    })
+                else:
+                    end_reports.append({"snapped": False, "snap_delta_m": round(best_d, 2) if math.isfinite(best_d) else None})
+
+        clearance_h = float(item.get("H", item.get("clearance_h", 0.0)))
+        profile = scurve_bridge_ramp_profile(
+            new_pts,
+            end_z[0],
+            end_z[1],
+            clearance_h=clearance_h,
+            samples=samples,
+        )
+        span_m = math.hypot(new_pts[-1][0] - new_pts[0][0], new_pts[-1][1] - new_pts[0][1])
+        prof_list = [[p[0], p[1], p[2]] for p in profile]
+        rec = {
+            **item,
+            "c": [round(v, 2) for pt in new_pts for v in pt],
+            "end_z": [round(end_z[0], 3), round(end_z[1], 3)],
+            "scurve_profile": prof_list,
+            "deck_profile": prof_list,
+            "span_m": round(span_m, 2),
+        }
+        graded_items.append(rec)
+        reports.append({
+            "name": item.get("n", "unnamed"),
+            "kind": item.get("k", item.get("kind", "bridge")),
+            "span_m": round(span_m, 2),
+            "ends": end_reports,
+            "start": end_reports[0] if end_reports else {"snapped": False},
+            "end": end_reports[-1] if end_reports else {"snapped": False},
+            "all_snapped": all(e.get("snapped") for e in end_reports),
+            "profile_points": len(profile),
+        })
+
+    return graded_items, reports
+

@@ -153,7 +153,7 @@
       "id": "staten_island_north",
       "name": "Staten Island North Shore",
       "enabled": true,
-      "v1_launch": true,
+      "v1_launch": false,
       "mode": "compact_north_shore_civilian_ferry",
       "standalone_rome_export": true,
       "island_scale": 0.16,

@@ -1,0 +1,121 @@
+{
+  "slice_id": "nyc_base_bx_rpt",
+  "district_id": "bronx",
+  "world_origin": [
+    1233.274,
+    2758.815,
+    0.0
+  ],
+  "pbr_dir": "pbr",
+  "slod": {
+    "glb": "bx_rpt_base_slod.glb",
+    "meta": "bx_rpt_base_slod.json",
+    "origin": [
+      1233.274,
+      2758.815,
+      0.0
+    ]
+  },
+  "tiles": [
+    {
+      "tile_id": "bx_rpt_base_tile_0_0",
+      "origin": [
+        1233.274,
+        2758.815,
+        0.0
+      ],
+      "hd_glb": "bx_rpt_base_hd.glb",
+      "hd_meta": "bx_rpt_base_hd.json",
+      "lod_glb": "bx_rpt_base_lod.glb",
+      "lod_meta": "bx_rpt_base_lod.json"
+    }
+  ],
+  "zones": {
+    "MORRIS_HGTS": "Morris Heights",
+    "HARLEM_RVR": "Harlem River Waterfront"
+  },
+  "qa_metadata": {
+    "slot_cutout_id": "bx_rpt",
+    "slot_pad_z": 6.0,
+    "slot_footprint_world": [
+      [
+        1199,
+        2693.2
+      ],
+      [
+        1305,
+        2740.4
+      ],
+      [
+        1267.5,
+        2824.4
+      ],
+      [
+        1161.6,
+        2777.3
+      ]
+    ],
+    "max_road_grade_pct": 7.56,
+    "carved_roadbed_cells": 136,
+    "snapped_terrain_vertices": 201,
+    "slot_carved_cells": 100,
+    "unified_block_islands": 9,
+    "road_markings": {
+      "centerline_segs": 496,
+      "lane_dashes": 252,
+      "crosswalk_bars": 76
+    },
+    "bridge_snap_reports": [
+      {
+        "name": "Harlem River Morris Heights Crossing Ramp",
+        "kind": "bridge_ramp",
+        "span_m": 34.0,
+        "ends": [
+          {
+            "snapped": true,
+            "snap_delta_m": 1.02,
+            "node_xy": [
+              1111.27,
+              2674.81
+            ],
+            "z": 2.0
+          },
+          {
+            "snapped": true,
+            "snap_delta_m": 1.22,
+            "node_xy": [
+              1145.27,
+              2674.82
+            ],
+            "z": 3.56
+          }
+        ],
+        "start": {
+          "snapped": true,
+          "snap_delta_m": 1.02,
+          "node_xy": [
+            1111.27,
+            2674.81
+          ],
+          "z": 2.0
+        },
+        "end": {
+          "snapped": true,
+          "snap_delta_m": 1.22,
+          "node_xy": [
+            1145.27,
+            2674.82
+          ],
+          "z": 3.56
+        },
+        "all_snapped": true,
+        "profile_points": 17
+      }
+    ],
+    "prop_filter_report": {
+      "candidates": 75,
+      "kept": 67,
+      "dropped_excluded": 8
+    }
+  }
+}

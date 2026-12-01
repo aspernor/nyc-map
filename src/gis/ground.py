@@ -30,9 +30,14 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - allows geometry/slot helpers without Pillow
+    Image = None  # type: ignore[assignment]
 
 DEFAULT_DEM15_DIR = Path(r"D:\nyc-map-build\dl_terrain_z15")
+DEFAULT_SLOTS_MANIFEST = Path(__file__).resolve().parents[2] / "config" / "slots_manifest.json"
+SLOT_BOUNDARY_LOCK_TOL_M = 2.5
 
 # city-terrain.json stores real elevation x0.5; x0.5 again = x0.25 = the map's squeeze between blocks.
 REGIONAL_SCALE = 0.5
@@ -44,6 +49,49 @@ DETAIL_MAX = 15.0       # cap on a block's local relief either way (m)
 LAND_MIN = 0.4          # land never drops to the water plane (z 0); city_terrain uses 0.4 for land
 REAL_LAND_M = 0.5       # real elevation at or above this counts as dry land
 SEA_CLEAR_M = 0.1       # ground that is not real water stays this far above the sea plane
+
+
+def load_slots_manifest(path: Path | str | None = None) -> list[dict[str, Any]]:
+    """Read plug-and-play housing/district slots from ``config/slots_manifest.json``."""
+    target = Path(path) if path is not None else DEFAULT_SLOTS_MANIFEST
+    if not target.is_file():
+        return []
+    raw = json.loads(target.read_text(encoding="utf-8"))
+    if isinstance(raw, dict):
+        raw = raw.get("slots", [])
+    return [row for row in raw if isinstance(row, dict) and row.get("footprint_polygon_world")]
+
+
+def _point_in_ring(x: float, y: float, ring: list[list[float]] | list[tuple[float, float]]) -> bool:
+    inside = False
+    n = len(ring)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = float(ring[i][0]), float(ring[i][1])
+        xj, yj = float(ring[j][0]), float(ring[j][1])
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def _dist_point_to_ring(x: float, y: float, ring: list[list[float]] | list[tuple[float, float]]) -> float:
+    n = len(ring)
+    if n < 2:
+        return math.inf
+    best = math.inf
+    for i in range(n):
+        ax, ay = float(ring[i][0]), float(ring[i][1])
+        bx, by = float(ring[(i + 1) % n][0]), float(ring[(i + 1) % n][1])
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / seg2))
+        d = math.hypot(x - (ax + t * dx), y - (ay + t * dy))
+        if d < best:
+            best = d
+    return best
 
 
 class TerrariumDem:
@@ -95,7 +143,9 @@ class GroundField:
     def __init__(self, terrain: Any, tiles: Iterable[dict[str, Any]], *,
                  dem: Any | None = None, to_uv: Callable, to_ll: Callable, pitch: float,
                  regional_scale: float = REGIONAL_SCALE, local_scale: float = LOCAL_SCALE,
-                 no_detail: Iterable[tuple[int, int]] = (), direct_dem: bool = False):
+                 no_detail: Iterable[tuple[int, int]] = (), direct_dem: bool = False,
+                 slots: Iterable[dict[str, Any]] | None = None,
+                 slot_boundary_tol_m: float = SLOT_BOUNDARY_LOCK_TOL_M):
         self.terrain, self.dem = terrain, dem
         self.to_uv, self.to_ll, self.pitch = to_uv, to_ll, pitch
         self.regional_scale, self.local_scale = regional_scale, local_scale
@@ -109,6 +159,44 @@ class GroundField:
         self.corrections: dict[tuple[int, int], float] = {}
         self.lattice_m = 5.0
         self.grading: dict[str, Any] = {}
+        self.slot_boundary_tol_m = float(slot_boundary_tol_m)
+        self.slots: list[dict[str, Any]] = []
+        self._slot_bboxes: list[tuple[float, float, float, float, dict[str, Any]]] = []
+        if slots is not None:
+            self.set_slots(slots)
+
+    def set_slots(self, slots: Iterable[dict[str, Any]]) -> None:
+        """Install plug-and-play slot footprints so boundary vertices lock to exact ``pad_z``."""
+        self.slots = [dict(s) for s in slots if isinstance(s, dict) and s.get("footprint_polygon_world")]
+        self._slot_bboxes = []
+        for s in self.slots:
+            ring = s["footprint_polygon_world"]
+            xs = [float(p[0]) for p in ring]
+            ys = [float(p[1]) for p in ring]
+            self._slot_bboxes.append((min(xs), min(ys), max(xs), max(ys), s))
+
+    def slot_at(self, x: float, y: float) -> dict[str, Any] | None:
+        """Return the slot containing world ``(x, y)`` strictly inside its cutout, or None."""
+        for minx, miny, maxx, maxy, slot in self._slot_bboxes:
+            if minx <= x <= maxx and miny <= y <= maxy and _point_in_ring(x, y, slot["footprint_polygon_world"]):
+                return slot
+        return None
+
+    def is_inside_slot(self, x: float, y: float) -> bool:
+        return self.slot_at(x, y) is not None
+
+    def slot_boundary_pad_z(self, x: float, y: float, tol_m: float | None = None) -> float | None:
+        """Return ``pad_z`` when ``(x, y)`` sits inside or touches a slot perimeter within ``tol_m``."""
+        if not self._slot_bboxes:
+            return None
+        tol = self.slot_boundary_tol_m if tol_m is None else float(tol_m)
+        for minx, miny, maxx, maxy, slot in self._slot_bboxes:
+            if x < minx - tol or x > maxx + tol or y < miny - tol or y > maxy + tol:
+                continue
+            ring = slot["footprint_polygon_world"]
+            if _point_in_ring(x, y, ring) or _dist_point_to_ring(x, y, ring) <= tol:
+                return float(slot["pad_z"])
+        return None
 
     def set_corrections(self, corrections: dict[tuple[int, int], float], lattice_m: float) -> None:
         """Road-grading corrections on a city-wide lattice in the street-grid (UV) frame."""
@@ -194,6 +282,9 @@ class GroundField:
         return self._real(rx, ry)
 
     def height_m(self, x: float, y: float) -> float:
+        locked_pad_z = self.slot_boundary_pad_z(x, y)
+        if locked_pad_z is not None:
+            return locked_pad_z
         if self.direct_dem:
             direct = self.direct_real_elevation(x, y)
             if direct is not None:
@@ -215,6 +306,134 @@ class GroundField:
         elif not real_water:
             h = max(h, SEA_CLEAR_M)   # only a block's real water may go below the sea plane
         return h
+
+
+def _closest_point_on_polyline_xyz(
+    px: float,
+    py: float,
+    polyline_xyz: list[tuple[float, float, float]],
+) -> tuple[float, float]:
+    """Return (min_horizontal_dist_m, interpolated_z) from (px, py) to a 3D polyline."""
+    best_d = math.inf
+    best_z = 0.0
+    for i in range(len(polyline_xyz) - 1):
+        ax, ay, az = float(polyline_xyz[i][0]), float(polyline_xyz[i][1]), float(polyline_xyz[i][2])
+        bx, by, bz = float(polyline_xyz[i + 1][0]), float(polyline_xyz[i + 1][1]), float(polyline_xyz[i + 1][2])
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / seg2))
+        cx, cy = ax + t * dx, ay + t * dy
+        d = math.hypot(px - cx, py - cy)
+        if d < best_d:
+            best_d = d
+            best_z = az + t * (bz - az)
+    return best_d, best_z
+
+
+def carve_roadbed_corridors_and_snap_terrain(
+    grid_points_xy: list[tuple[float, float]],
+    grid_zs: list[float],
+    grid_n: int,
+    road_corridors: list[dict[str, Any]],
+    *,
+    default_sidewalk_w_m: float = 2.8,
+    curb_height_m: float = 0.15,
+    snap_margin_m: float = 1.5,
+) -> dict[str, Any]:
+    """Grade-roads-first terrain carving: carve roadbed corridors and snap perimeter vertices.
+
+    For every road corridor ``{"centerline_xyz": [(x, y, z), ...], "road_width_m": float,
+    "sidewalk_width_m": float}``:
+      1. Carves out every terrain grid cell whose center falls inside
+         ``road_half_width + sidewalk_width`` so ground triangles NEVER poke
+         through asphalt or sidewalks.
+      2. Snaps every terrain vertex on the perimeter of a carved corridor cell
+         (or within ``snap_margin_m`` of the outer sidewalk edge) flush to the
+         exact outer sidewalk elevation (``road_z + curb_height_m``).
+
+    Returns a dict with ``snapped_zs`` (updated ``(n+1)^2`` heights),
+    ``cell_keep_mask`` (``n*n`` booleans; ``False`` = carved roadbed cell),
+    ``carved_cell_count``, and ``snapped_vertex_count``.
+    """
+    n = int(grid_n)
+    stride = n + 1
+    if len(grid_points_xy) != stride * stride or len(grid_zs) != stride * stride:
+        raise ValueError(f"Expected {(n + 1) ** 2} grid points/heights for n={n}")
+
+    parsed_corridors: list[tuple[list[tuple[float, float, float]], float]] = []
+    for cor in road_corridors or []:
+        pts = cor.get("centerline_xyz") or []
+        if len(pts) < 2:
+            continue
+        rw = float(cor.get("road_width_m", 10.0))
+        sw = float(cor.get("sidewalk_width_m", default_sidewalk_w_m))
+        corridor_half = max(1.0, rw * 0.5) + max(0.0, sw)
+        parsed_corridors.append(
+            ([(float(p[0]), float(p[1]), float(p[2])) for p in pts], corridor_half)
+        )
+
+    snapped_zs = [float(z) for z in grid_zs]
+    cell_keep = [True] * (n * n)
+    if not parsed_corridors:
+        return {
+            "snapped_zs": snapped_zs,
+            "cell_keep_mask": cell_keep,
+            "carved_cell_count": 0,
+            "snapped_vertex_count": 0,
+        }
+
+    # 1. Carve terrain cells inside roadbed + sidewalk corridors
+    carved_cells = 0
+    perimeter_verts: set[int] = set()
+    for b in range(n):
+        for a in range(n):
+            i0 = b * stride + a
+            i1 = i0 + 1
+            i3 = i0 + stride
+            i2 = i3 + 1
+            cx = 0.25 * (grid_points_xy[i0][0] + grid_points_xy[i1][0] + grid_points_xy[i2][0] + grid_points_xy[i3][0])
+            cy = 0.25 * (grid_points_xy[i0][1] + grid_points_xy[i1][1] + grid_points_xy[i2][1] + grid_points_xy[i3][1])
+            inside_corridor = False
+            for poly_xyz, half_cor in parsed_corridors:
+                d, _ = _closest_point_on_polyline_xyz(cx, cy, poly_xyz)
+                if d < half_cor:
+                    inside_corridor = True
+                    break
+            if inside_corridor:
+                cell_keep[b * n + a] = False
+                carved_cells += 1
+                perimeter_verts.update((i0, i1, i2, i3))
+
+    # 2. Snap terrain perimeter vertices flush to outer sidewalk edge elevation
+    snapped_count = 0
+    for v_idx, (vx, vy) in enumerate(grid_points_xy):
+        best_gap = math.inf
+        best_target_z = None
+        inside_any = False
+        for poly_xyz, half_cor in parsed_corridors:
+            d, rz = _closest_point_on_polyline_xyz(vx, vy, poly_xyz)
+            if d <= half_cor:
+                inside_any = True
+                gap = abs(half_cor - d)
+                if gap < best_gap:
+                    best_gap = gap
+                    best_target_z = rz + curb_height_m
+            elif d <= half_cor + snap_margin_m:
+                gap = d - half_cor
+                if gap < best_gap:
+                    best_gap = gap
+                    best_target_z = rz + curb_height_m
+        if best_target_z is not None and (v_idx in perimeter_verts or inside_any or best_gap <= snap_margin_m):
+            snapped_zs[v_idx] = round(float(best_target_z), 4)
+            snapped_count += 1
+
+    return {
+        "snapped_zs": snapped_zs,
+        "cell_keep_mask": cell_keep,
+        "carved_cell_count": carved_cells,
+        "snapped_vertex_count": snapped_count,
+    }
+
 
 
 _FIELDS: dict[tuple[str, str, str], GroundField] = {}
@@ -300,7 +519,10 @@ def load_ground_field(preview_dir: Path, tiles_path: Path, *, dem_dir: Path | st
 # The ground field takes ~20 s to build (infrastructure + road grading over the whole city). Parallel
 # slice builds each need it, so the result is kept on disk, keyed by every input and this code.
 GROUND_CACHE_VERSION = 1
-GROUND_CACHE_DIR = Path(os.environ.get("NYC_GROUND_CACHE", r"D:\nyc-map-build\ground_cache"))
+_DEFAULT_GROUND_CACHE = (
+    r"D:\nyc-map-build\ground_cache" if os.name == "nt" else "/tmp/nyc-map-build/ground_cache"
+)
+GROUND_CACHE_DIR = Path(os.environ.get("NYC_GROUND_CACHE", _DEFAULT_GROUND_CACHE))
 
 
 def _ground_cache_key(preview_dir: Path, tiles_path: Path, dem_dir: Path | None, graded: bool,

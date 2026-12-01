@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "layer": "master_ir",
+  "engine_agnostic": true,
+  "block_id": "bx_rpt_base_lod",
+  "district_id": "bronx",
+  "glb_file": "bx_rpt_base_lod.glb",
+  "glb_bytes": 147196,
+  "stats": {
+    "building_count": 7,
+    "has_ground_quad": true,
+    "total_tris": 1946,
+    "total_vertices": 3517,
+    "max_tris_budget": 18000,
+    "within_budget": true
+  },
+  "total_triangles": 1946,
+  "materials": [
+    "WallSurface_Brick",
+    "WallSurface_Glass",
+    "WallSurface_Concrete",
+    "RoofSurface_Tar",
+    "Ground_Asphalt",
+    "Ground_Grass",
+    "Ground_Concrete",
+    "Ground_Parking",
+    "Fence_Metal",
+    "WaterSurface",
+    "RoofSurface_Green",
+    "RoofSurface_Shingle",
+    "WallSurface_WindowEmissive",
+    "Road_Markings"
+  ],
+  "building_materials_used": [
+    "buff_tan_brick",
+    "curtain_glass",
+    "limestone_masonry",
+    "ochre_brick",
+    "precast_concrete"
+  ],
+  "roof_variants_used": [
+    "green_roof",
+    "membrane_slate",
+    "shingle_sloped",
+    "tar_membrane_dark"
+  ],
+  "primitives": [
+    {
+      "material": "WallSurface_Brick",
+      "collision_tag": "collision_masonry_wall",
+      "tris": 32,
+      "vertices": 64,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Glass",
+      "collision_tag": "collision_glass_curtain",
+      "tris": 16,
+      "vertices": 32,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Concrete",
+      "collision_tag": "collision_concrete_wall",
+      "tris": 264,
+      "vertices": 528,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "RoofSurface_Tar",
+      "collision_tag": "collision_roof_tar",
+      "tris": 10,
+      "vertices": 20,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "Ground_Asphalt",
+      "collision_tag": "collision_ground_asphalt",
+      "tris": 844,
+      "vertices": 1077,
+      "has_vertex_colors": false
+    },
+    {
+      "material": "Ground_Concrete",
+      "collision_tag": "collision_ground_concrete",
+      "tris": 708,
+      "vertices": 1644,
+      "has_vertex_colors": false
+    },
+    {
+      "material": "Fence_Metal",
+      "collision_tag": "collision_fence_metal",
+      "tris": 60,
+      "vertices": 120,
+      "has_vertex_colors": false
+    },
+    {
+      "material": "RoofSurface_Green",
+      "collision_tag": "collision_roof_tar",
+      "tris": 4,
+      "vertices": 8,
+      "has_vertex_colors": true
+    },
+    {
+      "material": "RoofSurface_Shingle",
+      "collision_tag": "collision_roof_tar",
+      "tris": 8,
+      "vertices": 24,
+      "has_vertex_colors": true
+    }
+  ],
+  "collision_tags": [
+    "collision_concrete_wall",
+    "collision_fence_metal",
+    "collision_glass_curtain",
+    "collision_ground_asphalt",
+    "collision_ground_concrete",
+    "collision_masonry_wall",
+    "collision_roof_tar"
+  ],
+  "prop_sockets": []
+}

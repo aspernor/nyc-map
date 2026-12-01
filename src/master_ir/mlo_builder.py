@@ -793,3 +793,472 @@ def build_public_school_mlo_ir(
     }
     (out_dir / "mlo_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
+
+
+# --------------------------------------------------------------------------- 5 Parameterized Canonical Slot MLO Archetypes
+CANONICAL_MLO_ARCHETYPES: tuple[str, ...] = (
+    "highrise_tower",
+    "nycha_6story",
+    "cruciform_slab",
+    "brownstone_walkup",
+    "canarsie_detached",
+)
+
+_ARCHETYPE_PARAMS: dict[str, dict[str, Any]] = {
+    "highrise_tower": {
+        "stories": 18,
+        "floor_h": 3.2,
+        "wall_mat": "WallSurface_Brick",
+        "accent_mat": "WallSurface_Concrete",
+        "min_w": 16.0,
+        "max_w": 28.0,
+        "min_d": 14.0,
+        "max_d": 22.0,
+        "rooms": ("lobby_vestibule", "elevator_corridor", "tower_unit_a"),
+        "timecycle": "int_GasStation",
+    },
+    "nycha_6story": {
+        "stories": 6,
+        "floor_h": 3.1,
+        "wall_mat": "WallSurface_Brick",
+        "accent_mat": "WallSurface_Concrete",
+        "min_w": 14.0,
+        "max_w": 24.0,
+        "min_d": 12.0,
+        "max_d": 18.0,
+        "rooms": ("courtyard_lobby", "stair_hallway", "walkup_unit"),
+        "timecycle": "int_GasStation",
+    },
+    "cruciform_slab": {
+        "stories": 12,
+        "floor_h": 3.15,
+        "wall_mat": "WallSurface_Brick",
+        "accent_mat": "WallSurface_Concrete",
+        "min_w": 16.0,
+        "max_w": 26.0,
+        "min_d": 14.0,
+        "max_d": 20.0,
+        "rooms": ("central_core", "east_wing_hall", "community_room"),
+        "timecycle": "int_GasStation",
+    },
+    "brownstone_walkup": {
+        "stories": 4,
+        "floor_h": 3.3,
+        "wall_mat": "WallSurface_Brick",
+        "accent_mat": "WallSurface_Concrete",
+        "min_w": 8.0,
+        "max_w": 14.0,
+        "min_d": 12.0,
+        "max_d": 18.0,
+        "rooms": ("stoop_parlor", "front_living", "back_kitchen"),
+        "timecycle": "int_GasStation",
+    },
+    "canarsie_detached": {
+        "stories": 2,
+        "floor_h": 3.0,
+        "wall_mat": "WallSurface_Concrete",
+        "accent_mat": "WallSurface_Brick",
+        "min_w": 9.0,
+        "max_w": 14.0,
+        "min_d": 10.0,
+        "max_d": 15.0,
+        "rooms": ("porch_foyer", "living_dining", "rear_kitchen"),
+        "timecycle": "int_GasStation",
+    },
+}
+
+
+def _slot_footprint_frame(slot: dict[str, Any]) -> tuple[tuple[float, float, float], float, float, float]:
+    """Compute (world_center_xyz, heading_deg, parcel_width_m, parcel_depth_m) from a slot record."""
+    ring = slot.get("footprint_polygon_world") or []
+    pad_z = float(slot.get("pad_z", 0.0))
+    if len(ring) < 3:
+        return (0.0, 0.0, pad_z), 0.0, 18.0, 14.0
+    pts = [(float(p[0]), float(p[1])) for p in ring]
+    cx = sum(p[0] for p in pts) / len(pts)
+    cy = sum(p[1] for p in pts) / len(pts)
+    dx = pts[1][0] - pts[0][0]
+    dy = pts[1][1] - pts[0][1]
+    e0 = math.hypot(dx, dy) or 18.0
+    e1 = math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]) if len(pts) >= 3 else 14.0
+    heading_deg = round(math.degrees(math.atan2(dy, dx)), 2)
+    return (round(cx, 3), round(cy, 3), round(pad_z, 3)), heading_deg, e0, e1
+
+
+def build_slot_mlo_ir(
+    slot: dict[str, Any],
+    out_dir: Path,
+    *,
+    shared_pbr_dir: Path | None = None,
+    pbr_size: int = 256,
+) -> dict[str, Any]:
+    """Build a parameterized Layer 2 MLO package for any slot in ``config/slots_manifest.json``.
+
+    Supports all 5 canonical NYC archetypes:
+      - ``highrise_tower``
+      - ``nycha_6story``
+      - ``cruciform_slab``
+      - ``brownstone_walkup``
+      - ``canarsie_detached``
+
+    Uses a shared lean global PBR texture dictionary (< 16 MB) and strictly
+    engine-agnostic abstract interior prop sockets (mapped in Layer 3
+    ``targets/fivem_gtav/prop_map.json``).
+    """
+    archetype = str(slot.get("archetype") or "").strip().lower()
+    if archetype not in _ARCHETYPE_PARAMS:
+        raise ValueError(
+            f"Unsupported MLO archetype {archetype!r}; expected one of {CANONICAL_MLO_ARCHETYPES}"
+        )
+
+    slot_id = str(slot.get("slot_id") or f"slot_{archetype}").strip().lower()
+    mlo_id = f"nyc_slot_{slot_id}_mlo"
+    params = _ARCHETYPE_PARAMS[archetype]
+
+    world_pos, heading_deg, parcel_w, parcel_d = _slot_footprint_frame(slot)
+    # Fit the interior shell cleanly inside the real slot parcel footprint
+    w = max(params["min_w"], min(params["max_w"], parcel_w * 0.42))
+    d = max(params["min_d"], min(params["max_d"], parcel_d * 0.42))
+    hw, hd = round(w * 0.5, 2), round(d * 0.5, 2)
+    room_h = float(params["floor_h"]) + 0.6
+    total_h = round(float(params["stories"]) * float(params["floor_h"]), 2)
+    wall_mat = str(params["wall_mat"])
+    accent_mat = str(params["accent_mat"])
+
+    out_dir = Path(out_dir)
+    mesh_dir = out_dir / "meshes"
+    mesh_dir.mkdir(parents=True, exist_ok=True)
+    if shared_pbr_dir is not None:
+        pbr_dir = Path(shared_pbr_dir)
+        if not (pbr_dir / "palette_manifest.json").is_file():
+            generate_pbr_palette(DEFAULT_PALETTE, pbr_dir, pbr_size)
+    else:
+        pbr_dir = out_dir / "pbr"
+        if not (pbr_dir / "palette_manifest.json").is_file():
+            generate_pbr_palette(DEFAULT_PALETTE, pbr_dir, pbr_size)
+
+    r1_name, r2_name, r3_name = params["rooms"]
+    door_hw = 1.3
+    door_h = 2.75
+    mid_y = round(-hd * 0.15, 2)
+    split_x = round(hw * 0.15, 2)
+
+    # Compute strictly in-bounds interior portal spans along shared partition walls
+    ix0, ix1 = round(-hw + 0.2, 2), round(hw - 0.2, 2)
+    iy0, iy1 = round(-hd, 2), round(hd - 0.2, 2)
+    p12_cx = round(0.5 * (ix0 + split_x), 2)
+    p12_hw = min(1.0, max(0.55, round((split_x - ix0) * 0.28, 2)))
+    p12_x0, p12_x1 = round(p12_cx - p12_hw, 2), round(p12_cx + p12_hw, 2)
+    p12_h = 2.6
+
+    p23_cy = round(0.5 * (mid_y + iy1), 2)
+    p23_hy = min(0.95, max(0.55, round((iy1 - mid_y) * 0.28, 2)))
+    p23_y0, p23_y1 = round(p23_cy - p23_hy, 2), round(p23_cy + p23_hy, 2)
+    p23_h = 2.5
+
+    # 1. Exterior shell (room 0 / limbo) with true walk-through front doorway & parapet/bulkhead
+    shell = _new_buckets()
+    shell_ring = [(-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd)]
+    _emit_shell_from_ring_with_door(
+        shell,
+        shell_ring,
+        z0=0.0,
+        height=total_h,
+        wall_mat=wall_mat,
+        door_edge_index=0,
+        door_width=door_hw * 2.0,
+        door_height=door_h,
+        add_bulkhead=True,
+    )
+    # Architectural entry canopy / stoop accent (strictly outside front doorway plane y < -hd)
+    if archetype == "brownstone_walkup":
+        for step in range(3):
+            append_oriented_box(
+                shell[accent_mat],
+                shell[accent_mat],
+                0.0,
+                -hd - 1.3 + step * 0.38,
+                2.8,
+                0.38,
+                0.0,
+                0.22 * (step + 1),
+            )
+    else:
+        append_oriented_box(
+            shell[accent_mat],
+            shell[accent_mat],
+            0.0,
+            -hd - 1.15,
+            door_hw * 2.5,
+            2.1,
+            door_h + 0.15,
+            0.26,
+        )
+        append_oriented_box(
+            shell["Fence_Metal"],
+            shell["Fence_Metal"],
+            -door_hw * 1.15,
+            -hd - 2.0,
+            0.14,
+            0.14,
+            0.0,
+            door_h + 0.15,
+        )
+        append_oriented_box(
+            shell["Fence_Metal"],
+            shell["Fence_Metal"],
+            door_hw * 1.15,
+            -hd - 2.0,
+            0.14,
+            0.14,
+            0.0,
+            door_h + 0.15,
+        )
+    # Cruciform side wing massing outside the core shell
+    if archetype == "cruciform_slab":
+        wing_w = round(w * 0.36, 2)
+        wing_d = round(d * 0.26, 2)
+        append_oriented_box(
+            shell[wall_mat],
+            shell["RoofSurface_Tar"],
+            -(hw + wing_d * 0.5),
+            0.0,
+            wing_d,
+            wing_w,
+            0.0,
+            total_h,
+        )
+        append_oriented_box(
+            shell[wall_mat],
+            shell["RoofSurface_Tar"],
+            (hw + wing_d * 0.5),
+            0.0,
+            wing_d,
+            wing_w,
+            0.0,
+            total_h,
+        )
+
+    _export_custom_glb(
+        f"{mlo_id}_shell",
+        mlo_id,
+        shell,
+        mesh_dir / f"{mlo_id}_shell.glb",
+        mesh_dir / f"{mlo_id}_shell.json",
+    )
+
+    # 2. Room 1: Front entry / lobby / parlor / porch foyer
+    r1 = _new_buckets()
+    r1_cy = round(0.5 * (iy0 + mid_y), 2)
+    _append_floor_and_ceiling(
+        r1["Ground_Concrete"], r1["WallSurface_Concrete"], ix0, iy0, ix1, mid_y, 0.0, room_h
+    )
+    # South wall (y = iy0, inward +Y): front doorway x in [-door_hw, +door_hw]
+    _append_wall_with_openings(
+        r1["WallSurface_Concrete"],
+        ix0,
+        iy0,
+        ix1,
+        iy0,
+        0.0,
+        room_h,
+        (0.0, 1.0),
+        [(round((-door_hw) - ix0, 3), round(door_hw - ix0, 3), 0.0, door_h)],
+    )
+    # North wall (y = mid_y, inward -Y, drawn ix1 -> ix0): portal to Room 2 at [p12_x0, p12_x1]
+    _append_wall_with_openings(
+        r1["WallSurface_Concrete"],
+        ix1,
+        mid_y,
+        ix0,
+        mid_y,
+        0.0,
+        room_h,
+        (0.0, -1.0),
+        [(round(ix1 - p12_x1, 3), round(ix1 - p12_x0, 3), 0.0, p12_h)],
+    )
+    _append_wall_with_openings(r1["WallSurface_Concrete"], ix0, mid_y, ix0, iy0, 0.0, room_h, (1.0, 0.0))
+    _append_wall_with_openings(r1["WallSurface_Concrete"], ix1, iy0, ix1, mid_y, 0.0, room_h, (-1.0, 0.0))
+    _export_custom_glb(
+        f"{mlo_id}_{r1_name}",
+        mlo_id,
+        r1,
+        mesh_dir / f"{mlo_id}_{r1_name}.glb",
+        mesh_dir / f"{mlo_id}_{r1_name}.json",
+    )
+
+    # 3. Room 2: Main corridor / living room / stair hallway
+    r2 = _new_buckets()
+    r2_cx = round(0.5 * (ix0 + split_x), 2)
+    r2_cy = round(0.5 * (mid_y + iy1), 2)
+    _append_floor_and_ceiling(
+        r2["Ground_Concrete"], r2["WallSurface_Concrete"], ix0, mid_y, split_x, iy1, 0.0, room_h
+    )
+    # South wall (y = mid_y, inward +Y): portal from Room 1 at [p12_x0, p12_x1]
+    _append_wall_with_openings(
+        r2["WallSurface_Concrete"],
+        ix0,
+        mid_y,
+        split_x,
+        mid_y,
+        0.0,
+        room_h,
+        (0.0, 1.0),
+        [(round(p12_x0 - ix0, 3), round(p12_x1 - ix0, 3), 0.0, p12_h)],
+    )
+    # East wall (x = split_x, inward -X, drawn mid_y -> iy1): portal to Room 3 at [p23_y0, p23_y1]
+    _append_wall_with_openings(
+        r2["WallSurface_Concrete"],
+        split_x,
+        mid_y,
+        split_x,
+        iy1,
+        0.0,
+        room_h,
+        (-1.0, 0.0),
+        [(round(p23_y0 - mid_y, 3), round(p23_y1 - mid_y, 3), 0.0, p23_h)],
+    )
+    _append_wall_with_openings(r2["WallSurface_Brick"], split_x, iy1, ix0, iy1, 0.0, room_h, (0.0, -1.0))
+    _append_wall_with_openings(r2["WallSurface_Brick"], ix0, iy1, ix0, mid_y, 0.0, room_h, (1.0, 0.0))
+    _export_custom_glb(
+        f"{mlo_id}_{r2_name}",
+        mlo_id,
+        r2,
+        mesh_dir / f"{mlo_id}_{r2_name}.glb",
+        mesh_dir / f"{mlo_id}_{r2_name}.json",
+    )
+
+    # 4. Room 3: Apartment unit / community room / kitchen
+    r3 = _new_buckets()
+    r3_cx = round(0.5 * (split_x + ix1), 2)
+    _append_floor_and_ceiling(
+        r3["Ground_Concrete"], r3["WallSurface_Concrete"], split_x, mid_y, ix1, iy1, 0.0, room_h
+    )
+    # West wall (x = split_x, inward +X, drawn iy1 -> mid_y): portal from Room 2 at [p23_y0, p23_y1]
+    _append_wall_with_openings(
+        r3["WallSurface_Concrete"],
+        split_x,
+        iy1,
+        split_x,
+        mid_y,
+        0.0,
+        room_h,
+        (1.0, 0.0),
+        [(round(iy1 - p23_y1, 3), round(iy1 - p23_y0, 3), 0.0, p23_h)],
+    )
+    _append_wall_with_openings(r3["WallSurface_Brick"], split_x, mid_y, ix1, mid_y, 0.0, room_h, (0.0, 1.0))
+    _append_wall_with_openings(r3["WallSurface_Brick"], ix1, mid_y, ix1, iy1, 0.0, room_h, (-1.0, 0.0))
+    _append_wall_with_openings(r3["WallSurface_Brick"], ix1, iy1, split_x, iy1, 0.0, room_h, (0.0, -1.0))
+    _export_custom_glb(
+        f"{mlo_id}_{r3_name}",
+        mlo_id,
+        r3,
+        mesh_dir / f"{mlo_id}_{r3_name}.glb",
+        mesh_dir / f"{mlo_id}_{r3_name}.json",
+    )
+
+    # Engine-agnostic abstract interior prop sockets (mapped strictly in Layer 3 prop_map.json)
+    prop_sockets = [
+        {"socket": "interior_lobby_bench_ny", "x": round(-hw * 0.45, 2), "y": round(r1_cy, 2), "z": 0.0, "heading_deg": 90.0, "room": r1_name},
+        {"socket": "interior_mailbox_bank_ny", "x": round(hw * 0.45, 2), "y": round(r1_cy, 2), "z": 0.0, "heading_deg": 270.0, "room": r1_name},
+        {"socket": "interior_trash_bin_ny", "x": round(r2_cx, 2), "y": round(iy1 - 0.8, 2), "z": 0.0, "heading_deg": 180.0, "room": r2_name},
+        {"socket": "interior_unit_table_ny", "x": round(r3_cx, 2), "y": round(r2_cy, 2), "z": 0.0, "heading_deg": 0.0, "room": r3_name},
+    ]
+
+    pad_extra = round(d * 0.30 + 2.0, 2) if archetype == "cruciform_slab" else 2.0
+    env_min = [round(-(hw + pad_extra), 2), round(-(hd + 2.6), 2), -0.5]
+    env_max = [round(hw + pad_extra, 2), round(hd + 1.5, 2), round(total_h + 6.0, 2)]
+
+    try:
+        pbr_rel = str(pbr_dir.relative_to(out_dir))
+    except ValueError:
+        pbr_rel = str(pbr_dir)
+
+    shared_pbr_bytes = sum(p.stat().st_size for p in pbr_dir.rglob("*") if p.is_file())
+
+    rooms_list = [
+        {
+            "index": 0,
+            "name": "limbo",
+            "bb_min": env_min,
+            "bb_max": env_max,
+            "glb": f"meshes/{mlo_id}_shell.glb",
+            "is_exterior_shell": True,
+        },
+        {
+            "index": 1,
+            "name": r1_name,
+            "bb_min": [round(ix0 - 0.1, 2), round(iy0 - 0.1, 2), -0.1],
+            "bb_max": [round(ix1 + 0.1, 2), round(mid_y + 0.15, 2), round(room_h + 0.1, 2)],
+            "glb": f"meshes/{mlo_id}_{r1_name}.glb",
+            "timecycle": params["timecycle"],
+        },
+        {
+            "index": 2,
+            "name": r2_name,
+            "bb_min": [round(ix0 - 0.1, 2), round(mid_y - 0.15, 2), -0.1],
+            "bb_max": [round(split_x + 0.15, 2), round(iy1 + 0.1, 2), round(room_h + 0.1, 2)],
+            "glb": f"meshes/{mlo_id}_{r2_name}.glb",
+            "timecycle": params["timecycle"],
+        },
+        {
+            "index": 3,
+            "name": r3_name,
+            "bb_min": [round(split_x - 0.15, 2), round(mid_y - 0.15, 2), -0.1],
+            "bb_max": [round(ix1 + 0.1, 2), round(iy1 + 0.1, 2), round(room_h + 0.1, 2)],
+            "glb": f"meshes/{mlo_id}_{r3_name}.glb",
+            "timecycle": params["timecycle"],
+        },
+    ]
+
+    portals_list = [
+        {
+            "name": f"{slot_id}_front_entry",
+            "room_from": 1,
+            "room_to": 0,
+            "exterior": True,
+            "corners": [[-door_hw, iy0, 0.0], [door_hw, iy0, 0.0], [door_hw, iy0, door_h], [-door_hw, iy0, door_h]],
+        },
+        {
+            "name": f"{r1_name}_to_{r2_name}",
+            "room_from": 1,
+            "room_to": 2,
+            "exterior": False,
+            "corners": [[p12_x0, mid_y, 0.0], [p12_x1, mid_y, 0.0], [p12_x1, mid_y, p12_h], [p12_x0, mid_y, p12_h]],
+        },
+        {
+            "name": f"{r2_name}_to_{r3_name}",
+            "room_from": 2,
+            "room_to": 3,
+            "exterior": False,
+            "corners": [[split_x, p23_y0, 0.0], [split_x, p23_y1, 0.0], [split_x, p23_y1, p23_h], [split_x, p23_y0, p23_h]],
+        },
+    ]
+
+    manifest = {
+        "schema_version": 2,
+        "layer": "master_ir_mlo",
+        "engine_agnostic": True,
+        "slot_id": slot_id,
+        "archetype": archetype,
+        "mlo_id": mlo_id,
+        "category": archetype,
+        "lore_name": f"{slot_id.replace('_', ' ').title()} Interior",
+        "pbr_dir": pbr_rel,
+        "shared_pbr_bytes": shared_pbr_bytes,
+        "room_count": len(rooms_list),
+        "portal_count": len(portals_list),
+        "world_position": list(world_pos),
+        "heading_deg": heading_deg,
+        "pad_z": float(slot.get("pad_z", world_pos[2])),
+        "streaming_radius_m": float(slot.get("streaming_radius_m", 180.0)),
+        "footprint_polygon_world": slot.get("footprint_polygon_world") or [],
+        "envelope": {"bb_min": env_min, "bb_max": env_max},
+        "rooms": rooms_list,
+        "portals": portals_list,
+        "prop_sockets": prop_sockets,
+    }
+    (out_dir / "mlo_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+

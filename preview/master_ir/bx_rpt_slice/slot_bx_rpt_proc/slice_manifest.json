@@ -1,0 +1,56 @@
+{
+  "slice_id": "nyc_slot_bx_rpt_proc",
+  "slot_id": "bx_rpt",
+  "slot_mode": "proc",
+  "district_id": "bronx",
+  "world_origin": [
+    1233.274,
+    2758.815,
+    0.0
+  ],
+  "pad_z": 6.0,
+  "streaming_radius_m": 180.0,
+  "footprint_polygon_world": [
+    [
+      1199,
+      2693.2
+    ],
+    [
+      1305,
+      2740.4
+    ],
+    [
+      1267.5,
+      2824.4
+    ],
+    [
+      1161.6,
+      2777.3
+    ]
+  ],
+  "pbr_dir": "/app/applet/preview/master_ir/bx_rpt_slice/base_world/pbr",
+  "slot_bounds_glb": "slot_bounds.glb",
+  "slod": {
+    "glb": "nyc_slot_bx_rpt_proc_slod.glb",
+    "meta": "nyc_slot_bx_rpt_proc_slod.json",
+    "origin": [
+      1233.274,
+      2758.815,
+      0.0
+    ]
+  },
+  "tiles": [
+    {
+      "tile_id": "nyc_slot_bx_rpt_proc_tile",
+      "origin": [
+        1233.274,
+        2758.815,
+        0.0
+      ],
+      "hd_glb": "nyc_slot_bx_rpt_proc_hd.glb",
+      "hd_meta": "nyc_slot_bx_rpt_proc_hd.json",
+      "lod_glb": "nyc_slot_bx_rpt_proc_lod.glb",
+      "lod_meta": "nyc_slot_bx_rpt_proc_lod.json"
+    }
+  ]
+}

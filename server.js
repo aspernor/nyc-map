@@ -19,6 +19,8 @@ const MIME = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
 };
 
 function loadPreviewHtml(mode) {
@@ -101,6 +103,7 @@ function renderShellHtml() {
   const hasAfter = fs.existsSync(path.join(__dirname, 'preview', 'after', 'city-base.json'));
   const hasBeforePng = fs.existsSync(path.join(__dirname, 'preview', 'screenshots', 'before_map.png'));
   const hasAfterPng = fs.existsSync(path.join(__dirname, 'preview', 'screenshots', 'after_map.png'));
+  const hasMasterIr = fs.existsSync(path.join(__dirname, 'preview', 'master_ir', 'bx_rpt_slice', 'base_world', 'bx_rpt_base_hd.glb'));
 
   return `<!doctype html>
 <html lang="en">
@@ -179,11 +182,13 @@ function renderShellHtml() {
       <button class="tab" role="tab" data-tab="before-shot" aria-selected="false">2. Before Screenshot${hasBeforePng ? '' : ' (pending)'}</button>
       <button class="tab after-tab" role="tab" data-tab="after-3d" aria-selected="${hasAfter ? 'true' : 'false'}">3. After (v2 Compressed + Slots 3D)</button>
       <button class="tab after-tab" role="tab" data-tab="after-shot" aria-selected="false">4. After Screenshot${hasAfterPng ? '' : ' (pending)'}</button>
+      <button class="tab after-tab" role="tab" data-tab="master-ir-3d" aria-selected="false">5. 1:1 Master IR (.glb) Slice</button>
     </div>
     <div class="actions">
       <button class="btn" id="btn-snap" type="button">Capture 3D View</button>
       <a class="btn" href="/before/" target="_blank" rel="noopener">Open Before Tab &#8599;</a>
       <a class="btn" href="/after/" target="_blank" rel="noopener">Open After Tab &#8599;</a>
+      <a class="btn" href="/master-ir/" target="_blank" rel="noopener">Open .glb Slice &#8599;</a>
       <a class="btn" href="/compare" target="_blank" rel="noopener">Side-by-Side Shots &#8599;</a>
     </div>
   </div>
@@ -216,6 +221,11 @@ function renderShellHtml() {
         ${hasAfterPng ? '<img src="/screenshots/after_map.png" alt="After NYC Map Snapshot">' : '<p>After screenshot not rendered yet.</p>'}
       </div>
     </div>
+    <div class="pane" id="pane-master-ir-3d">
+      ${hasMasterIr
+        ? '<iframe id="iframe-master-ir" src="/master-ir/" title="1:1 Master IR .glb Slice Preview"></iframe>'
+        : '<div class="shot-wrap"><p>Generating 250m &times; 250m bx_rpt Master IR .glb slice...</p></div>'}
+    </div>
   </div>
 </div>
 
@@ -241,6 +251,7 @@ function renderShellHtml() {
     'before-shot': document.getElementById('pane-before-shot'),
     'after-3d': document.getElementById('pane-after-3d'),
     'after-shot': document.getElementById('pane-after-shot'),
+    'master-ir-3d': document.getElementById('pane-master-ir-3d'),
   };
   function activate(id) {
     activeTab = id;
@@ -259,7 +270,9 @@ function renderShellHtml() {
   document.getElementById('btn-snap').addEventListener('click', () => {
     const iframe = activeTab === 'before-3d'
       ? document.getElementById('iframe-before')
-      : document.getElementById('iframe-after') || document.getElementById('iframe-before');
+      : activeTab === 'master-ir-3d'
+        ? document.getElementById('iframe-master-ir')
+        : document.getElementById('iframe-after') || document.getElementById('iframe-before');
     if (iframe && iframe.contentWindow) {
       iframe.contentWindow.postMessage({ type: 'CAPTURE_3D_SCREENSHOT' }, '*');
     }
@@ -387,10 +400,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/api/master-ir/bx_rpt') {
+    serveFile(res, path.join(__dirname, 'preview', 'master_ir', 'bx_rpt_slice', 'vertical_slice_summary.json'));
+    return;
+  }
+
   if (pathname === '/api/status') {
     const status = {
       beforeReady: fs.existsSync(path.join(__dirname, 'preview', 'before', 'city-base.json')),
       afterReady: fs.existsSync(path.join(__dirname, 'preview', 'after', 'city-base.json')),
+      masterIrReady: fs.existsSync(path.join(__dirname, 'preview', 'master_ir', 'bx_rpt_slice', 'base_world', 'bx_rpt_base_hd.glb')),
       beforeScreenshot: fs.existsSync(path.join(__dirname, 'preview', 'screenshots', 'before_map.png')),
       afterScreenshot: fs.existsSync(path.join(__dirname, 'preview', 'screenshots', 'after_map.png')),
       slotsManifest: fs.existsSync(path.join(__dirname, 'config', 'slots_manifest.json')),
@@ -427,6 +446,25 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith('/after/')) {
     const rel = path.basename(pathname);
     serveFile(res, path.join(__dirname, 'preview', 'after', rel));
+    return;
+  }
+
+  if (pathname === '/master-ir' || pathname === '/master-ir/' || pathname === '/master-ir/index.html') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(loadPreviewHtml('master-ir'));
+    return;
+  }
+
+  if (pathname.startsWith('/master-ir-assets/')) {
+    const rel = pathname.slice('/master-ir-assets/'.length);
+    const rootDir = path.resolve(__dirname, 'preview', 'master_ir');
+    const target = path.resolve(rootDir, rel);
+    if (!target.startsWith(rootDir + path.sep)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden');
+      return;
+    }
+    serveFile(res, target);
     return;
   }
 

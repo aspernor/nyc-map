@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -556,7 +557,9 @@ def export_district_slice(
     preview_dir: Path | None = None,
     tiles_path: Path | None = None,
     out_dir: Path | None = None,
-    cache_dir: Path = Path(r"D:\nyc-map-build\tile_cache"),
+    cache_dir: Path = (
+        Path(r"D:\nyc-map-build\tile_cache") if os.name == "nt" else Path("/tmp/nyc-map-build/tile_cache")
+    ),
     *,
     facade_palette: str = DEFAULT_PALETTE,
     pbr_dir: Path | str | None = None,

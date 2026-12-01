@@ -20,14 +20,25 @@ OUT = p0.DEFAULT_OUT
 FILES = ("base", "buildings", "streets", "terrain", "country", "layers")
 
 
+def _active_out() -> Path:
+    if all((OUT / f"city-{f}.json").exists() for f in FILES):
+        return OUT
+    if p0.DEFAULT_PLUTO.exists():
+        p0.run()
+        return OUT
+    preview_dir = p0.REPO / "preview"
+    if all((preview_dir / f"city-{f}.json").exists() for f in FILES):
+        return preview_dir
+    pytest.skip(f"Phase 0 v7 outputs and PLUTO dataset unavailable ({p0.DEFAULT_PLUTO})")
+
+
 def _load(name: str):
-    return json.loads((OUT / f"city-{name}.json").read_text(encoding="utf-8"))
+    return json.loads((_active_out() / f"city-{name}.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="session")
 def data():
-    if not all((OUT / f"city-{f}.json").exists() for f in FILES):
-        p0.run()
+    _active_out()
     return {f: _load(f) for f in FILES}
 
 
@@ -172,6 +183,8 @@ def test_midtown_and_fidi_have_commercial_blocks(data):
 
 # ---------------------------------------------------------------- 4. terrain / country
 def test_terrain_scaled_and_smoothed(data):
+    if not p0._BASELINE_V6.exists():
+        pytest.skip("v6 baseline directory not mounted on this host")
     orig = json.loads((p0.DEFAULT_SRC / "city-terrain.json").read_text(encoding="utf-8"))[0]
     new = data["terrain"][0]
     assert new["elevation_scale"] == 0.5
@@ -187,6 +200,8 @@ def test_terrain_scaled_and_smoothed(data):
 
 
 def test_country_heights_scaled_and_summit_fixed(data):
+    if not p0._BASELINE_V6.exists():
+        pytest.skip("v6 baseline directory not mounted on this host")
     orig = json.loads((p0.DEFAULT_SRC / "city-country.json").read_text(encoding="utf-8"))
     og, ng = _kind(orig, "grid")[0], _kind(data["country"], "grid")[0]
     assert max(ng["h"]) == pytest.approx(max(og["h"]) * 0.5, abs=0.02)
@@ -218,7 +233,8 @@ BANNED = ["Empire State", "Chrysler", "One World Trade", "Yankee", "MetLife", "G
 
 
 def test_no_trademarks_in_exported_json(data):
-    blob = "\n".join((OUT / f"city-{f}.json").read_text(encoding="utf-8") for f in FILES)
+    out_dir = _active_out()
+    blob = "\n".join((out_dir / f"city-{f}.json").read_text(encoding="utf-8") for f in FILES)
     hits = [w for w in BANNED if re.search(r"(?<![A-Za-z])" + re.escape(w) + r"(?![a-z])", blob, re.I)]
     assert hits == []
     assert '"real"' not in blob

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "palette": "northeast_brick_limestone_glass",
+  "size": 128,
+  "uv_tile_metres": 4.0,
+  "normal_convention": "opengl_tangent_space",
+  "orm_channels": [
+    "occlusion",
+    "roughness",
+    "metallic"
+  ],
+  "enhanced_specular_materials": [
+    "Ground_Asphalt",
+    "Ground_Concrete"
+  ],
+  "license": "procedurally generated, commercially owned",
+  "materials": {
+    "WallSurface_Brick": {
+      "sha256": {
+        "albedo": "4f9cecd6d9f2e44a6cb264292f0cfd0c6a948401f4ff4013a15f39db44cca131",
+        "normal": "1b9a61d1ac53a9a89fef6f5aee2df48398afff3ba21bea32f0fa60b969f0d8b2",
+        "orm": "398dc336763a9bc61944f01844d215b759ab8c36ad2f4efddf05a5736b86e2b2"
+      },
+      "albedo": "WallSurface_Brick_albedo.png",
+      "normal": "WallSurface_Brick_normal.png",
+      "orm": "WallSurface_Brick_orm.png"
+    },
+    "WallSurface_Glass": {
+      "sha256": {
+        "albedo": "03c79ca051d803acf8d7a8313afa4ab3b087bc47e7c910340d2c387ebad1c9eb",
+        "normal": "156a9251576f0d063e497f5f9fe57ec57c0c0956430f003c4e69cb8046e63981",
+        "orm": "2770b7553fa86eb14e6a6b23f29a5b2a705cc7249a09fdf716a17fe7822029a6"
+      },
+      "albedo": "WallSurface_Glass_albedo.png",
+      "normal": "WallSurface_Glass_normal.png",
+      "orm": "WallSurface_Glass_orm.png"
+    },
+    "WallSurface_Concrete": {
+      "sha256": {
+        "albedo": "9f3af4dc0d9db01be38838932c96612646389717b64400e35c89751b5394d071",
+        "normal": "780fd8f99c7092214c7e7a1b70ab7a413e8ab2602fea37819bf792642f619626",
+        "orm": "0a645b08e55abe96304e8efe3ad51d123f09d8a9558184c2516235d96b4e4a0e"
+      },
+      "albedo": "WallSurface_Concrete_albedo.png",
+      "normal": "WallSurface_Concrete_normal.png",
+      "orm": "WallSurface_Concrete_orm.png"
+    },
+    "RoofSurface_Tar": {
+      "sha256": {
+        "albedo": "9db34e42cdf2c0bef458bad2d8b2925618a5833326823ccd22ffbcecb7793673",
+        "normal": "c0d259bc0bdcf84a6ae7f9b4b89c39ec104ecce19a633fcd43e8b5a45e2138fd",
+        "orm": "c8a5fa2536767593e281de7e1c122cb84b7d42fb7f18ed4e1d69990ec83aecdc"
+      },
+      "albedo": "RoofSurface_Tar_albedo.png",
+      "normal": "RoofSurface_Tar_normal.png",
+      "orm": "RoofSurface_Tar_orm.png"
+    },
+    "Ground_Asphalt": {
+      "sha256": {
+        "albedo": "3075b8490e69219d9b870675c90fc5d398cc3774c23f219f741079a611811ab9",
+        "normal": "eb93de23c5750c15fb3076f27d1e22318c192bdfdd295a64cb7abc69aed9dc3d",
+        "orm": "b0a9e75c4c143f03d145064a42ddbbcc4af55fc6cc0d083254e07854391c2b73",
+        "specular": "9754d35c65ffb8c96d0e2a2255bc60c5996cdd2b19f17c6ddf5f8388dc9bfc11"
+      },
+      "albedo": "Ground_Asphalt_albedo.png",
+      "normal": "Ground_Asphalt_normal.png",
+      "orm": "Ground_Asphalt_orm.png",
+      "specular": "Ground_Asphalt_specular.png"
+    },
+    "Ground_Grass": {
+      "sha256": {
+        "albedo": "150ca7c726fbed5031b788bd19b03b5229463e6484d9adaec9dbd5738ad0c09b",
+        "normal": "6469aae6547b1755820465063dc276f97f3ecf7b7617963c3d1167aba05b50ab",
+        "orm": "54b7032034616f7d5445e268c82fbd4c9e6051dc547c63f3561da0a0ee81f16b"
+      },
+      "albedo": "Ground_Grass_albedo.png",
+      "normal": "Ground_Grass_normal.png",
+      "orm": "Ground_Grass_orm.png"
+    },
+    "Ground_Concrete": {
+      "sha256": {
+        "albedo": "8ccaa2e360e734a0d8f6682e7391f93361a961927b89ea249599beb2ffca0042",
+        "normal": "dac2ebafa23a90dcff80cb36018dd7ff0feb4ddb9d1aed88e330665fa3d2ba17",
+        "orm": "018420bb05265535ab0b3f91d77d27110d8c440180bef75c1a343213d2fa9447",
+        "specular": "fd5dd6d1f006b74661540e4c26c558e59d0367d38e60b2508bb0a06dcbd011c8"
+      },
+      "albedo": "Ground_Concrete_albedo.png",
+      "normal": "Ground_Concrete_normal.png",
+      "orm": "Ground_Concrete_orm.png",
+      "specular": "Ground_Concrete_specular.png"
+    },
+    "Ground_Parking": {
+      "sha256": {
+        "albedo": "a17969599a1d301e0cf3933ebdd547c93f097537e70d88c1d29779dd2d3a6245",
+        "normal": "6a1bb13d820277f433c592048695f08f5a310b61f7a2c291c3f9d08f02f0f7e8",
+        "orm": "890041a5ead116426b2291e7d8d6d2b5e6d662bdc868a77651b46c66fb8ea4e3"
+      },
+      "albedo": "Ground_Parking_albedo.png",
+      "normal": "Ground_Parking_normal.png",
+      "orm": "Ground_Parking_orm.png"
+    },
+    "Fence_Metal": {
+      "sha256": {
+        "albedo": "9abdd9442c1373bf69b819a9f851849bf3b24aaca2c87f8484359f0f588c116d",
+        "normal": "ced0cb7eff043f32655d3c54ad97cd92291e543aa0d4e7fa0885fafbf79381f3",
+        "orm": "e7799c54b0fcdc076eba6a0bd3fbdf8946793bd4f5d2b37fdf2e60d5101965eb"
+      },
+      "albedo": "Fence_Metal_albedo.png",
+      "normal": "Fence_Metal_normal.png",
+      "orm": "Fence_Metal_orm.png"
+    },
+    "WaterSurface": {
+      "sha256": {
+        "albedo": "fdbf82cb615f8a61c4328c0f409fbc51fddf81bd7ce6657045d832e8fb4fc945",
+        "normal": "0fb8bc054b5afeb6bf26d63736530a14e85cd52db809fb63ad3e7864ad3dacc4",
+        "orm": "900d4a51e336f9ed53281ca1cd63991f78fc1667f0a9767e89174a2fb975d6e0"
+      },
+      "albedo": "WaterSurface_albedo.png",
+      "normal": "WaterSurface_normal.png",
+      "orm": "WaterSurface_orm.png"
+    },
+    "RoofSurface_Green": {
+      "sha256": {
+        "albedo": "9a69b44a658f33e7f869f30fc7ef6774ee953743a9ebe458e0490b256f4efe5e",
+        "normal": "b25f909934e578ec1846391812c44391c4657ce8ee8d0aab77f7d8d8cc1b868f",
+        "orm": "da8de319f4b8014d25ca1409f71417dad2279d0682a4cc137b6b9f547c7df098"
+      },
+      "albedo": "RoofSurface_Green_albedo.png",
+      "normal": "RoofSurface_Green_normal.png",
+      "orm": "RoofSurface_Green_orm.png"
+    },
+    "RoofSurface_Shingle": {
+      "sha256": {
+        "albedo": "a6e410731775e492d53f0fe015568875304545d87d4f2c809242ccb57a567d22",
+        "normal": "f6488592f8dd531ff33979bf21ca64a46a79484e724ae25be9c100290dfb97d4",
+        "orm": "e7098a2ecb65edf92f114921677428df4b5ad80b789eff65c225ade19605c784"
+      },
+      "albedo": "RoofSurface_Shingle_albedo.png",
+      "normal": "RoofSurface_Shingle_normal.png",
+      "orm": "RoofSurface_Shingle_orm.png"
+    }
+  }
+}

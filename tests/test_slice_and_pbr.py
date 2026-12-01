@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import struct
 import sys
@@ -24,7 +25,7 @@ from src.gis.slice_exporter import (  # noqa: E402
 from src.master_ir.glb_exporter import MATERIAL_ORDER  # noqa: E402
 from src.master_ir.pbr_library import PALETTES, generate_pbr_palette  # noqa: E402
 
-BUILD = Path(r"D:\nyc-map-build\master_ir")
+BUILD = Path(r"D:\nyc-map-build\master_ir") if os.name == "nt" else Path("/tmp/nyc-map-build/master_ir")
 TEX_DIR = BUILD / "textures" / "northeast_brick_limestone_glass"
 SLICE_DIR = BUILD / "nyc_midtown_3x3"
 

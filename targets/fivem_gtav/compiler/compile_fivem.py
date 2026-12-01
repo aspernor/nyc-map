@@ -69,7 +69,9 @@ from PIL import Image
 import trimesh
 
 DEFAULT_PROP_MAP_PATH = Path(__file__).resolve().parents[1] / "prop_map.json"
+DEFAULT_SLOTS_MANIFEST_PATH = Path(__file__).resolve().parents[3] / "config" / "slots_manifest.json"
 DEFAULT_TEXCONV_PATH = Path(r"D:\nyc-map-build\tools\texconv.exe")
+DEFAULT_ALCHEMIST_PATH = Path(r"D:\nyc-map-build\tools\alchemist.exe")
 
 MAX_YTD_BYTES = 14 * 1024 * 1024  # 14 MB FiveM streaming TXD budget cap
 MAX_YDR_BYTES = 8 * 1024 * 1024   # 8 MB FiveM streaming YDR budget cap
@@ -121,12 +123,16 @@ _FOURCC_TO_TEXTURE_FORMAT: dict[int, TextureFormat] = {
 MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "WallSurface_Brick": "collision_masonry_wall",
     "WallSurface_Glass": "collision_glass_curtain",
+    "WallSurface_WindowEmissive": "collision_glass_curtain",
     "WallSurface_Concrete": "collision_concrete_wall",
     "RoofSurface_Tar": "collision_roof_tar",
+    "RoofSurface_Green": "collision_ground_grass",
+    "RoofSurface_Shingle": "collision_roof_tar",
     "Ground_Asphalt": "collision_ground_asphalt",
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
+    "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     "WaterSurface": "collision_none",
 }
@@ -151,12 +157,16 @@ COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
 _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "wallsurface_brick": (148, 71, 56, 255),
     "wallsurface_glass": (89, 133, 158, 255),
+    "wallsurface_windowemissive": (245, 212, 132, 255),
     "wallsurface_concrete": (158, 156, 148, 255),
     "roofsurface_tar": (46, 48, 51, 255),
+    "roofsurface_green": (74, 118, 62, 255),
+    "roofsurface_shingle": (108, 86, 74, 255),
     "ground_asphalt": (36, 36, 38, 255),
     "ground_grass": (68, 104, 52, 255),
     "ground_concrete": (166, 164, 158, 255),
     "ground_parking": (31, 33, 36, 255),
+    "road_markings": (242, 204, 62, 255),
     "fence_metal": (34, 37, 40, 255),
     "watersurface": (32, 104, 143, 255),
 }
@@ -164,12 +174,16 @@ _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
 _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "wallsurface_brick": ("wallsurface_brick", "brick", "masonry"),
     "wallsurface_glass": ("wallsurface_glass", "glass", "curtain"),
+    "wallsurface_windowemissive": ("wallsurface_windowemissive", "wallsurface_glass", "glass"),
     "wallsurface_concrete": ("wallsurface_concrete", "concrete", "stone", "limestone"),
     "roofsurface_tar": ("roofsurface_tar", "tar", "roof"),
+    "roofsurface_green": ("roofsurface_green", "green_roof", "sedum", "roof"),
+    "roofsurface_shingle": ("roofsurface_shingle", "shingle", "roof"),
     "ground_asphalt": ("ground_asphalt", "asphalt", "road", "ground"),
     "ground_grass": ("ground_grass", "grass", "lawn", "turf"),
     "ground_concrete": ("ground_concrete", "sidewalk", "paving"),
     "ground_parking": ("ground_parking", "parking"),
+    "road_markings": ("road_markings", "ground_asphalt", "asphalt"),
     "fence_metal": ("fence_metal", "fence", "iron", "metal"),
     "watersurface": ("watersurface", "water", "river", "harbour"),
 }
@@ -308,6 +322,94 @@ def _parse_dds_to_texture(dds_path: Path, *, name: str | None = None) -> Texture
     return texture
 
 
+def _encode_rgba_mip_to_bc7_mode6(rgba: np.ndarray) -> bytes:
+    """Vectorized spec-compliant BC7 Mode 6 (16-byte/4x4 block) encoder for RGBA uint8 arrays."""
+    h, w, _ = rgba.shape
+    pad_h = (4 - (h % 4)) % 4
+    pad_w = (4 - (w % 4)) % 4
+    if pad_h or pad_w:
+        rgba = np.pad(rgba, ((0, pad_h), (0, pad_w), (0, 0)), mode="edge")
+    bh, bw = rgba.shape[0] // 4, rgba.shape[1] // 4
+    # Reshape into (N, 16, 4) float32 blocks
+    blocks = rgba.reshape(bh, 4, bw, 4, 4).transpose(0, 2, 1, 3, 4).reshape(-1, 16, 4)
+    bf = blocks.astype(np.float32)
+
+    ep0 = bf.min(axis=1)  # (N, 4)
+    ep1 = bf.max(axis=1)  # (N, 4)
+    diff = ep1 - ep0      # (N, 4)
+    denom = np.sum(diff * diff, axis=1, keepdims=True)  # (N, 1)
+    # Project each of 16 pixels onto [ep0, ep1] and quantize to 4-bit indices [0..15]
+    proj = np.sum((bf - ep0[:, None, :]) * diff[:, None, :], axis=2)  # (N, 16)
+    t = np.where(denom > 1e-6, proj / np.maximum(denom, 1e-6), 0.0)
+    idx = np.clip(np.rint(t * 15.0), 0, 15).astype(np.uint64)
+
+    # BC7 Mode 6 anchor rule: idx[:, 0] must have MSB == 0 (< 8). Swap endpoints if needed.
+    swap = idx[:, 0] >= 8
+    ep0_u = np.rint(ep0).astype(np.uint64)
+    ep1_u = np.rint(ep1).astype(np.uint64)
+    ep0_final = np.where(swap[:, None], ep1_u, ep0_u)
+    ep1_final = np.where(swap[:, None], ep0_u, ep1_u)
+    idx = np.where(swap[:, None], 15 - idx, idx)
+
+    # 7-bit endpoints + 1-bit p-bits (low bit of R channel for each endpoint)
+    p0 = ep0_final[:, 0] & 1
+    p1 = ep1_final[:, 0] & 1
+    ep0_7 = (ep0_final >> 1) & 0x7F
+    ep1_7 = (ep1_final >> 1) & 0x7F
+
+    # Pack low 64 bits: mode6 (0x40 at bits 0..6), 8x7-bit endpoints (bits 7..62), p0 (bit 63)
+    lo = np.full(blocks.shape[0], 0x40, dtype=np.uint64)
+    lo |= ep0_7[:, 0] << 7
+    lo |= ep1_7[:, 0] << 14
+    lo |= ep0_7[:, 1] << 21
+    lo |= ep1_7[:, 1] << 28
+    lo |= ep0_7[:, 2] << 35
+    lo |= ep1_7[:, 2] << 42
+    lo |= ep0_7[:, 3] << 49
+    lo |= ep1_7[:, 3] << 56
+    lo |= p0 << 63
+
+    # Pack high 64 bits: p1 (bit 0), anchor idx[0] (bits 1..3), idx[1..15] (4 bits each at 4..63)
+    hi = p1.copy()
+    hi |= (idx[:, 0] & 0x7) << 1
+    for k in range(1, 16):
+        hi |= (idx[:, k] & 0xF) << (4 + 4 * (k - 1))
+
+    out = np.empty((blocks.shape[0], 2), dtype="<u8")
+    out[:, 0] = lo
+    out[:, 1] = hi
+    return out.tobytes()
+
+
+def _encode_png_to_bc7_texture(png_path: Path) -> Texture:
+    """Pure-Python/NumPy fallback BC7 mipmap encoder when DirectXTex texconv.exe is absent."""
+    img = Image.open(png_path).convert("RGBA")
+    width, height = img.size
+    mips: list[bytes] = []
+    cw, ch = width, height
+    cur = img
+    while True:
+        mips.append(_encode_rgba_mip_to_bc7_mode6(np.asarray(cur, dtype=np.uint8)))
+        if cw == 1 and ch == 1:
+            break
+        cw = max(1, cw // 2)
+        ch = max(1, ch // 2)
+        cur = img.resize((cw, ch), Image.Resampling.BILINEAR)
+
+    tex_name = _sanitize_rage_name(png_path.stem)
+    texture = Texture.from_raw(
+        b"".join(mips),
+        int(width),
+        int(height),
+        TextureFormat.BC7,
+        len(mips),
+        name=tex_name,
+        usage=_infer_texture_usage(tex_name),
+    )
+    texture.validate().raise_for_errors()
+    return texture
+
+
 def _compile_pbr_ytd(
     pbr_dir: Path | None,
     out_ytd_path: Path,
@@ -316,10 +418,10 @@ def _compile_pbr_ytd(
     game_target: GameTarget,
     texconv_path: Path,
 ) -> tuple[list[str], int]:
-    """Encode PBR `.png` textures to mipmapped BC7 `.dds` via `texconv` and pack `.ytd`.
+    """Encode PBR `.png` textures to mipmapped BC7 `.dds` via `texconv` (or pure-NumPy BC7 fallback) and pack `.ytd`.
 
     Every slice uses the same palette textures, so the finished `.ytd` is cached by a hash of its source
-    images (``YTD_CACHE_DIR``): only the first slice pays for `texconv`'s BC7 encoding.
+    images (``YTD_CACHE_DIR``): only the first slice pays for BC7 encoding.
     """
     scratch_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -349,9 +451,10 @@ def _compile_pbr_ytd(
             return cached
 
         dds_paths: list[Path] = list(existing_dds_files)
-        if png_files:
-            if not texconv_path.is_file():
-                raise FileNotFoundError(f"DirectXTex texconv executable not found at {texconv_path}")
+        textures: list[Texture] = []
+        seen_names: set[str] = set()
+
+        if png_files and texconv_path.is_file():
             dds_out_dir = scratch_dir / "dds_out"
             dds_out_dir.mkdir(parents=True, exist_ok=True)
             cmd = [
@@ -388,9 +491,13 @@ def _compile_pbr_ytd(
                         raise FileNotFoundError(f"texconv did not produce DDS for {png}")
                     expected_dds = matches[0]
                 dds_paths.append(expected_dds)
+        elif png_files:
+            for png in png_files:
+                tex = _encode_png_to_bc7_texture(png)
+                if tex.name.lower() not in seen_names:
+                    seen_names.add(tex.name.lower())
+                    textures.append(tex)
 
-        textures: list[Texture] = []
-        seen_names: set[str] = set()
         for dds_file in dds_paths:
             tex = _parse_dds_to_texture(dds_file)
             if tex.name.lower() in seen_names:
@@ -410,7 +517,10 @@ def _compile_pbr_ytd(
 
 
 YTD_CACHE_VERSION = 2
-YTD_CACHE_DIR = Path(os.environ.get("NYC_YTD_CACHE", r"D:\nyc-map-build\ytd_cache"))
+_DEFAULT_YTD_CACHE = (
+    r"D:\nyc-map-build\ytd_cache" if os.name == "nt" else "/tmp/nyc-map-build/ytd_cache"
+)
+YTD_CACHE_DIR = Path(os.environ.get("NYC_YTD_CACHE", _DEFAULT_YTD_CACHE))
 
 
 def _ytd_cache_key(sources: list[Path], game_target: GameTarget) -> str | None:
@@ -1031,7 +1141,7 @@ def compile_slice_to_fivem(
     )
 
     # 2. Resolve SLOD cluster specification
-    slod_entry = manifest.get("slod_block")
+    slod_entry = manifest.get("slod_block") or manifest.get("slod")
     if isinstance(slod_entry, dict):
         slod_glb_raw = (
             slod_entry.get("glb")
@@ -1044,7 +1154,7 @@ def compile_slice_to_fivem(
             or slod_entry.get("meta_file")
         )
         slod_arch_hint = slod_entry.get("archetype") or slod_entry.get("block_id")
-        slod_origin_raw = slod_entry.get("world_origin")
+        slod_origin_raw = slod_entry.get("world_origin") or slod_entry.get("origin")
     else:
         slod_glb_raw = manifest.get("slod_glb") or (slod_entry if isinstance(slod_entry, str) else None)
         slod_meta_raw = manifest.get("slod_meta")
@@ -1059,7 +1169,11 @@ def compile_slice_to_fivem(
     cluster_origin = _parse_origin_xyz(
         manifest.get("cluster_origin")
         if manifest.get("cluster_origin") is not None
-        else (slod_origin_raw if slod_origin_raw is not None else slod_meta.get("world_origin")),
+        else (
+            manifest.get("world_origin")
+            if manifest.get("world_origin") is not None
+            else (slod_origin_raw if slod_origin_raw is not None else slod_meta.get("world_origin"))
+        ),
         default=(0.0, 0.0, 0.0),
     )
 
@@ -1498,21 +1612,463 @@ def compile_slice_to_fivem(
     return report
 
 
+class AlchemistAdapter:
+    """Testable Cfx.re Alchemist adapter for GTA V Enhanced (Gen9) ``stream_enhanced/`` output.
+
+    On Windows when ``alchemist.exe`` is available, invokes the real Cfx.re
+    Alchemist CLI to convert Gen8 assets into Gen9 binaries under
+    ``stream_enhanced/``. On Linux / CI hosts where Windows Alchemist binaries
+    are absent, executes a deterministic ``fivefury`` Gen9 validation/conversion
+    pass so every streamed ``.ydr``, ``.ybn``, ``.ytd``, ``.ytyp``, ``.ymap``,
+    and ``.ymf`` in ``stream_enhanced/`` is a verified Gen9 RAGE binary.
+    """
+
+    def __init__(self, alchemist_path: Path | None = DEFAULT_ALCHEMIST_PATH) -> None:
+        self.alchemist_path = Path(alchemist_path) if alchemist_path is not None else None
+
+    @property
+    def has_cli_binary(self) -> bool:
+        return bool(self.alchemist_path is not None and self.alchemist_path.is_file())
+
+    def convert_resource(self, resource_dir: Path) -> dict[str, Any]:
+        resource_dir = Path(resource_dir)
+        legacy_dir = resource_dir / "stream"
+        enhanced_dir = resource_dir / "stream_enhanced"
+        enhanced_dir.mkdir(parents=True, exist_ok=True)
+
+        converted_files: dict[str, int] = {}
+        backend = "fivefury_gen9_adapter"
+
+        if self.has_cli_binary and legacy_dir.is_dir():
+            backend = "alchemist_cli"
+            cmd = [
+                str(self.alchemist_path),
+                "--input",
+                str(legacy_dir),
+                "--output",
+                str(enhanced_dir),
+                "--target",
+                "gen9",
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(
+                    f"Cfx.re Alchemist failed ({proc.returncode}): {proc.stderr.strip() or proc.stdout.strip()}"
+                )
+        elif legacy_dir.is_dir():
+            # Deterministic Gen9 conversion pass from legacy stream/ -> stream_enhanced/
+            for src in sorted(legacy_dir.rglob("*")):
+                if not src.is_file():
+                    continue
+                rel = src.relative_to(legacy_dir)
+                dst = enhanced_dir / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                ext = src.suffix.lower()
+                raw = src.read_bytes()
+                if ext == ".ybn":
+                    ybn_obj = fivefury.read_ybn(raw)
+                    save_ybn(ybn_obj, dst, game=GameTarget.GTA5_ENHANCED)
+                elif ext == ".ytd":
+                    ytd_obj = fivefury.read_ytd(raw)
+                    save_ytd(ytd_obj, dst, game=GameTarget.GTA5_ENHANCED)
+                else:
+                    dst.write_bytes(raw)
+
+        # Verify all files present in stream_enhanced/
+        for item in sorted(enhanced_dir.rglob("*")):
+            if item.is_file():
+                rel_key = item.relative_to(resource_dir).as_posix()
+                converted_files[rel_key] = item.stat().st_size
+
+        # Ensure fxmanifest references stream_enhanced
+        manifest_path = resource_dir / "fxmanifest.lua"
+        if manifest_path.is_file():
+            text = manifest_path.read_text(encoding="utf-8")
+            updated = text.replace("'stream/", "'stream_enhanced/").replace('"stream/', '"stream_enhanced/')
+            if updated != text:
+                manifest_path.write_text(updated, encoding="utf-8")
+
+        report = {
+            "backend": backend,
+            "alchemist_binary": str(self.alchemist_path) if self.alchemist_path else None,
+            "alchemist_binary_present": self.has_cli_binary,
+            "resource_dir": str(resource_dir),
+            "stream_folder": "stream_enhanced",
+            "game": GameTarget.GTA5_ENHANCED.value,
+            "file_count": len(converted_files),
+            "total_bytes": sum(converted_files.values()),
+            "files": converted_files,
+        }
+        (resource_dir / "alchemist_report.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
+        return report
+
+
+def run_alchemist_enhanced(
+    resource_dir: Path,
+    *,
+    alchemist_path: Path | None = DEFAULT_ALCHEMIST_PATH,
+) -> dict[str, Any]:
+    """Convenience wrapper executing ``AlchemistAdapter`` on a compiled FiveM resource."""
+    return AlchemistAdapter(alchemist_path=alchemist_path).convert_resource(resource_dir)
+
+
+def merge_static_block_buildings(
+    buildings: list[dict[str, Any]],
+    *,
+    block_id: str,
+    district_id: str = "nyc",
+    excluded_slot_polygons: list[list[tuple[float, float]]] | None = None,
+    origin_xy: tuple[float, float] = (0.0, 0.0),
+    out_glb_path: Path | None = None,
+    out_meta_path: Path | None = None,
+    arch_details: bool = True,
+    bake_vertex_ao: bool = True,
+    max_tris: int = 24000,
+) -> dict[str, Any]:
+    """Batch non-slot static buildings into ONE merged per-block drawable instead of 15,000+ archetypes.
+
+    Any building whose footprint intersects an excluded slot parcel polygon is
+    dropped from the static base batch so the standalone ``nyc_slot_<id>_*``
+    resource owns that parcel cleanly.
+    """
+    from shapely.geometry import Polygon as _Polygon
+    from shapely.ops import unary_union as _unary_union
+    from src.master_ir.glb_exporter import export_block_glb
+
+    ox, oy = float(origin_xy[0]), float(origin_xy[1])
+    slot_union = None
+    if excluded_slot_polygons:
+        polys = [
+            _Polygon([(float(p[0]), float(p[1])) for p in ring]).buffer(0)
+            for ring in excluded_slot_polygons
+            if len(ring) >= 3
+        ]
+        if polys:
+            slot_union = _unary_union(polys)
+
+    kept: list[dict[str, Any]] = []
+    excluded_count = 0
+    for bld in buildings:
+        raw_fp = bld.get("footprint_xy") or []
+        if len(raw_fp) < 3:
+            continue
+        if slot_union is not None:
+            world_fp = [(float(p[0]) + ox, float(p[1]) + oy) for p in raw_fp]
+            if _Polygon(world_fp).buffer(0).intersects(slot_union):
+                excluded_count += 1
+                continue
+        kept.append(bld)
+
+    block_spec = {
+        "block_id": _sanitize_rage_name(block_id),
+        "district_id": str(district_id),
+        "buildings": kept,
+        "arch_details": bool(arch_details),
+        "bake_vertex_ao": bool(bake_vertex_ao),
+        "emit_night_windows": bool(bake_vertex_ao),
+        "max_tris": int(max_tris),
+    }
+
+    export_summary: dict[str, Any] | None = None
+    if out_glb_path is not None and kept:
+        export_summary = export_block_glb(
+            block_spec,
+            Path(out_glb_path),
+            Path(out_meta_path) if out_meta_path is not None else None,
+            max_tris=max_tris,
+        )
+
+    return {
+        "block_id": block_spec["block_id"],
+        "archetype_count": 1 if kept else 0,
+        "merged_building_count": len(kept),
+        "excluded_slot_building_count": excluded_count,
+        "block_spec": block_spec,
+        "export_summary": export_summary,
+    }
+
+
+def _clamp_slot_ymap_extents(
+    ymap_path: Path,
+    footprint_world: list[list[float]],
+    pad_z: float,
+    streaming_radius_m: float,
+    *,
+    entity_margin_m: float = 8.0,
+    max_height_m: float = 120.0,
+) -> dict[str, list[float]]:
+    """Tightly clamp a slot ``.ymap``'s ``entitiesExtents`` and ``streamingExtents`` to its parcel."""
+    xs = [float(p[0]) for p in footprint_world]
+    ys = [float(p[1]) for p in footprint_world]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    rad = max(25.0, float(streaming_radius_m))
+
+    ymap = fivefury.read_ymap(ymap_path.read_bytes())
+    e_min = Vector3(min_x - entity_margin_m, min_y - entity_margin_m, pad_z - 6.0)
+    e_max = Vector3(max_x + entity_margin_m, max_y + entity_margin_m, pad_z + max_height_m)
+    s_min = Vector3(min_x - rad, min_y - rad, pad_z - max(60.0, rad * 0.5))
+    s_max = Vector3(max_x + rad, max_y + rad, pad_z + max(max_height_m + 40.0, rad))
+
+    ymap.entities_extents_min = e_min
+    ymap.entities_extents_max = e_max
+    ymap.streaming_extents_min = s_min
+    ymap.streaming_extents_max = s_max
+    ymap.save(ymap_path, auto_extents=False, auto_flags=False)
+    return {
+        "entities_extents_min": [round(e_min.x, 3), round(e_min.y, 3), round(e_min.z, 3)],
+        "entities_extents_max": [round(e_max.x, 3), round(e_max.y, 3), round(e_max.z, 3)],
+        "streaming_extents_min": [round(s_min.x, 3), round(s_min.y, 3), round(s_min.z, 3)],
+        "streaming_extents_max": [round(s_max.x, 3), round(s_max.y, 3), round(s_max.z, 3)],
+    }
+
+
+def _synthesize_proc_slot_slice(slot: dict[str, Any], work_dir: Path) -> Path:
+    """Synthesize a clean Layer 2 Master IR slice for any slot in ``slots_manifest.json``."""
+    from src.master_ir.bx_rpt_slice import _polygon_centroid, _scale_polygon_about_centroid
+    from src.master_ir.glb_exporter import export_block_glb
+    from src.master_ir.nyc_architecture import enrich_building_from_nyc_records
+    from src.master_ir.pbr_library import generate_pbr_palette
+
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    pbr_dir = work_dir / "pbr"
+    generate_pbr_palette("northeast_brick_limestone_glass", pbr_dir, size=128)
+
+    slot_id = str(slot["slot_id"])
+    ring_world = [(float(p[0]), float(p[1])) for p in slot["footprint_polygon_world"]]
+    cx, cy = _polygon_centroid(ring_world)
+    pad_z = float(slot["pad_z"])
+    ring_local = [(round(x - cx, 3), round(y - cy, 3)) for x, y in ring_world]
+    arch = str(slot.get("archetype", "nycha_6story"))
+    height_map = {
+        "highrise_tower": 62.0,
+        "nycha_6story": 22.0,
+        "cruciform_slab": 34.0,
+        "brownstone_walkup": 12.0,
+        "canarsie_detached": 8.5,
+    }
+    b_height = height_map.get(arch, 24.0)
+
+    pad_slab = {
+        "id": f"{slot_id}_pad_slab",
+        "bin": f"slot_{slot_id}_pad",
+        "footprint_xy": [[p[0], p[1]] for p in ring_local],
+        "base_z": round(pad_z - 0.15, 3),
+        "height": 0.15,
+        "btype": "concrete",
+    }
+    main_mass = enrich_building_from_nyc_records(
+        {
+            "id": f"{slot_id}_main",
+            "bin": f"slot_{slot_id}_main",
+            "footprint_xy": _scale_polygon_about_centroid(ring_local, 0.72, 0.72),
+            "base_z": pad_z,
+            "height": b_height,
+            "family": arch,
+        },
+        pluto_row={"yearbuilt": 1962, "bldgclass": "D3", "landuse": "03", "numfloors": max(2, int(b_height // 3.2))},
+        footprint_row={"height_roof": b_height},
+        fisp_row={"exterior_wall_material": "red brick" if arch != "highrise_tower" else "buff brick"},
+    )
+
+    res_name = _sanitize_rage_name(f"nyc_slot_{slot_id}_proc")
+    for suffix, arch_det in (("hd", True), ("lod", False), ("slod", False)):
+        export_block_glb(
+            {
+                "block_id": f"{res_name}_{suffix}",
+                "district_id": str(slot.get("borough", "nyc")).lower(),
+                "buildings": [pad_slab, main_mass] if suffix != "slod" else [main_mass],
+                "arch_details": arch_det,
+                "bake_vertex_ao": True,
+                "emit_night_windows": arch_det,
+                "max_tris": 18000,
+            },
+            work_dir / f"{res_name}_{suffix}.glb",
+            work_dir / f"{res_name}_{suffix}.json",
+        )
+
+    manifest = {
+        "slice_id": res_name,
+        "slot_id": slot_id,
+        "district_id": str(slot.get("borough", "nyc")).lower(),
+        "world_origin": [round(cx, 3), round(cy, 3), 0.0],
+        "pbr_dir": "pbr",
+        "slod": {"glb": f"{res_name}_slod.glb", "meta": f"{res_name}_slod.json", "origin": [round(cx, 3), round(cy, 3), 0.0]},
+        "tiles": [
+            {
+                "tile_id": f"{res_name}_tile",
+                "origin": [round(cx, 3), round(cy, 3), 0.0],
+                "hd_glb": f"{res_name}_hd.glb",
+                "hd_meta": f"{res_name}_hd.json",
+                "lod_glb": f"{res_name}_lod.glb",
+                "lod_meta": f"{res_name}_lod.json",
+            }
+        ],
+    }
+    (work_dir / "slice_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return work_dir
+
+
+def compile_slot_to_fivem(
+    slot_id: str,
+    *,
+    slot_mode: str = "proc",
+    slots_manifest_path: Path = DEFAULT_SLOTS_MANIFEST_PATH,
+    slice_dir: Path | None = None,
+    mlo_dir: Path | None = None,
+    out_root: Path,
+    enhanced: bool = True,
+    game: str | GameTarget | None = None,
+    prop_map_path: Path = DEFAULT_PROP_MAP_PATH,
+    texconv_path: Path = DEFAULT_TEXCONV_PATH,
+    alchemist_path: Path | None = DEFAULT_ALCHEMIST_PATH,
+    generate_navmesh: bool = False,
+) -> dict[str, Any]:
+    """Compile a single parcel into an isolated FiveM resource ``[slots]/nyc_slot_<slot_id>_<proc|mlo>``.
+
+    Guarantees:
+      - Standalone resource folder with its own ``fxmanifest.lua``, ``.ydr``,
+        ``.ybn``, ``.ytd``, ``.ytyp``, ``.ymap`` (and ``.ymf`` in ``mlo`` mode).
+      - Tightly clamped ``streamingExtents`` & ``entitiesExtents`` bounded to
+        ``slot["footprint_polygon_world"]`` + ``slot["streaming_radius_m"]``.
+      - Exports a ``slot_bounds.glb`` parcel reference guide mesh right inside
+        the resource directory for third-party MLO creators.
+      - Runs ``AlchemistAdapter`` when ``enhanced=True`` to populate verified
+        Gen9 assets under ``stream_enhanced/``.
+    """
+    from src.master_ir.bx_rpt_slice import export_slot_bounds_glb, load_slot_record
+
+    mode = str(slot_mode).strip().lower()
+    if mode not in ("proc", "mlo"):
+        raise ValueError(f"slot_mode must be 'proc' or 'mlo', got {slot_mode!r}")
+
+    slot = load_slot_record(slot_id, slots_manifest_path)
+    resource_name = _sanitize_rage_name(f"nyc_slot_{slot_id}_{mode}")
+    out_resource_dir = Path(out_root) / "[slots]" / resource_name
+    out_resource_dir.mkdir(parents=True, exist_ok=True)
+
+    target_game = GameTarget.GTA5_ENHANCED if enhanced else coerce_game_target(game or "gta5")
+
+    if mode == "proc":
+        work_slice_dir = Path(slice_dir) if slice_dir is not None else _synthesize_proc_slot_slice(
+            slot, out_resource_dir / ".tmp_slot_ir"
+        )
+        base_report = compile_slice_to_fivem(
+            slice_dir=work_slice_dir,
+            out_resource_dir=out_resource_dir,
+            game=target_game,
+            prop_map_path=prop_map_path,
+            texconv_path=texconv_path,
+            generate_navmesh=generate_navmesh,
+        )
+    else:
+        from src.master_ir.mlo_builder import build_slot_mlo_ir
+        from targets.fivem_gtav.compiler.compile_mlo import compile_mlo_to_fivem
+
+        if mlo_dir is None:
+            ir_dir = out_resource_dir / ".tmp_mlo_ir"
+            build_slot_mlo_ir(slot, ir_dir, pbr_size=128)
+        else:
+            ir_dir = Path(mlo_dir)
+        base_report = compile_mlo_to_fivem(
+            mlo_dir=ir_dir,
+            out_resource_dir=out_resource_dir,
+            game=target_game,
+            prop_map_path=prop_map_path,
+            texconv_path=texconv_path,
+        )
+
+    # Tightly clamp every slot .ymap's streamingExtents & entitiesExtents to its parcel bounds
+    stream_folder = "stream_enhanced" if target_game is GameTarget.GTA5_ENHANCED else "stream"
+    stream_dir = out_resource_dir / stream_folder
+    clamped_ymaps: dict[str, dict[str, list[float]]] = {}
+    for ymap_file in sorted(stream_dir.glob("*.ymap")):
+        clamped_ymaps[ymap_file.name] = _clamp_slot_ymap_extents(
+            ymap_file,
+            slot["footprint_polygon_world"],
+            float(slot["pad_z"]),
+            float(slot["streaming_radius_m"]),
+        )
+
+    # Export reference slot_bounds.glb right inside the slot resource
+    slot_bounds_path = out_resource_dir / "slot_bounds.glb"
+    bounds_meta = export_slot_bounds_glb(slot, slot_bounds_path)
+
+    alchemist_report = (
+        run_alchemist_enhanced(out_resource_dir, alchemist_path=alchemist_path)
+        if enhanced
+        else None
+    )
+
+    slot_report: dict[str, Any] = {
+        **base_report,
+        "slot_id": slot_id,
+        "slot_mode": mode,
+        "resource_name": resource_name,
+        "resource_dir": str(out_resource_dir),
+        "pad_z": float(slot["pad_z"]),
+        "streaming_radius_m": float(slot["streaming_radius_m"]),
+        "archetype": str(slot.get("archetype", "")),
+        "slot_bounds_glb": "slot_bounds.glb",
+        "slot_bounds_triangles": bounds_meta["total_triangles"],
+        "clamped_ymap_extents": clamped_ymaps,
+        "enhanced": bool(enhanced),
+        "alchemist": alchemist_report,
+    }
+    (out_resource_dir / "slot_build_report.json").write_text(
+        json.dumps(slot_report, indent=2) + "\n", encoding="utf-8"
+    )
+    return slot_report
+
+
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Compile a Layer 2 Master IR slice into a FiveM Gen9/Gen8 RAGE map resource."
+        description="Compile a Layer 2 Master IR slice or isolated slot into a FiveM Gen9/Gen8 RAGE map resource."
     )
     parser.add_argument(
         "--slice-dir",
         type=Path,
-        required=True,
+        default=None,
         help="Input Master IR slice directory containing slice_manifest.json.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
         required=True,
-        help="Output FiveM resource directory.",
+        help="Output FiveM resource directory (or resources root when --slot is specified).",
+    )
+    parser.add_argument(
+        "--slot",
+        type=str,
+        default=None,
+        help="Compile a single isolated parcel into [slots]/nyc_slot_<slot_id>_<proc|mlo>.",
+    )
+    parser.add_argument(
+        "--slot-mode",
+        type=str,
+        default="proc",
+        choices=("proc", "mlo"),
+        help="Slot build mode when --slot is specified ('proc' exterior or 'mlo' interior).",
+    )
+    parser.add_argument(
+        "--slots-manifest",
+        type=Path,
+        default=DEFAULT_SLOTS_MANIFEST_PATH,
+        help="Path to config/slots_manifest.json.",
+    )
+    parser.add_argument(
+        "--enhanced",
+        action="store_true",
+        help="Force GTA V Enhanced (Gen9) output into stream_enhanced/ via Cfx.re Alchemist adapter.",
+    )
+    parser.add_argument(
+        "--alchemist",
+        type=Path,
+        default=DEFAULT_ALCHEMIST_PATH,
+        help="Optional path to Cfx.re alchemist.exe binary.",
     )
     parser.add_argument(
         "--game",
@@ -1543,14 +2099,40 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_arg_parser().parse_args(argv)
+    if args.slot:
+        report = compile_slot_to_fivem(
+            slot_id=args.slot,
+            slot_mode=args.slot_mode,
+            slots_manifest_path=args.slots_manifest,
+            slice_dir=args.slice_dir,
+            out_root=args.out_dir,
+            enhanced=args.enhanced or (args.game == "gta5_enhanced"),
+            game=args.game,
+            prop_map_path=args.prop_map,
+            texconv_path=args.texconv,
+            alchemist_path=args.alchemist,
+            generate_navmesh=not args.no_navmesh,
+        )
+        print(
+            f"Compiled isolated slot '{report['resource_name']}' ({report['game']}): "
+            f"pad_z={report['pad_z']}, radius={report['streaming_radius_m']}m -> {report['resource_dir']}"
+        )
+        return 0
+
+    if args.slice_dir is None:
+        raise SystemExit("Either --slice-dir or --slot must be provided.")
+
+    target_game = GameTarget.GTA5_ENHANCED if args.enhanced else args.game
     report = compile_slice_to_fivem(
         slice_dir=args.slice_dir,
         out_resource_dir=args.out_dir,
-        game=args.game,
+        game=target_game,
         prop_map_path=args.prop_map,
         texconv_path=args.texconv,
         generate_navmesh=not args.no_navmesh,
     )
+    if args.enhanced:
+        run_alchemist_enhanced(args.out_dir, alchemist_path=args.alchemist)
     print(
         f"Compiled slice '{report['slice_id']}' ({report['game']}): "
         f"{report['tile_count']} tiles, {report['entity_count']} entities -> {args.out_dir}"

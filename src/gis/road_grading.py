@@ -164,3 +164,231 @@ def grade_field(field: Any, graph: Any, *, to_uv: Callable, from_uv: Callable, r
             n.z = field.height_m(n.x, n.y)
     return {"rounds": used, "nodes_moved": len(moved), "lattice_points": len(total),
             "max_change_m": round(max((abs(c) for c in total.values()), default=0.0), 2)}
+
+
+def grade_spline_profile(
+    points_xyz: list[tuple[float, float, float]],
+    *,
+    max_grade: float = MAX_GRADE,
+    iterations: int = 120,
+) -> list[tuple[float, float, float]]:
+    """Clamp longitudinal elevation profile of a 3D road spline to ``<= max_grade``."""
+    if len(points_xyz) < 2:
+        return list(points_xyz)
+    xs = [float(p[0]) for p in points_xyz]
+    ys = [float(p[1]) for p in points_xyz]
+    zs = [float(p[2]) for p in points_xyz]
+    segs = [math.hypot(xs[i + 1] - xs[i], ys[i + 1] - ys[i]) for i in range(len(xs) - 1)]
+    for _ in range(iterations):
+        changed = False
+        for i, d in enumerate(segs):
+            if d < 1e-4:
+                continue
+            dz = zs[i + 1] - zs[i]
+            excess = abs(dz) - max_grade * d
+            if excess > 1e-4:
+                step = math.copysign(excess * 0.5, dz)
+                zs[i] += step
+                zs[i + 1] -= step
+                changed = True
+        if not changed:
+            break
+    return [(xs[i], ys[i], round(zs[i], 3)) for i in range(len(xs))]
+
+
+def smooth_bridge_deck_profile(
+    centerline_xy: list[tuple[float, float]],
+    start_z: float,
+    end_z: float,
+    clearance_h: float,
+    *,
+    samples: int = 24,
+) -> list[tuple[float, float, float]]:
+    """Compute a smooth parametric elevation profile for a bridge roadway deck spline.
+
+    Endpoints lock strictly to ``start_z`` and ``end_z`` (the snapped real road
+    node elevations) so bridge landings have zero vertical step.
+    """
+    if len(centerline_xy) < 2:
+        return []
+    cum = [0.0]
+    for i in range(1, len(centerline_xy)):
+        cum.append(cum[-1] + math.hypot(centerline_xy[i][0] - centerline_xy[i - 1][0],
+                                        centerline_xy[i][1] - centerline_xy[i - 1][1]))
+    total = cum[-1]
+    if total < 1.0:
+        return []
+    n = max(4, int(samples))
+    out: list[tuple[float, float, float]] = []
+    for k in range(n + 1):
+        t = k / n
+        dist = total * t
+        seg_i = 0
+        while seg_i + 1 < len(cum) - 1 and cum[seg_i + 1] < dist:
+            seg_i += 1
+        seg_len = max(1e-6, cum[seg_i + 1] - cum[seg_i])
+        u = max(0.0, min(1.0, (dist - cum[seg_i]) / seg_len))
+        x = centerline_xy[seg_i][0] + (centerline_xy[seg_i + 1][0] - centerline_xy[seg_i][0]) * u
+        y = centerline_xy[seg_i][1] + (centerline_xy[seg_i + 1][1] - centerline_xy[seg_i][1]) * u
+        arch = float(clearance_h) * (math.sin(math.pi * t) ** 1.35)
+        z = float(start_z) + (float(end_z) - float(start_z)) * t + arch
+        out.append((round(x, 3), round(y, 3), round(z, 3)))
+    return out
+
+
+def _catmull_rom_scalar(p0: float, p1: float, p2: float, p3: float, t: float) -> float:
+    """Evaluate a centripetal-safe uniform Catmull-Rom cubic spline at t in [0, 1]."""
+    t2 = t * t
+    t3 = t2 * t
+    return 0.5 * (
+        (2.0 * p1)
+        + (-p0 + p2) * t
+        + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+        + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+    )
+
+
+def smooth_road_centerline_spline_z(
+    centerline_xy: list[tuple[float, float]],
+    height_fn: Callable[[float, float], float],
+    *,
+    samples_per_seg: int = 4,
+    max_grade: float = MAX_GRADE,
+    smoothing_passes: int = 6,
+    lock_endpoints: bool = True,
+) -> list[tuple[float, float, float]]:
+    """Smooth a road centerline's elevation (z) with a cubic spline so streets flow gently over hills.
+
+    Steps:
+      1. Sample terrain heights at the polyline vertices.
+      2. Apply Laplacian smoothing passes (preserving endpoints when ``lock_endpoints=True``)
+         to eliminate stair-stepping from discrete terrain grids.
+      3. Clamp control-point grades to ``<= max_grade``.
+      4. Upsample each span using a Catmull-Rom cubic spline and perform a final
+         longitudinal grade clamp so no road segment ever exceeds ``max_grade``.
+    """
+    pts = [(float(p[0]), float(p[1])) for p in centerline_xy]
+    if len(pts) < 2:
+        return [(p[0], p[1], round(float(height_fn(p[0], p[1])), 3)) for p in pts]
+
+    zs = [float(height_fn(x, y)) for x, y in pts]
+    z_start, z_end = zs[0], zs[-1]
+
+    # Smooth control elevations to kill grid stair-stepping before spline interpolation
+    for _ in range(max(0, int(smoothing_passes))):
+        nxt = list(zs)
+        for i in range(1, len(zs) - 1):
+            nxt[i] = 0.25 * zs[i - 1] + 0.50 * zs[i] + 0.25 * zs[i + 1]
+        if lock_endpoints:
+            nxt[0], nxt[-1] = z_start, z_end
+        zs = nxt
+
+    ctrl_graded = grade_spline_profile(
+        [(pts[i][0], pts[i][1], zs[i]) for i in range(len(pts))],
+        max_grade=max_grade,
+    )
+    ctrl_zs = [p[2] for p in ctrl_graded]
+    if lock_endpoints and len(ctrl_zs) >= 2:
+        ctrl_zs[0], ctrl_zs[-1] = round(z_start, 3), round(z_end, 3)
+
+    # Upsample with Catmull-Rom cubic spline
+    sub = max(1, int(samples_per_seg))
+    dense: list[tuple[float, float, float]] = []
+    n = len(pts)
+    for i in range(n - 1):
+        p0_z = ctrl_zs[max(0, i - 1)]
+        p1_z = ctrl_zs[i]
+        p2_z = ctrl_zs[i + 1]
+        p3_z = ctrl_zs[min(n - 1, i + 2)]
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        steps = sub if i < n - 2 else sub
+        for k in range(steps):
+            t = k / steps
+            x = x0 + (x1 - x0) * t
+            y = y0 + (y1 - y0) * t
+            z = _catmull_rom_scalar(p0_z, p1_z, p2_z, p3_z, t)
+            dense.append((round(x, 3), round(y, 3), round(z, 3)))
+    dense.append((round(pts[-1][0], 3), round(pts[-1][1], 3), round(ctrl_zs[-1], 3)))
+
+    # Bidirectional (forward + backward) grade clamping keeps locked endpoints exact
+    # while guaranteeing every single spline segment obeys <= max_grade.
+    zs_out = [p[2] for p in dense]
+    if lock_endpoints and len(zs_out) >= 2:
+        zs_out[0] = z_start
+        zs_out[-1] = z_end
+    for _ in range(4):
+        for i in range(1, len(zs_out) - (1 if lock_endpoints else 0)):
+            dx = dense[i][0] - dense[i - 1][0]
+            dy = dense[i][1] - dense[i - 1][1]
+            max_dz = max_grade * math.hypot(dx, dy)
+            dz = zs_out[i] - zs_out[i - 1]
+            if dz > max_dz:
+                zs_out[i] = zs_out[i - 1] + max_dz
+            elif dz < -max_dz:
+                zs_out[i] = zs_out[i - 1] - max_dz
+        for i in range(len(zs_out) - 2, (0 if lock_endpoints else -1), -1):
+            dx = dense[i + 1][0] - dense[i][0]
+            dy = dense[i + 1][1] - dense[i][1]
+            max_dz = max_grade * math.hypot(dx, dy)
+            dz = zs_out[i] - zs_out[i + 1]
+            if dz > max_dz:
+                zs_out[i] = zs_out[i + 1] + max_dz
+            elif dz < -max_dz:
+                zs_out[i] = zs_out[i + 1] - max_dz
+    return [(dense[i][0], dense[i][1], round(zs_out[i], 3)) for i in range(len(dense))]
+
+
+def scurve_bridge_ramp_profile(
+    centerline_xy: list[tuple[float, float]],
+    start_z: float,
+    end_z: float,
+    *,
+    clearance_h: float = 0.0,
+    samples: int = 24,
+) -> list[tuple[float, float, float]]:
+    """Compute a smooth S-curve vertical profile for a bridge or highway ramp.
+
+    Uses a C2 quintic/cubic S-curve ``s(t) = t*t*t*(t*(6*t - 15) + 10)`` between
+    ``start_z`` and ``end_z`` plus an optional smooth river-clearance arch
+    ``clearance_h * sin(pi * t)^1.5`` whose derivative is zero at both ends.
+    Both endpoints lock strictly to ``(centerline_xy[0], start_z)`` and
+    ``(centerline_xy[-1], end_z)`` so no ramp floats or drops off at a shoreline.
+    """
+    pts = [(float(p[0]), float(p[1])) for p in centerline_xy]
+    if len(pts) < 2:
+        return []
+    cum = [0.0]
+    for i in range(1, len(pts)):
+        cum.append(cum[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+    total = cum[-1]
+    if total < 0.5:
+        return []
+
+    n = max(4, int(samples))
+    out: list[tuple[float, float, float]] = []
+    z0, z1 = float(start_z), float(end_z)
+    arch_h = max(0.0, float(clearance_h))
+
+    for k in range(n + 1):
+        t = k / n
+        if k == 0:
+            x, y, z = pts[0][0], pts[0][1], z0
+        elif k == n:
+            x, y, z = pts[-1][0], pts[-1][1], z1
+        else:
+            dist = total * t
+            seg_i = 0
+            while seg_i + 1 < len(cum) - 1 and cum[seg_i + 1] < dist:
+                seg_i += 1
+            seg_len = max(1e-6, cum[seg_i + 1] - cum[seg_i])
+            u = max(0.0, min(1.0, (dist - cum[seg_i]) / seg_len))
+            x = pts[seg_i][0] + (pts[seg_i + 1][0] - pts[seg_i][0]) * u
+            y = pts[seg_i][1] + (pts[seg_i + 1][1] - pts[seg_i][1]) * u
+            # Smooth C2 S-curve blend between start_z and end_z + smooth zero-slope arch
+            s_curve = t * t * t * (t * (6.0 * t - 15.0) + 10.0)
+            arch = arch_h * (math.sin(math.pi * t) ** 1.5)
+            z = z0 + (z1 - z0) * s_curve + arch
+        out.append((round(x, 3), round(y, 3), round(z, 3)))
+    return out
+

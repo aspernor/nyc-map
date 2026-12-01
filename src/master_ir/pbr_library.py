@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import zlib
 from pathlib import Path
 from typing import Any, Callable
@@ -24,7 +25,10 @@ from PIL import Image
 from .glb_exporter import LANDSCAPE_MATERIAL_ORDER, MATERIAL_ORDER
 
 DEFAULT_PALETTE = "northeast_brick_limestone_glass"
-DEFAULT_OUT_ROOT = Path(r"D:\nyc-map-build\master_ir\textures")
+DEFAULT_OUT_ROOT = Path(
+    r"D:\nyc-map-build\master_ir\textures" if os.name == "nt" else "/tmp/nyc-map-build/master_ir/textures"
+)
+ENHANCED_SPECULAR_MATERIALS: tuple[str, ...] = ("Ground_Asphalt", "Ground_Concrete")
 
 # Colours are sRGB 0-255 triples.
 PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
@@ -43,6 +47,8 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "stripe": (228, 228, 222),
         "iron": (34, 37, 40),
         "water": (32, 104, 143),
+        "green_roof": (74, 118, 62),
+        "shingle": (108, 86, 74),
     },
     "sunbelt_stucco_deco": {
         "brick": (214, 170, 128),
@@ -59,6 +65,8 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "stripe": (236, 228, 200),
         "iron": (48, 52, 54),
         "water": (48, 126, 151),
+        "green_roof": (92, 134, 68),
+        "shingle": (166, 104, 76),
     },
     "midwest_masonry": {
         "brick": (118, 72, 54),
@@ -75,6 +83,8 @@ PALETTES: dict[str, dict[str, tuple[int, int, int]]] = {
         "stripe": (224, 224, 216),
         "iron": (32, 34, 36),
         "water": (38, 92, 126),
+        "green_roof": (68, 106, 58),
+        "shingle": (92, 82, 78),
     },
 }
 
@@ -395,11 +405,59 @@ def _mat_water(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.nda
     return _pack(albedo, height, ao, rough, metal, 1.4)
 
 
+def _mat_green_roof(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless NYC extensive sedum/green-roof tray mat with gravel drainage seams."""
+    y, x = _grid(size)
+    sedum = _pnoise(rng, size, 192)
+    clump = _fbm(rng, size, 8, 5)
+    tray_seam = (np.mod(x + 64, 256) < 4) | (np.mod(y + 64, 256) < 4)
+    base = _rgb(p.get("green_roof", (74, 118, 62)))[None, None, :]
+    soil = np.array([0.28, 0.25, 0.21])[None, None, :]
+    foliage = base * (0.76 + 0.42 * sedum[..., None]) * (0.84 + 0.32 * clump[..., None])
+    albedo = np.where(tray_seam[..., None], soil * (0.85 + 0.30 * sedum[..., None]), foliage)
+    height = np.where(tray_seam, 0.20 + 0.15 * sedum, 0.55 * sedum + 0.45 * clump)
+    ao = np.where(tray_seam, 0.68, 0.78 + 0.22 * sedum)
+    rough = np.clip(0.84 + 0.12 * (1.0 - sedum), 0.68, 0.98)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.0)
+
+
+def _mat_shingle_roof(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless architectural asphalt-shingle roofing for detached outer-borough homes."""
+    y, x = _grid(size)
+    row = np.floor(np.mod(y + 16, 512) / 32).astype(int) % 16
+    off = np.where(row % 2 == 1, 32, 0)
+    xs = np.mod(x + 16 + off, 512)
+    ym = np.mod(y + 16, 32)
+    xm = np.mod(xs, 64)
+    lap_shadow = ym < 3
+    tab_gap = xm < 2
+    seam = lap_shadow | tab_gap
+    tint = rng.random((16, 8))
+    ti = (np.floor(xs / 64).astype(int)) % 8
+    t = tint[row, ti]
+    granule = _pnoise(rng, size, 256)
+    weather = _fbm(rng, size, 4, 4)
+    base = _rgb(p.get("shingle", (108, 86, 74)))[None, None, :]
+    tab = (
+        base
+        * (0.80 + 0.30 * t[..., None])
+        * (0.84 + 0.28 * granule[..., None])
+        * (0.90 + 0.20 * weather[..., None])
+    )
+    albedo = np.where(seam[..., None], tab * 0.58, tab)
+    height = np.where(seam, 0.15, 0.50 + 0.30 * (ym / 32.0) + 0.20 * granule)
+    ao = np.where(seam, 0.58, 0.88 + 0.12 * granule)
+    rough = np.clip(0.88 + 0.09 * granule, 0.72, 0.98)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.2)
+
+
 _BUILDERS: dict[str, Callable[[dict, np.random.Generator, int], dict[str, np.ndarray]]] = {
     "WallSurface_Brick": _mat_brick,
     "WallSurface_Glass": _mat_glass,
     "WallSurface_Concrete": _mat_concrete,
     "RoofSurface_Tar": _mat_tar,
+    "RoofSurface_Green": _mat_green_roof,
+    "RoofSurface_Shingle": _mat_shingle_roof,
     "Ground_Asphalt": _mat_asphalt,
     "Ground_Grass": _mat_grass,
     "Ground_Concrete": _mat_sidewalk_concrete,
@@ -448,6 +506,24 @@ def generate_pbr_palette(
             Image.fromarray(maps[kind], "RGB").save(out / fname, optimize=True)
             entry[kind] = fname
             entry["sha256"][kind] = _sha256(out / fname)
+        # Emit calibrated RAGE/Enhanced specular maps for road asphalt & sidewalk concrete
+        # (R=specular intensity / damp micro-gloss, G=smoothness 1-roughness, B=Fresnel bias)
+        if mat in ENHANCED_SPECULAR_MATERIALS:
+            orm = maps["orm"].astype(np.float64) / 255.0
+            ao_c = orm[..., 0]
+            rough_c = orm[..., 1]
+            smooth_c = np.clip(1.0 - rough_c, 0.05, 0.95)
+            if mat == "Ground_Asphalt":
+                spec_intensity = np.clip(0.18 + 0.42 * smooth_c * ao_c, 0.08, 0.72)
+                fresnel = np.full_like(smooth_c, 0.35)
+            else:
+                spec_intensity = np.clip(0.14 + 0.34 * smooth_c * ao_c, 0.06, 0.60)
+                fresnel = np.full_like(smooth_c, 0.28)
+            spec_rgb = _to_u8(np.stack([spec_intensity, smooth_c, fresnel], axis=-1))
+            sfname = f"{mat}_specular.png"
+            Image.fromarray(spec_rgb, "RGB").save(out / sfname, optimize=True)
+            entry["specular"] = sfname
+            entry["sha256"]["specular"] = _sha256(out / sfname)
         materials[mat] = entry
 
     manifest = {
@@ -457,6 +533,7 @@ def generate_pbr_palette(
         "uv_tile_metres": 4.0,
         "normal_convention": "opengl_tangent_space",
         "orm_channels": ["occlusion", "roughness", "metallic"],
+        "enhanced_specular_materials": list(ENHANCED_SPECULAR_MATERIALS),
         "license": "procedurally generated, commercially owned",
         "materials": materials,
     }
