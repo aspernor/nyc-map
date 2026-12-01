@@ -1,0 +1,34 @@
+{
+  "mlo_id": "nyc_slot_bk_brownsville_mlo",
+  "category": "cruciform_slab",
+  "lore_name": "Bk Brownsville Residential Plaza",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 19366,
+  "world_position": [
+    885.2346,
+    -2199.4177,
+    2.7
+  ],
+  "heading_deg": 1.9703,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 263237,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 135,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_limbo.ydr": 263237,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_lobby_vestibule.ydr": 4466,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_elevator_corridor.ydr": 6453,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_tower_unit_a.ydr": 5318,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo.ybn": 204586,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo.ytyp": 1824,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_milo_.ymap": 1079,
+    "stream_enhanced/nyc_slot_bk_brownsville_mlo_manifest.ymf": 700
+  }
+}

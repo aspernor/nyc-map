@@ -1,0 +1,26 @@
+{
+  "slot_id": "mn_sugar_hill",
+  "overture_source": "osm_only_fallback",
+  "pois_harvested_total": 13,
+  "pois_rendered_total": 13,
+  "pois_skipped_near_portal": 0,
+  "pois_harvested_by_category": {
+    "civic_school": 2,
+    "retail_bodega": 4,
+    "restaurant": 5,
+    "plaza_venue": 2
+  },
+  "pois_rendered_by_category": {
+    "civic_school": 2,
+    "retail_bodega": 4,
+    "restaurant": 5,
+    "plaza_venue": 2
+  },
+  "barriers_rendered_by_type": {
+    "gate": 4
+  },
+  "entry_chokepoint_crops": [
+    "entry_00_primary_curb_entry_6in.png"
+  ],
+  "clean_ip_verified": true
+}

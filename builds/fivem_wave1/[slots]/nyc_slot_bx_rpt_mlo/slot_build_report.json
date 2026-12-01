@@ -1,0 +1,89 @@
+{
+  "mlo_id": "nyc_slot_bx_rpt_mlo",
+  "category": "highrise_tower",
+  "lore_name": "Bx Rpt Residential Towers",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 32979,
+  "world_position": [
+    1218.0493,
+    2751.1707,
+    6.0
+  ],
+  "heading_deg": 57.8234,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 4523946,
+    "max_ydr_bytes": 572378,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 127,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_pbr.ytd": 4523946,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_limbo.ydr": 572378,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_lobby_vestibule.ydr": 18793,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_elevator_corridor.ydr": 16293,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_tower_unit_a.ydr": 19931,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo.ybn": 436395,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo.ytyp": 1962,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_milo_.ymap": 1079,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_manifest.ymf": 700
+  },
+  "slot_id": "bx_rpt",
+  "slot_mode": "mlo",
+  "resource_name": "nyc_slot_bx_rpt_mlo",
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_rpt_mlo",
+  "pad_z": 6.0,
+  "streaming_radius_m": 180.0,
+  "archetype": "highrise_tower",
+  "slot_bounds_glb": "slot_bounds.glb",
+  "slot_bounds_triangles": 102,
+  "clamped_ymap_extents": {
+    "nyc_slot_bx_rpt_mlo_milo_.ymap": {
+      "entities_extents_min": [
+        1106.8,
+        2626.0,
+        0.0
+      ],
+      "entities_extents_max": [
+        1334.6,
+        2871.1,
+        126.0
+      ],
+      "streaming_extents_min": [
+        934.8,
+        2454.0,
+        -84.0
+      ],
+      "streaming_extents_max": [
+        1506.6,
+        3043.1,
+        186.0
+      ]
+    }
+  },
+  "enhanced": true,
+  "alchemist": {
+    "backend": "fivefury_gen9_adapter",
+    "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+    "alchemist_binary_present": false,
+    "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_rpt_mlo",
+    "stream_folder": "stream_enhanced",
+    "game": "gta5_enhanced",
+    "file_count": 9,
+    "total_bytes": 5591471,
+    "files": {
+      "stream_enhanced/nyc_slot_bx_rpt_mlo.ybn": 436395,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo.ytyp": 1962,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_elevator_corridor.ydr": 16293,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_limbo.ydr": 572378,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_lobby_vestibule.ydr": 18793,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_manifest.ymf": 700,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_milo_.ymap": 1073,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_pbr.ytd": 4523946,
+      "stream_enhanced/nyc_slot_bx_rpt_mlo_tower_unit_a.ydr": 19931
+    }
+  }
+}

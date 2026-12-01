@@ -1,0 +1,49 @@
+{
+  "slot_id": "mn_sugar_hill",
+  "pass_name": "pass_01",
+  "blend_file": "C:\\Users\\Joshua\\nyc-map\\builds\\mn_sugar_hill\\mn_sugar_hill_slot_final.blend",
+  "gis_hero_count": 7,
+  "frame": {
+    "archetype": "brownstone_walkup",
+    "centroid_x": 657.7323577354849,
+    "centroid_y": 1984.7978220598495,
+    "pad_z": 7.7,
+    "heading_deg": 28.967660646064033,
+    "width_m": 128.01562404644207,
+    "depth_m": 96.06018946473112
+  },
+  "renders": [
+    {
+      "camera": "CAM_OVERVIEW_NW",
+      "file": "01_CAM_OVERVIEW_NW.png"
+    },
+    {
+      "camera": "CAM_OVERVIEW_SE",
+      "file": "02_CAM_OVERVIEW_SE.png"
+    },
+    {
+      "camera": "CAM_CURB_SEAM_0",
+      "file": "03_CAM_CURB_SEAM_0.png"
+    },
+    {
+      "camera": "CAM_CURB_SEAM_1",
+      "file": "04_CAM_CURB_SEAM_1.png"
+    },
+    {
+      "camera": "CAM_PLAZA_ENTRY",
+      "file": "05_CAM_PLAZA_ENTRY.png"
+    },
+    {
+      "camera": "CAM_INT_LOBBY",
+      "file": "06_CAM_INT_LOBBY.png"
+    },
+    {
+      "camera": "CAM_INT_HALL",
+      "file": "07_CAM_INT_HALL.png"
+    },
+    {
+      "camera": "CAM_INT_UNIT",
+      "file": "08_CAM_INT_UNIT.png"
+    }
+  ]
+}

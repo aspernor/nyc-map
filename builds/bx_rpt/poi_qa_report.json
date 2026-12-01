@@ -1,0 +1,26 @@
+{
+  "slot_id": "bx_rpt",
+  "overture_source": "osm_only_fallback",
+  "pois_harvested_total": 8,
+  "pois_rendered_total": 8,
+  "pois_skipped_near_portal": 0,
+  "pois_harvested_by_category": {
+    "civic_school": 2,
+    "gym": 1,
+    "plaza_venue": 5
+  },
+  "pois_rendered_by_category": {
+    "civic_school": 2,
+    "gym": 1,
+    "plaza_venue": 5
+  },
+  "barriers_rendered_by_type": {
+    "gate": 3,
+    "lift_gate": 1,
+    "way_fence": 7
+  },
+  "entry_chokepoint_crops": [
+    "entry_00_lift_gate_6in.png"
+  ],
+  "clean_ip_verified": true
+}

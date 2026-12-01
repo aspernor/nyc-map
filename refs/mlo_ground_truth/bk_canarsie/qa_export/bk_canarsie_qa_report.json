@@ -1,0 +1,670 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:52:14Z",
+  "slot_id": "bk_canarsie",
+  "label": "Brooklyn - Canarsie Residential",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.6402,
+      "lon": -73.9016
+    },
+    "slot_origin_global_xy_m": [
+      7074.615,
+      -13021.612
+    ],
+    "bounds_local_en_m": {
+      "min_e": -249.559,
+      "max_e": 249.558,
+      "min_n": -250.0,
+      "max_n": 250.0,
+      "width_m": 499.12,
+      "height_m": 500.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 646,
+      "owned_by_neighbor_tile": 30,
+      "skyline_ring": 1221
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 3.35,
+      "max_abs_m": 6.4,
+      "relief_m": 3.05
+    }
+  },
+  "inventory": {
+    "core_buildings": 676,
+    "skyline_buildings": 1221,
+    "archetype_counts": {
+      "brownstone_rowhouse": 352,
+      "commercial_strip": 17,
+      "prewar_apartment": 29,
+      "industrial_auto": 5,
+      "outer_boro_house": 250,
+      "church_civic": 8,
+      "school_civic": 11,
+      "tenement_bodega": 4
+    },
+    "roads": 55,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 206,
+    "hydrants": 46,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 646
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 676
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "3423300",
+        "address": "1202R EAST 96 STREET",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "3230088",
+        "address": "1202R EAST 96 STREET",
+        "archetype": "tenement_bodega"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "3229586",
+        "address": "9323 FLATLANDS AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3229589",
+        "address": "9309 FLATLANDS AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3321479",
+        "address": "88 CONKLIN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3229588",
+        "address": "9311 FLATLANDS AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3326725",
+        "address": "9305 FLATLANDS AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3412973",
+        "address": "1150 EAST 93 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3229591",
+        "address": "1155 EAST 93 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3326724",
+        "address": "9305 FLATLANDS AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3420385",
+        "address": "92 CONKLIN AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3321478",
+        "address": "88 CONKLIN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3397866",
+        "address": "1148 EAST 94 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3325431",
+        "address": "92 CONKLIN AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3326726",
+        "address": "9305 FLATLANDS AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3229579",
+        "address": "72 CONKLIN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3376848",
+        "address": "70 CONKLIN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3229587",
+        "address": "9317 FLATLANDS AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3397867",
+        "address": "1150 EAST 94 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3229592",
+        "address": "1165 EAST 93 STREET",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3321480",
+        "address": "88 CONKLIN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3229590",
+        "address": "9307 FLATLANDS AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3230851",
+        "address": "1284 EAST 93 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3230811",
+        "address": "1319 EAST 92 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3230820",
+        "address": "1283 EAST 92 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3229921",
+        "address": "1229 EAST 91 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3230828",
+        "address": "1255 EAST 92 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "3230797",
+        "address": "1260 EAST 92 STREET",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.35,
+        "width_m": 5.5,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3387074",
+        "address": "1260 EAST 92 STREET",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.76,
+        "width_m": 6.11,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3230126",
+        "address": "1555 ROCKAWAY PARKWAY",
+        "landmark": "",
+        "bldgclass": "I6",
+        "yearbuilt": 1975,
+        "floors": 7,
+        "height_m": 25.39,
+        "width_m": 56.91,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3230949",
+        "address": "1660 AVENUE K",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1940,
+        "floors": 3,
+        "height_m": 9.96,
+        "width_m": 114.52,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 22
+      },
+      {
+        "id": "3423340",
+        "address": "1660 AVENUE K",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1940,
+        "floors": 1,
+        "height_m": 3.07,
+        "width_m": 5.94,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3230065",
+        "address": "9517 AVENUE J",
+        "landmark": "",
+        "bldgclass": "I7",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.92,
+        "width_m": 30.49,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3321538",
+        "address": "1210 EAST 96 STREET",
+        "landmark": "",
+        "bldgclass": "I7",
+        "yearbuilt": 1998,
+        "floors": 2,
+        "height_m": 7.92,
+        "width_m": 19.42,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3230089",
+        "address": "1222 EAST 96 STREET",
+        "landmark": "",
+        "bldgclass": "I7",
+        "yearbuilt": 1998,
+        "floors": 2,
+        "height_m": 7.92,
+        "width_m": 9.91,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3254775",
+        "address": "9306 FLATLANDS AVENUE",
+        "landmark": "",
+        "bldgclass": "I9",
+        "yearbuilt": 1990,
+        "floors": 3,
+        "height_m": 10.2,
+        "width_m": 10.85,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3423366",
+        "address": "9306 FLATLANDS AVENUE",
+        "landmark": "",
+        "bldgclass": "I9",
+        "yearbuilt": 1990,
+        "floors": 3,
+        "height_m": 5.15,
+        "width_m": 4.56,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3387056",
+        "address": "9306 FLATLANDS AVENUE",
+        "landmark": "",
+        "bldgclass": "I9",
+        "yearbuilt": 1990,
+        "floors": 1,
+        "height_m": 4.74,
+        "width_m": 6.24,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "3229592",
+        "address": "1165 EAST 93 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 11.31,
+        "width_m": 13.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3230798",
+        "address": "1276 EAST 92 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 13.35,
+        "width_m": 15.17,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3230094",
+        "address": "1215 EAST 96 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1965,
+        "floors": 2,
+        "height_m": 5.67,
+        "width_m": 9.14,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3229970",
+        "address": "1182 EAST 93 STREET",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1948,
+        "floors": 2,
+        "height_m": 9.95,
+        "width_m": 6.51,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3229966",
+        "address": "1187 EAST 92 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 9.61,
+        "width_m": 13.74,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3230002",
+        "address": "9320 FLATLANDS AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1961,
+        "floors": 2,
+        "height_m": 6.32,
+        "width_m": 23.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3230041",
+        "address": "1195 EAST 94 STREET",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 11.18,
+        "width_m": 7.47,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3387058",
+        "address": "1195 EAST 94 STREET",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.08,
+        "width_m": 6.61,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      }
+    ],
+    "modern_infill": [],
+    "postwar_apartment": [],
+    "nycha_tower": [],
+    "industrial_auto": [
+      {
+        "id": "3420385",
+        "address": "92 CONKLIN AVENUE",
+        "landmark": "",
+        "bldgclass": "G9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.09,
+        "width_m": 6.42,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3325431",
+        "address": "92 CONKLIN AVENUE",
+        "landmark": "",
+        "bldgclass": "G9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 4.4,
+        "width_m": 9.13,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "3325430",
+        "address": "92 CONKLIN AVENUE",
+        "landmark": "",
+        "bldgclass": "G9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.92,
+        "width_m": 8.35,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3230072",
+        "address": "9502 FLATLANDS AVENUE",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1963,
+        "floors": 2,
+        "height_m": 4.3,
+        "width_m": 7.38,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3230071",
+        "address": "1171 EAST 95 STREET",
+        "landmark": "",
+        "bldgclass": "G9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 3.77,
+        "width_m": 7.36,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "1555 ROCKAWAY PARKWAY",
+      "archetype": "school_civic",
+      "height_m": 25.39,
+      "floors": 7,
+      "yearbuilt": 1975,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "1276 EAST 92 STREET",
+      "archetype": "church_civic",
+      "height_m": 13.35,
+      "floors": 2,
+      "yearbuilt": 1931,
+      "ownership": "owned"
+    },
+    {
+      "address": "1201 EAST 92 STREET",
+      "archetype": "prewar_apartment",
+      "height_m": 12.19,
+      "floors": 2,
+      "yearbuilt": 1930,
+      "ownership": "owned"
+    },
+    {
+      "address": "1300 EAST 93 STREET",
+      "archetype": "brownstone_rowhouse",
+      "height_m": 11.44,
+      "floors": 2,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "1306 EAST 93 STREET",
+      "archetype": "brownstone_rowhouse",
+      "height_m": 11.44,
+      "floors": 2,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "1302 EAST 93 STREET",
+      "archetype": "brownstone_rowhouse",
+      "height_m": 11.44,
+      "floors": 2,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "1165 EAST 93 STREET",
+      "archetype": "church_civic",
+      "height_m": 11.31,
+      "floors": 2,
+      "yearbuilt": 1931,
+      "ownership": "owned"
+    },
+    {
+      "address": "9413 FLATLANDS AVENUE",
+      "archetype": "commercial_strip",
+      "height_m": 11.28,
+      "floors": 2,
+      "yearbuilt": 2002,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "1195 EAST 94 STREET",
+      "archetype": "church_civic",
+      "height_m": 11.18,
+      "floors": 2,
+      "yearbuilt": 1931,
+      "ownership": "owned"
+    },
+    {
+      "address": "1308 EAST 93 STREET",
+      "archetype": "brownstone_rowhouse",
+      "height_m": 11.13,
+      "floors": 2,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

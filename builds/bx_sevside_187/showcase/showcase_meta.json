@@ -1,0 +1,14 @@
+{
+  "slot_id": "bx_sevside_187",
+  "label": "BX_SEVSIDE_187 Compressed Slot MLO",
+  "glb_file": "bx_sevside_187_showcase.glb",
+  "sockets_file": "bx_sevside_187_sockets.json",
+  "socket_count": 12,
+  "exported_meshes": 5,
+  "origin_global_xy": [
+    1808.8,
+    2814.1
+  ],
+  "min_abs_elev_m": 6.4,
+  "heading_deg": 24.0235
+}

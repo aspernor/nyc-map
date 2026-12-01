@@ -1,0 +1,102 @@
+{
+  "slot_id": "bk_flatbush",
+  "count": 12,
+  "sockets": [
+    {
+      "socket": "fire_hydrant_ny",
+      "room": "limbo",
+      "x": 12.0,
+      "y": -47.0284,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_lobby_bench_ny",
+      "room": "stoop_parlor",
+      "x": -1.9,
+      "y": -38.6283,
+      "z": 1.44,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_mailbox_bank_ny",
+      "room": "stoop_parlor",
+      "x": -3.1,
+      "y": -38.9284,
+      "z": 1.44,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "interior_trash_bin_ny",
+      "room": "back_kitchen",
+      "x": 2.6,
+      "y": -24.8284,
+      "z": 1.44,
+      "heading_deg": 270.0
+    },
+    {
+      "socket": "interior_unit_table_ny",
+      "room": "front_living",
+      "x": 1.4,
+      "y": -35.4284,
+      "z": 1.44,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": -22.0,
+      "y": -46.8284,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": 22.0,
+      "y": -46.8284,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "trash_bin_street_ny",
+      "room": "limbo",
+      "x": -57.4873,
+      "y": -46.6283,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -14.0,
+      "y": 0.0,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": 14.0,
+      "y": 0.0,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_street_maple_ny",
+      "room": "limbo",
+      "x": -15.0,
+      "y": -46.2284,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_street_maple_ny",
+      "room": "limbo",
+      "x": 16.0,
+      "y": -46.2284,
+      "z": 0.0,
+      "heading_deg": 0.0
+    }
+  ]
+}

@@ -11,6 +11,8 @@ import trimesh
 from targets.fivem_gtav import blank_world as bw
 from targets.fivem_gtav.compiler.compile_fivem import (
     AlchemistAdapter,
+    _compile_glb_to_ydr,
+    _match_material_textures,
     compile_slot_to_fivem,
     main as compile_fivem_main,
     merge_static_block_buildings,
@@ -186,3 +188,394 @@ def test_blank_world_verifies_compressed_bounds_suppression():
     assert verdict["leaked_lods"] == []
     assert verdict["leaked_ynd"] == []
     assert verdict["ybn_suppressed_count"] == 1
+
+
+def test_enhanced_specular_texture_resolution_and_ydr_binding(tmp_path: Path):
+    available_textures = [
+        "ground_asphalt_albedo",
+        "ground_asphalt_normal",
+        "ground_asphalt_orm",
+        "ground_asphalt_specular",
+        "ground_concrete_albedo",
+        "ground_concrete_normal",
+        "ground_concrete_orm",
+        "ground_concrete_specular",
+        "wallsurface_brick_albedo",
+        "wallsurface_brick_normal",
+        "wallsurface_brick_orm",
+    ]
+
+    # 1. Verify _match_material_textures returns (diffuse, normal, specular)
+    assert _match_material_textures("Ground_Asphalt", available_textures) == (
+        "ground_asphalt_albedo",
+        "ground_asphalt_normal",
+        "ground_asphalt_specular",
+    )
+    assert _match_material_textures("Ground_Concrete", available_textures) == (
+        "ground_concrete_albedo",
+        "ground_concrete_normal",
+        "ground_concrete_specular",
+    )
+    # Backward-compatible: materials without specular map resolve specular_match=None
+    assert _match_material_textures("WallSurface_Brick", available_textures) == (
+        "wallsurface_brick_albedo",
+        "wallsurface_brick_normal",
+        None,
+    )
+
+    # 2. Verify _compile_glb_to_ydr binds DiffuseSampler, BumpSampler, and SpecSampler cleanly
+    scene = trimesh.Scene()
+    for idx, mat_name in enumerate(("Ground_Asphalt", "Ground_Concrete", "WallSurface_Brick")):
+        box = trimesh.creation.box(extents=(2.0, 2.0, 2.0))
+        box.apply_translation((idx * 4.0, 0.0, 0.0))
+        box.visual = trimesh.visual.TextureVisuals(
+            uv=box.vertices[:, :2],
+            material=trimesh.visual.material.PBRMaterial(name=mat_name),
+        )
+        scene.add_geometry(box, geom_name=f"geom_{mat_name}")
+
+    glb_path = tmp_path / "spec_test.glb"
+    scene.export(glb_path)
+    out_ydr = tmp_path / "spec_test.ydr"
+    ydr_bytes, _bounds = _compile_glb_to_ydr(
+        glb_path,
+        out_ydr,
+        archetype_name="spec_test",
+        available_textures=available_textures,
+        game_target=ff.GameTarget.GTA5_ENHANCED,
+    )
+    assert ydr_bytes > 0
+    ydr = ff.read_ydr(out_ydr.read_bytes())
+    ydr.validate().raise_for_errors()
+
+    sampler_map = {
+        (tex.parameter_name, tex.name)
+        for mat in ydr.materials
+        for tex in mat.textures
+    }
+    assert ("DiffuseSampler", "ground_asphalt_albedo") in sampler_map
+    assert ("BumpSampler", "ground_asphalt_normal") in sampler_map
+    assert ("SpecSampler", "ground_asphalt_specular") in sampler_map
+    assert ("DiffuseSampler", "ground_concrete_albedo") in sampler_map
+    assert ("BumpSampler", "ground_concrete_normal") in sampler_map
+    assert ("SpecSampler", "ground_concrete_specular") in sampler_map
+    assert ("DiffuseSampler", "wallsurface_brick_albedo") in sampler_map
+    assert ("BumpSampler", "wallsurface_brick_normal") in sampler_map
+    assert not any(
+        pname == "SpecSampler" and "brick" in tname
+        for pname, tname in sampler_map
+    )
+
+
+def test_waterfront_road_filter_clips_coastal_roads_preserves_bridges_and_emits_bluff_collars():
+    from shapely.geometry import Polygon
+
+    from src.gis.road_graph import enforce_slot_waterfront_and_seam_roads
+
+    land_geom = Polygon([(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)])
+    slots_manifest = [
+        {
+            "slot_id": "test_waterfront_bluff",
+            "pad_z": 10.0,
+            "footprint_polygon_world": [[20.0, 20.0], [60.0, 20.0], [60.0, 60.0], [20.0, 60.0]],
+            "waterfront": True,
+            "waterfront_edge_indices": [3],
+            "bluff_neighbors": [
+                {
+                    "partner_slot_id": "test_lower",
+                    "delta_z": -7.5,
+                    "role": "upper_bluff",
+                    "collar_direction_xy": [1.0, 0.0],
+                }
+            ],
+        }
+    ]
+    roads = [
+        {"id": "coastal_road", "highway": "residential", "pts": [[-30.0, 40.0], [10.0, 40.0]], "bridge": False, "layer": 0},
+        {"id": "river_bridge", "highway": "secondary", "pts": [[-30.0, 75.0], [40.0, 75.0]], "bridge": True, "layer": 1},
+    ]
+
+    result = enforce_slot_waterfront_and_seam_roads(roads, slots_manifest, land_geom)
+    by_id = {r["id"]: r for r in result["roads"]}
+    assert "river_bridge" in by_id
+    # Bridge stays intact over water (-30..40)
+    assert abs(min(p[0] for p in by_id["river_bridge"]["pts"]) - (-30.0)) < 1e-4
+    # Non-bridge coastal road is clipped cleanly to land >= 0.0 (or dropped outside shoreline)
+    assert result["stats"]["clipped_waterfront_segs"] >= 1
+    if "coastal_road" in by_id:
+        assert min(p[0] for p in by_id["coastal_road"]["pts"]) >= 0.0
+    # Bluff retaining collar emitted from bluff_neighbors metadata
+    collars = result["retaining_collars"]
+    assert len(collars) == 1
+    assert collars[0]["slot_id"] == "test_waterfront_bluff"
+    assert abs(collars[0]["delta_z"] - 7.5) < 1e-4
+
+
+def test_five_new_clean_ip_pbr_surfaces_registered_and_seamless(tmp_path: Path):
+    import numpy as np
+    from PIL import Image
+
+    from src.master_ir.glb_exporter import COLLISION_TAGS, MATERIAL_DEFINITIONS, SURFACE_MATERIAL_ORDER
+    from src.master_ir.pbr_library import _BUILDERS, generate_pbr_palette
+    from targets.fivem_gtav.compiler.compile_fivem import (
+        MATERIAL_TO_COLLISION_TAG,
+        _FALLBACK_PBR_RGBA,
+    )
+
+    new_mats = (
+        "Surface_Playground_Red",
+        "Surface_Playground_Yellow",
+        "Surface_Court_Asphalt",
+        "Surface_Pool_Water",
+        "Surface_Rail_Ballast",
+        "Surface_BusLane_Red",
+        "Surface_BikeLane_Green",
+        "Surface_Crosshatch_Buffer",
+    )
+    for mat_name in new_mats:
+        assert mat_name in SURFACE_MATERIAL_ORDER
+        assert mat_name in MATERIAL_DEFINITIONS
+        assert mat_name in COLLISION_TAGS
+        assert mat_name in _BUILDERS
+        assert mat_name in MATERIAL_TO_COLLISION_TAG
+        assert mat_name.lower() in _FALLBACK_PBR_RGBA
+
+    out_dir = tmp_path / "pbr"
+    generate_pbr_palette(out_dir=out_dir, size=128)
+    for mat_name in new_mats:
+        alb_p = out_dir / f"{mat_name}_albedo.png"
+        nrm_p = out_dir / f"{mat_name}_normal.png"
+        assert alb_p.is_file() and nrm_p.is_file()
+        arr = np.asarray(Image.open(alb_p).convert("RGB"), dtype=np.float32)
+        # Verify tileable seamless borders: boundary wrap step matches interior 1-px gradient
+        lr_diff = float(np.mean(np.abs(arr[:, 0, :] - arr[:, -1, :])))
+        tb_diff = float(np.mean(np.abs(arr[0, :, :] - arr[-1, :, :])))
+        lr_interior = float(np.mean(np.abs(arr[:, 1, :] - arr[:, 0, :])))
+        tb_interior = float(np.mean(np.abs(arr[1, :, :] - arr[0, :, :])))
+        assert lr_diff <= max(12.0, lr_interior + 4.0), f"{mat_name} horizontal seam diff too high: {lr_diff} vs interior {lr_interior}"
+        assert tb_diff <= max(12.0, tb_interior + 4.0), f"{mat_name} vertical seam diff too high: {tb_diff} vs interior {tb_interior}"
+
+
+def test_generic_1to1_pipeline_zero_slot_id_hardcoding_and_clean_ip():
+    import re
+
+    repo_root = Path(__file__).resolve().parents[1]
+    assert not (repo_root / "config" / "poi_additions.json").exists(), "poi_additions.json must not exist"
+
+    checked_files = [
+        repo_root / "pipeline" / "scripts" / "fetch_slot_site_data.py",
+        repo_root / "pipeline" / "scripts" / "build_1to1_slot_slice.py",
+        repo_root / "pipeline" / "scripts" / "rebuild_wave1_mlos.py",
+        repo_root / "src" / "gis" / "road_graph.py",
+    ]
+    slot_branch_re = re.compile(r"\bif\s+[a-zA-Z_]*slot_id[a-zA-Z_]*\s*[!=]=")
+    literal_slot_re = re.compile(r"['\"](bx_rpt|mn_sugar_hill|mn_grant|qn_queensbridge|bk_flatbush)['\"]")
+    for fp in checked_files:
+        text = fp.read_text(encoding="utf-8")
+        assert not slot_branch_re.search(text), f"Hardcoded slot_id branch found in {fp}"
+        # Strip docstring/comment lines before checking literal slot IDs in executable code
+        code_lines = [
+            ln for ln in text.splitlines()
+            if not ln.lstrip().startswith("#") and "Usage:" not in ln and "DEFAULT_PBR_DIR" not in ln and "bx_rpt_slice" not in ln and "help=" not in ln and "example" not in ln.lower()
+        ]
+        # Exclude module docstring at top of file
+        code_body = "\n".join(code_lines)
+        code_body = re.sub(r'"""[\s\S]*?"""', "", code_body)
+        assert not literal_slot_re.search(code_body), f"Hardcoded slot literal found in executable code of {fp}"
+
+
+def test_planimetric_polygon_densification_and_water_clipping():
+    import math
+    from shapely.geometry import Polygon
+
+    from src.gis.road_graph import (
+        clip_planimetric_polygons_to_land_and_slots,
+        densify_and_triangulate_polygon,
+    )
+
+    # 1. Densify a 24m x 12m roadbed rectangle with max_edge_m=6.0 -> every triangle edge <= ~8.6m diagonal
+    road_rect = Polygon([(0.0, 0.0), (24.0, 0.0), (24.0, 12.0), (0.0, 12.0)])
+    tris = densify_and_triangulate_polygon(road_rect, max_edge_m=6.0)
+    assert len(tris) >= 16
+    for tri in tris:
+        for i in range(3):
+            a, b = tri[i], tri[(i + 1) % 3]
+            assert math.hypot(b[0] - a[0], b[1] - a[1]) <= 8.6
+
+    # 2. Clip roadbed against shoreline land_geom & slot footprint
+    land = Polygon([(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)])
+    slots = [{"slot_id": "t_slot", "footprint_polygon_world": [[20.0, 20.0], [50.0, 20.0], [50.0, 50.0], [20.0, 50.0]]}]
+    coastal_roadbed = Polygon([(-20.0, 10.0), (60.0, 10.0), (60.0, 40.0), (-20.0, 40.0)])
+    clipped = clip_planimetric_polygons_to_land_and_slots([coastal_roadbed], slots, land, exclude_slots=True)
+    assert len(clipped) >= 1
+    for poly in clipped:
+        assert poly.bounds[0] >= -1e-6  # zero water intrusion (x < 0)
+        assert poly.intersection(Polygon(slots[0]["footprint_polygon_world"])).area < 1e-4
+
+
+def test_planar_ground_partition_mutually_exclusive_and_priority_order():
+    from shapely.geometry import box
+
+    from src.gis.road_graph import LAYER0_PRIORITY_ORDER, compute_planar_ground_partition
+
+    clip = box(0.0, 0.0, 100.0, 100.0)
+    raw = {
+        "buildings": box(10.0, 10.0, 30.0, 30.0),
+        "raised_medians": box(48.0, 0.0, 52.0, 100.0),
+        "pitches_and_pools": box(60.0, 10.0, 85.0, 35.0),
+        # Playground overlaps the basketball court intentionally — court MUST win!
+        "playgrounds": box(55.0, 5.0, 90.0, 40.0),
+        "plazas_and_parking_lots": box(5.0, 60.0, 40.0, 90.0),
+        "roadbeds": box(40.0, 0.0, 60.0, 100.0),
+        # Park footpath cuts through park grass — footpath MUST win!
+        "park_footpaths": box(60.0, 50.0, 95.0, 54.0),
+        "sidewalks": box(0.0, 0.0, 40.0, 100.0),
+        "grass_parks": box(60.0, 45.0, 100.0, 100.0),
+        "water": box(0.0, 0.0, 100.0, 100.0),
+    }
+
+    res = compute_planar_ground_partition(raw, clip)
+    pg = res["geometries"]
+
+    # 1. Zero playground overlap on pitches_and_pools
+    assert pg["playgrounds"].intersection(pg["pitches_and_pools"]).area == 0.0
+    # 2. Park footpath preserved cleanly above grass_parks
+    assert pg["park_footpaths"].area > 100.0
+    assert pg["park_footpaths"].intersection(pg["grass_parks"]).area < 1e-4
+    # 3. Every one of the 45 unordered Layer 0 pairs is mutually exclusive (< 1e-4 m^2)
+    keys = list(LAYER0_PRIORITY_ORDER)
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            ov = pg[keys[i]].intersection(pg[keys[j]]).area
+            assert ov < 1e-4, f"Overlap between {keys[i]} and {keys[j]}: {ov}"
+
+
+def test_unioned_elevation_decks_outer_walls_only_and_crosswalk_dedup():
+    from shapely.geometry import LineString, box
+
+    from src.gis.road_graph import compute_unioned_elevation_decks
+
+    clip = box(-80.0, -80.0, 80.0, 80.0)
+    # Parallel sunken expressway lanes + merging ramp + overpass bridge + closely spaced surface segments
+    roads = [
+        {"highway": "motorway", "width_m": 12.0, "depressed": True, "layer": -1, "pts": [[-6.0, -70.0], [-6.0, 70.0]]},
+        {"highway": "motorway", "width_m": 12.0, "depressed": True, "layer": -1, "pts": [[6.0, -70.0], [6.0, 70.0]]},
+        {"highway": "motorway_link", "width_m": 8.0, "depressed": True, "layer": -1, "pts": [[6.0, -25.0], [16.0, 25.0]]},
+        {"highway": "secondary", "width_m": 12.0, "bridge": True, "layer": 1, "pts": [[-60.0, 0.0], [60.0, 0.0]]},
+        {"highway": "primary", "width_m": 11.0, "depressed": False, "bridge": False, "layer": 0, "pts": [[-70.0, 40.0], [-30.0, 40.0]]},
+        {"highway": "primary", "width_m": 11.0, "depressed": False, "bridge": False, "layer": 0, "pts": [[-30.0, 40.0], [10.0, 40.0]]},
+    ]
+
+    decks = compute_unioned_elevation_decks(roads, [], box(-75.0, 34.0, 15.0, 46.0), None, clip)
+    assert len(decks["trench_deck_tris"]) > 0
+    assert len(decks["bridge_deck_tris"]) > 0
+
+    # Zero trench retaining walls cross any depressed road centerline
+    trench_lines = [LineString(r["pts"]) for r in roads if r.get("depressed")]
+    for seg in decks["trench_retaining_walls"]:
+        wln = LineString(seg)
+        for tln in trench_lines:
+            assert not wln.crosses(tln), f"Trench wall {seg} crosses depressed road centerline!"
+
+    # Zero bridge parapets cross any bridge centerline
+    bridge_lines = [LineString(r["pts"]) for r in roads if r.get("bridge")]
+    for seg in decks["bridge_parapets"]:
+        pln = LineString(seg)
+        for bln in bridge_lines:
+            assert not pln.crosses(bln), f"Bridge parapet {seg} crosses bridge centerline!"
+
+    # Crosswalks are deduplicated with >= 10.0 m corridor spacing
+    cws = decks["crosswalks"]
+    for i in range(len(cws)):
+        for j in range(i + 1, len(cws)):
+            ax, ay = cws[i]["center_nu"]
+            bx, by = cws[j]["center_nu"]
+            assert ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5 >= 9.9
+
+
+def test_spatial_occupancy_registry_rejects_narrow_island_trees_and_collisions():
+    from shapely.geometry import LineString, Point, box
+
+    from src.gis.spatial_registry import SpatialOccupancyRegistry, make_oriented_rect
+
+    reg = SpatialOccupancyRegistry()
+    # Hard volumes: roadbed, bike lane, portal cone
+    reg.reserve(box(0.0, 0.0, 12.0, 50.0), 0.0, 4.8, "roadbed", item_id="road")
+    reg.reserve(box(12.0, 0.0, 14.0, 50.0), 0.0, 3.2, "bike_lane", item_id="bike")
+    reg.reserve(box(15.0, 10.0, 18.0, 14.0), 0.0, 3.2, "portal_cone", item_id="portal")
+
+    sidewalk = box(14.0, 0.0, 22.0, 50.0)
+    # 1. Prop overlapping roadbed is rejected
+    ok_rb, _, _ = reg.try_place(Point(6.0, 20.0).buffer(0.4), 0.0, 3.0, "street_lamp")
+    assert not ok_rb
+    # 2. Prop overlapping portal cone shifts cleanly along Y when shift_axis_xy=(0,1)
+    ok_sh, _, (dx, dy) = reg.try_place(
+        Point(16.5, 12.0).buffer(0.25), 0.15, 6.8, "street_lamp",
+        shift_axis_xy=(0.0, 1.0), max_shift_m=4.0, allowed_surface=sidewalk,
+    )
+    assert ok_sh and abs(dy) >= 2.0
+
+    # 3. Narrow median (< 4.0 m wide) rejects trees; wide island (>= 4.5 m) accepts them
+    narrow_island = box(30.0, 0.0, 32.5, 20.0)  # 2.5 m wide
+    wide_island = box(40.0, 0.0, 46.0, 20.0)    # 6.0 m wide
+    ok_narrow, _ = reg.try_place_tree(31.25, 10.0, 0.15, allowed_surface=narrow_island, is_median_island=True)
+    ok_wide, _ = reg.try_place_tree(43.0, 10.0, 0.15, allowed_surface=wide_island, is_median_island=True)
+    assert not ok_narrow
+    assert ok_wide
+
+    # 4. Gantry footing clearance >= 3.0 m from retaining walls (widens cleanly or rejects when walled in)
+    wall = LineString([(60.0, 0.0), (60.0, 50.0)])
+    ok_g, g_rec = reg.try_place_gantry(61.5, 25.0, 0.0, 1.0, 3.0, -5.2, wall, min_wall_clearance_m=3.0)
+    assert ok_g and g_rec is not None
+    gcx, gcy = g_rec["center_nu"]
+    gux, guy = g_rec["dir_nu"]
+    gnx, gny = -guy, gux
+    ghs = float(g_rec["half_span_m"])
+    assert Point(gcx - gnx * ghs, gcy - gny * ghs).distance(wall) >= 3.0
+    assert Point(gcx + gnx * ghs, gcy + gny * ghs).distance(wall) >= 3.0
+    # Surrounded by walls everywhere -> cleanly rejected
+    wall_box = box(80.0, 0.0, 120.0, 50.0)
+    ok_g_blocked, _ = reg.try_place_gantry(100.0, 25.0, 0.0, 1.0, 4.0, -5.2, wall_box, min_wall_clearance_m=3.0)
+    assert not ok_g_blocked
+
+
+def test_standalone_nyc_custom_props_and_geometry_linter_gate():
+    import fivefury as ff
+
+    from pipeline.scripts.lint_slot_geometry import lint_slot
+
+    repo_root = Path(__file__).resolve().parents[1]
+
+    # 1. Verify standalone FiveM Gen9 custom prop pack & prop_map.json
+    prop_dir = repo_root / "builds" / "props" / "fivem_out" / "[props]" / "nyc_custom_props"
+    prop_rep_path = prop_dir / "props_build_report.json"
+    assert prop_rep_path.is_file(), "Run pipeline/scripts/compile_nyc_custom_props.py first"
+    prop_rep = json.loads(prop_rep_path.read_text(encoding="utf-8"))
+    assert prop_rep["prop_count"] >= 20
+    assert prop_rep["ytd_bytes"] <= 14 * 1024 * 1024
+    assert prop_rep["max_ydr_bytes"] <= 8 * 1024 * 1024
+    assert prop_rep["fivefury_valid"] is True
+
+    se_props = prop_dir / "stream_enhanced"
+    ff.read_ytd((se_props / "nyc_custom_props.ytd").read_bytes())
+    ff.read_ytyp((se_props / "nyc_props.ytyp").read_bytes())
+
+    prop_map = json.loads((repo_root / "targets" / "fivem_gtav" / "prop_map.json").read_text(encoding="utf-8"))
+    compiled_names = set(prop_rep["props"].keys()) if isinstance(prop_rep["props"], dict) else {p["name"] for p in prop_rep["props"]}
+    for skey, arch in prop_map["sockets"].items():
+        assert arch in compiled_names, f"Socket {skey} maps to uncompiled archetype {arch}"
+
+    # 2. Verify all 3 rebuilt slots pass all 6 Geometry Linter checks with 0 violations
+    for sid in ("bx_rpt", "mn_sugar_hill", "mn_grant"):
+        rep = lint_slot(sid)
+        assert rep["all_passed"] is True, f"Geometry linter failed for {sid}: {rep}"
+        assert rep["total_violations"] == 0
+        # Confirm interior rooms exceed 250-tri minimum and entry sightline >= 2.0 m
+        ic = rep["checks"]["UNOBSTRUCTED_PORTALS_AND_MIN_INTERIOR_DETAIL"]
+        assert ic["entry_sightline_m"] is not None and ic["entry_sightline_m"] >= 2.0
+        for rname, rtris in ic["room_tris"].items():
+            if rname != "limbo":
+                assert rtris >= 250, f"{sid}/{rname} below 250 tris: {rtris}"
+
+
+

@@ -1,0 +1,661 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:54:46Z",
+  "slot_id": "bk_east_ny_pink",
+  "label": "Brooklyn - East NY / Pink Houses",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.6682,
+      "lon": -73.8632
+    },
+    "slot_origin_global_xy_m": [
+      10312.579,
+      -9926.492
+    ],
+    "bounds_local_en_m": {
+      "min_e": -269.636,
+      "max_e": 269.636,
+      "min_n": -270.0,
+      "max_n": 270.0,
+      "width_m": 539.27,
+      "height_m": 540.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 91,
+      "owned_by_neighbor_tile": 21,
+      "skyline_ring": 513
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 1.22,
+      "max_abs_m": 4.57,
+      "relief_m": 3.35
+    }
+  },
+  "inventory": {
+    "core_buildings": 112,
+    "skyline_buildings": 513,
+    "archetype_counts": {
+      "outer_boro_house": 59,
+      "prewar_apartment": 15,
+      "nycha_tower": 19,
+      "brownstone_rowhouse": 9,
+      "postwar_apartment": 3,
+      "modern_infill": 1,
+      "commercial_strip": 3,
+      "tenement_bodega": 2,
+      "school_civic": 1
+    },
+    "roads": 84,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 210,
+    "hydrants": 42,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 91
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 112
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [],
+    "blind_spot_street_buildings": [
+      {
+        "id": "3346431",
+        "address": "783 DREW STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3345401",
+        "address": "2791 LINDEN BOULEVARD",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3098623",
+        "address": "2791 LINDEN BOULEVARD",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3345400",
+        "address": "2791 LINDEN BOULEVARD",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3346024",
+        "address": "787 DREW STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3343274",
+        "address": "LINCOLN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3346021",
+        "address": "793 DREW STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3345403",
+        "address": "2791 LINDEN BOULEVARD",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3345402",
+        "address": "2791 LINDEN BOULEVARD",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3326998",
+        "address": "2700 LINDEN BOULEVARD",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3388680",
+        "address": "772 LINCOLN AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3388684",
+        "address": "782 LINCOLN AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3326994",
+        "address": "2700 LINDEN BOULEVARD",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3098603",
+        "address": "798 LINCOLN AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3388675",
+        "address": "1394 DUMONT AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3098602",
+        "address": "796 LINCOLN AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3343259",
+        "address": "LINCOLN AVENUE",
+        "archetype": "postwar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3327755",
+        "address": "1258 LORING AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3327757",
+        "address": "1258 LORING AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3095894",
+        "address": "799 LINCOLN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3098601",
+        "address": "784 LINCOLN AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3098604",
+        "address": "802 LINCOLN AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3326208",
+        "address": "2700 LINDEN BOULEVARD",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3343260",
+        "address": "LINCOLN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3327756",
+        "address": "1258 LORING AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "3098621",
+        "address": "2749 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "I6",
+        "yearbuilt": 1959,
+        "floors": 5,
+        "height_m": 23.47,
+        "width_m": 53.48,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 9
+      }
+    ],
+    "church_civic": [],
+    "modern_infill": [
+      {
+        "id": "3395103",
+        "address": "783 ELDERT LANE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2009,
+        "floors": 8,
+        "height_m": 23.62,
+        "width_m": 43.39,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "3343259",
+        "address": "LINCOLN AVENUE",
+        "landmark": "",
+        "bldgclass": "U7",
+        "yearbuilt": "",
+        "floors": 18,
+        "height_m": 60.61,
+        "width_m": 18.58,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3343253",
+        "address": "LINCOLN AVENUE",
+        "landmark": "",
+        "bldgclass": "U7",
+        "yearbuilt": "",
+        "floors": 18,
+        "height_m": 60.57,
+        "width_m": 18.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3331658",
+        "address": "BIN 3331658",
+        "landmark": "",
+        "bldgclass": "",
+        "yearbuilt": 1988,
+        "floors": 6,
+        "height_m": 19.76,
+        "width_m": 56.43,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 10
+      }
+    ],
+    "nycha_tower": [
+      {
+        "id": "3405651",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 3.92,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3326998",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 22.1,
+        "width_m": 34.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326994",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.33,
+        "width_m": 14.7,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3327755",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 22.2,
+        "width_m": 15.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3327757",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 21.93,
+        "width_m": 14.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326208",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.13,
+        "width_m": 15.08,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3327756",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 22.1,
+        "width_m": 14.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326209",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.36,
+        "width_m": 34.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3327760",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 21.59,
+        "width_m": 14.88,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3327759",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 22.2,
+        "width_m": 14.98,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326995",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 1,
+        "height_m": 3.23,
+        "width_m": 40.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3327758",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 21.59,
+        "width_m": 14.79,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326996",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.53,
+        "width_m": 14.79,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3327750",
+        "address": "1210 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 25.27,
+        "width_m": 35.17,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326993",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.83,
+        "width_m": 14.65,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326997",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.28,
+        "width_m": 35.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326999",
+        "address": "2700 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 8,
+        "height_m": 21.38,
+        "width_m": 34.74,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3405027",
+        "address": "1258 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 7.0,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3327752",
+        "address": "1210 LORING AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 8,
+        "height_m": 21.89,
+        "width_m": 15.11,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      }
+    ],
+    "industrial_auto": []
+  },
+  "top_10_tallest": [
+    {
+      "address": "LINCOLN AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 60.61,
+      "floors": 18,
+      "yearbuilt": "",
+      "ownership": "owned"
+    },
+    {
+      "address": "LINCOLN AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 60.57,
+      "floors": 18,
+      "yearbuilt": "",
+      "ownership": "owned"
+    },
+    {
+      "address": "1210 LORING AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 25.27,
+      "floors": 8,
+      "yearbuilt": 1964,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "783 ELDERT LANE",
+      "archetype": "modern_infill",
+      "height_m": 23.62,
+      "floors": 8,
+      "yearbuilt": 2009,
+      "ownership": "owned"
+    },
+    {
+      "address": "2749 LINDEN BOULEVARD",
+      "archetype": "school_civic",
+      "height_m": 23.47,
+      "floors": 5,
+      "yearbuilt": 1959,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "1258 LORING AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 22.2,
+      "floors": 8,
+      "yearbuilt": 1964,
+      "ownership": "owned"
+    },
+    {
+      "address": "1258 LORING AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 22.2,
+      "floors": 8,
+      "yearbuilt": 1964,
+      "ownership": "owned"
+    },
+    {
+      "address": "2700 LINDEN BOULEVARD",
+      "archetype": "nycha_tower",
+      "height_m": 22.1,
+      "floors": 8,
+      "yearbuilt": 1963,
+      "ownership": "owned"
+    },
+    {
+      "address": "1258 LORING AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 22.1,
+      "floors": 8,
+      "yearbuilt": 1964,
+      "ownership": "owned"
+    },
+    {
+      "address": "1258 LORING AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 21.93,
+      "floors": 8,
+      "yearbuilt": 1964,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

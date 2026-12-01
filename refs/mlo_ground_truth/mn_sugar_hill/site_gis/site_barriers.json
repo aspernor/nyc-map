@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "slot_id": "mn_sugar_hill",
+  "node_barriers": [
+    {
+      "id": "osm_bn_7622258567",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -124.43,
+        -35.12
+      ],
+      "dir_nu": [
+        0.5237,
+        0.8519
+      ]
+    },
+    {
+      "id": "osm_bn_8344802620",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -91.1,
+        -144.45
+      ],
+      "dir_nu": [
+        0.4678,
+        0.8838
+      ]
+    },
+    {
+      "id": "osm_bn_8668349550",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        97.4,
+        179.87
+      ],
+      "dir_nu": [
+        -0.4944,
+        -0.8692
+      ]
+    },
+    {
+      "id": "osm_bn_8668349553",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        106.85,
+        169.2
+      ],
+      "dir_nu": [
+        -0.4761,
+        -0.8794
+      ]
+    }
+  ],
+  "way_barriers": [],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        20.3,
+        -36.8
+      ],
+      "lat_lon": [
+        40.8292672,
+        -73.943459
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "cached",
+        "bbox_wgs84": [
+          -73.9437261,
+          40.8290637,
+          -73.9431919,
+          40.8294707
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": [
+        {
+          "id": "aerial_r1_c1",
+          "source": "nys_its_ortho_latest",
+          "file": "aerial/aerial_tile_r1_c1_1536.jpg",
+          "capture_year": 2024,
+          "dist_m": 42.0
+        }
+      ]
+    }
+  ]
+}

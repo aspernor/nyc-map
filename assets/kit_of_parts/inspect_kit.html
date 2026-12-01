@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYC Arch Kit v2 + 1-Block NYC Corner Intersection QA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #141820; color: #eef2f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow: hidden; }
+  #hud {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: rgba(15, 19, 26, 0.88); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 10px 14px;
+  }
+  .title { font-size: 14px; font-weight: 700; letter-spacing: 0.25px; }
+  .sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select {
+    background: #202736; color: #eef2f7; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover, select:hover { background: #2d364a; }
+  button.active { background: #2563eb; border-color: #60a5fa; }
+  button.tab-corner.active { background: #059669; border-color: #34d399; }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  .tag {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(12, 15, 22, 0.86); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 4px 8px; text-align: center; white-space: nowrap;
+  }
+  .tag strong { display: block; font-size: 11px; color: #f8fafc; }
+  .tag span { font-size: 10px; color: #94a3b8; }
+  .socket-tag {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(6, 32, 46, 0.90); border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 5px; padding: 2px 6px; font-size: 10px; color: #7dd3fc; white-space: nowrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">
+  <div>
+    <div class="title">NYC Architectural Kit v2 — Photogrammetry PBR + Native GTA V Prop Sockets</div>
+    <div class="sub" id="status">Loading sky HDRI, 21 PBR modules &amp; 1-block NYC corner intersection...</div>
+  </div>
+  <div class="controls">
+    <button id="btnTabGrid" class="active">Tab 1: 21 Kits Grid</button>
+    <button id="btnTabCorner" class="tab-corner">Tab 2: 1-Block NYC Corner Scene</button>
+    <select id="selAsset"><option value="">Inspect Single Piece...</option></select>
+    <select id="selLight">
+      <option value="day">NYC Daylight (HDRI)</option>
+      <option value="golden">Golden Hour</option>
+      <option value="night">Night Street</option>
+    </select>
+    <button id="btnSockets" class="active">GTA V Sockets</button>
+    <button id="btnEyeLevel">1.75m Player Eye-Level</button>
+    <button id="btnLabels" class="active">Labels</button>
+  </div>
+</div>
+<div id="labels"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.08, 320);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.00;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+
+let skyEnv = null;
+try {
+  const hdrTex = await new RGBELoader().loadAsync('./studio_sky.hdr');
+  hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+  skyEnv = hdrTex;
+  scene.environment = skyEnv;
+  scene.background = skyEnv;
+  scene.backgroundBlurriness = 0.08;
+} catch (err) {
+  scene.background = new THREE.Color(0x88a4c2);
+}
+
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x5c5349, 0.85);
+scene.add(hemi);
+const bounceFill = new THREE.DirectionalLight(0xcbdcf5, 0.72);
+bounceFill.position.set(-22, 16, -16);
+scene.add(bounceFill);
+
+const sun = new THREE.DirectionalLight(0xfff4e2, 2.45);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 130;
+const d = 52;
+sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
+sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const texLoader = new THREE.TextureLoader();
+const asphDiff = texLoader.load('./asphalt_diff.jpg');
+const asphNor = texLoader.load('./asphalt_nor.jpg');
+const asphArm = texLoader.load('./asphalt_arm.jpg');
+asphDiff.colorSpace = THREE.SRGBColorSpace;
+for (const t of [asphDiff, asphNor, asphArm]) {
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(42, 42);
+}
+
+const gridRoot = new THREE.Group();
+const cornerRoot = new THREE.Group();
+cornerRoot.visible = false;
+scene.add(gridRoot, cornerRoot);
+
+const gridFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(180, 180),
+  new THREE.MeshStandardMaterial({
+    map: asphDiff, normalMap: asphNor, roughnessMap: asphArm, aoMap: asphArm,
+    roughness: 0.92, metalness: 0.04, normalScale: new THREE.Vector2(1.1, 1.1)
+  })
+);
+gridFloor.rotation.x = -Math.PI / 2;
+gridFloor.receiveShadow = true;
+gridRoot.add(gridFloor);
+
+// 1.75m Player Reference Capsule
+const humanRef = new THREE.Group();
+const hMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5, transparent: true, opacity: 0.82 });
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.92, 6, 12), hMat);
+torso.position.y = 0.90;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), hMat);
+head.position.y = 1.62;
+humanRef.add(torso, head);
+humanRef.position.set(-12.0, 0, 8.0);
+gridRoot.add(humanRef);
+
+function applyLighting(mode) {
+  if (mode === 'day') {
+    if (skyEnv) { scene.background = skyEnv; scene.environment = skyEnv; }
+    scene.fog = new THREE.Fog(0xaec6df, 60, 160);
+    sun.color.setHex(0xfff4e2);
+    sun.intensity = 2.45;
+    sun.position.set(20, 30, 24);
+    hemi.intensity = 0.85;
+    scene.environmentIntensity = 0.95;
+    renderer.toneMappingExposure = 1.00;
+  } else if (mode === 'golden') {
+    scene.background = new THREE.Color(0x5a474c);
+    scene.fog = new THREE.Fog(0x5a474c, 48, 130);
+    sun.color.setHex(0xffae62);
+    sun.intensity = 3.1;
+    sun.position.set(30, 10, 18);
+    hemi.intensity = 0.65;
+    scene.environmentIntensity = 0.55;
+    renderer.toneMappingExposure = 1.05;
+  } else {
+    scene.background = new THREE.Color(0x090d16);
+    scene.fog = new THREE.Fog(0x090d16, 42, 115);
+    sun.color.setHex(0x6b8ec4);
+    sun.intensity = 0.55;
+    sun.position.set(-14, 22, 18);
+    hemi.intensity = 0.45;
+    scene.environmentIntensity = 0.22;
+    renderer.toneMappingExposure = 1.18;
+  }
+}
+applyLighting('day');
+
+const loader = new GLTFLoader();
+const manifest = await (await fetch('./kit_manifest.json?v=' + Date.now())).json();
+const templates = {};
+const entries = [];
+const socketVisuals = [];
+const labelsEl = document.getElementById('labels');
+const selAsset = document.getElementById('selAsset');
+const btnTabGrid = document.getElementById('btnTabGrid');
+const btnTabCorner = document.getElementById('btnTabCorner');
+const btnSockets = document.getElementById('btnSockets');
+const btnEyeLevel = document.getElementById('btnEyeLevel');
+const btnLabels = document.getElementById('btnLabels');
+const statusEl = document.getElementById('status');
+
+let activeTab = 'grid';
+let showSockets = true;
+let showLabels = true;
+let eyeLevel = false;
+
+function buildSocketHelper(sock, parentGroup) {
+  const [bw, bh, bd] = sock.bbox_m;
+  const geom = new THREE.BoxGeometry(bw, bh, bd);
+  const edges = new THREE.EdgesGeometry(geom);
+  const isPump = sock.archetype.includes('pump');
+  const colHex = isPump ? 0x38bdf8 : 0xfbbf24;
+  const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: colHex }));
+  const fill = new THREE.Mesh(
+    geom,
+    new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0.14, depthWrite: false })
+  );
+  const holder = new THREE.Group();
+  holder.position.set(sock.local_pos[0], sock.local_pos[1] + bh * 0.5, sock.local_pos[2]);
+  holder.rotation.y = THREE.MathUtils.degToRad(sock.rot_z_deg || 0);
+  holder.add(line, fill);
+  parentGroup.add(holder);
+
+  const stag = document.createElement('div');
+  stag.className = 'socket-tag';
+  stag.textContent = sock.archetype;
+  labelsEl.appendChild(stag);
+  socketVisuals.push({ holder, stag, topY: sock.local_pos[1] + bh + 0.08 });
+}
+
+// Load all 21 .glb models into Tab 1 Grid & cache templates for Tab 2 Corner Scene
+const cols = 6, spacingX = 8.4, spacingZ = 8.8;
+const totalRows = Math.ceil(manifest.assets.length / cols);
+
+for (let i = 0; i < manifest.assets.length; i++) {
+  const meta = manifest.assets[i];
+  const col = i % cols;
+  const row = Math.floor(i / cols);
+  const gx = (col - (cols - 1) / 2) * spacingX;
+  const gz = (row - (totalRows - 1) / 2) * spacingZ;
+
+  const group = new THREE.Group();
+  group.position.set(gx, 0, gz);
+
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(5.8, 0.08, 5.8),
+    new THREE.MeshStandardMaterial({ color: 0x4e5156, roughness: 0.92, metalness: 0.04 })
+  );
+  plinth.position.y = 0.04;
+  plinth.receiveShadow = true;
+  group.add(plinth);
+
+  const gltf = await loader.loadAsync('./' + meta.file + '?v=' + Date.now());
+  const model = gltf.scene;
+  model.position.y = 0.08;
+  model.traverse(obj => {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
+  group.add(model);
+  templates[meta.id] = model;
+
+  const sockHolder = new THREE.Group();
+  sockHolder.position.y = 0.08;
+  for (const s of (meta.native_sockets || [])) {
+    buildSocketHelper(s, sockHolder);
+  }
+  group.add(sockHolder);
+  gridRoot.add(group);
+
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  const sockBadge = meta.native_sockets?.length ? ` • ${meta.native_sockets.length} GTA V sockets` : '';
+  tag.innerHTML = `<strong>${meta.label}</strong><span>${meta.triangles} tris${sockBadge}</span>`;
+  labelsEl.appendChild(tag);
+
+  const opt = document.createElement('option');
+  opt.value = meta.id;
+  opt.textContent = `${meta.label} (${meta.triangles} tris)`;
+  selAsset.appendChild(opt);
+
+  entries.push({ meta, group, model, tag });
+}
+
+// ---------------------------------------------------------------------------
+// Tab 2: Build 1-Block NYC Corner Intersection Scene (Harlem / Bronx)
+// ---------------------------------------------------------------------------
+function buildCornerScene() {
+  // 1. Crowned Scanned Asphalt Roadway Base (76m x 76m)
+  const roadAsphDiff = asphDiff.clone();
+  roadAsphDiff.needsUpdate = true;
+  roadAsphDiff.repeat.set(22, 22);
+  const roadAsphNor = asphNor.clone();
+  roadAsphNor.needsUpdate = true;
+  roadAsphNor.repeat.set(22, 22);
+  const roadAsphArm = asphArm.clone();
+  roadAsphArm.needsUpdate = true;
+  roadAsphArm.repeat.set(22, 22);
+
+  const roadMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(76, 76),
+    new THREE.MeshStandardMaterial({
+      map: roadAsphDiff, normalMap: roadAsphNor, roughnessMap: roadAsphArm, aoMap: roadAsphArm,
+      color: 0x8f9399, roughness: 0.88, metalness: 0.05, normalScale: new THREE.Vector2(1.25, 1.25)
+    })
+  );
+  roadMesh.rotation.x = -Math.PI / 2;
+  roadMesh.receiveShadow = true;
+  cornerRoot.add(roadMesh);
+
+  // Road Markings: Double-Yellow Centerlines, White Lane Dashes, Zebra Crosswalks & Red BUS ONLY Lane
+  const yellowMat = new THREE.MeshStandardMaterial({ color: 0xd99b1e, roughness: 0.78 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: 0.78 });
+  const busRedMat = new THREE.MeshStandardMaterial({ color: 0x7c1d1d, roughness: 0.84 });
+
+  // Double yellow lines along N-S Avenue (x = 0) and E-W Cross Street (z = 0)
+  for (const offset of [-0.14, 0.14]) {
+    for (const segZ of [-24.5, 24.5]) {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 25), yellowMat);
+      l.rotation.x = -Math.PI / 2;
+      l.position.set(offset, 0.008, segZ);
+      cornerRoot.add(l);
+    }
+    for (const segX of [-24.5, 24.5]) {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(25, 0.11), yellowMat);
+      l.rotation.x = -Math.PI / 2;
+      l.position.set(segX, 0.008, offset);
+      cornerRoot.add(l);
+    }
+  }
+
+  // Red MTA "BUS ONLY" curb lane along east side of Avenue (x = +5.4)
+  for (const segZ of [-24.5, 24.5]) {
+    const busLane = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 25), busRedMat);
+    busLane.rotation.x = -Math.PI / 2;
+    busLane.position.set(5.45, 0.006, segZ);
+    cornerRoot.add(busLane);
+  }
+
+  // White dashed lane dividers
+  for (const lx of [-3.6, 3.6]) {
+    for (let z = -34; z <= 34; z += 4.5) {
+      if (Math.abs(z) < 11.5) continue;
+      const dMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 2.2), whiteMat);
+      dMesh.rotation.x = -Math.PI / 2;
+      dMesh.position.set(lx, 0.008, z);
+      cornerRoot.add(dMesh);
+    }
+  }
+
+  // High-visibility NYC Zebra Crosswalks on all 4 legs of the intersection
+  for (let i = -5; i <= 5; i++) {
+    for (const cz of [-9.4, 9.4]) {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 2.8), whiteMat);
+      bar.rotation.x = -Math.PI / 2;
+      bar.position.set(i * 1.15, 0.009, cz);
+      cornerRoot.add(bar);
+    }
+    for (const cx of [-9.4, 9.4]) {
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.55), whiteMat);
+      bar.rotation.x = -Math.PI / 2;
+      bar.position.set(cx, 0.009, i * 1.15);
+      cornerRoot.add(bar);
+    }
+  }
+
+  // 2. Four 15cm Raised Concrete Sidewalk Quadrants + Beveled Granite Curbs
+  const swMat = new THREE.MeshStandardMaterial({ color: 0x8c8a84, roughness: 0.92, metalness: 0.03 });
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0x6b6a66, roughness: 0.88, metalness: 0.06 });
+  const quadrants = [
+    [-22.5, -22.5], // NW: Harlem Commercial + Brownstone Block
+    [22.5, -22.5],  // NE: NYC Gas Station + Booth Corner Lot
+    [-22.5, 22.5],  // SW: NYCHA Brick Campus Block
+    [22.5, 22.5],   // SE: Modern Infill + Canarsie Porch Block
+  ];
+  for (const [qx, qz] of quadrants) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.15, 30.0), swMat);
+    sw.position.set(qx, 0.075, qz);
+    sw.receiveShadow = true;
+    cornerRoot.add(sw);
+
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(30.24, 0.16, 30.24), curbMat);
+    curb.position.set(qx, 0.07, qz);
+    curb.receiveShadow = true;
+    cornerRoot.add(curb);
+  }
+
+  function placeKit(id, x, y, z, rotDeg = 0, withSockets = false) {
+    const tpl = templates[id];
+    if (!tpl) return;
+    const clone = tpl.clone();
+    clone.position.set(x, y, z);
+    clone.rotation.y = THREE.MathUtils.degToRad(rotDeg);
+    cornerRoot.add(clone);
+
+    if (withSockets) {
+      const meta = manifest.assets.find(a => a.id === id);
+      const wrap = new THREE.Group();
+      wrap.position.set(x, y, z);
+      wrap.rotation.y = THREE.MathUtils.degToRad(rotDeg);
+      for (const s of (meta?.native_sockets || [])) {
+        buildSocketHelper(s, wrap);
+      }
+      cornerRoot.add(wrap);
+    }
+  }
+
+  // NW Quadrant (x <= -7.5, z <= -7.5): Corner Bodega + Brownstone Stoop + Curved Bay + Sidewalk Shed
+  const brickWallMat = new THREE.MeshStandardMaterial({ color: 0x693429, roughness: 0.94 });
+  const brownWallMat = new THREE.MeshStandardMaterial({ color: 0x5c3b2e, roughness: 0.94 });
+  const nwCornerCore = new THREE.Mesh(new THREE.BoxGeometry(11.0, 11.2, 11.0), brickWallMat);
+  nwCornerCore.position.set(-16.2, 5.6 + 0.15, -16.2);
+  nwCornerCore.castShadow = true;
+  nwCornerCore.receiveShadow = true;
+  cornerRoot.add(nwCornerCore);
+
+  placeKit('bodega_storefront', -13.0, 0.15, -10.65, 0);
+  placeKit('bodega_storefront', -17.4, 0.15, -10.65, 0);
+  placeKit('nyc_sidewalk_shed', -17.4, 0.15, -9.25, 0);
+  placeKit('cornice_parapet_trim', -13.0, 11.35, -10.65, 0);
+  placeKit('cornice_parapet_trim', -17.4, 11.35, -10.65, 0);
+  placeKit('nyc_subway_entrance', -9.2, 0.15, -14.8, 90, true);
+
+  // Adjacent Brownstone Townhouse Row along West Avenue
+  const brownRow = new THREE.Mesh(new THREE.BoxGeometry(9.5, 10.4, 11.0), brownWallMat);
+  brownRow.position.set(-16.8, 5.2 + 0.15, -27.2);
+  brownRow.castShadow = true;
+  cornerRoot.add(brownRow);
+  placeKit('brownstone_stoop', -12.0, 0.15, -24.5, 90);
+  placeKit('curved_bay_window', -12.0, 0.15, -29.2, 90);
+  placeKit('curved_bay_window', -12.0, 3.45, -29.2, 90);
+  placeKit('curved_bay_window', -12.0, 6.75, -29.2, 90);
+  placeKit('wrought_iron_fence', -9.6, 0.15, -29.2, 90);
+
+  // NE Quadrant (x >= 7.5, z <= -7.5): Weathered NYC Gas Station + Booth + Native Pump Sockets
+  placeKit('corner_gas_station_canopy', 15.8, 0.15, -14.2, -35, true);
+
+  // SW Quadrant (x <= -7.5, z >= 7.5): NYCHA Brick Slab + Entry Canopy + Campus Sign + Fence
+  const nychaSlab = new THREE.Mesh(new THREE.BoxGeometry(14.0, 16.5, 12.0), brickWallMat);
+  nychaSlab.position.set(-18.5, 8.25 + 0.15, 18.0);
+  nychaSlab.castShadow = true;
+  cornerRoot.add(nychaSlab);
+  placeKit('nycha_entry_canopy', -11.4, 0.15, 16.5, 90);
+  placeKit('nycha_recessed_window', -11.45, 4.2, 14.0, 90);
+  placeKit('nycha_recessed_window', -11.45, 4.2, 19.0, 90);
+  placeKit('nycha_recessed_window', -11.45, 7.6, 14.0, 90);
+  placeKit('nycha_recessed_window', -11.45, 7.6, 19.0, 90);
+  placeKit('wrought_iron_fence', -9.4, 0.15, 12.5, 90);
+  placeKit('wrought_iron_fence', -9.4, 0.15, 20.5, 90);
+  placeKit('nycha_campus_sign', -9.2, 0.15, 9.8, 135, true);
+  placeKit('rooftop_hvac_bulkhead', -17.5, 16.65, 17.5, 0, true);
+
+  // SE Quadrant (x >= 7.5, z >= 7.5): Modern Glass Balcony Infill + Canarsie Brick Porch
+  const modernCore = new THREE.Mesh(
+    new THREE.BoxGeometry(10.0, 9.8, 10.0),
+    new THREE.MeshStandardMaterial({ color: 0x20242b, roughness: 0.65 })
+  );
+  modernCore.position.set(16.8, 4.9 + 0.15, 16.0);
+  modernCore.castShadow = true;
+  cornerRoot.add(modernCore);
+  placeKit('modern_infill_balcony_bay', 11.75, 0.15, 15.5, -90);
+  placeKit('modern_infill_balcony_bay', 11.75, 3.35, 15.5, -90);
+  placeKit('modern_infill_balcony_bay', 11.75, 6.55, 15.5, -90);
+  placeKit('canarsie_brick_porch', 15.5, 0.15, 10.9, 180);
+  placeKit('canarsie_arched_brick_gate', 20.4, 0.15, 9.8, 180);
+}
+buildCornerScene();
+
+function setGridCamera() {
+  camera.position.set(0, 23.0, 39.0);
+  controls.target.set(0, 2.0, 0);
+  controls.update();
+}
+
+function setCornerCamera() {
+  if (eyeLevel) {
+    // 1.75m player eye-level standing on NW sidewalk corner looking across the intersection
+    camera.position.set(-8.6, 1.90, -8.6);
+    controls.target.set(8.0, 2.4, -4.0);
+  } else {
+    camera.position.set(24.0, 16.5, 26.0);
+    controls.target.set(-2.0, 2.5, -2.0);
+  }
+  controls.update();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  gridRoot.visible = (tab === 'grid');
+  cornerRoot.visible = (tab === 'corner');
+  btnTabGrid.classList.toggle('active', tab === 'grid');
+  btnTabCorner.classList.toggle('active', tab === 'corner');
+
+  if (tab === 'grid') {
+    selAsset.value = '';
+    entries.forEach(e => { e.group.visible = true; });
+    setGridCamera();
+  } else {
+    setCornerCamera();
+  }
+}
+
+function focusEntry(entry) {
+  switchTab('grid');
+  btnTabGrid.classList.remove('active');
+  entries.forEach(e => { e.group.visible = (e === entry); });
+  const box = new THREE.Box3().setFromObject(entry.model);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const dist = Math.max(size.x, size.y, size.z, 1.4) * 1.75;
+  camera.position.set(center.x + dist * 0.65, center.y + dist * 0.28, center.z + dist * 0.90);
+  controls.target.copy(center);
+  controls.update();
+}
+
+const totalTris = manifest.assets.reduce((s, a) => s + a.triangles, 0);
+const totalSockets = manifest.assets.reduce((s, a) => s + (a.native_sockets?.length || 0), 0);
+statusEl.textContent = `${entries.length} Architectural & Hybrid PBR modules (${totalTris.toLocaleString()} tris) • ${totalSockets} Native GTA V Prop Sockets`;
+setGridCamera();
+
+btnTabGrid.onclick = () => switchTab('grid');
+btnTabCorner.onclick = () => switchTab('corner');
+document.getElementById('selLight').onchange = e => applyLighting(e.target.value);
+selAsset.onchange = () => {
+  if (!selAsset.value) return switchTab('grid');
+  const found = entries.find(e => e.meta.id === selAsset.value);
+  if (found) focusEntry(found);
+};
+btnSockets.onclick = () => {
+  showSockets = !showSockets;
+  btnSockets.classList.toggle('active', showSockets);
+  socketVisuals.forEach(sv => { sv.holder.visible = showSockets; });
+};
+btnEyeLevel.onclick = () => {
+  eyeLevel = !eyeLevel;
+  btnEyeLevel.classList.toggle('active', eyeLevel);
+  if (activeTab !== 'corner') switchTab('corner');
+  else setCornerCamera();
+};
+btnLabels.onclick = () => {
+  showLabels = !showLabels;
+  btnLabels.classList.toggle('active', showLabels);
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const proj = new THREE.Vector3();
+const worldPos = new THREE.Vector3();
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+
+  for (const e of entries) {
+    const visible = activeTab === 'grid' && e.group.visible && showLabels;
+    if (!visible) { e.tag.style.display = 'none'; continue; }
+    e.tag.style.display = 'block';
+    proj.set(e.group.position.x, 0.08, e.group.position.z + 3.05);
+    proj.project(camera);
+    if (proj.z > 1) {
+      e.tag.style.opacity = '0';
+    } else {
+      e.tag.style.opacity = '1';
+      e.tag.style.left = `${(proj.x * 0.5 + 0.5) * innerWidth}px`;
+      e.tag.style.top = `${(-proj.y * 0.5 + 0.5) * innerHeight}px`;
+    }
+  }
+
+  for (const sv of socketVisuals) {
+    let parentVis = true;
+    sv.holder.traverseAncestors(a => { if (!a.visible) parentVis = false; });
+    const vis = showSockets && showLabels && parentVis;
+    if (!vis) { sv.stag.style.display = 'none'; continue; }
+    sv.stag.style.display = 'block';
+    sv.holder.getWorldPosition(worldPos);
+    worldPos.y += 0.55;
+    worldPos.project(camera);
+    if (worldPos.z > 1) {
+      sv.stag.style.opacity = '0';
+    } else {
+      sv.stag.style.opacity = '1';
+      sv.stag.style.left = `${(worldPos.x * 0.5 + 0.5) * innerWidth}px`;
+      sv.stag.style.top = `${(-worldPos.y * 0.5 + 0.5) * innerHeight}px`;
+    }
+  }
+}
+animate();
+</script>
+</body>
+</html>

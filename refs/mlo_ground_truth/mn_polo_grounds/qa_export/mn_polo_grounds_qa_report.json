@@ -1,0 +1,678 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:47:59Z",
+  "slot_id": "mn_polo_grounds",
+  "label": "Harlem - Polo Grounds Towers",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8306,
+      "lon": -73.9369
+    },
+    "slot_origin_global_xy_m": [
+      4098.049,
+      8025.204
+    ],
+    "bounds_local_en_m": {
+      "min_e": -280.307,
+      "max_e": 280.306,
+      "min_n": -280.0,
+      "max_n": 280.0,
+      "width_m": 560.61,
+      "height_m": 560.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 55,
+      "owned_by_neighbor_tile": 13,
+      "skyline_ring": 259
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 2.44,
+      "max_abs_m": 44.81,
+      "relief_m": 42.37
+    }
+  },
+  "inventory": {
+    "core_buildings": 68,
+    "skyline_buildings": 259,
+    "archetype_counts": {
+      "prewar_apartment": 19,
+      "tenement_bodega": 15,
+      "nycha_tower": 13,
+      "school_civic": 6,
+      "commercial_strip": 5,
+      "brownstone_rowhouse": 4,
+      "industrial_auto": 3,
+      "postwar_apartment": 1,
+      "church_civic": 1,
+      "modern_infill": 1
+    },
+    "roads": 133,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 110,
+    "hydrants": 46,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 55
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 68
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [],
+    "blind_spot_street_buildings": [
+      {
+        "id": "1079764",
+        "address": "474 WEST 158 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062507",
+        "address": "515 EDGECOMBE AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062506",
+        "address": "473 WEST 158 STREET",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1084188",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "1086074",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "1082090",
+        "address": "2987 8 AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1087011",
+        "address": "425 EDGECOMBE AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "1060886",
+        "address": "2895 8 AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060885",
+        "address": "2895 8 AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1076737",
+        "address": "2930 8 AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1082089",
+        "address": "2927 8 AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "1060900",
+        "address": "2921 FREDRICK DOUGLASS BL",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1060635",
+        "address": "2920 FREDRICK DOUGLASS BL",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060625",
+        "address": "262 WEST 154 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1060881",
+        "address": "226 BRADHURST AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1060903",
+        "address": "250 BRADHURST AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1060896",
+        "address": "2913 8 AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060628",
+        "address": "2890 FREDRICK DOUGLASS BL",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060895",
+        "address": "2911 FREDRICK DOUGLASS BL",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060898",
+        "address": "2917 FREDRICK DOUGLASS BL",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1089142",
+        "address": "269 WEST 154 STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1076725",
+        "address": "425 EDGECOMBE AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "1060884",
+        "address": "2895 8 AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "1060902",
+        "address": "302 WEST 155 STREET",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "1060892",
+        "address": "242 BRADHURST AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "1082090",
+        "address": "2987 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1966,
+        "floors": 3,
+        "height_m": 10.8,
+        "width_m": 71.22,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "1076737",
+        "address": "2930 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "N2",
+        "yearbuilt": 1954,
+        "floors": 3,
+        "height_m": 11.17,
+        "width_m": 48.51,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "1060903",
+        "address": "250 BRADHURST AVENUE",
+        "landmark": "",
+        "bldgclass": "P5",
+        "yearbuilt": 2017,
+        "floors": 4,
+        "height_m": 8.67,
+        "width_m": 30.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "1087016",
+        "address": "2930 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "N2",
+        "yearbuilt": 1954,
+        "floors": 1,
+        "height_m": 4.47,
+        "width_m": 6.2,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1089163",
+        "address": "2987 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1966,
+        "floors": 3,
+        "height_m": 5.49,
+        "width_m": 19.47,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1089142",
+        "address": "269 WEST 154 STREET",
+        "landmark": "",
+        "bldgclass": "N2",
+        "yearbuilt": 2010,
+        "floors": 6,
+        "height_m": 26.88,
+        "width_m": 14.83,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "1060883",
+        "address": "303 WEST 153 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1956,
+        "floors": 4,
+        "height_m": 12.15,
+        "width_m": 12.78,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "1089667",
+        "address": "2903 FREDRICK DOUGLASS BL",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2018,
+        "floors": 6,
+        "height_m": 21.34,
+        "width_m": 7.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "1085377",
+        "address": "2905 FREDRICK DOUGLASS BL",
+        "landmark": "",
+        "bldgclass": "D9",
+        "yearbuilt": 1993,
+        "floors": 7,
+        "height_m": 19.19,
+        "width_m": 17.12,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "nycha_tower": [
+      {
+        "id": "1084188",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 38.32,
+        "width_m": 47.27,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "1087108",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 1,
+        "height_m": 3.96,
+        "width_m": 6.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1084181",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 37.9,
+        "width_m": 36.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1088672",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 3,
+        "height_m": 11.28,
+        "width_m": 38.45,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1086074",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 37.46,
+        "width_m": 35.88,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "1084184",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 38.78,
+        "width_m": 36.31,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1084182",
+        "address": "159-04 HARLEM RIVER DRIVE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 37.34,
+        "width_m": 35.62,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1084521",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 30,
+        "height_m": 80.16,
+        "width_m": 60.73,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1082089",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 2,
+        "height_m": 5.69,
+        "width_m": 20.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "1084520",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 30,
+        "height_m": 83.11,
+        "width_m": 60.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1087107",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 1,
+        "height_m": 4.21,
+        "width_m": 13.48,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "1084519",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 30,
+        "height_m": 79.99,
+        "width_m": 53.38,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "1084518",
+        "address": "2927 8 AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 30,
+        "height_m": 80.43,
+        "width_m": 53.32,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "industrial_auto": [
+      {
+        "id": "1060902",
+        "address": "302 WEST 155 STREET",
+        "landmark": "",
+        "bldgclass": "G9",
+        "yearbuilt": 1910,
+        "floors": 3,
+        "height_m": 9.87,
+        "width_m": 22.76,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "1060631",
+        "address": "235 WEST 154 STREET",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1925,
+        "floors": 2,
+        "height_m": 7.75,
+        "width_m": 30.13,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "1091632",
+        "address": "2926 FREDRICK DOUGLASS BL",
+        "landmark": "",
+        "bldgclass": "E7",
+        "yearbuilt": 2021,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 26.73,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "2927 8 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 83.11,
+      "floors": 30,
+      "yearbuilt": 2004,
+      "ownership": "owned"
+    },
+    {
+      "address": "2927 8 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 80.43,
+      "floors": 30,
+      "yearbuilt": 2004,
+      "ownership": "owned"
+    },
+    {
+      "address": "2927 8 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 80.16,
+      "floors": 30,
+      "yearbuilt": 2004,
+      "ownership": "owned"
+    },
+    {
+      "address": "2927 8 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 79.99,
+      "floors": 30,
+      "yearbuilt": 2004,
+      "ownership": "owned"
+    },
+    {
+      "address": "409 EDGECOMBE AVENUE",
+      "archetype": "prewar_apartment",
+      "height_m": 46.43,
+      "floors": 14,
+      "yearbuilt": 1917,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-04 HARLEM RIVER DRIVE",
+      "archetype": "nycha_tower",
+      "height_m": 38.78,
+      "floors": 14,
+      "yearbuilt": 1950,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "159-04 HARLEM RIVER DRIVE",
+      "archetype": "nycha_tower",
+      "height_m": 38.32,
+      "floors": 14,
+      "yearbuilt": 1950,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-04 HARLEM RIVER DRIVE",
+      "archetype": "nycha_tower",
+      "height_m": 37.9,
+      "floors": 14,
+      "yearbuilt": 1950,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-04 HARLEM RIVER DRIVE",
+      "archetype": "nycha_tower",
+      "height_m": 37.46,
+      "floors": 14,
+      "yearbuilt": 1950,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-04 HARLEM RIVER DRIVE",
+      "archetype": "nycha_tower",
+      "height_m": 37.34,
+      "floors": 14,
+      "yearbuilt": 1950,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

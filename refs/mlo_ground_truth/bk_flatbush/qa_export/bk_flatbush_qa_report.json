@@ -1,0 +1,872 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:53:35Z",
+  "slot_id": "bk_flatbush",
+  "label": "Brooklyn - Flatbush / Church Ave",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.6497,
+      "lon": -73.9585
+    },
+    "slot_origin_global_xy_m": [
+      2276.694,
+      -11971.482
+    ],
+    "bounds_local_en_m": {
+      "min_e": -249.594,
+      "max_e": 249.593,
+      "min_n": -250.0,
+      "max_n": 250.0,
+      "width_m": 499.19,
+      "height_m": 500.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 275,
+      "owned_by_neighbor_tile": 44,
+      "skyline_ring": 576
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 11.89,
+      "max_abs_m": 16.46,
+      "relief_m": 4.57
+    }
+  },
+  "inventory": {
+    "core_buildings": 319,
+    "skyline_buildings": 576,
+    "archetype_counts": {
+      "tenement_bodega": 21,
+      "prewar_apartment": 60,
+      "postwar_apartment": 6,
+      "commercial_strip": 66,
+      "brownstone_rowhouse": 92,
+      "church_civic": 9,
+      "outer_boro_house": 42,
+      "school_civic": 11,
+      "modern_infill": 7,
+      "gas_station": 2,
+      "industrial_auto": 3
+    },
+    "roads": 39,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 186,
+    "hydrants": 49,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 275
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 319
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "3417238",
+        "address": "622 OCEAN AVENUE",
+        "archetype": "commercial_strip"
+      },
+      {
+        "id": "3423969",
+        "address": "873 FLATBUSH AVENUE",
+        "archetype": "commercial_strip"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "3116562",
+        "address": "455 OCEAN AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "3116560",
+        "address": "475 OCEAN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3116559",
+        "address": "499 OCEAN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3327283",
+        "address": "485 OCEAN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3116561",
+        "address": "465 OCEAN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3116558",
+        "address": "505 OCEAN AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3117155",
+        "address": "533 OCEAN AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "3117120",
+        "address": "45 TENNIS COURT",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3117158",
+        "address": "910 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3116557",
+        "address": "515 OCEAN AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "3117212",
+        "address": "2114 KENMORE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117203",
+        "address": "2115 ALBEMARLE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117197",
+        "address": "237 ALBEMARLE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117205",
+        "address": "2119 ALBEMARLE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117156",
+        "address": "890 FLATBUSH AVENUE",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3117162",
+        "address": "928 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3117204",
+        "address": "2117 ALBEMARLE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117164",
+        "address": "932 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3117218",
+        "address": "937 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3404086",
+        "address": "220 EAST 21 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "3117217",
+        "address": "2103 KENMORE TERRACE",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3117202",
+        "address": "2111 ALBEMARLE TERRACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3117163",
+        "address": "930 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3328186",
+        "address": "922 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3117221",
+        "address": "897 FLATBUSH AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [
+      {
+        "id": "3426374",
+        "address": "2193 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "G5",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 8.91,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3117237",
+        "address": "2193 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "G5",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.19,
+        "width_m": 2.93,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "school_civic": [
+      {
+        "id": "3336215",
+        "address": "2212 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1904,
+        "floors": 5,
+        "height_m": 26.29,
+        "width_m": 89.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 16
+      },
+      {
+        "id": "3117369",
+        "address": "24 SNYDER AVENUE",
+        "landmark": "",
+        "bldgclass": "P9",
+        "yearbuilt": 1950,
+        "floors": 1,
+        "height_m": 4.34,
+        "width_m": 15.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3409872",
+        "address": "2212 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1904,
+        "floors": 5,
+        "height_m": 8.91,
+        "width_m": 14.84,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3338996",
+        "address": "29 SNYDER AVENUE",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1875,
+        "floors": 2,
+        "height_m": 16.79,
+        "width_m": 31.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3117230",
+        "address": "2256 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1991,
+        "floors": 4,
+        "height_m": 15.48,
+        "width_m": 59.66,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
+        "id": "3117297",
+        "address": "2245 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "P5",
+        "yearbuilt": 1910,
+        "floors": 4,
+        "height_m": 15.71,
+        "width_m": 18.44,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3117370",
+        "address": "26 SNYDER AVENUE",
+        "landmark": "",
+        "bldgclass": "P6",
+        "yearbuilt": 1917,
+        "floors": 1,
+        "height_m": 5.15,
+        "width_m": 31.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3117374",
+        "address": "2265 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "P9",
+        "yearbuilt": 1923,
+        "floors": 2,
+        "height_m": 8.31,
+        "width_m": 23.97,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3117232",
+        "address": "19 SNYDER AVENUE",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1928,
+        "floors": 6,
+        "height_m": 22.75,
+        "width_m": 22.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3117295",
+        "address": "2263 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1931,
+        "floors": 3,
+        "height_m": 11.54,
+        "width_m": 10.48,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3116706",
+        "address": "20 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "P8",
+        "yearbuilt": 1925,
+        "floors": 2,
+        "height_m": 10.59,
+        "width_m": 24.16,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "3117156",
+        "address": "890 FLATBUSH AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1850,
+        "floors": 2,
+        "height_m": 13.45,
+        "width_m": 31.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3117217",
+        "address": "2103 KENMORE TERRACE",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1853,
+        "floors": 2,
+        "height_m": 12.71,
+        "width_m": 16.17,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3404088",
+        "address": "890 FLATBUSH AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1850,
+        "floors": 2,
+        "height_m": 3.51,
+        "width_m": 5.56,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3381924",
+        "address": "890 FLATBUSH AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1850,
+        "floors": 2,
+        "height_m": 36.82,
+        "width_m": 16.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3117681",
+        "address": "973 FLATBUSH AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1919,
+        "floors": 4,
+        "height_m": 24.58,
+        "width_m": 30.8,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3117184",
+        "address": "261 EAST 21 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1929,
+        "floors": 2,
+        "height_m": 19.45,
+        "width_m": 34.06,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3117299",
+        "address": "2251 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1910,
+        "floors": 2,
+        "height_m": 13.11,
+        "width_m": 11.57,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3116872",
+        "address": "2267 CHURCH AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 10.34,
+        "width_m": 8.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3116869",
+        "address": "2170 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 11.88,
+        "width_m": 16.93,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 15
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "3117228",
+        "address": "2242 CHURCH AVENUE",
+        "landmark": "",
+        "bldgclass": "O5",
+        "yearbuilt": 2013,
+        "floors": 4,
+        "height_m": 15.85,
+        "width_m": 36.09,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3117142",
+        "address": "222 EAST 21ST STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2019,
+        "floors": 9,
+        "height_m": 24.38,
+        "width_m": 37.61,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3426342",
+        "address": "608 OCEAN AVENUE",
+        "landmark": "",
+        "bldgclass": "R4",
+        "yearbuilt": 2024,
+        "floors": 9,
+        "height_m": 27.43,
+        "width_m": 12.03,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3429200",
+        "address": "2239 CHURCH AVENUE",
+        "landmark": "",
+        "bldgclass": "H8",
+        "yearbuilt": 2024,
+        "floors": 8,
+        "height_m": 25.91,
+        "width_m": 9.83,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3429203",
+        "address": "2138 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2022,
+        "floors": 5,
+        "height_m": 15.85,
+        "width_m": 6.21,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3429835",
+        "address": "80 LINDEN BOULEVARD",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2023,
+        "floors": 8,
+        "height_m": 16.76,
+        "width_m": 13.12,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3429414",
+        "address": "62 MARTENSE STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2024,
+        "floors": 4,
+        "height_m": 15.24,
+        "width_m": 10.38,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "3116536",
+        "address": "470 OCEAN AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 1949,
+        "floors": 6,
+        "height_m": 20.03,
+        "width_m": 44.8,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 19
+      },
+      {
+        "id": "3117119",
+        "address": "570 OCEAN AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 1957,
+        "floors": 6,
+        "height_m": 20.44,
+        "width_m": 16.97,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3117135",
+        "address": "65 EAST 19 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 10,
+        "height_m": 35.12,
+        "width_m": 19.34,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3117133",
+        "address": "630 OCEAN AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1963,
+        "floors": 12,
+        "height_m": 36.12,
+        "width_m": 25.13,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3116719",
+        "address": "61 MARTENSE STREET",
+        "landmark": "",
+        "bldgclass": "R4",
+        "yearbuilt": 1953,
+        "floors": 6,
+        "height_m": 19.95,
+        "width_m": 34.98,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "3116855",
+        "address": "22 MARTENSE STREET",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 1962,
+        "floors": 7,
+        "height_m": 21.18,
+        "width_m": 27.56,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "nycha_tower": [],
+    "industrial_auto": [
+      {
+        "id": "3117372",
+        "address": "2276 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.45,
+        "width_m": 6.97,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3117371",
+        "address": "2207 ALBEMARLE ROAD",
+        "landmark": "",
+        "bldgclass": "E7",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 8.9,
+        "width_m": 66.08,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "3404090",
+        "address": "2276 BEDFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.11,
+        "width_m": 4.66,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "890 FLATBUSH AVENUE",
+      "archetype": "church_civic",
+      "height_m": 36.82,
+      "floors": 2,
+      "yearbuilt": 1850,
+      "ownership": "owned"
+    },
+    {
+      "address": "630 OCEAN AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 36.12,
+      "floors": 12,
+      "yearbuilt": 1963,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "65 EAST 19 STREET",
+      "archetype": "postwar_apartment",
+      "height_m": 35.12,
+      "floors": 10,
+      "yearbuilt": 1963,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "2117 BEDFORD AVENUE",
+      "archetype": "prewar_apartment",
+      "height_m": 30.27,
+      "floors": 9,
+      "yearbuilt": "",
+      "ownership": "owned"
+    },
+    {
+      "address": "608 OCEAN AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 27.43,
+      "floors": 9,
+      "yearbuilt": 2024,
+      "ownership": "owned"
+    },
+    {
+      "address": "2212 BEDFORD AVENUE",
+      "archetype": "school_civic",
+      "height_m": 26.29,
+      "floors": 5,
+      "yearbuilt": 1904,
+      "ownership": "owned"
+    },
+    {
+      "address": "2239 CHURCH AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 25.91,
+      "floors": 8,
+      "yearbuilt": 2024,
+      "ownership": "owned"
+    },
+    {
+      "address": "850 FLATBUSH AVENUE",
+      "archetype": "tenement_bodega",
+      "height_m": 25.3,
+      "floors": 8,
+      "yearbuilt": 1931,
+      "ownership": "owned"
+    },
+    {
+      "address": "973 FLATBUSH AVENUE",
+      "archetype": "church_civic",
+      "height_m": 24.58,
+      "floors": 4,
+      "yearbuilt": 1919,
+      "ownership": "owned"
+    },
+    {
+      "address": "222 EAST 21ST STREET",
+      "archetype": "modern_infill",
+      "height_m": 24.38,
+      "floors": 9,
+      "yearbuilt": 2019,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

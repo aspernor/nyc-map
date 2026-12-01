@@ -1,0 +1,21 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "builds\\bx_rpt\\fivem_out\\[slots]\\nyc_slot_bx_rpt_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 9,
+  "total_bytes": 1998641,
+  "files": {
+    "stream_enhanced/nyc_slot_bx_rpt_mlo.ybn": 10549,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo.ytyp": 1803,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_elevator_corridor.ydr": 2100,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_limbo.ydr": 13540,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_lobby_vestibule.ydr": 1749,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_milo_.ymap": 1073,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_pbr.ytd": 1965050,
+    "stream_enhanced/nyc_slot_bx_rpt_mlo_tower_unit_a.ydr": 2077
+  }
+}

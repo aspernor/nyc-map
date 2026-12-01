@@ -1,0 +1,24 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_mn_grant_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 12,
+  "total_bytes": 5816847,
+  "files": {
+    "stream_enhanced/nyc_slot_mn_grant_mlo.ybn": 525146,
+    "stream_enhanced/nyc_slot_mn_grant_mlo.ytyp": 1841,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_campus_lobby.ydr": 19208,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_corridor_bay.ydr": 15799,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_elevator_corridor.ydr": 6445,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_limbo.ydr": 693961,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_lobby_vestibule.ydr": 4459,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_midrise_unit_a.ydr": 18952,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_milo_.ymap": 1080,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_pbr.ytd": 4523946,
+    "stream_enhanced/nyc_slot_mn_grant_mlo_tower_unit_a.ydr": 5310
+  }
+}

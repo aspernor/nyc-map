@@ -1,0 +1,58 @@
+{
+  "slot_id": "bx_monterey",
+  "hero_count": 4,
+  "wikimedia_count": 4,
+  "hero_ref_board": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\ref_board\\hero_ref_board.png",
+  "heroes": [
+    {
+      "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-883, ED 3-884 - NARA - 5851160.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-883%2C_ED_3-884_-_NARA_-_5851160.jpg/1280px-1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-883%2C_ED_3-884_-_NARA_-_5851160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-883%2C_ED_3-884_-_NARA_-_5851160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 4760,
+      "height": 2472,
+      "license": "Public domain",
+      "date": "1850 \u2013 195",
+      "query": "Tremont Bronx apartments",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\ref_board\\hero_01.jpg"
+    },
+    {
+      "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-885, ED 3-886 - NARA - 5851161.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-885%2C_ED_3-886_-_NARA_-_5851161.jpg/1280px-1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-885%2C_ED_3-886_-_NARA_-_5851161.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-885%2C_ED_3-886_-_NARA_-_5851161.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 4760,
+      "height": 2504,
+      "license": "Public domain",
+      "date": "1850 \u2013 195",
+      "query": "Tremont Bronx apartments",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\ref_board\\hero_02.jpg"
+    },
+    {
+      "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-110, ED 3-111, ED 3-112 - NARA - 5850850.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-110%2C_ED_3-111%2C_ED_3-112_-_NARA_-_5850850.jpg/1280px-1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-110%2C_ED_3-111%2C_ED_3-112_-_NARA_-_5850850.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-110%2C_ED_3-111%2C_ED_3-112_-_NARA_-_5850850.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 4792,
+      "height": 2552,
+      "license": "Public domain",
+      "date": "1850 \u2013 195",
+      "query": "Tremont Bronx apartments",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\ref_board\\hero_03.jpg"
+    },
+    {
+      "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-1431, ED 3-1432, ED 3-1433 - NARA - 5851405.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-1431%2C_ED_3-1432%2C_ED_3-1433_-_NARA_-_5851405.jpg/1280px-1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-1431%2C_ED_3-1432%2C_ED_3-1433_-_NARA_-_5851405.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/7/78/1940_Census_Enumeration_District_Descriptions_-_New_York_-_Bronx_County_-_ED_3-1431%2C_ED_3-1432%2C_ED_3-1433_-_NARA_-_5851405.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 4664,
+      "height": 2552,
+      "license": "Public domain",
+      "date": "1850 \u2013 195",
+      "query": "Tremont Bronx apartments",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\ref_board\\hero_04.jpg"
+    }
+  ],
+  "api_errors": [],
+  "cached": false
+}

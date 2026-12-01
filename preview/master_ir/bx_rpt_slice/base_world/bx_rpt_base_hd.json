@@ -5,16 +5,16 @@
   "block_id": "bx_rpt_base_hd",
   "district_id": "bronx",
   "glb_file": "bx_rpt_base_hd.glb",
-  "glb_bytes": 806988,
+  "glb_bytes": 1739044,
   "stats": {
     "building_count": 7,
     "has_ground_quad": true,
-    "total_tris": 8374,
-    "total_vertices": 16373,
-    "max_tris_budget": 28000,
+    "total_tris": 17947,
+    "total_vertices": 42836,
+    "max_tris_budget": 64000,
     "within_budget": true
   },
-  "total_triangles": 8374,
+  "total_triangles": 17947,
   "materials": [
     "WallSurface_Brick",
     "WallSurface_Glass",
@@ -29,7 +29,8 @@
     "RoofSurface_Green",
     "RoofSurface_Shingle",
     "WallSurface_WindowEmissive",
-    "Road_Markings"
+    "Road_Markings",
+    "WallSurface_Concrete_Plain"
   ],
   "building_materials_used": [
     "buff_tan_brick",
@@ -55,15 +56,15 @@
     {
       "material": "WallSurface_Glass",
       "collision_tag": "collision_glass_curtain",
-      "tris": 1006,
-      "vertices": 2012,
+      "tris": 954,
+      "vertices": 1908,
       "has_vertex_colors": true
     },
     {
       "material": "WallSurface_Concrete",
       "collision_tag": "collision_concrete_wall",
-      "tris": 3042,
-      "vertices": 6084,
+      "tris": 2636,
+      "vertices": 5272,
       "has_vertex_colors": true
     },
     {
@@ -76,22 +77,22 @@
     {
       "material": "Ground_Asphalt",
       "collision_tag": "collision_ground_asphalt",
-      "tris": 844,
-      "vertices": 1077,
+      "tris": 1566,
+      "vertices": 4869,
       "has_vertex_colors": false
     },
     {
       "material": "Ground_Concrete",
       "collision_tag": "collision_ground_concrete",
-      "tris": 708,
-      "vertices": 1644,
+      "tris": 8077,
+      "vertices": 21351,
       "has_vertex_colors": false
     },
     {
       "material": "Fence_Metal",
       "collision_tag": "collision_fence_metal",
-      "tris": 376,
-      "vertices": 752,
+      "tris": 800,
+      "vertices": 1600,
       "has_vertex_colors": false
     },
     {
@@ -111,16 +112,23 @@
     {
       "material": "WallSurface_WindowEmissive",
       "collision_tag": "collision_glass_curtain",
-      "tris": 256,
-      "vertices": 512,
+      "tris": 312,
+      "vertices": 624,
       "has_vertex_colors": true
     },
     {
       "material": "Road_Markings",
       "collision_tag": "collision_ground_asphalt",
-      "tris": 1648,
-      "vertices": 3296,
+      "tris": 2756,
+      "vertices": 5512,
       "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Concrete_Plain",
+      "collision_tag": "collision_concrete_wall",
+      "tris": 352,
+      "vertices": 704,
+      "has_vertex_colors": false
     }
   ],
   "collision_tags": [
@@ -135,471 +143,632 @@
   "prop_sockets": [
     {
       "socket": "traffic_signal_ny",
-      "x": -124.45,
-      "y": -100.084,
+      "x": -173.45,
+      "y": -147.012,
       "z": 2.15,
       "heading_deg": -90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -111.916,
-      "y": -124.45,
-      "z": 2.193,
+      "x": -162.988,
+      "y": -173.45,
+      "z": 2.15,
       "heading_deg": 0.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -95.05,
-      "y": -107.545,
-      "z": 2.168,
+      "x": -134.05,
+      "y": -168.617,
+      "z": 2.15,
       "heading_deg": 90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -114.705,
-      "y": -90.3,
+      "x": -134.05,
+      "y": -130.617,
+      "z": 2.15,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -139.133,
+      "y": 129.2,
       "z": 2.15,
       "heading_deg": 180.0
     },
     {
       "socket": "traffic_signal_ny",
-      "x": -122.504,
-      "y": -78.227,
+      "x": -173.45,
+      "y": 160.7,
       "z": 2.15,
-      "heading_deg": 28.09
+      "heading_deg": -90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -100.695,
-      "y": 77.2,
-      "z": 3.331,
+      "x": -157.804,
+      "y": 142.8,
+      "z": 2.15,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": -134.05,
+      "y": 155.946,
+      "z": 2.262,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -150.318,
+      "y": 173.45,
+      "z": 2.153,
       "heading_deg": 180.0
     },
     {
       "socket": "traffic_signal_ny",
-      "x": -124.45,
-      "y": 111.7,
-      "z": 2.282,
-      "heading_deg": -90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": -111.804,
-      "y": 90.8,
-      "z": 2.839,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "fire_hydrant_ny",
-      "x": -95.05,
-      "y": 110.946,
-      "z": 3.36,
-      "heading_deg": 90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": -115.317,
-      "y": 124.45,
-      "z": 2.574,
-      "heading_deg": 180.0
-    },
-    {
-      "socket": "traffic_signal_ny",
-      "x": 71.387,
-      "y": 124.45,
-      "z": 9.295,
+      "x": 110.387,
+      "y": 173.45,
+      "z": 11.43,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 33.387,
-      "y": 124.45,
-      "z": 7.927,
+      "x": 72.387,
+      "y": 173.45,
+      "z": 10.061,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -4.613,
-      "y": 124.45,
-      "z": 6.559,
+      "x": 34.387,
+      "y": 173.45,
+      "z": 8.694,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -42.613,
-      "y": 124.45,
-      "z": 5.191,
+      "x": -3.613,
+      "y": 173.45,
+      "z": 7.325,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -80.613,
-      "y": 124.45,
-      "z": 3.823,
+      "x": -41.613,
+      "y": 173.45,
+      "z": 5.957,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -80.95,
-      "y": 91.016,
-      "z": 3.926,
-      "heading_deg": -90.0
+      "x": -79.613,
+      "y": 173.45,
+      "z": 4.59,
+      "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -44.266,
-      "y": 90.8,
-      "z": 5.27,
-      "heading_deg": 0.0
+      "x": -117.613,
+      "y": 173.45,
+      "z": 3.222,
+      "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -6.266,
-      "y": 90.8,
-      "z": 6.638,
+      "x": -120.265,
+      "y": 142.8,
+      "z": 2.524,
       "heading_deg": 0.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 31.734,
-      "y": 90.8,
-      "z": 8.006,
+      "x": -82.265,
+      "y": 142.8,
+      "z": 3.892,
       "heading_deg": 0.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 69.734,
-      "y": 90.8,
-      "z": 9.374,
+      "x": -44.265,
+      "y": 142.8,
+      "z": 5.26,
       "heading_deg": 0.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 81.45,
-      "y": 115.984,
-      "z": 9.69,
-      "heading_deg": 90.0
-    },
-    {
-      "socket": "traffic_signal_ny",
-      "x": 111.7,
-      "y": 124.446,
-      "z": 10.746,
-      "heading_deg": -179.98
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 94.55,
-      "y": 108.249,
-      "z": 10.16,
-      "heading_deg": -90.0
+      "x": -6.265,
+      "y": 142.8,
+      "z": 6.629,
+      "heading_deg": 0.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 114.001,
-      "y": 90.8,
-      "z": 10.968,
+      "x": 31.735,
+      "y": 142.8,
+      "z": 7.996,
       "heading_deg": 0.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 124.45,
-      "y": 113.898,
-      "z": 11.272,
+      "x": 69.735,
+      "y": 142.8,
+      "z": 9.364,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 107.735,
+      "y": 142.8,
+      "z": 10.733,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 120.45,
+      "y": 166.985,
+      "z": 11.652,
       "heading_deg": 90.0
     },
     {
       "socket": "traffic_signal_ny",
-      "x": 124.45,
-      "y": -67.915,
-      "z": 9.997,
-      "heading_deg": 90.0
+      "x": 160.7,
+      "y": 173.45,
+      "z": 12.65,
+      "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 124.45,
-      "y": -29.915,
-      "z": 10.367,
-      "heading_deg": 90.0
-    },
-    {
-      "socket": "fire_hydrant_ny",
-      "x": 124.45,
-      "y": 8.085,
-      "z": 10.737,
-      "heading_deg": 90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 124.45,
-      "y": 46.085,
-      "z": 11.106,
-      "heading_deg": 90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 122.139,
-      "y": 77.574,
-      "z": 11.345,
-      "heading_deg": -163.12
-    },
-    {
-      "socket": "fire_hydrant_ny",
-      "x": 94.55,
-      "y": 67.769,
-      "z": 10.237,
-      "heading_deg": -90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 94.55,
-      "y": 29.769,
-      "z": 9.845,
-      "heading_deg": -90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 94.55,
-      "y": -8.231,
-      "z": 9.454,
+      "x": 133.55,
+      "y": 167.249,
+      "z": 12.089,
       "heading_deg": -90.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 94.55,
-      "y": -46.231,
-      "z": 9.062,
-      "heading_deg": -90.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 99.981,
-      "y": -77.7,
-      "z": 8.947,
+      "x": 146.001,
+      "y": 142.8,
+      "z": 12.11,
       "heading_deg": 0.0
     },
     {
+      "socket": "streetlight_cobra_ny",
+      "x": 173.45,
+      "y": 148.898,
+      "z": 12.65,
+      "heading_deg": 90.0
+    },
+    {
       "socket": "traffic_signal_ny",
-      "x": 124.45,
-      "y": -111.7,
-      "z": 10.017,
+      "x": 173.45,
+      "y": -119.916,
+      "z": 11.844,
       "heading_deg": 90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 113.016,
-      "y": -90.3,
-      "z": 9.501,
+      "x": 173.45,
+      "y": -81.916,
+      "z": 11.637,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 173.45,
+      "y": -43.916,
+      "z": 11.614,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 173.45,
+      "y": -5.916,
+      "z": 12.274,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 173.45,
+      "y": 32.084,
+      "z": 12.65,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 173.45,
+      "y": 70.084,
+      "z": 12.65,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 173.45,
+      "y": 108.084,
+      "z": 12.65,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 161.02,
+      "y": 129.2,
+      "z": 12.542,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 94.55,
-      "y": -108.734,
-      "z": 8.91,
+      "x": 133.55,
+      "y": 119.77,
+      "z": 11.507,
       "heading_deg": -90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 112.142,
-      "y": -124.45,
-      "z": 9.612,
+      "x": 133.55,
+      "y": 81.77,
+      "z": 11.716,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 133.55,
+      "y": 43.77,
+      "z": 11.735,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 133.55,
+      "y": 5.77,
+      "z": 11.075,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 133.55,
+      "y": -32.23,
+      "z": 10.276,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 133.55,
+      "y": -70.23,
+      "z": 10.093,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 133.55,
+      "y": -108.23,
+      "z": 10.342,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 148.98,
+      "y": -129.7,
+      "z": 10.916,
       "heading_deg": 0.0
     },
     {
       "socket": "traffic_signal_ny",
-      "x": -70.596,
-      "y": -124.449,
-      "z": 3.033,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": -32.596,
-      "y": -124.447,
-      "z": 4.401,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "fire_hydrant_ny",
-      "x": 5.404,
-      "y": -124.444,
-      "z": 5.769,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 43.404,
-      "y": -124.442,
-      "z": 7.137,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "streetlight_cobra_ny",
-      "x": 81.404,
-      "y": -124.439,
-      "z": 8.506,
-      "heading_deg": 0.0
-    },
-    {
-      "socket": "fire_hydrant_ny",
-      "x": 81.45,
-      "y": -91.145,
-      "z": 8.391,
+      "x": 173.45,
+      "y": -160.7,
+      "z": 11.402,
       "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 159.017,
+      "y": -142.3,
+      "z": 11.177,
+      "heading_deg": 180.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 133.55,
+      "y": -153.733,
+      "z": 10.06,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 147.14,
+      "y": -173.45,
+      "z": 10.141,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "traffic_signal_ny",
+      "x": -109.596,
+      "y": -173.45,
+      "z": 2.15,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -71.596,
+      "y": -173.45,
+      "z": 2.277,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": -33.596,
+      "y": -173.45,
+      "z": 3.635,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 4.404,
+      "y": -173.45,
+      "z": 5.003,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 42.404,
+      "y": -173.45,
+      "z": 6.371,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 80.404,
+      "y": -173.45,
+      "z": 7.739,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 118.403,
+      "y": -173.449,
+      "z": 9.107,
+      "heading_deg": 0.11
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 120.45,
+      "y": -142.145,
+      "z": 9.803,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 83.395,
+      "y": -142.3,
+      "z": 8.455,
+      "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
       "x": 45.395,
-      "y": -90.3,
-      "z": 7.066,
+      "y": -142.3,
+      "z": 7.086,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
       "x": 7.395,
-      "y": -90.3,
-      "z": 5.698,
+      "y": -142.3,
+      "z": 5.718,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
       "x": -30.605,
-      "y": -90.3,
-      "z": 4.33,
+      "y": -142.3,
+      "z": 4.35,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
       "x": -68.605,
-      "y": -90.3,
-      "z": 2.962,
+      "y": -142.3,
+      "z": 2.983,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -80.95,
-      "y": -114.855,
-      "z": 2.622,
+      "x": -106.605,
+      "y": -142.3,
+      "z": 2.15,
+      "heading_deg": 180.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": -119.95,
+      "y": -165.855,
+      "z": 2.15,
       "heading_deg": -90.0
     },
     {
       "socket": "traffic_signal_ny",
-      "x": 81.45,
-      "y": -64.95,
-      "z": 8.437,
+      "x": 120.45,
+      "y": -116.95,
+      "z": 9.935,
       "heading_deg": 90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 81.45,
-      "y": -26.95,
-      "z": 8.829,
+      "x": 120.45,
+      "y": -78.95,
+      "z": 9.709,
       "heading_deg": 90.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 81.45,
-      "y": 11.05,
-      "z": 9.22,
+      "x": 120.45,
+      "y": -40.95,
+      "z": 9.734,
       "heading_deg": 90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 81.45,
-      "y": 49.05,
-      "z": 9.612,
+      "x": 120.45,
+      "y": -2.95,
+      "z": 10.436,
       "heading_deg": 90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 72.7,
-      "y": 77.2,
-      "z": 9.573,
+      "x": 120.45,
+      "y": 35.05,
+      "z": 8.355,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 120.45,
+      "y": 73.05,
+      "z": 11.337,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 120.45,
+      "y": 111.05,
+      "z": 11.09,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": 101.7,
+      "y": 129.2,
+      "z": 10.405,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": 34.7,
-      "y": 77.2,
-      "z": 8.205,
+      "x": 63.7,
+      "y": 129.2,
+      "z": 9.038,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -3.3,
-      "y": 77.2,
-      "z": 6.837,
+      "x": 25.7,
+      "y": 129.2,
+      "z": 7.67,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -41.3,
-      "y": 77.2,
-      "z": 5.469,
+      "x": -12.3,
+      "y": 129.2,
+      "z": 6.277,
       "heading_deg": 180.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -79.3,
-      "y": 77.2,
-      "z": 4.101,
+      "x": -50.3,
+      "y": 129.2,
+      "z": 4.934,
       "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -80.95,
-      "y": 41.95,
-      "z": 3.653,
-      "heading_deg": -90.0
+      "x": -88.3,
+      "y": 129.2,
+      "z": 3.566,
+      "heading_deg": 180.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -80.95,
-      "y": 3.95,
-      "z": 3.261,
+      "x": -119.95,
+      "y": 123.95,
+      "z": 2.384,
       "heading_deg": -90.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -80.95,
-      "y": -34.05,
-      "z": 2.87,
+      "x": -119.95,
+      "y": 85.95,
+      "z": 2.559,
       "heading_deg": -90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -80.95,
-      "y": -72.05,
-      "z": 2.478,
+      "x": -119.95,
+      "y": 47.95,
+      "z": 2.642,
       "heading_deg": -90.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": -49.7,
-      "y": -77.7,
-      "z": 3.559,
+      "x": -119.95,
+      "y": 9.95,
+      "z": 2.15,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": -119.95,
+      "y": -28.05,
+      "z": 2.163,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -119.95,
+      "y": -66.05,
+      "z": 2.15,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -119.95,
+      "y": -104.05,
+      "z": 2.15,
+      "heading_deg": -90.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": -108.7,
+      "y": -129.7,
+      "z": 2.15,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -70.7,
+      "y": -129.7,
+      "z": 3.007,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_cobra_ny",
+      "x": -32.7,
+      "y": -129.7,
+      "z": 4.375,
       "heading_deg": 0.0
     },
     {
       "socket": "fire_hydrant_ny",
-      "x": -11.7,
-      "y": -77.7,
-      "z": 4.927,
+      "x": 5.3,
+      "y": -129.7,
+      "z": 5.985,
       "heading_deg": 0.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 26.3,
-      "y": -77.7,
-      "z": 6.295,
+      "x": 43.3,
+      "y": -129.7,
+      "z": 7.111,
       "heading_deg": 0.0
     },
     {
       "socket": "streetlight_cobra_ny",
-      "x": 64.3,
-      "y": -77.7,
-      "z": 7.663,
+      "x": 81.3,
+      "y": -129.7,
+      "z": 8.479,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "x": 119.3,
+      "y": -129.7,
+      "z": 9.848,
       "heading_deg": 0.0
     }
   ]

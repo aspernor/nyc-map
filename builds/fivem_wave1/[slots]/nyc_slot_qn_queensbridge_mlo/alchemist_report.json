@@ -1,0 +1,21 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_qn_queensbridge_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 9,
+  "total_bytes": 3759001,
+  "files": {
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo.ybn": 316616,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo.ytyp": 1820,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_elevator_corridor.ydr": 5680,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_limbo.ydr": 414143,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_lobby_vestibule.ydr": 4158,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_milo_.ymap": 1073,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_qn_queensbridge_mlo_tower_unit_a.ydr": 5235
+  }
+}

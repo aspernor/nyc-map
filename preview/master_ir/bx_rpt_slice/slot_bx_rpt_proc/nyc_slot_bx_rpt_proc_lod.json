@@ -5,16 +5,16 @@
   "block_id": "nyc_slot_bx_rpt_proc_lod",
   "district_id": "bronx",
   "glb_file": "nyc_slot_bx_rpt_proc_lod.glb",
-  "glb_bytes": 12328,
+  "glb_bytes": 14396,
   "stats": {
     "building_count": 5,
     "has_ground_quad": false,
-    "total_tris": 50,
-    "total_vertices": 100,
+    "total_tris": 74,
+    "total_vertices": 140,
     "max_tris_budget": 10000,
     "within_budget": true
   },
-  "total_triangles": 50,
+  "total_triangles": 74,
   "materials": [
     "WallSurface_Brick",
     "WallSurface_Glass",
@@ -52,15 +52,15 @@
     {
       "material": "WallSurface_Concrete",
       "collision_tag": "collision_concrete_wall",
-      "tris": 32,
-      "vertices": 64,
+      "tris": 48,
+      "vertices": 96,
       "has_vertex_colors": true
     },
     {
       "material": "RoofSurface_Tar",
       "collision_tag": "collision_roof_tar",
-      "tris": 8,
-      "vertices": 16,
+      "tris": 16,
+      "vertices": 24,
       "has_vertex_colors": true
     },
     {

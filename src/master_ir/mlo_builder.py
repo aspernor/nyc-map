@@ -875,8 +875,14 @@ def _slot_footprint_frame(slot: dict[str, Any]) -> tuple[tuple[float, float, flo
     if len(ring) < 3:
         return (0.0, 0.0, pad_z), 0.0, 18.0, 14.0
     pts = [(float(p[0]), float(p[1])) for p in ring]
-    cx = sum(p[0] for p in pts) / len(pts)
-    cy = sum(p[1] for p in pts) / len(pts)
+    from shapely.geometry import Polygon
+
+    poly = Polygon(pts)
+    if poly.is_valid and not poly.is_empty:
+        cx, cy = float(poly.centroid.x), float(poly.centroid.y)
+    else:
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
     dx = pts[1][0] - pts[0][0]
     dy = pts[1][1] - pts[0][1]
     e0 = math.hypot(dx, dy) or 18.0

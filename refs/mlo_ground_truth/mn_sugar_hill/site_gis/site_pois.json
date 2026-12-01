@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "slot_id": "mn_sugar_hill",
+  "overture_source": "osm_only_fallback",
+  "total_pois": 13,
+  "pois": [
+    {
+      "id": "osm_n_368052774",
+      "source": "osm_node",
+      "category": "civic_school",
+      "clean_ip_label": "Public School",
+      "xy_nu": [
+        7.49,
+        -78.63
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1081826_0",
+        "in_slot": false,
+        "wall_edge_index": 11,
+        "wall_length_m": 36.98,
+        "snap_xy_nu": [
+          7.44,
+          -78.71
+        ],
+        "wall_dir_nu": [
+          -0.87668,
+          0.48107
+        ],
+        "wall_out_normal_nu": [
+          0.48107,
+          0.87668
+        ]
+      }
+    },
+    {
+      "id": "osm_n_2603955360",
+      "source": "osm_node",
+      "category": "retail_bodega",
+      "clean_ip_label": "Corner Market",
+      "xy_nu": [
+        -195.25,
+        -203.83
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062038_0",
+        "in_slot": false,
+        "wall_edge_index": 1,
+        "wall_length_m": 28.64,
+        "snap_xy_nu": [
+          -193.08,
+          -199.89
+        ],
+        "wall_dir_nu": [
+          -0.87591,
+          0.48247
+        ],
+        "wall_out_normal_nu": [
+          0.48247,
+          0.87591
+        ]
+      }
+    },
+    {
+      "id": "osm_n_2796691174",
+      "source": "osm_node",
+      "category": "restaurant",
+      "clean_ip_label": "Local Eatery",
+      "xy_nu": [
+        218.68,
+        149.82
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062481_0",
+        "in_slot": false,
+        "wall_edge_index": 5,
+        "wall_length_m": 6.66,
+        "snap_xy_nu": [
+          218.18,
+          148.91
+        ],
+        "wall_dir_nu": [
+          0.87599,
+          -0.48232
+        ],
+        "wall_out_normal_nu": [
+          -0.48232,
+          -0.87599
+        ]
+      }
+    },
+    {
+      "id": "osm_n_8333828555",
+      "source": "osm_node",
+      "category": "restaurant",
+      "clean_ip_label": "Local Eatery",
+      "xy_nu": [
+        -204.35,
+        -205.77
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062037_0",
+        "in_slot": false,
+        "wall_edge_index": 6,
+        "wall_length_m": 13.64,
+        "snap_xy_nu": [
+          -207.99,
+          -203.68
+        ],
+        "wall_dir_nu": [
+          -0.87598,
+          0.48234
+        ],
+        "wall_out_normal_nu": [
+          0.48234,
+          0.87598
+        ]
+      }
+    },
+    {
+      "id": "osm_n_8333828556",
+      "source": "osm_node",
+      "category": "retail_bodega",
+      "clean_ip_label": "Corner Market",
+      "xy_nu": [
+        2.2,
+        79.16
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1061650_0",
+        "in_slot": false,
+        "wall_edge_index": 2,
+        "wall_length_m": 6.72,
+        "snap_xy_nu": [
+          0.84,
+          79.93
+        ],
+        "wall_dir_nu": [
+          -0.49132,
+          -0.87098
+        ],
+        "wall_out_normal_nu": [
+          -0.87098,
+          0.49132
+        ]
+      }
+    },
+    {
+      "id": "osm_n_8333828558",
+      "source": "osm_node",
+      "category": "restaurant",
+      "clean_ip_label": "Local Eatery",
+      "xy_nu": [
+        -157.55,
+        -129.9
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062105_0",
+        "in_slot": false,
+        "wall_edge_index": 1,
+        "wall_length_m": 28.67,
+        "snap_xy_nu": [
+          -157.33,
+          -129.51
+        ],
+        "wall_dir_nu": [
+          -0.87366,
+          0.48653
+        ],
+        "wall_out_normal_nu": [
+          0.48653,
+          0.87366
+        ]
+      }
+    },
+    {
+      "id": "osm_n_8333828559",
+      "source": "osm_node",
+      "category": "restaurant",
+      "clean_ip_label": "Local Eatery",
+      "xy_nu": [
+        -145.42,
+        -99.52
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062155_0",
+        "in_slot": false,
+        "wall_edge_index": 4,
+        "wall_length_m": 30.65,
+        "snap_xy_nu": [
+          -152.05,
+          -111.65
+        ],
+        "wall_dir_nu": [
+          0.87745,
+          -0.47967
+        ],
+        "wall_out_normal_nu": [
+          -0.47967,
+          -0.87745
+        ]
+      }
+    },
+    {
+      "id": "osm_n_8333828560",
+      "source": "osm_node",
+      "category": "restaurant",
+      "clean_ip_label": "Local Eatery",
+      "xy_nu": [
+        -111.72,
+        -39.86
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1062189_0",
+        "in_slot": false,
+        "wall_edge_index": 1,
+        "wall_length_m": 15.2,
+        "snap_xy_nu": [
+          -113.11,
+          -42.38
+        ],
+        "wall_dir_nu": [
+          0.87524,
+          -0.48369
+        ],
+        "wall_out_normal_nu": [
+          -0.48369,
+          -0.87524
+        ]
+      }
+    },
+    {
+      "id": "osm_n_11221649168",
+      "source": "osm_node",
+      "category": "retail_bodega",
+      "clean_ip_label": "Corner Market",
+      "xy_nu": [
+        141.63,
+        -91.31
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1079798_0",
+        "in_slot": false,
+        "wall_edge_index": 3,
+        "wall_length_m": 7.59,
+        "snap_xy_nu": [
+          140.93,
+          -91.13
+        ],
+        "wall_dir_nu": [
+          -0.2543,
+          -0.96713
+        ],
+        "wall_out_normal_nu": [
+          -0.96713,
+          0.2543
+        ]
+      }
+    },
+    {
+      "id": "osm_n_14087090061",
+      "source": "osm_node",
+      "category": "retail_bodega",
+      "clean_ip_label": "Corner Market",
+      "xy_nu": [
+        -62.64,
+        -158.94
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1061571_0",
+        "in_slot": false,
+        "wall_edge_index": 1,
+        "wall_length_m": 23.17,
+        "snap_xy_nu": [
+          -63.25,
+          -160.04
+        ],
+        "wall_dir_nu": [
+          0.87322,
+          -0.48733
+        ],
+        "wall_out_normal_nu": [
+          -0.48733,
+          -0.87322
+        ]
+      }
+    },
+    {
+      "id": "osm_w_118524706",
+      "source": "osm_way",
+      "category": "plaza_venue",
+      "clean_ip_label": "Community Plaza",
+      "xy_nu": [
+        91.69,
+        -129.15
+      ],
+      "in_slot": false,
+      "wall_snap": null
+    },
+    {
+      "id": "osm_w_254594896",
+      "source": "osm_way",
+      "category": "plaza_venue",
+      "clean_ip_label": "Community Plaza",
+      "xy_nu": [
+        -47.19,
+        -45.75
+      ],
+      "in_slot": false,
+      "wall_snap": null
+    },
+    {
+      "id": "osm_w_271896203",
+      "source": "osm_way",
+      "category": "civic_school",
+      "clean_ip_label": "Public School",
+      "xy_nu": [
+        -79.83,
+        44.22
+      ],
+      "in_slot": false,
+      "wall_snap": {
+        "building_id": "nyc_1087824_0",
+        "in_slot": false,
+        "wall_edge_index": 2,
+        "wall_length_m": 44.29,
+        "snap_xy_nu": [
+          -85.97,
+          33.05
+        ],
+        "wall_dir_nu": [
+          0.87636,
+          -0.48165
+        ],
+        "wall_out_normal_nu": [
+          -0.48165,
+          -0.87636
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,959 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:51:29Z",
+  "slot_id": "bk_brownsville",
+  "label": "Brooklyn - Brownsville Projects",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.6626,
+      "lon": -73.9096
+    },
+    "slot_origin_global_xy_m": [
+      6400.039,
+      -10545.516
+    ],
+    "bounds_local_en_m": {
+      "min_e": -259.628,
+      "max_e": 259.628,
+      "min_n": -260.0,
+      "max_n": 260.0,
+      "width_m": 519.26,
+      "height_m": 520.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 304,
+      "owned_by_neighbor_tile": 27,
+      "skyline_ring": 812
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 6.71,
+      "max_abs_m": 10.67,
+      "relief_m": 3.96
+    }
+  },
+  "inventory": {
+    "core_buildings": 331,
+    "skyline_buildings": 812,
+    "archetype_counts": {
+      "brownstone_rowhouse": 86,
+      "prewar_apartment": 116,
+      "school_civic": 7,
+      "tenement_bodega": 11,
+      "outer_boro_house": 65,
+      "modern_infill": 16,
+      "nycha_tower": 14,
+      "postwar_apartment": 2,
+      "industrial_auto": 2,
+      "commercial_strip": 8,
+      "church_civic": 4
+    },
+    "roads": 42,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 260,
+    "hydrants": 56,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 304
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 331
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [],
+    "blind_spot_street_buildings": [
+      {
+        "id": "3082093",
+        "address": "382 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082094",
+        "address": "386 AMBOY STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3082095",
+        "address": "388 AMBOY STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3082091",
+        "address": "376 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3081931",
+        "address": "167 LIVONIA AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3082104",
+        "address": "379 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082102",
+        "address": "385 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3349209",
+        "address": "401 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082100",
+        "address": "123 RIVERDALE AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082103",
+        "address": "381 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082110",
+        "address": "361 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082113",
+        "address": "355 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082111",
+        "address": "359 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082105",
+        "address": "377 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082112",
+        "address": "357 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3380267",
+        "address": "121 RIVERDALE AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082092",
+        "address": "378 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082083",
+        "address": "398 AMBOY STREET",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "3082108",
+        "address": "365 AMBOY STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3082096",
+        "address": "392 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082109",
+        "address": "363 AMBOY STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3082099",
+        "address": "127 RIVERDALE AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082125",
+        "address": "792 THOMAS S BOYLAND ST",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082310",
+        "address": "814 THOMAS S BOYLAND ST",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "3082309",
+        "address": "399 AMBOY STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "3081931",
+        "address": "167 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": 1930,
+        "floors": 4,
+        "height_m": 11.58,
+        "width_m": 12.86,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "3426020",
+        "address": "245 DUMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.05,
+        "width_m": 6.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3082390",
+        "address": "280 RIVERDALE AVENUE",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1973,
+        "floors": 2,
+        "height_m": 6.83,
+        "width_m": 55.08,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "3380281",
+        "address": "411 THATFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.13,
+        "width_m": 4.09,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3082389",
+        "address": "411 THATFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 11.39,
+        "width_m": 60.91,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 19
+      },
+      {
+        "id": "3343112",
+        "address": "245 DUMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.05,
+        "width_m": 2.71,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3081765",
+        "address": "259 BRISTOL STREET",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1948,
+        "floors": 3,
+        "height_m": 11.67,
+        "width_m": 27.33,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "3082142",
+        "address": "388 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.89,
+        "width_m": 7.46,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3081942",
+        "address": "223 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 10.92,
+        "width_m": 27.08,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "3082141",
+        "address": "377 BRISTOL STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 6.26,
+        "width_m": 23.97,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3081789",
+        "address": "267 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 6.71,
+        "width_m": 24.52,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "3082114",
+        "address": "166 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2022,
+        "floors": 5,
+        "height_m": 15.54,
+        "width_m": 7.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3389279",
+        "address": "423 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "D9",
+        "yearbuilt": 2006,
+        "floors": 5,
+        "height_m": 14.97,
+        "width_m": 19.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3397844",
+        "address": "730 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2008,
+        "floors": 7,
+        "height_m": 20.04,
+        "width_m": 20.02,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3393959",
+        "address": "774 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2008,
+        "floors": 6,
+        "height_m": 17.98,
+        "width_m": 30.38,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "3345333",
+        "address": "215 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2020,
+        "floors": 8,
+        "height_m": 22.86,
+        "width_m": 22.01,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3413856",
+        "address": "230 RIVERDALE AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2011,
+        "floors": 7,
+        "height_m": 19.2,
+        "width_m": 30.82,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
+        "id": "3398176",
+        "address": "768 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2013,
+        "floors": 6,
+        "height_m": 18.06,
+        "width_m": 30.3,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3390451",
+        "address": "744 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D9",
+        "yearbuilt": 2005,
+        "floors": 5,
+        "height_m": 15.93,
+        "width_m": 14.82,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3427041",
+        "address": "682 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "S9",
+        "yearbuilt": 2014,
+        "floors": 5,
+        "height_m": 16.46,
+        "width_m": 14.96,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3428736",
+        "address": "401 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2021,
+        "floors": 8,
+        "height_m": 26.21,
+        "width_m": 30.3,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3428807",
+        "address": "449 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "RR",
+        "yearbuilt": 2020,
+        "floors": 8,
+        "height_m": 25.6,
+        "width_m": 30.7,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3429750",
+        "address": "380 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "R0",
+        "yearbuilt": 2025,
+        "floors": 8,
+        "height_m": 25.91,
+        "width_m": 21.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 15
+      },
+      {
+        "id": "3326498",
+        "address": "169 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "RR",
+        "yearbuilt": 2020,
+        "floors": 8,
+        "height_m": 22.86,
+        "width_m": 21.31,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 12
+      },
+      {
+        "id": "3424483",
+        "address": "353 AMBOY STREET",
+        "landmark": "",
+        "bldgclass": "C3",
+        "yearbuilt": 2023,
+        "floors": 4,
+        "height_m": 12.19,
+        "width_m": 5.55,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3430160",
+        "address": "366 BRISTOL STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2025,
+        "floors": 8,
+        "height_m": 25.91,
+        "width_m": 27.11,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "3429090",
+        "address": "251 CHESTER STREET",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2024,
+        "floors": 8,
+        "height_m": 25.6,
+        "width_m": 29.83,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "3326582",
+        "address": "280 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D9",
+        "yearbuilt": 1975,
+        "floors": 9,
+        "height_m": 25.23,
+        "width_m": 57.55,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 55
+      },
+      {
+        "id": "3326585",
+        "address": "420 WATKINS STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 1976,
+        "floors": 9,
+        "height_m": 29.51,
+        "width_m": 57.59,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 35
+      }
+    ],
+    "nycha_tower": [
+      {
+        "id": "3326544",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 48.89,
+        "width_m": 27.91,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326521",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 17.54,
+        "width_m": 34.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3326543",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 42.57,
+        "width_m": 28.11,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326520",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 17.54,
+        "width_m": 34.26,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3326522",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 20.03,
+        "width_m": 49.54,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3326547",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 42.72,
+        "width_m": 20.08,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326548",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 47.38,
+        "width_m": 20.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326546",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 42.89,
+        "width_m": 21.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3326518",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 17.94,
+        "width_m": 34.26,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "3326525",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 16.84,
+        "width_m": 30.18,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3326519",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 16.73,
+        "width_m": 49.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "3326530",
+        "address": "619 ROCKAWAY AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1975,
+        "floors": 6,
+        "height_m": 17.22,
+        "width_m": 30.8,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3388152",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 1,
+        "height_m": 3.05,
+        "width_m": 7.49,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3326542",
+        "address": "263 LIVONIA AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1954,
+        "floors": 16,
+        "height_m": 42.76,
+        "width_m": 27.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      }
+    ],
+    "industrial_auto": [
+      {
+        "id": "3326671",
+        "address": "400 THATFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 7.73,
+        "width_m": 29.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3326670",
+        "address": "400 THATFORD AVENUE",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.53,
+        "width_m": 3.15,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 48.89,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 47.38,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.89,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.76,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.72,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "263 LIVONIA AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.57,
+      "floors": 16,
+      "yearbuilt": 1954,
+      "ownership": "owned"
+    },
+    {
+      "address": "420 WATKINS STREET",
+      "archetype": "postwar_apartment",
+      "height_m": 29.51,
+      "floors": 9,
+      "yearbuilt": 1976,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "401 CHESTER STREET",
+      "archetype": "modern_infill",
+      "height_m": 26.21,
+      "floors": 8,
+      "yearbuilt": 2021,
+      "ownership": "owned"
+    },
+    {
+      "address": "380 CHESTER STREET",
+      "archetype": "modern_infill",
+      "height_m": 25.91,
+      "floors": 8,
+      "yearbuilt": 2025,
+      "ownership": "owned"
+    },
+    {
+      "address": "366 BRISTOL STREET",
+      "archetype": "modern_infill",
+      "height_m": 25.91,
+      "floors": 8,
+      "yearbuilt": 2025,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

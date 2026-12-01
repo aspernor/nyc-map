@@ -1,0 +1,89 @@
+{
+  "mlo_id": "nyc_slot_bx_mott_haven_mlo",
+  "category": "cruciform_slab",
+  "lore_name": "Bx Mott Haven Residential Plaza",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 25937,
+  "world_position": [
+    1070.95,
+    1503.8,
+    2.5
+  ],
+  "heading_deg": 23.9625,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 380830,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 134,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_limbo.ydr": 380830,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_lobby_vestibule.ydr": 4465,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_elevator_corridor.ydr": 6452,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_tower_unit_a.ydr": 5317,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo.ybn": 293357,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo.ytyp": 1821,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_milo_.ymap": 1074,
+    "stream_enhanced/nyc_slot_bx_mott_haven_mlo_manifest.ymf": 700
+  },
+  "slot_id": "bx_mott_haven",
+  "slot_mode": "mlo",
+  "resource_name": "nyc_slot_bx_mott_haven_mlo",
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_mott_haven_mlo",
+  "pad_z": 2.5,
+  "streaming_radius_m": 180.0,
+  "archetype": "cruciform_slab",
+  "slot_bounds_glb": "slot_bounds.glb",
+  "slot_bounds_triangles": 50,
+  "clamped_ymap_extents": {
+    "nyc_slot_bx_mott_haven_mlo_milo_.ymap": {
+      "entities_extents_min": [
+        983.3,
+        1422.3,
+        -3.5
+      ],
+      "entities_extents_max": [
+        1158.6,
+        1585.3,
+        122.5
+      ],
+      "streaming_extents_min": [
+        811.3,
+        1250.3,
+        -87.5
+      ],
+      "streaming_extents_max": [
+        1330.6,
+        1757.3,
+        182.5
+      ]
+    }
+  },
+  "enhanced": true,
+  "alchemist": {
+    "backend": "fivefury_gen9_adapter",
+    "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+    "alchemist_binary_present": false,
+    "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_mott_haven_mlo",
+    "stream_folder": "stream_enhanced",
+    "game": "gta5_enhanced",
+    "file_count": 9,
+    "total_bytes": 3703592,
+    "files": {
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo.ybn": 293357,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo.ytyp": 1821,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_elevator_corridor.ydr": 6452,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_limbo.ydr": 380830,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_lobby_vestibule.ydr": 4465,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_manifest.ymf": 700,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_milo_.ymap": 1074,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_pbr.ytd": 3009576,
+      "stream_enhanced/nyc_slot_bx_mott_haven_mlo_tower_unit_a.ydr": 5317
+    }
+  }
+}

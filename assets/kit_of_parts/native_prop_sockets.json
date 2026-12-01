@@ -1,0 +1,237 @@
+{
+  "corner_gas_station_canopy": [
+    {
+      "archetype": "prop_gas_pump_1a",
+      "local_pos": [
+        -0.85,
+        0.18,
+        0.85
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.85,
+        2.15,
+        0.65
+      ],
+      "note": "Native GTA V fuel dispenser #1 (reskin .ytd to RON/Globe Oil)"
+    },
+    {
+      "archetype": "prop_gas_pump_1b",
+      "local_pos": [
+        0.85,
+        0.18,
+        0.85
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.85,
+        2.15,
+        0.65
+      ],
+      "note": "Native GTA V fuel dispenser #2"
+    },
+    {
+      "archetype": "prop_bin_05a",
+      "local_pos": [
+        0.0,
+        0.18,
+        0.85
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.55,
+        0.95,
+        0.55
+      ],
+      "note": "Native GTA V island trash bin / squeegee stand"
+    },
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        -3.15,
+        0.0,
+        0.4
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.28,
+        1.05,
+        0.28
+      ],
+      "note": "Native GTA V steel crash bollard NW"
+    },
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        -3.15,
+        0.0,
+        1.3
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.28,
+        1.05,
+        0.28
+      ],
+      "note": "Native GTA V steel crash bollard SW"
+    },
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        3.15,
+        0.0,
+        0.4
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.28,
+        1.05,
+        0.28
+      ],
+      "note": "Native GTA V steel crash bollard NE"
+    },
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        3.15,
+        0.0,
+        1.3
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.28,
+        1.05,
+        0.28
+      ],
+      "note": "Native GTA V steel crash bollard SE"
+    },
+    {
+      "archetype": "prop_sign_gas_01",
+      "local_pos": [
+        3.95,
+        0.0,
+        2.3
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.9,
+        3.8,
+        0.45
+      ],
+      "note": "Native GTA V corner fuel price pylon"
+    }
+  ],
+  "nyc_highway_gantry_barrier": [
+    {
+      "archetype": "prop_barrier_conc_01a",
+      "local_pos": [
+        -3.15,
+        0.0,
+        0.0
+      ],
+      "rot_z_deg": 90.0,
+      "bbox_m": [
+        0.65,
+        0.95,
+        3.2
+      ],
+      "note": "Native GTA V concrete Jersey median barrier"
+    },
+    {
+      "archetype": "prop_fnclink_02gate1",
+      "local_pos": [
+        3.05,
+        0.0,
+        0.0
+      ],
+      "rot_z_deg": 90.0,
+      "bbox_m": [
+        0.35,
+        0.85,
+        3.2
+      ],
+      "note": "Native GTA V galvanized highway guardrail"
+    }
+  ],
+  "rooftop_hvac_bulkhead": [
+    {
+      "archetype": "prop_aircon_m_01",
+      "local_pos": [
+        1.55,
+        0.0,
+        -0.15
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        1.5,
+        1.45,
+        1.85
+      ],
+      "note": "Native GTA V commercial rooftop HVAC unit"
+    },
+    {
+      "archetype": "prop_roofvent_01a",
+      "local_pos": [
+        1.45,
+        0.0,
+        1.25
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.75,
+        0.9,
+        0.75
+      ],
+      "note": "Native GTA V rooftop exhaust turbine/vent"
+    }
+  ],
+  "nycha_campus_sign": [
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        -1.78,
+        0.0,
+        0.0
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.26,
+        0.98,
+        0.26
+      ],
+      "note": "Native GTA V campus security bollard L"
+    },
+    {
+      "archetype": "prop_bollard_02a",
+      "local_pos": [
+        1.78,
+        0.0,
+        0.0
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.26,
+        0.98,
+        0.26
+      ],
+      "note": "Native GTA V campus security bollard R"
+    }
+  ],
+  "nyc_subway_entrance": [
+    {
+      "archetype": "prop_bin_01a",
+      "local_pos": [
+        1.65,
+        0.0,
+        1.9
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        0.55,
+        0.95,
+        0.55
+      ],
+      "note": "Native GTA V corner litter bin by subway stairs"
+    }
+  ]
+}

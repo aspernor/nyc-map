@@ -1,0 +1,89 @@
+{
+  "mlo_id": "nyc_slot_bx_sevside_187_mlo",
+  "category": "brownstone_walkup",
+  "lore_name": "Bx Sevside 187 Brownstone Rowhouses",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 61442,
+  "world_position": [
+    1808.8,
+    2814.1,
+    6.4
+  ],
+  "heading_deg": 24.0235,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 882936,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 135,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_limbo.ydr": 882936,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_stoop_parlor.ydr": 6730,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_front_living.ydr": 3649,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_back_kitchen.ydr": 4360,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ybn": 655524,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ytyp": 1807,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_milo_.ymap": 1080,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_manifest.ymf": 700
+  },
+  "slot_id": "bx_sevside_187",
+  "slot_mode": "mlo",
+  "resource_name": "nyc_slot_bx_sevside_187_mlo",
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_sevside_187_mlo",
+  "pad_z": 6.4,
+  "streaming_radius_m": 180.0,
+  "archetype": "brownstone_walkup",
+  "slot_bounds_glb": "slot_bounds.glb",
+  "slot_bounds_triangles": 50,
+  "clamped_ymap_extents": {
+    "nyc_slot_bx_sevside_187_mlo_milo_.ymap": {
+      "entities_extents_min": [
+        1724.6,
+        2737.0,
+        0.4
+      ],
+      "entities_extents_max": [
+        1893.0,
+        2891.2,
+        126.4
+      ],
+      "streaming_extents_min": [
+        1552.6,
+        2565.0,
+        -83.6
+      ],
+      "streaming_extents_max": [
+        2065.0,
+        3063.2,
+        186.4
+      ]
+    }
+  },
+  "enhanced": true,
+  "alchemist": {
+    "backend": "fivefury_gen9_adapter",
+    "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+    "alchemist_binary_present": false,
+    "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_sevside_187_mlo",
+    "stream_folder": "stream_enhanced",
+    "game": "gta5_enhanced",
+    "file_count": 9,
+    "total_bytes": 4566358,
+    "files": {
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ybn": 655524,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ytyp": 1807,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_back_kitchen.ydr": 4360,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_front_living.ydr": 3649,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_limbo.ydr": 882936,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_manifest.ymf": 700,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_milo_.ymap": 1076,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_pbr.ytd": 3009576,
+      "stream_enhanced/nyc_slot_bx_sevside_187_mlo_stoop_parlor.ydr": 6730
+    }
+  }
+}

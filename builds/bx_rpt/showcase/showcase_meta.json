@@ -1,0 +1,14 @@
+{
+  "slot_id": "bx_rpt",
+  "label": "BX_RPT Compressed Slot MLO",
+  "glb_file": "bx_rpt_showcase.glb",
+  "sockets_file": "bx_rpt_sockets.json",
+  "socket_count": 15,
+  "exported_meshes": 9,
+  "origin_global_xy": [
+    1218.049,
+    2751.171
+  ],
+  "min_abs_elev_m": 6.0,
+  "heading_deg": 57.8234
+}

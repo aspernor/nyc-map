@@ -619,8 +619,9 @@ def build_parametric_bridge_3d(
     deck_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
     rail_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
     struct_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
+    abutment_bucket: dict[str, list[Any]] = {"positions": [], "normals": [], "uvs": [], "indices": []}
 
-    # 1. Swept 3D roadway deck + guard rails
+    # 1. Swept 3D roadway deck + concrete parapet guard rails + underside slab
     cum_s = 0.0
     for i in range(len(profile) - 1):
         ax, ay, az = profile[i]
@@ -635,66 +636,138 @@ def build_parametric_bridge_3d(
         p2 = (bx + rx * half_w - ox, by + ry * half_w - oy, bz - oz)
         p3 = (bx - rx * half_w - ox, by - ry * half_w - oy, bz - oz)
         _append_quad(deck_bucket, p0, p1, p2, p3, (0.0, 0.0, 1.0), deck_width_m / UV_TILE_METRES, seg / UV_TILE_METRES)
-
-        # Left & right guard rails (1.1m tall solid collision barriers)
+        # Concrete girder fascia under road edge
         for side in (-1.0, 1.0):
-            gx0 = ax + rx * side * (half_w - 0.25) - ox
-            gy0 = ay + ry * side * (half_w - 0.25) - oy
-            gx1 = bx + rx * side * (half_w - 0.25) - ox
-            gy1 = by + ry * side * (half_w - 0.25) - oy
-            _append_sloped_beam(rail_bucket, gx0, gy0, az - oz, gx1, gy1, bz - oz, 0.35, 1.15)
+            gx0 = ax + rx * side * (half_w - 0.22) - ox
+            gy0 = ay + ry * side * (half_w - 0.22) - oy
+            gx1 = bx + rx * side * (half_w - 0.22) - ox
+            gy1 = by + ry * side * (half_w - 0.22) - oy
+            _append_sloped_beam(rail_bucket, gx0, gy0, az - 0.55 - oz, gx1, gy1, bz - 0.55 - oz, 0.36, 1.55)
         cum_s += seg
 
-    # 2. Procedural bridge piers & towers at 25% and 75% span stations
-    tower_stations = [len(profile) // 4, (3 * len(profile)) // 4]
-    tower_tops: list[tuple[float, float, float, float, float]] = []
-    for idx in tower_stations:
-        tx_p, ty_p, tz_p = profile[idx]
-        nxt = profile[min(len(profile) - 1, idx + 1)]
-        prv = profile[max(0, idx - 1)]
-        dx, dy = nxt[0] - prv[0], nxt[1] - prv[1]
-        d = math.hypot(dx, dy) or 1.0
-        ux, uy = dx / d, dy / d
-        rx, ry = uy, -ux
-        tower_h = max(18.0, float(clearance_h) * 1.15)
-        for side in (-1.0, 1.0):
-            px = tx_p + rx * side * (half_w + 1.2) - ox
-            py = ty_p + ry * side * (half_w + 1.2) - oy
-            # River pier from z=-4m up to deck + tower shaft above deck
+    if style == "truss":
+        # Concrete abutments at both ends (seated cleanly down to -4.0 m)
+        for end_idx in (0, len(profile) - 1):
+            ex, ey, ez = profile[end_idx]
+            nxt = profile[min(len(profile) - 1, end_idx + 1)]
+            prv = profile[max(0, end_idx - 1)]
+            dx, dy = nxt[0] - prv[0], nxt[1] - prv[1]
+            d = math.hypot(dx, dy) or 1.0
+            ux, uy = dx / d, dy / d
+            append_oriented_box(
+                abutment_bucket, abutment_bucket,
+                ex - ox, ey - oy, 2.2, (half_w + 0.6) * 2.0,
+                -4.0 - oz, max(1.0, (ez - (-4.0)) - 0.08), ux, uy,
+            )
+
+        # Slender Warren/Pratt steel truss bays (Fence_Metal): chords, verticals, diagonals, overhead portals
+        truss_h = max(4.2, min(6.0, float(clearance_h) + 0.8))
+        bay_step = max(1, len(profile) // 6)
+        bay_indices = list(range(0, len(profile), bay_step))
+        if bay_indices[-1] != len(profile) - 1:
+            bay_indices.append(len(profile) - 1)
+
+        def _station_axes(idx: int) -> tuple[float, float, float, float, float]:
+            sx, sy, sz = profile[idx]
+            nxt = profile[min(len(profile) - 1, idx + 1)]
+            prv = profile[max(0, idx - 1)]
+            dx, dy = nxt[0] - prv[0], nxt[1] - prv[1]
+            d = math.hypot(dx, dy) or 1.0
+            return sx, sy, sz, dy / d, -dx / d
+
+        for bi in range(len(bay_indices)):
+            idx = bay_indices[bi]
+            sx, sy, sz, rx, ry = _station_axes(idx)
+            # Slender vertical truss posts on both sides + intermediate river piers under quarter points
+            for side in (-1.0, 1.0):
+                px = sx + rx * side * (half_w + 0.28) - ox
+                py = sy + ry * side * (half_w + 0.28) - oy
+                append_oriented_box(
+                    struct_bucket, struct_bucket,
+                    px, py, 0.34, 0.34, sz - 0.2 - oz, truss_h + 0.2, 1.0, 0.0,
+                )
+            # Overhead slender portal strut & cross-bracing between left/right upper chords
+            if bi in (1, len(bay_indices) // 2, len(bay_indices) - 2):
+                lx = sx - rx * (half_w + 0.28) - ox
+                ly = sy - ry * (half_w + 0.28) - oy
+                rxp = sx + rx * (half_w + 0.28) - ox
+                ryp = sy + ry * (half_w + 0.28) - oy
+                _append_sloped_beam(struct_bucket, lx, ly, sz + truss_h - oz, rxp, ryp, sz + truss_h - oz, 0.30, 0.32)
+            # Concrete intermediate piers under deck at interior stations
+            if 0 < bi < len(bay_indices) - 1 and bi % 2 == 1:
+                for side in (-1.0, 1.0):
+                    px = sx + rx * side * (half_w - 1.2) - ox
+                    py = sy + ry * side * (half_w - 1.2) - oy
+                    append_oriented_box(
+                        abutment_bucket, abutment_bucket,
+                        px, py, 1.1, 1.1, -4.0 - oz, max(1.0, sz - (-4.0) - 0.3), 1.0, 0.0,
+                    )
+
+            # Upper chord, lower chord, and alternating diagonal cross-bracing across each bay
+            if bi < len(bay_indices) - 1:
+                nidx = bay_indices[bi + 1]
+                nx_p, ny_p, nz_p, nrx, nry = _station_axes(nidx)
+                for side in (-1.0, 1.0):
+                    ax0 = sx + rx * side * (half_w + 0.28) - ox
+                    ay0 = sy + ry * side * (half_w + 0.28) - oy
+                    bx0 = nx_p + nrx * side * (half_w + 0.28) - ox
+                    by0 = ny_p + nry * side * (half_w + 0.28) - oy
+                    # Top chord
+                    _append_sloped_beam(struct_bucket, ax0, ay0, sz + truss_h - oz, bx0, by0, nz_p + truss_h - oz, 0.32, 0.32)
+                    # Bottom chord
+                    _append_sloped_beam(struct_bucket, ax0, ay0, sz + 0.25 - oz, bx0, by0, nz_p + 0.25 - oz, 0.28, 0.28)
+                    # X-bracing diagonals (slender 0.22 m steel members)
+                    _append_sloped_beam(struct_bucket, ax0, ay0, sz + 0.35 - oz, bx0, by0, nz_p + truss_h - 0.15 - oz, 0.22, 0.22)
+                    _append_sloped_beam(struct_bucket, ax0, ay0, sz + truss_h - 0.15 - oz, bx0, by0, nz_p + 0.35 - oz, 0.22, 0.22)
+    else:
+        # 2. Procedural bridge piers & towers at 25% and 75% span stations (suspension style)
+        tower_stations = [len(profile) // 4, (3 * len(profile)) // 4]
+        tower_tops: list[tuple[float, float, float, float, float]] = []
+        for idx in tower_stations:
+            tx_p, ty_p, tz_p = profile[idx]
+            nxt = profile[min(len(profile) - 1, idx + 1)]
+            prv = profile[max(0, idx - 1)]
+            dx, dy = nxt[0] - prv[0], nxt[1] - prv[1]
+            d = math.hypot(dx, dy) or 1.0
+            ux, uy = dx / d, dy / d
+            rx, ry = uy, -ux
+            tower_h = max(18.0, float(clearance_h) * 1.15)
+            for side in (-1.0, 1.0):
+                px = tx_p + rx * side * (half_w + 1.2) - ox
+                py = ty_p + ry * side * (half_w + 1.2) - oy
+                append_oriented_box(
+                    struct_bucket, struct_bucket,
+                    px, py, 2.2, 2.2, -4.0 - oz, (tz_p - (-4.0)) + tower_h, ux, uy,
+                )
             append_oriented_box(
                 struct_bucket, struct_bucket,
-                px, py, 2.8, 2.8, -4.0 - oz, (tz_p - (-4.0)) + tower_h, ux, uy,
+                tx_p - ox, ty_p - oy, 1.8, (half_w + 1.2) * 2.0,
+                tz_p + tower_h - 3.5 - oz, 2.0, ux, uy,
             )
-        # Crossbeam connecting the twin tower legs above roadway clearance
-        append_oriented_box(
-            struct_bucket, struct_bucket,
-            tx_p - ox, ty_p - oy, 2.2, (half_w + 1.2) * 2.0,
-            tz_p + tower_h - 3.5 - oz, 2.4, ux, uy,
-        )
-        tower_tops.append((tx_p, ty_p, tz_p + tower_h - 1.5, rx, ry))
+            tower_tops.append((tx_p, ty_p, tz_p + tower_h - 1.5, rx, ry))
 
-    # 3. Main suspension cables / truss chords connecting anchorages & tower tops
-    if style == "suspension" and len(tower_tops) == 2:
-        p_start = profile[0]
-        p_mid = profile[len(profile) // 2]
-        p_end = profile[-1]
-        t1, t2 = tower_tops[0], tower_tops[1]
-        for side in (-1.0, 1.0):
-            anchors = [
-                (p_start[0] + t1[3] * side * (half_w + 0.8) - ox, p_start[1] + t1[4] * side * (half_w + 0.8) - oy, p_start[2] + 1.4 - oz),
-                (t1[0] + t1[3] * side * (half_w + 1.0) - ox, t1[1] + t1[4] * side * (half_w + 1.0) - oy, t1[2] - oz),
-                (p_mid[0] + t1[3] * side * (half_w + 0.8) - ox, p_mid[1] + t1[4] * side * (half_w + 0.8) - oy, p_mid[2] + 3.2 - oz),
-                (t2[0] + t2[3] * side * (half_w + 1.0) - ox, t2[1] + t2[4] * side * (half_w + 1.0) - oy, t2[2] - oz),
-                (p_end[0] + t2[3] * side * (half_w + 0.8) - ox, p_end[1] + t2[4] * side * (half_w + 0.8) - oy, p_end[2] + 1.4 - oz),
-            ]
-            for k in range(len(anchors) - 1):
-                a, b = anchors[k], anchors[k + 1]
-                _append_sloped_beam(struct_bucket, a[0], a[1], a[2], b[0], b[1], b[2], 0.45, 0.45)
+        if style == "suspension" and len(tower_tops) == 2:
+            p_start = profile[0]
+            p_mid = profile[len(profile) // 2]
+            p_end = profile[-1]
+            t1, t2 = tower_tops[0], tower_tops[1]
+            for side in (-1.0, 1.0):
+                anchors = [
+                    (p_start[0] + t1[3] * side * (half_w + 0.8) - ox, p_start[1] + t1[4] * side * (half_w + 0.8) - oy, p_start[2] + 1.4 - oz),
+                    (t1[0] + t1[3] * side * (half_w + 1.0) - ox, t1[1] + t1[4] * side * (half_w + 1.0) - oy, t1[2] - oz),
+                    (p_mid[0] + t1[3] * side * (half_w + 0.8) - ox, p_mid[1] + t1[4] * side * (half_w + 0.8) - oy, p_mid[2] + 3.2 - oz),
+                    (t2[0] + t2[3] * side * (half_w + 1.0) - ox, t2[1] + t2[4] * side * (half_w + 1.0) - oy, t2[2] - oz),
+                    (p_end[0] + t2[3] * side * (half_w + 0.8) - ox, p_end[1] + t2[4] * side * (half_w + 0.8) - oy, p_end[2] + 1.4 - oz),
+                ]
+                for k in range(len(anchors) - 1):
+                    a, b = anchors[k], anchors[k + 1]
+                    _append_sloped_beam(struct_bucket, a[0], a[1], a[2], b[0], b[1], b[2], 0.45, 0.45)
 
     return {
         "deck": deck_bucket,
         "rails": rail_bucket,
         "structure": struct_bucket,
+        "abutments": abutment_bucket,
         "deck_profile": profile,
         "span_m": round(cum_s, 2),
         "style": style,
@@ -1590,28 +1663,65 @@ def emit_real_nyc_block_details(
                 continue
             wall_mat = _resolve_wall_material(bld.get("btype"))
             variety = resolve_building_material_variety(bld)
+            raw_parts = bld.get("building_parts") if isinstance(bld.get("building_parts"), list) else []
+            has_setback_parts = bool(raw_parts) or bool(bld.get("has_parts"))
+            base_z_b = float(bld.get("base_z", 0.0))
+            full_h = float(bld["height"])
+
+            # When a building has setback building_parts, clamp the base-footprint tiered facade
+            # to the lower podium height so cornices/windows never float around a narrower upper tower.
+            facade_h = full_h
+            if raw_parts:
+                lower_parts = [p for p in raw_parts if float(p.get("min_height", 0.0)) <= 0.5]
+                if lower_parts:
+                    facade_h = max(4.5, float(lower_parts[0].get("height", full_h)))
+
             if bld.get("use_tiered_facade_3d", True) and rem > 900:
                 recipe = bld.get("facade_recipe") if isinstance(bld.get("facade_recipe"), dict) else {}
                 build_tiered_facade_3d(
                     buckets,
                     _ensure_ccw(pts_clean),
-                    base_z=float(bld.get("base_z", 0.0)),
-                    height=float(bld["height"]),
+                    base_z=base_z_b,
+                    height=facade_h,
                     wall_mat=variety.get("wall_material", wall_mat),
                     family=str(recipe.get("family") or ("highrise_campus" if str(bld.get("btype")) == "5" else "tenement_midrise")),
-                    floor_count=int(recipe.get("floor_count") or max(1, round(float(bld["height"]) / 3.25))),
+                    floor_count=int(recipe.get("floor_count") or max(1, round(facade_h / 3.25))),
                     wall_rgb=variety.get("wall_rgb"),
                 )
+
+            if raw_parts and allow_parapets and rem > 1600:
+                # Emit roof coping/parapets strictly on EACH part's own footprint & roof elevation
+                parapet_mat = buckets.get("WallSurface_Concrete_Plain", buckets["WallSurface_Concrete"])
+                wall_b = buckets.get(variety.get("wall_material", wall_mat), buckets[wall_mat])
+                for part in raw_parts:
+                    pfp = part.get("footprint_xy")
+                    if not pfp:
+                        continue
+                    try:
+                        p_pts = _ensure_ccw(_parse_footprint_xy(pfp))
+                    except ValueError:
+                        continue
+                    p_top = base_z_b + float(part.get("height", 0.0))
+                    for pi in range(len(p_pts)):
+                        px0, py0 = p_pts[pi]
+                        px1, py1 = p_pts[(pi + 1) % len(p_pts)]
+                        pelen = math.hypot(px1 - px0, py1 - py0)
+                        if pelen >= 1.2:
+                            ux, uy = (px1 - px0) / pelen, (py1 - py0) / pelen
+                            nx, ny = uy, -ux
+                            mx, my = (px0 + px1) * 0.5 - nx * 0.16, (py0 + py1) * 0.5 - ny * 0.16
+                            append_oriented_box(wall_b, parapet_mat, mx, my, pelen, 0.34, p_top, 0.55, ux, uy)
+
             emit_building_arch_details(
                 buckets,
                 pts_clean,
-                base_z=float(bld.get("base_z", 0.0)),
-                height=float(bld["height"]),
+                base_z=base_z_b,
+                height=facade_h if raw_parts else full_h,
                 btype=bld.get("btype"),
                 wall_mat=wall_mat,
                 sampler=sampler,
-                has_parts=bool(bld.get("has_parts")),
-                allow_parapet=allow_parapets and rem > 1600,
+                has_parts=has_setback_parts,
+                allow_parapet=(allow_parapets and rem > 1600 and not raw_parts),
                 is_mlo_open=bool(bld.get("mlo_open_portal")),
                 facade_recipe=bld.get("facade_recipe") if isinstance(bld.get("facade_recipe"), dict) else None,
             )

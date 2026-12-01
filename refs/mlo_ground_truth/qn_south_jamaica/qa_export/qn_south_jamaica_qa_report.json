@@ -1,0 +1,943 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:56:55Z",
+  "slot_id": "qn_south_jamaica",
+  "label": "Queens - South Jamaica (40 Projects)",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.6946,
+      "lon": -73.7908
+    },
+    "slot_origin_global_xy_m": [
+      16417.491,
+      -7008.236
+    ],
+    "bounds_local_en_m": {
+      "min_e": -259.753,
+      "max_e": 259.752,
+      "min_n": -260.0,
+      "max_n": 260.0,
+      "width_m": 519.5,
+      "height_m": 520.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 511,
+      "owned_by_neighbor_tile": 29,
+      "skyline_ring": 1075
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 6.4,
+      "max_abs_m": 12.5,
+      "relief_m": 6.1
+    }
+  },
+  "inventory": {
+    "core_buildings": 540,
+    "skyline_buildings": 1075,
+    "archetype_counts": {
+      "outer_boro_house": 389,
+      "brownstone_rowhouse": 60,
+      "church_civic": 20,
+      "nycha_tower": 14,
+      "prewar_apartment": 28,
+      "commercial_strip": 8,
+      "school_civic": 6,
+      "industrial_auto": 3,
+      "tenement_bodega": 12
+    },
+    "roads": 43,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 197,
+    "hydrants": 42,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 511
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 540
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "4526096",
+        "address": "108-24 GUY R BREWER BLVD",
+        "archetype": "brownstone_rowhouse"
+      },
+      {
+        "id": "4526097",
+        "address": "108-26 GUY R BREWER BLVD",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "4461742",
+        "address": "108-30 GUY R BREWER BLVD",
+        "archetype": "tenement_bodega"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "4216150",
+        "address": "108-32 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216148",
+        "address": "108-26 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4263358",
+        "address": "109-13 UNION HALL STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "4532372",
+        "address": "108-47 160 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216124",
+        "address": "108-41 160 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "4263362",
+        "address": "109-03 UNION HALL STREET",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "4457482",
+        "address": "108-09 159 STREET",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "4447110",
+        "address": "BIN 4447110",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "4263333",
+        "address": "109-21 157 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216157",
+        "address": "108-50 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4593935",
+        "address": "160-17 109 AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4447114",
+        "address": "108-15 160 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "4447112",
+        "address": "BIN 4447112",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "4263356",
+        "address": "109-17 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4263336",
+        "address": "109-15 157 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4447109",
+        "address": "108-11 160 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216155",
+        "address": "108-46 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216166",
+        "address": "108-35 UNION HALL STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "4263360",
+        "address": "109-09 UNION HALL STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "4216149",
+        "address": "108-28 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4463536",
+        "address": "157-12 109 AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216120",
+        "address": "160-07 109 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4216152",
+        "address": "108-36 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "4435249",
+        "address": "159-01 110 AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "4216156",
+        "address": "108-48 UNION HALL STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "4263341",
+        "address": "109-02 BRINKERHOFF AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1931,
+        "floors": 5,
+        "height_m": 24.31,
+        "width_m": 31.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 15
+      },
+      {
+        "id": "4216424",
+        "address": "107-49 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "P2",
+        "yearbuilt": 1972,
+        "floors": 2,
+        "height_m": 6.93,
+        "width_m": 13.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "4539786",
+        "address": "108-45 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "P8",
+        "yearbuilt": 1998,
+        "floors": 2,
+        "height_m": 7.07,
+        "width_m": 25.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4216425",
+        "address": "107-53 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "I7",
+        "yearbuilt": 1971,
+        "floors": 1,
+        "height_m": 3.53,
+        "width_m": 11.23,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4614784",
+        "address": "110-36 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "P8",
+        "yearbuilt": 1962,
+        "floors": 1,
+        "height_m": 3.25,
+        "width_m": 4.69,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "4263649",
+        "address": "110-36 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "P8",
+        "yearbuilt": 1962,
+        "floors": 1,
+        "height_m": 4.37,
+        "width_m": 11.76,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "4263362",
+        "address": "109-03 UNION HALL STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 7.29,
+        "width_m": 6.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4263363",
+        "address": "109-01 UNION HALL STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 7.73,
+        "width_m": 5.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4216192",
+        "address": "108-46 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1940,
+        "floors": 2,
+        "height_m": 7.24,
+        "width_m": 7.33,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "4216586",
+        "address": "164-18 108 AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 11.45,
+        "width_m": 21.62,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4216585",
+        "address": "164-10 108 AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1925,
+        "floors": 3,
+        "height_m": 10.63,
+        "width_m": 8.83,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4263637",
+        "address": "110-17 UNION HALL STREET",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 8.1,
+        "width_m": 5.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4216901",
+        "address": "110-25 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1957,
+        "floors": 3,
+        "height_m": 10.49,
+        "width_m": 20.42,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "4216690",
+        "address": "163-17 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1933,
+        "floors": 1,
+        "height_m": 3.7,
+        "width_m": 9.12,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "4216694",
+        "address": "109-55 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1910,
+        "floors": 2,
+        "height_m": 7.42,
+        "width_m": 5.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "4216900",
+        "address": "110-31 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 6.82,
+        "width_m": 5.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4263377",
+        "address": "109-34 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1950,
+        "floors": 3,
+        "height_m": 8.85,
+        "width_m": 8.21,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "4586713",
+        "address": "110-14 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.68,
+        "width_m": 2.39,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4527514",
+        "address": "109-34 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1950,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 5.27,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "4263648",
+        "address": "110-18 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1940,
+        "floors": 1,
+        "height_m": 3.97,
+        "width_m": 5.93,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4263647",
+        "address": "110-14 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1930,
+        "floors": 1,
+        "height_m": 3.0,
+        "width_m": 5.23,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "4216899",
+        "address": "110-33 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.13,
+        "width_m": 6.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4216719",
+        "address": "109-25 164 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1957,
+        "floors": 2,
+        "height_m": 7.22,
+        "width_m": 9.03,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4586712",
+        "address": "110-18 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1940,
+        "floors": 1,
+        "height_m": 3.98,
+        "width_m": 11.74,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "4216903",
+        "address": "110-19 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 2005,
+        "floors": 3,
+        "height_m": 15.85,
+        "width_m": 12.94,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4216943",
+        "address": "110-53 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1994,
+        "floors": 2,
+        "height_m": 14.33,
+        "width_m": 21.69,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 10
+      }
+    ],
+    "modern_infill": [],
+    "postwar_apartment": [],
+    "nycha_tower": [
+      {
+        "id": "4457482",
+        "address": "108-09 159 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1942,
+        "floors": 7,
+        "height_m": 19.39,
+        "width_m": 14.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "4435249",
+        "address": "159-01 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 3,
+        "height_m": 9.42,
+        "width_m": 16.69,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4457479",
+        "address": "108-09 159 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1942,
+        "floors": 3,
+        "height_m": 9.45,
+        "width_m": 16.44,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 12
+      },
+      {
+        "id": "4435248",
+        "address": "159-01 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 3,
+        "height_m": 9.43,
+        "width_m": 16.78,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 18
+      },
+      {
+        "id": "4457473",
+        "address": "108-02 109 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1940,
+        "floors": 4,
+        "height_m": 12.5,
+        "width_m": 28.07,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "4457478",
+        "address": "108-09 159 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1942,
+        "floors": 3,
+        "height_m": 9.45,
+        "width_m": 16.52,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "4435245",
+        "address": "159-01 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 7,
+        "height_m": 19.27,
+        "width_m": 14.75,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "4457481",
+        "address": "108-09 159 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1942,
+        "floors": 7,
+        "height_m": 18.97,
+        "width_m": 25.47,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 16
+      },
+      {
+        "id": "4435247",
+        "address": "159-01 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 7,
+        "height_m": 18.99,
+        "width_m": 14.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "4457470",
+        "address": "108-02 109 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1940,
+        "floors": 4,
+        "height_m": 12.8,
+        "width_m": 28.16,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "4435246",
+        "address": "159-01 110 AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 7,
+        "height_m": 19.34,
+        "width_m": 14.5,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "4451836",
+        "address": "107-08 160 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 1942,
+        "floors": 3,
+        "height_m": 8.95,
+        "width_m": 16.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "4440739",
+        "address": "106-24 158 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 1942,
+        "floors": 4,
+        "height_m": 9.31,
+        "width_m": 28.08,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "4216609",
+        "address": "108-15 164 PLACE",
+        "landmark": "",
+        "bldgclass": "A1",
+        "yearbuilt": 1920,
+        "floors": 2,
+        "height_m": 8.35,
+        "width_m": 6.35,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "industrial_auto": [
+      {
+        "id": "4526111",
+        "address": "108-31 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.57,
+        "width_m": 5.45,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "4216547",
+        "address": "108-31 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.5,
+        "width_m": 7.75,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "4613584",
+        "address": "108-31 GUY R BREWER BLVD",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.18,
+        "width_m": 4.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "109-02 BRINKERHOFF AVENUE",
+      "archetype": "school_civic",
+      "height_m": 24.31,
+      "floors": 5,
+      "yearbuilt": 1931,
+      "ownership": "owned"
+    },
+    {
+      "address": "108-09 159 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 19.39,
+      "floors": 7,
+      "yearbuilt": 1942,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-01 110 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 19.34,
+      "floors": 7,
+      "yearbuilt": 1967,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-01 110 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 19.27,
+      "floors": 7,
+      "yearbuilt": 1967,
+      "ownership": "owned"
+    },
+    {
+      "address": "159-01 110 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 18.99,
+      "floors": 7,
+      "yearbuilt": 1967,
+      "ownership": "owned"
+    },
+    {
+      "address": "108-09 159 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 18.97,
+      "floors": 7,
+      "yearbuilt": 1942,
+      "ownership": "owned"
+    },
+    {
+      "address": "110-19 GUY R BREWER BLVD",
+      "archetype": "church_civic",
+      "height_m": 15.85,
+      "floors": 3,
+      "yearbuilt": 2005,
+      "ownership": "owned"
+    },
+    {
+      "address": "110-53 GUY R BREWER BLVD",
+      "archetype": "church_civic",
+      "height_m": 14.33,
+      "floors": 2,
+      "yearbuilt": 1994,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "108-02 109 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 12.8,
+      "floors": 4,
+      "yearbuilt": 1940,
+      "ownership": "owned"
+    },
+    {
+      "address": "108-02 109 AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 12.5,
+      "floors": 4,
+      "yearbuilt": 1940,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

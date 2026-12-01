@@ -74,9 +74,16 @@ def _scale_polygon_about_centroid(
     scale_y: float,
     offset_xy: tuple[float, float] = (0.0, 0.0),
 ) -> list[list[float]]:
-    """Build an oriented rectangular sub-footprint aligned to the slot's principal axes."""
-    cx = sum(p[0] for p in ring) / len(ring)
-    cy = sum(p[1] for p in ring) / len(ring)
+    """Build an oriented rectangular sub-footprint aligned to the slot's principal axes.
+
+    Uses true polygon area centroid and clips inside the slot parcel inset by 3 m so
+    multi-vertex shoreline-snapped waterfront slots never leak sub-footprints over water.
+    """
+    poly = Polygon(ring).buffer(0)
+    cx, cy = (float(poly.centroid.x), float(poly.centroid.y)) if (poly.is_valid and not poly.is_empty) else (
+        sum(p[0] for p in ring) / len(ring),
+        sum(p[1] for p in ring) / len(ring),
+    )
     # Use edge 0->1 as local +U axis and edge 1->2 as local +V axis
     e0x, e0y = ring[1][0] - ring[0][0], ring[1][1] - ring[0][1]
     u_len = math.hypot(e0x, e0y) or 1.0
@@ -96,10 +103,19 @@ def _scale_polygon_about_centroid(
         (half_u, half_v),
         (-half_u, half_v),
     ]
-    return [
-        [round(ocx + ux * du + vx * dv, 3), round(ocy + uy * du + vy * dv, 3)]
+    pts = [
+        (ocx + ux * du + vx * dv, ocy + uy * du + vy * dv)
         for du, dv in corners
     ]
+    sub_poly = Polygon(pts)
+    safe_inner = poly.buffer(-3.0, join_style=2)
+    if safe_inner.is_valid and not safe_inner.is_empty and not safe_inner.covers(sub_poly):
+        clipped = sub_poly.intersection(safe_inner)
+        if clipped.geom_type == "MultiPolygon":
+            clipped = max(clipped.geoms, key=lambda g: g.area)
+        if clipped.geom_type == "Polygon" and clipped.area > 25.0:
+            pts = list(clipped.exterior.coords)[:-1]
+    return [[round(float(x), 3), round(float(y), 3)] for x, y in pts]
 
 
 def export_slot_bounds_glb(
@@ -230,10 +246,17 @@ def build_bx_rpt_vertical_slice(
         return _morris_heights_elevation(gx, gy, cx, cy, slot_poly_world, pad_z)
 
     # 1. Define real Morris Heights street grid surrounding the bx_rpt superblock
-    #    (250 m x 250 m box: [cx - 125, cx + 125] x [cy - 125, cy + 125])
-    #    Keep roads strictly outside the bx_rpt slot footprint with rounded intersections!
-    min_x, max_x = cx - SLICE_HALF_EXTENT_M, cx + SLICE_HALF_EXTENT_M
-    min_y, max_y = cy - SLICE_HALF_EXTENT_M, cy + SLICE_HALF_EXTENT_M
+    #    Dynamically sized around the rotated/waterfront slot footprint so roads,
+    #    bridge abutment, and surrounding buildings always stay strictly outside
+    #    slot_poly_world with zero ghost collision triangles!
+    half_span_x = max(abs(x - cx) for x, _ in slot_ring_world)
+    half_span_y = max(abs(y - cy) for _, y in slot_ring_world)
+    rx_off = max(88.0, float(math.ceil(half_span_x + 18.0)))
+    ry_off = max(84.0, float(math.ceil(half_span_y + 18.0)))
+    slice_half_extent = max(SLICE_HALF_EXTENT_M, max(rx_off, ry_off) + 38.0)
+    road_end = slice_half_extent - 5.0
+    min_x, max_x = cx - slice_half_extent, cx + slice_half_extent
+    min_y, max_y = cy - slice_half_extent, cy + slice_half_extent
 
     raw_roads: list[dict[str, Any]] = [
         # West waterfront avenue (Cedar Ave / Major Deegan service road along Harlem River bank)
@@ -242,10 +265,10 @@ def build_bx_rpt_vertical_slice(
             "road_width_m": 13.0,
             "sidewalk_width_m": 3.0,
             "coords": [
-                (cx - 88.0, cy - 120.0),
-                (cx - 88.0, cy - 45.0),
-                (cx - 88.0, cy + 35.0),
-                (cx - 88.0, cy + 120.0),
+                (cx - rx_off, cy - road_end),
+                (cx - rx_off, cy - 0.5 * ry_off),
+                (cx - rx_off, cy + 0.5 * ry_off),
+                (cx - rx_off, cy + road_end),
             ],
         },
         # East avenue (Sedgwick Ave uphill east of River Park Towers)
@@ -254,23 +277,23 @@ def build_bx_rpt_vertical_slice(
             "road_width_m": 12.0,
             "sidewalk_width_m": 2.8,
             "coords": [
-                (cx + 88.0, cy - 120.0),
-                (cx + 88.0, cy - 45.0),
-                (cx + 88.0, cy + 35.0),
-                (cx + 88.0, cy + 120.0),
+                (cx + rx_off, cy - road_end),
+                (cx + rx_off, cy - 0.5 * ry_off),
+                (cx + rx_off, cy + 0.5 * ry_off),
+                (cx + rx_off, cy + road_end),
             ],
         },
-        # South cross-street (W 179th St)
+        # South cross-street (W 179th St) — terminates cleanly at Cedar Ave / bridge abutment (cx - rx_off)
+        # so the Harlem River bridge ramp west of cx - rx_off never overlaps/clips through a flat road underneath!
         {
             "id": "w179_south",
             "road_width_m": 11.5,
             "sidewalk_width_m": 2.8,
             "coords": [
-                (cx - 120.0, cy - 84.0),
-                (cx - 88.0, cy - 84.0),
-                (cx, cy - 84.0),
-                (cx + 88.0, cy - 84.0),
-                (cx + 120.0, cy - 84.0),
+                (cx - rx_off, cy - ry_off),
+                (cx, cy - ry_off),
+                (cx + rx_off, cy - ry_off),
+                (cx + road_end, cy - ry_off),
             ],
         },
         # North cross-street (W Tremont Ave)
@@ -279,11 +302,11 @@ def build_bx_rpt_vertical_slice(
             "road_width_m": 12.5,
             "sidewalk_width_m": 3.0,
             "coords": [
-                (cx - 120.0, cy + 84.0),
-                (cx - 88.0, cy + 84.0),
-                (cx, cy + 84.0),
-                (cx + 88.0, cy + 84.0),
-                (cx + 120.0, cy + 84.0),
+                (cx - road_end, cy + ry_off),
+                (cx - rx_off, cy + ry_off),
+                (cx, cy + ry_off),
+                (cx + rx_off, cy + ry_off),
+                (cx + road_end, cy + ry_off),
             ],
         },
     ]
@@ -322,7 +345,8 @@ def build_bx_rpt_vertical_slice(
             road_nodes.append((p[0], p[1], p[2]))
 
     # Add a Harlem River west-bank landing node so our crossing ramp snaps cleanly on both ends
-    west_bank_node = (cx - 122.0, cy - 84.0, elev(cx - 122.0, cy - 84.0))
+    west_bank_x = cx - (slice_half_extent - 3.0)
+    west_bank_node = (west_bank_x, cy - ry_off, elev(west_bank_x, cy - ry_off))
     road_nodes.append(west_bank_node)
 
     # 2. Snap & grade Harlem River crossing bridge ramp with S-curve elevation profile
@@ -331,9 +355,9 @@ def build_bx_rpt_vertical_slice(
             "n": "Harlem River Morris Heights Crossing Ramp",
             "w": 11.0,
             "c": [
-                (cx - 121.0, cy - 84.2),
-                (cx - 105.0, cy - 84.0),
-                (cx - 89.2, cy - 83.8),
+                (cx - (slice_half_extent - 4.0), cy - ry_off - 0.2),
+                (cx - 0.5 * (slice_half_extent + rx_off), cy - ry_off),
+                (cx - rx_off - 1.2, cy - ry_off + 0.2),
             ],
             "clearance_h": 4.2,
             "kind": "bridge_ramp",
@@ -382,51 +406,45 @@ def build_bx_rpt_vertical_slice(
     snapped_zs = list(carve_res["snapped_zs"])
     cell_keep = list(carve_res["cell_keep_mask"])
 
-    # Also carve out terrain grid cells inside the bx_rpt slot cutout & lock slot perimeter to pad_z!
+    # Also carve out EVERY terrain grid cell overlapping the rotated bx_rpt slot cutout (no axis-aligned
+    # sawtooth blotches!) and keep terrain strictly outside paved unified sidewalks/roadbeds so grass never
+    # pokes up through sidewalks or the rotated slot collar!
     stride = grid_n + 1
     slot_carved_cells = 0
     slot_perimeter_verts: set[int] = set()
+    slot_guard_poly = slot_poly_world.buffer(1.5)
     for b in range(grid_n):
         for a in range(grid_n):
             i0 = b * stride + a
             i1 = i0 + 1
             i3 = i0 + stride
             i2 = i3 + 1
+            cell_poly = Polygon([
+                grid_points_world[i0],
+                grid_points_world[i1],
+                grid_points_world[i2],
+                grid_points_world[i3],
+            ])
             ccx = 0.25 * (
                 grid_points_world[i0][0]
                 + grid_points_world[i1][0]
                 + grid_points_world[i2][0]
                 + grid_points_world[i3][0]
             )
-            ccy = 0.25 * (
-                grid_points_world[i0][1]
-                + grid_points_world[i1][1]
-                + grid_points_world[i2][1]
-                + grid_points_world[i3][1]
-            )
-            if slot_poly_world.contains(Point(ccx, ccy)):
+            if cell_poly.intersects(slot_guard_poly):
                 cell_keep[b * grid_n + a] = False
                 slot_carved_cells += 1
                 slot_perimeter_verts.update((i0, i1, i2, i3))
+            elif ccx >= cx - (rx_off + 6.0):
+                # Unified beveled concrete block islands & asphalt already form the watertight urban deck
+                # east of Cedar Ave; suppressing duplicate grass quads here prevents slope/sawtooth Z-fighting.
+                cell_keep[b * grid_n + a] = False
 
     for vi in slot_perimeter_verts:
         snapped_zs[vi] = pad_z
 
-    # Classify terrain cells (grass on parks/hills, water on far west bank edge, concrete near blocks)
-    cell_surfaces: list[str] = []
-    for b in range(grid_n):
-        for a in range(grid_n):
-            i0 = b * stride + a
-            ccx = 0.25 * (
-                grid_points_world[i0][0]
-                + grid_points_world[i0 + 1][0]
-                + grid_points_world[i0 + stride + 1][0]
-                + grid_points_world[i0 + stride][0]
-            )
-            if ccx < cx - 104.0:
-                cell_surfaces.append("Ground_Grass")
-            else:
-                cell_surfaces.append("Ground_Grass")
+    # Classify terrain cells (waterfront park lawn west of Cedar Ave)
+    cell_surfaces: list[str] = ["Ground_Grass"] * (grid_n * grid_n)
 
     # 4. Build unified round-curb streets + 15 cm beveled raised block islands (with exact bx_rpt cutout)
     block_bounds_world = [
@@ -446,23 +464,26 @@ def build_bx_rpt_vertical_slice(
         excluded_slot_polygons=[slot_ring_world],
     )
 
-    # 5. Generate double-yellow centerlines, white lane dashes & zebra crosswalks along road splines
+    # 5. Generate double-yellow centerlines, white lane dashes & intersection crosswalks along road splines
     road_markings = generate_road_spline_markings(
         road_splines,
         elev,
-        z_offset_m=0.025,
+        z_offset_m=0.035,
         origin_xyz=(cx, cy, 0.0),
     )
 
     # 6. Surrounding Morris Heights static buildings (strictly outside the bx_rpt slot & roads)
     #    Enriched via real NYC MapPLUTO + Building Footprints + Green Roof + DOB FISP + OSM schemas
+    east_cx = rx_off + 19.0
+    north_cy = ry_off + 21.0
+    south_cy = -(ry_off + 22.0)
     raw_surrounding_specs: list[dict[str, Any]] = [
         # East block (Sedgwick Ave hillside): classic pre-war buff-brick walkup with tiered setback
         {
             "id": "mh_prewar_east_1",
             "bin": "2014821",
             "bbl": "2028790012",
-            "cx_off": 106.0,
+            "cx_off": east_cx,
             "cy_off": -42.0,
             "w": 22.0,
             "d": 28.0,
@@ -478,7 +499,7 @@ def build_bx_rpt_vertical_slice(
             "id": "mh_brick_east_2",
             "bin": "2014829",
             "bbl": "2028790024",
-            "cx_off": 106.0,
+            "cx_off": east_cx,
             "cy_off": -2.0,
             "w": 21.0,
             "d": 26.0,
@@ -492,7 +513,7 @@ def build_bx_rpt_vertical_slice(
             "id": "mh_brownstone_east_3",
             "bin": "2014835",
             "bbl": "2028790035",
-            "cx_off": 106.0,
+            "cx_off": east_cx,
             "cy_off": 42.0,
             "w": 18.0,
             "d": 22.0,
@@ -507,7 +528,7 @@ def build_bx_rpt_vertical_slice(
             "bin": "2015102",
             "bbl": "2028810004",
             "cx_off": -34.0,
-            "cy_off": 105.0,
+            "cy_off": north_cy,
             "w": 30.0,
             "d": 20.0,
             "pluto": {"yearbuilt": 1954, "bldgclass": "K4", "landuse": "04", "numfloors": 4},
@@ -522,7 +543,7 @@ def build_bx_rpt_vertical_slice(
             "bin": "2015118",
             "bbl": "2028810018",
             "cx_off": 24.0,
-            "cy_off": 105.0,
+            "cy_off": north_cy,
             "w": 28.0,
             "d": 20.0,
             "pluto": {"yearbuilt": 2016, "bldgclass": "O6", "landuse": "05", "numfloors": 7},
@@ -537,7 +558,7 @@ def build_bx_rpt_vertical_slice(
             "bin": "2014601",
             "bbl": "2028750008",
             "cx_off": -26.0,
-            "cy_off": -106.0,
+            "cy_off": south_cy,
             "w": 32.0,
             "d": 20.0,
             "pluto": {"yearbuilt": 1968, "bldgclass": "F4", "landuse": "06", "numfloors": 2},
@@ -551,7 +572,7 @@ def build_bx_rpt_vertical_slice(
             "bin": "2014622",
             "bbl": "2028750021",
             "cx_off": 36.0,
-            "cy_off": -106.0,
+            "cy_off": south_cy,
             "w": 16.0,
             "d": 16.0,
             "pluto": {"yearbuilt": 1931, "bldgclass": "A1", "landuse": "01", "numfloors": 2},
@@ -602,7 +623,12 @@ def build_bx_rpt_vertical_slice(
 
     # 7. Curb-snapped street props (strictly filtered against courts, parks, buildings, slot cutout & roadbeds)
     park_zones_world = [
-        [(cx - 125.0, cy - 75.0), (cx - 93.0, cy - 75.0), (cx - 93.0, cy + 75.0), (cx - 125.0, cy + 75.0)],
+        [
+            (cx - slice_half_extent, cy - (ry_off - 9.0)),
+            (cx - (rx_off + 5.0), cy - (ry_off - 9.0)),
+            (cx - (rx_off + 5.0), cy + (ry_off - 9.0)),
+            (cx - slice_half_extent, cy + (ry_off - 9.0)),
+        ],
     ]
     building_rings_world = [list(bp.exterior.coords) for bp in building_polys_world]
     excluded_all_world = [*park_zones_world, *building_rings_world, slot_ring_world]
@@ -647,10 +673,10 @@ def build_bx_rpt_vertical_slice(
     # 8. Export Base World HD / LOD / SLOD GLBs (with exact bx_rpt cutout!)
     base_ground_quad = {
         "footprint_xy": [
-            [-SLICE_HALF_EXTENT_M, -SLICE_HALF_EXTENT_M],
-            [SLICE_HALF_EXTENT_M, -SLICE_HALF_EXTENT_M],
-            [SLICE_HALF_EXTENT_M, SLICE_HALF_EXTENT_M],
-            [-SLICE_HALF_EXTENT_M, SLICE_HALF_EXTENT_M],
+            [-slice_half_extent, -slice_half_extent],
+            [slice_half_extent, -slice_half_extent],
+            [slice_half_extent, slice_half_extent],
+            [-slice_half_extent, slice_half_extent],
         ],
         "z": pad_z,
         "surface": "Ground_Grass",
@@ -674,7 +700,7 @@ def build_bx_rpt_vertical_slice(
         "arch_details": True,
         "bake_vertex_ao": True,
         "emit_night_windows": True,
-        "max_tris": 28000,
+        "max_tris": 64000,
     }
     base_lod_spec = {
         "block_id": "bx_rpt_base_lod",
@@ -685,7 +711,7 @@ def build_bx_rpt_vertical_slice(
         "parametric_bridges": [parametric_bridge],
         "arch_details": False,
         "bake_vertex_ao": True,
-        "max_tris": 18000,
+        "max_tris": 32000,
     }
     base_slod_spec = {
         "block_id": "bx_rpt_base_slod",
@@ -756,10 +782,18 @@ def build_bx_rpt_vertical_slice(
     # 9. Export Isolated Slot Package: nyc_slot_bx_rpt_proc (River Park Towers twin slabs + podium)
     #    Strictly inside slot_poly_world and seated at pad_z!
     slot_ring_local = [(round(x - cx, 3), round(y - cy, 3)) for x, y in slot_ring_world]
+    slot_u_len = math.hypot(slot_ring_local[1][0] - slot_ring_local[0][0], slot_ring_local[1][1] - slot_ring_local[0][1]) or 116.0
+    slot_v_len = math.hypot(slot_ring_local[2][0] - slot_ring_local[1][0], slot_ring_local[2][1] - slot_ring_local[1][1]) or 92.0
     podium_fp = _scale_polygon_about_centroid(slot_ring_local, 0.90, 0.88)
-    north_tower_fp = _scale_polygon_about_centroid(slot_ring_local, 0.34, 0.62, offset_xy=(-22.0, 2.0))
-    south_tower_fp = _scale_polygon_about_centroid(slot_ring_local, 0.34, 0.62, offset_xy=(22.0, -2.0))
-    courtyard_pavilion_fp = _scale_polygon_about_centroid(slot_ring_local, 0.22, 0.26, offset_xy=(0.0, 14.0))
+    north_tower_fp = _scale_polygon_about_centroid(
+        slot_ring_local, 0.34, 0.62, offset_xy=(-0.19 * slot_u_len, 0.02 * slot_v_len)
+    )
+    south_tower_fp = _scale_polygon_about_centroid(
+        slot_ring_local, 0.34, 0.62, offset_xy=(0.19 * slot_u_len, -0.02 * slot_v_len)
+    )
+    courtyard_pavilion_fp = _scale_polygon_about_centroid(
+        slot_ring_local, 0.22, 0.26, offset_xy=(0.0, 0.14 * slot_v_len)
+    )
 
     slot_buildings = [
         enrich_building_from_nyc_records(
@@ -907,7 +941,7 @@ def build_bx_rpt_vertical_slice(
         "slice_id": "bx_rpt_250m_vertical_slice",
         "world_origin": [round(cx, 3), round(cy, 3), 0.0],
         "pad_z": pad_z,
-        "slice_size_m": [250.0, 250.0],
+        "slice_size_m": [round(2.0 * slice_half_extent, 1), round(2.0 * slice_half_extent, 1)],
         "base_world_dir": str(base_dir),
         "slot_proc_dir": str(slot_dir),
         "base_hd_glb": "base_world/bx_rpt_base_hd.glb",

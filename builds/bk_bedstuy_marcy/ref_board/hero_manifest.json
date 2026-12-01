@@ -1,0 +1,58 @@
+{
+  "slot_id": "bk_bedstuy_marcy",
+  "hero_count": 4,
+  "wikimedia_count": 4,
+  "hero_ref_board": "C:\\Users\\Joshua\\nyc-map\\builds\\bk_bedstuy_marcy\\ref_board\\hero_ref_board.png",
+  "heroes": [
+    {
+      "title": "Marcy Houses Park Av rainy jeh.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Marcy_Houses_Park_Av_rainy_jeh.jpg/1280px-Marcy_Houses_Park_Av_rainy_jeh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/9/95/Marcy_Houses_Park_Av_rainy_jeh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 3599,
+      "height": 2397,
+      "license": "CC0",
+      "date": "Taken on\u00a02",
+      "query": "\"Marcy Houses\" Brooklyn",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bk_bedstuy_marcy\\ref_board\\hero_01.jpg"
+    },
+    {
+      "title": "Bed-Stuy 20191130 - 21 - Marcy btwn Madison & Monroe.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Bed-Stuy_20191130_-_21_-_Marcy_btwn_Madison_%26_Monroe.jpg/1280px-Bed-Stuy_20191130_-_21_-_Marcy_btwn_Madison_%26_Monroe.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Bed-Stuy_20191130_-_21_-_Marcy_btwn_Madison_%26_Monroe.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 3571,
+      "height": 2677,
+      "license": "CC BY-SA 4.0",
+      "date": "2019-11-30",
+      "query": "Marcy Houses Bedford-Stuyvesant",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bk_bedstuy_marcy\\ref_board\\hero_02.jpg"
+    },
+    {
+      "title": "Bed-Stuy 20191130 - 22 - Monroe btwn Marcy & Nostrand.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Bed-Stuy_20191130_-_22_-_Monroe_btwn_Marcy_%26_Nostrand.jpg/1280px-Bed-Stuy_20191130_-_22_-_Monroe_btwn_Marcy_%26_Nostrand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Bed-Stuy_20191130_-_22_-_Monroe_btwn_Marcy_%26_Nostrand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1808,
+      "height": 2411,
+      "license": "CC BY-SA 4.0",
+      "date": "2019-11-30",
+      "query": "Marcy Houses Bedford-Stuyvesant",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bk_bedstuy_marcy\\ref_board\\hero_03.jpg"
+    },
+    {
+      "title": "Bed-Stuy 20191130 - 35 - Dekalb btwn Tompkins & Marcy.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Bed-Stuy_20191130_-_35_-_Dekalb_btwn_Tompkins_%26_Marcy.jpg/1280px-Bed-Stuy_20191130_-_35_-_Dekalb_btwn_Tompkins_%26_Marcy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "orig_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Bed-Stuy_20191130_-_35_-_Dekalb_btwn_Tompkins_%26_Marcy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "width": 1898,
+      "height": 1423,
+      "license": "CC BY-SA 4.0",
+      "date": "2019-11-30",
+      "query": "Marcy Houses Bedford-Stuyvesant",
+      "source": "wikimedia_commons",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bk_bedstuy_marcy\\ref_board\\hero_04.jpg"
+    }
+  ],
+  "api_errors": [],
+  "cached": false
+}

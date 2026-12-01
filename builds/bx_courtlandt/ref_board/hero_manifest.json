@@ -1,0 +1,19 @@
+{
+  "slot_id": "bx_courtlandt",
+  "hero_count": 1,
+  "wikimedia_count": 0,
+  "hero_ref_board": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_courtlandt\\ref_board\\hero_ref_board.png",
+  "heroes": [
+    {
+      "title": "Local Aerial Fallback (aerial_overview_2048.jpg)",
+      "source": "local_aerial_fallback",
+      "local_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_courtlandt\\ref_board\\hero_01.jpg",
+      "width": 2048,
+      "height": 2048,
+      "license": "NYS ITS Ortho",
+      "date": "2024"
+    }
+  ],
+  "api_errors": [],
+  "cached": false
+}

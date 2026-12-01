@@ -1,0 +1,144 @@
+{
+  "zone_id": "bx_mott_haven",
+  "category": "mlo",
+  "label": "Bronx - Mott Haven Houses",
+  "center": [
+    40.8109,
+    -73.9212
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_517019406134651.jpg",
+      "id": "517019406134651",
+      "quality_score": 0.804,
+      "compass_angle": 249.10864257812,
+      "captured_year": 2020,
+      "coords": [
+        -73.924255,
+        40.811285
+      ]
+    },
+    {
+      "file": "02_503997327397319.jpg",
+      "id": "503997327397319",
+      "quality_score": 0.804,
+      "compass_angle": 20.241119384766,
+      "captured_year": 2020,
+      "coords": [
+        -73.923099,
+        40.808773
+      ]
+    },
+    {
+      "file": "03_205701354702900.jpg",
+      "id": "205701354702900",
+      "quality_score": 0.8,
+      "compass_angle": 208.58892822266,
+      "captured_year": 2020,
+      "coords": [
+        -73.923405,
+        40.808479
+      ]
+    },
+    {
+      "file": "04_474401973830666.jpg",
+      "id": "474401973830666",
+      "quality_score": 0.8,
+      "compass_angle": 294.73040771484,
+      "captured_year": 2020,
+      "coords": [
+        -73.91981,
+        40.807897
+      ]
+    },
+    {
+      "file": "05_483831266371940.jpg",
+      "id": "483831266371940",
+      "quality_score": 0.799,
+      "compass_angle": 198.2431640625,
+      "captured_year": 2020,
+      "coords": [
+        -73.918733,
+        40.80838
+      ]
+    },
+    {
+      "file": "06_844152909509509.jpg",
+      "id": "844152909509509",
+      "quality_score": 0.796,
+      "compass_angle": 298.88116455078,
+      "captured_year": 2020,
+      "coords": [
+        -73.921584,
+        40.812663
+      ]
+    },
+    {
+      "file": "07_176669884349470.jpg",
+      "id": "176669884349470",
+      "quality_score": 0.791,
+      "compass_angle": 210.06103515625,
+      "captured_year": 2020,
+      "coords": [
+        -73.920556,
+        40.812386
+      ]
+    },
+    {
+      "file": "08_1576571752547737.jpg",
+      "id": "1576571752547737",
+      "quality_score": 0.789,
+      "compass_angle": 330.85302734375,
+      "captured_year": 2020,
+      "coords": [
+        -73.923425,
+        40.814071
+      ]
+    },
+    {
+      "file": "09_216291216970804.jpg",
+      "id": "216291216970804",
+      "quality_score": 0.782,
+      "compass_angle": 63.354919433594,
+      "captured_year": 2020,
+      "coords": [
+        -73.923949,
+        40.812727
+      ]
+    },
+    {
+      "file": "10_868645567328682.jpg",
+      "id": "868645567328682",
+      "quality_score": 0.779,
+      "compass_angle": 25.054840087891,
+      "captured_year": 2020,
+      "coords": [
+        -73.923947,
+        40.811592
+      ]
+    },
+    {
+      "file": "11_304944011347541.jpg",
+      "id": "304944011347541",
+      "quality_score": 0.777,
+      "compass_angle": 293.38385009766,
+      "captured_year": 2020,
+      "coords": [
+        -73.923513,
+        40.811051
+      ]
+    },
+    {
+      "file": "12_4177148538999701.jpg",
+      "id": "4177148538999701",
+      "quality_score": 0.774,
+      "compass_angle": 117.43249511719,
+      "captured_year": 2020,
+      "coords": [
+        -73.92038,
+        40.813006
+      ]
+    }
+  ]
+}

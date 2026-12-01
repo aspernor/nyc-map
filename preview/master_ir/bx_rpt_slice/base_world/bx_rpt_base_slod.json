@@ -5,7 +5,7 @@
   "block_id": "bx_rpt_base_slod",
   "district_id": "bronx",
   "glb_file": "bx_rpt_base_slod.glb",
-  "glb_bytes": 12884,
+  "glb_bytes": 12916,
   "stats": {
     "building_count": 7,
     "has_ground_quad": false,

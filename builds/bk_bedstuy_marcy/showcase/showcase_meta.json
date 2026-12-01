@@ -1,0 +1,14 @@
+{
+  "slot_id": "bk_bedstuy_marcy",
+  "label": "BK_BEDSTUY_MARCY Compressed Slot MLO",
+  "glb_file": "bk_bedstuy_marcy_showcase.glb",
+  "sockets_file": "bk_bedstuy_marcy_sockets.json",
+  "socket_count": 15,
+  "exported_meshes": 5,
+  "origin_global_xy": [
+    261.189,
+    -1609.676
+  ],
+  "min_abs_elev_m": 1.4,
+  "heading_deg": 2.015
+}

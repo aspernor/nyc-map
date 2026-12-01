@@ -1,0 +1,1100 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:44:19Z",
+  "slot_id": "bx_sevside_187",
+  "label": "Bronx - Belmont / E 187th St",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8554,
+      "lon": -73.8891
+    },
+    "slot_origin_global_xy_m": [
+      8128.64,
+      10766.596
+    ],
+    "bounds_local_en_m": {
+      "min_e": -240.353,
+      "max_e": 240.352,
+      "min_n": -240.0,
+      "max_n": 240.0,
+      "width_m": 480.71,
+      "height_m": 480.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 414,
+      "owned_by_neighbor_tile": 37,
+      "skyline_ring": 771
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 18.59,
+      "max_abs_m": 30.18,
+      "relief_m": 11.59
+    }
+  },
+  "inventory": {
+    "core_buildings": 451,
+    "skyline_buildings": 771,
+    "archetype_counts": {
+      "tenement_bodega": 93,
+      "industrial_auto": 15,
+      "commercial_strip": 58,
+      "outer_boro_house": 74,
+      "brownstone_rowhouse": 127,
+      "prewar_apartment": 46,
+      "modern_infill": 21,
+      "school_civic": 8,
+      "church_civic": 8,
+      "gas_station": 1
+    },
+    "roads": 70,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 452,
+    "hydrants": 63,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 414
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 451
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "2092247",
+        "address": "2333 ARTHUR AVENUE",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2092245",
+        "address": "2335 ARTHUR AVENUE",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2092242",
+        "address": "2373 ARTHUR AVENUE",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2094632",
+        "address": "2327 ARTHUR AVENUE",
+        "archetype": "brownstone_rowhouse"
+      },
+      {
+        "id": "2092240",
+        "address": "2391 ARTHUR AVENUE",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2127595",
+        "address": "2463 ARTHUR AVENUE",
+        "archetype": "tenement_bodega"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "2011893",
+        "address": "576 EAST 187 STREET",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2012119",
+        "address": "2306 ARTHUR AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2094635",
+        "address": "2359 ARTHUR AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2012453",
+        "address": "2318 HUGHES AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011651",
+        "address": "2348 LORILLARD PLACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2116245",
+        "address": "2353 HUGHES AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011686",
+        "address": "530 EAST 187 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2011691",
+        "address": "2375 LORILLARD PLACE",
+        "archetype": "modern_infill",
+        "street_facing": true
+      },
+      {
+        "id": "2011668",
+        "address": "2381 HOFFMAN STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011667",
+        "address": "2383 HOFFMAN STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011654",
+        "address": "2360 LORILLARD PLACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2012126",
+        "address": "2348 ARTHUR AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2012149",
+        "address": "2322 HUGHES AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2011892",
+        "address": "2390 HOFFMAN STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2011897",
+        "address": "2389 ARTHUR AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2011909",
+        "address": "2412 HOFFMAN STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2012134",
+        "address": "601 CRESCENT AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2011653",
+        "address": "2358 LORILLARD PLACE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2113789",
+        "address": "2418 HOFFMAN STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011656",
+        "address": "2366 LORILLARD PLACE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2011721",
+        "address": "2403 HOFFMAN STREET",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2011704",
+        "address": "518 EAST 187 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2011914",
+        "address": "2419 ARTHUR AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011908",
+        "address": "2410 HOFFMAN STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2012129",
+        "address": "2339 HUGHES AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [
+      {
+        "id": "2011403",
+        "address": "4643 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G4",
+        "yearbuilt": 1915,
+        "floors": 1,
+        "height_m": 4.64,
+        "width_m": 8.18,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      }
+    ],
+    "school_civic": [
+      {
+        "id": "2012129",
+        "address": "2339 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "P8",
+        "yearbuilt": 1978,
+        "floors": 2,
+        "height_m": 10.47,
+        "width_m": 26.39,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2795012",
+        "address": "4487 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1999,
+        "floors": 7,
+        "height_m": 14.85,
+        "width_m": 3.61,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 13
+      },
+      {
+        "id": "2094217",
+        "address": "4422 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I1",
+        "yearbuilt": 1943,
+        "floors": 8,
+        "height_m": 43.29,
+        "width_m": 71.67,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "2128999",
+        "address": "4487 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1999,
+        "floors": 7,
+        "height_m": 31.05,
+        "width_m": 29.78,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2088351",
+        "address": "2342 WASHINGTON AVENUE",
+        "landmark": "",
+        "bldgclass": "I9",
+        "yearbuilt": 1931,
+        "floors": 5,
+        "height_m": 17.41,
+        "width_m": 14.99,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2131305",
+        "address": "2410 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "P5",
+        "yearbuilt": 2024,
+        "floors": 2,
+        "height_m": 10.97,
+        "width_m": 15.26,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2124655",
+        "address": "4535 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.49,
+        "width_m": 22.94,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2118247",
+        "address": "ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.54,
+        "width_m": 9.29,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "2011675",
+        "address": "4430 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1900,
+        "floors": 2,
+        "height_m": 5.29,
+        "width_m": 7.67,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2011705",
+        "address": "524 EAST 187 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.3,
+        "width_m": 9.03,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011637",
+        "address": "2368 WASHINGTON AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.15,
+        "width_m": 11.4,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2011744",
+        "address": "545 EAST 187 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 3,
+        "height_m": 11.07,
+        "width_m": 14.04,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2012209",
+        "address": "2410 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 13.76,
+        "width_m": 7.45,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2012220",
+        "address": "627 EAST 187 STREET",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 16.42,
+        "width_m": 6.56,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2012219",
+        "address": "629 EAST 187 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1917,
+        "floors": 4,
+        "height_m": 22.16,
+        "width_m": 26.65,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2012171",
+        "address": "2380 BELMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1967,
+        "floors": 1,
+        "height_m": 4.27,
+        "width_m": 14.76,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "2011691",
+        "address": "2375 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2023,
+        "floors": 4,
+        "height_m": 7.97,
+        "width_m": 6.12,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2128898",
+        "address": "2415 ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2015,
+        "floors": 6,
+        "height_m": 22.86,
+        "width_m": 30.42,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011891",
+        "address": "2384 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2005,
+        "floors": 4,
+        "height_m": 11.58,
+        "width_m": 7.0,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2115592",
+        "address": "2386 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2005,
+        "floors": 4,
+        "height_m": 11.09,
+        "width_m": 8.32,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2129016",
+        "address": "2406 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2017,
+        "floors": 6,
+        "height_m": 21.34,
+        "width_m": 15.66,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2129062",
+        "address": "2330 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2016,
+        "floors": 6,
+        "height_m": 15.24,
+        "width_m": 35.12,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2114259",
+        "address": "2378 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2006,
+        "floors": 4,
+        "height_m": 11.28,
+        "width_m": 7.23,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011670",
+        "address": "2365 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 10.26,
+        "width_m": 7.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2128558",
+        "address": "2383 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 14.94,
+        "width_m": 7.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2092237",
+        "address": "2376 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2006,
+        "floors": 4,
+        "height_m": 11.27,
+        "width_m": 7.62,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2130467",
+        "address": "2381 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 14.94,
+        "width_m": 7.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2128438",
+        "address": "2369 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 14.63,
+        "width_m": 9.78,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011669",
+        "address": "2377 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 14.63,
+        "width_m": 10.26,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2012457",
+        "address": "2321 BELMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2020,
+        "floors": 7,
+        "height_m": 21.34,
+        "width_m": 15.95,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2128324",
+        "address": "500 EAST 185TH STREET",
+        "landmark": "",
+        "bldgclass": "H9",
+        "yearbuilt": 2018,
+        "floors": 6,
+        "height_m": 19.51,
+        "width_m": 26.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011623",
+        "address": "510 EAST 185TH STREET",
+        "landmark": "",
+        "bldgclass": "H9",
+        "yearbuilt": 2018,
+        "floors": 6,
+        "height_m": 19.51,
+        "width_m": 22.15,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2116235",
+        "address": "2464 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2007,
+        "floors": 4,
+        "height_m": 11.58,
+        "width_m": 14.8,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011608",
+        "address": "2330 BATHGATE AVENUE",
+        "landmark": "",
+        "bldgclass": "H4",
+        "yearbuilt": 2009,
+        "floors": 4,
+        "height_m": 14.4,
+        "width_m": 12.5,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2128231",
+        "address": "BIN 2128231",
+        "landmark": "",
+        "bldgclass": "",
+        "yearbuilt": 2018,
+        "floors": 11,
+        "height_m": 35.66,
+        "width_m": 74.46,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2128521",
+        "address": "536 EAST 183 STREET",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2022,
+        "floors": 6,
+        "height_m": 21.34,
+        "width_m": 12.6,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2118245",
+        "address": "2381 BELMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2006,
+        "floors": 6,
+        "height_m": 21.34,
+        "width_m": 7.39,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "postwar_apartment": [],
+    "nycha_tower": [],
+    "industrial_auto": [
+      {
+        "id": "2011889",
+        "address": "2374 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.92,
+        "width_m": 11.04,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2118226",
+        "address": "2370 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "F4",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.88,
+        "width_m": 15.02,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011703",
+        "address": "514 EAST 187 STREET",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.51,
+        "width_m": 10.82,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011700",
+        "address": "4632 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.01,
+        "width_m": 30.49,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2011657",
+        "address": "2370 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "F4",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.57,
+        "width_m": 15.5,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011680",
+        "address": "2370 BATHGATE AVENUE",
+        "landmark": "",
+        "bldgclass": "F1",
+        "yearbuilt": 1977,
+        "floors": 2,
+        "height_m": 6.54,
+        "width_m": 7.69,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011698",
+        "address": "4600 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1941,
+        "floors": 1,
+        "height_m": 4.28,
+        "width_m": 23.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011672",
+        "address": "2339 HOFFMAN STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1926,
+        "floors": 2,
+        "height_m": 5.43,
+        "width_m": 28.86,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011692",
+        "address": "2369 LORILLARD PLACE",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.21,
+        "width_m": 15.11,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2012456",
+        "address": "628 CRESCENT AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.25,
+        "width_m": 16.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011639",
+        "address": "4619 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 10.27,
+        "width_m": 29.08,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 15
+      },
+      {
+        "id": "2011701",
+        "address": "4634 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.11,
+        "width_m": 9.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2011402",
+        "address": "2373 WASHINGTON AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1911,
+        "floors": 2,
+        "height_m": 8.47,
+        "width_m": 30.18,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2120552",
+        "address": "2321 BATHGATE AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 2009,
+        "floors": 2,
+        "height_m": 7.46,
+        "width_m": 16.11,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2011607",
+        "address": "4561 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 6.47,
+        "width_m": 7.71,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "4422 3 AVENUE",
+      "archetype": "school_civic",
+      "height_m": 43.29,
+      "floors": 8,
+      "yearbuilt": 1943,
+      "ownership": "owned"
+    },
+    {
+      "address": "BIN 2128231",
+      "archetype": "modern_infill",
+      "height_m": 35.66,
+      "floors": 11,
+      "yearbuilt": 2018,
+      "ownership": "owned"
+    },
+    {
+      "address": "4487 3 AVENUE",
+      "archetype": "school_civic",
+      "height_m": 31.05,
+      "floors": 7,
+      "yearbuilt": 1999,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "2415 ARTHUR AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 22.86,
+      "floors": 6,
+      "yearbuilt": 2015,
+      "ownership": "owned"
+    },
+    {
+      "address": "629 EAST 187 STREET",
+      "archetype": "church_civic",
+      "height_m": 22.16,
+      "floors": 4,
+      "yearbuilt": 1917,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "2406 HOFFMAN STREET",
+      "archetype": "modern_infill",
+      "height_m": 21.34,
+      "floors": 6,
+      "yearbuilt": 2017,
+      "ownership": "owned"
+    },
+    {
+      "address": "2321 BELMONT AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 21.34,
+      "floors": 7,
+      "yearbuilt": 2020,
+      "ownership": "owned"
+    },
+    {
+      "address": "536 EAST 183 STREET",
+      "archetype": "modern_infill",
+      "height_m": 21.34,
+      "floors": 6,
+      "yearbuilt": 2022,
+      "ownership": "owned"
+    },
+    {
+      "address": "2381 BELMONT AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 21.34,
+      "floors": 6,
+      "yearbuilt": 2006,
+      "ownership": "owned"
+    },
+    {
+      "address": "2403 HOFFMAN STREET",
+      "archetype": "tenement_bodega",
+      "height_m": 20.08,
+      "floors": 6,
+      "yearbuilt": 1915,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

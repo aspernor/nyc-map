@@ -1,0 +1,14 @@
+{
+  "slot_id": "mn_polo_grounds",
+  "label": "MN_POLO_GROUNDS Compressed Slot MLO",
+  "glb_file": "mn_polo_grounds_showcase.glb",
+  "sockets_file": "mn_polo_grounds_sockets.json",
+  "socket_count": 15,
+  "exported_meshes": 5,
+  "origin_global_xy": [
+    796.876,
+    2106.415
+  ],
+  "min_abs_elev_m": 1.6,
+  "heading_deg": 29.0162
+}

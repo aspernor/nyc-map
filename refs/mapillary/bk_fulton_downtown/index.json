@@ -1,0 +1,144 @@
+{
+  "zone_id": "bk_fulton_downtown",
+  "category": "macro",
+  "label": "Brooklyn - Downtown / Fulton Mall",
+  "center": [
+    40.6912,
+    -73.9875
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_1668488055001850.jpg",
+      "id": "1668488055001850",
+      "quality_score": 0.8,
+      "compass_angle": 17.84606741573,
+      "captured_year": 2026,
+      "coords": [
+        -73.988891666667,
+        40.69312
+      ]
+    },
+    {
+      "file": "02_1004550115340979.jpg",
+      "id": "1004550115340979",
+      "quality_score": 0.791,
+      "compass_angle": 114.30429071804,
+      "captured_year": 2026,
+      "coords": [
+        -73.989921666667,
+        40.690363333333
+      ]
+    },
+    {
+      "file": "03_1842981052879114.jpg",
+      "id": "1842981052879114",
+      "quality_score": 0.782,
+      "compass_angle": 223.665,
+      "captured_year": 2024,
+      "coords": [
+        -73.986184,
+        40.689158
+      ]
+    },
+    {
+      "file": "04_1870390040783208.jpg",
+      "id": "1870390040783208",
+      "quality_score": 0.762,
+      "compass_angle": 171.15214535902,
+      "captured_year": 2026,
+      "coords": [
+        -73.98835,
+        40.68985
+      ]
+    },
+    {
+      "file": "05_1396414290717929.jpg",
+      "id": "1396414290717929",
+      "quality_score": 0.762,
+      "compass_angle": 212.72402954102,
+      "captured_year": 2020,
+      "coords": [
+        -73.990606059801,
+        40.689247511343
+      ]
+    },
+    {
+      "file": "06_811348236153262.jpg",
+      "id": "811348236153262",
+      "quality_score": 0.741,
+      "compass_angle": 25.014343261719,
+      "captured_year": 2020,
+      "coords": [
+        -73.988048,
+        40.690202
+      ]
+    },
+    {
+      "file": "07_902807703896798.jpg",
+      "id": "902807703896798",
+      "quality_score": 0.739,
+      "compass_angle": 297.81286621094,
+      "captured_year": 2020,
+      "coords": [
+        -73.986731,
+        40.689282
+      ]
+    },
+    {
+      "file": "08_505966533933712.jpg",
+      "id": "505966533933712",
+      "quality_score": 0.722,
+      "compass_angle": 117.32214355469,
+      "captured_year": 2020,
+      "coords": [
+        -73.989204750299,
+        40.688680925398
+      ]
+    },
+    {
+      "file": "09_4281543432144873.jpg",
+      "id": "4281543432144873",
+      "quality_score": 0.72,
+      "compass_angle": 197.07220447284,
+      "captured_year": 2026,
+      "coords": [
+        -73.987403333333,
+        40.69223
+      ]
+    },
+    {
+      "file": "10_1614426106662649.jpg",
+      "id": "1614426106662649",
+      "quality_score": 0.71,
+      "compass_angle": 47.060401904983,
+      "captured_year": 2026,
+      "coords": [
+        -73.99008,
+        40.690066666667
+      ]
+    },
+    {
+      "file": "11_816663903762829.jpg",
+      "id": "816663903762829",
+      "quality_score": 0.695,
+      "compass_angle": 239.582,
+      "captured_year": 2024,
+      "coords": [
+        -73.985701,
+        40.689666
+      ]
+    },
+    {
+      "file": "12_3780762475537017.jpg",
+      "id": "3780762475537017",
+      "quality_score": 0.693,
+      "compass_angle": 200.39,
+      "captured_year": 2024,
+      "coords": [
+        -73.985088,
+        40.689778
+      ]
+    }
+  ]
+}

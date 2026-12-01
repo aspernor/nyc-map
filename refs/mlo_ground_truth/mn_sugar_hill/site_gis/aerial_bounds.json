@@ -1,0 +1,30 @@
+{
+  "slot_id": "mn_sugar_hill",
+  "origin_wgs84": {
+    "lat": 40.8296,
+    "lon": -73.9437
+  },
+  "bbox_wgs84": [
+    -73.9463309,
+    40.8275959,
+    -73.9410691,
+    40.8316041
+  ],
+  "extent_m": {
+    "min_e": -221.6,
+    "min_n": -221.6,
+    "max_e": 221.6,
+    "max_n": 221.6,
+    "width_m": 443.2,
+    "height_m": 443.2
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

@@ -1,0 +1,1103 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:45:16Z",
+  "slot_id": "bx_courtlandt",
+  "label": "Bronx - Melrose / Courtlandt",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8199,
+      "lon": -73.9178
+    },
+    "slot_origin_global_xy_m": [
+      5708.599,
+      6842.426
+    ],
+    "bounds_local_en_m": {
+      "min_e": -250.234,
+      "max_e": 250.233,
+      "min_n": -250.0,
+      "max_n": 250.0,
+      "width_m": 500.47,
+      "height_m": 500.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 292,
+      "owned_by_neighbor_tile": 25,
+      "skyline_ring": 433
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 5.79,
+      "max_abs_m": 17.68,
+      "relief_m": 11.89
+    }
+  },
+  "inventory": {
+    "core_buildings": 317,
+    "skyline_buildings": 433,
+    "archetype_counts": {
+      "outer_boro_house": 53,
+      "nycha_tower": 17,
+      "commercial_strip": 22,
+      "prewar_apartment": 27,
+      "brownstone_rowhouse": 110,
+      "tenement_bodega": 50,
+      "school_civic": 13,
+      "industrial_auto": 4,
+      "modern_infill": 14,
+      "church_civic": 7
+    },
+    "roads": 77,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 247,
+    "hydrants": 56,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 292
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 317
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "2117420",
+        "address": "376 EAST 154 STREET",
+        "archetype": "brownstone_rowhouse"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "2001724",
+        "address": "377 EAST 154 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2093921",
+        "address": "345 EAST 153 STREET",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "2001682",
+        "address": "674 COURTLANDT AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2001699",
+        "address": "377 EAST 153 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2001711",
+        "address": "372 EAST 155 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2091220",
+        "address": "655 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2001686",
+        "address": "366 EAST 154 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2091196",
+        "address": "718 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2113365",
+        "address": "359 EAST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2109649",
+        "address": "674 COURTLANDT AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2088143",
+        "address": "366 EAST 153 STREET",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "2001725",
+        "address": "375 EAST 154 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2091199",
+        "address": "726 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2001881",
+        "address": "335 EAST 152 STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2114488",
+        "address": "370 EAST 154 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2113364",
+        "address": "361 EAST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2001689",
+        "address": "378 EAST 154 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2101665",
+        "address": "389 EAST 153 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2001697",
+        "address": "383 EAST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2001702",
+        "address": "365 EAST 153 STREET",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "2001706",
+        "address": "710 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2001684",
+        "address": "686 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2001704",
+        "address": "696 COURTLANDT AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2125884",
+        "address": "651 COURTLANDT AVENUE",
+        "archetype": "modern_infill",
+        "street_facing": true
+      },
+      {
+        "id": "2001884",
+        "address": "649 COURTLANDT AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "2001881",
+        "address": "335 EAST 152 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1960,
+        "floors": 2,
+        "height_m": 11.24,
+        "width_m": 60.73,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2109659",
+        "address": "335 EAST 152 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1960,
+        "floors": 1,
+        "height_m": 3.2,
+        "width_m": 6.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2001736",
+        "address": "750 COURTLANDT AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1962,
+        "floors": 3,
+        "height_m": 12.01,
+        "width_m": 62.17,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 24
+      },
+      {
+        "id": "2001874",
+        "address": "330 EAST 152 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 16.64,
+        "width_m": 64.03,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 25
+      },
+      {
+        "id": "2001854",
+        "address": "331 EAST 150 STREET",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1971,
+        "floors": 2,
+        "height_m": 10.49,
+        "width_m": 15.07,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2001404",
+        "address": "734 MELROSE AVENUE",
+        "landmark": "",
+        "bldgclass": "N2",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 14.83,
+        "width_m": 7.91,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2001403",
+        "address": "734 MELROSE AVENUE",
+        "landmark": "",
+        "bldgclass": "N2",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 14.52,
+        "width_m": 7.51,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2001876",
+        "address": "629 COURTLANDT AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1972,
+        "floors": 4,
+        "height_m": 12.04,
+        "width_m": 21.71,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2131258",
+        "address": "647 ELTON AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 2024,
+        "floors": 5,
+        "height_m": 18.29,
+        "width_m": 30.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2001409",
+        "address": "419 EAST 155 STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1925,
+        "floors": 3,
+        "height_m": 15.75,
+        "width_m": 23.31,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2109638",
+        "address": "411 EAST 154 STREET",
+        "landmark": "",
+        "bldgclass": "N9",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.79,
+        "width_m": 7.51,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2096421",
+        "address": "419 EAST 155 STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1925,
+        "floors": 3,
+        "height_m": 14.13,
+        "width_m": 6.95,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2001393",
+        "address": "411 EAST 154 STREET",
+        "landmark": "",
+        "bldgclass": "N9",
+        "yearbuilt": 1931,
+        "floors": 4,
+        "height_m": 14.77,
+        "width_m": 14.79,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "2001705",
+        "address": "698 COURTLANDT AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 9.81,
+        "width_m": 8.39,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2001837",
+        "address": "316 EAST 151 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.36,
+        "width_m": 8.14,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2097105",
+        "address": "364 EAST 151 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1943,
+        "floors": 4,
+        "height_m": 28.39,
+        "width_m": 36.08,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2001714",
+        "address": "384 EAST 155 STREET",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 10.14,
+        "width_m": 7.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "2092349",
+        "address": "685 ELTON AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.4,
+        "width_m": 6.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2092348",
+        "address": "685 ELTON AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.04,
+        "width_m": 8.52,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2001407",
+        "address": "422 EAST 156 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1901,
+        "floors": 2,
+        "height_m": 14.78,
+        "width_m": 18.83,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "2125884",
+        "address": "651 COURTLANDT AVENUE",
+        "landmark": "",
+        "bldgclass": "C2",
+        "yearbuilt": 2006,
+        "floors": 4,
+        "height_m": 18.18,
+        "width_m": 9.8,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2116903",
+        "address": "367 EAST 154 STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2008,
+        "floors": 7,
+        "height_m": 22.65,
+        "width_m": 14.94,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2129068",
+        "address": "706 COURTLANDT AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2015,
+        "floors": 5,
+        "height_m": 16.76,
+        "width_m": 15.22,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2127602",
+        "address": "366 EAST 155 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2016,
+        "floors": 4,
+        "height_m": 12.5,
+        "width_m": 7.76,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2114612",
+        "address": "404 EAST 158 STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 9,
+        "height_m": 26.21,
+        "width_m": 31.09,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "2116212",
+        "address": "429 EAST 156 STREET",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2008,
+        "floors": 5,
+        "height_m": 13.62,
+        "width_m": 35.5,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2117805",
+        "address": "390 EAST 158 STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2008,
+        "floors": 11,
+        "height_m": 36.42,
+        "width_m": 28.56,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2114124",
+        "address": "760 MELROSE AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 9,
+        "height_m": 32.0,
+        "width_m": 36.31,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
+        "id": "2114613",
+        "address": "404 EAST 158 STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2004,
+        "floors": 9,
+        "height_m": 26.21,
+        "width_m": 29.52,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2129278",
+        "address": "418 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2018,
+        "floors": 4,
+        "height_m": 18.29,
+        "width_m": 7.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2129804",
+        "address": "414 EAST 152ND STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2023,
+        "floors": 8,
+        "height_m": 22.86,
+        "width_m": 22.76,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2130674",
+        "address": "408 EAST 153RD STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2023,
+        "floors": 4,
+        "height_m": 15.24,
+        "width_m": 8.31,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2130689",
+        "address": "406 EAST 153RD STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2023,
+        "floors": 4,
+        "height_m": 15.24,
+        "width_m": 7.11,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2117147",
+        "address": "681 ELTON AVENUE",
+        "landmark": "",
+        "bldgclass": "H9",
+        "yearbuilt": 2013,
+        "floors": 7,
+        "height_m": 28.48,
+        "width_m": 15.57,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      }
+    ],
+    "postwar_apartment": [],
+    "nycha_tower": [
+      {
+        "id": "2093921",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 37.8,
+        "width_m": 30.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "2088143",
+        "address": "366 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1973,
+        "floors": 11,
+        "height_m": 30.01,
+        "width_m": 14.15,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
+        "id": "2093925",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 38.24,
+        "width_m": 37.09,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2093920",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 38.27,
+        "width_m": 30.14,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "2093918",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 37.39,
+        "width_m": 37.1,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "2093923",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 37.31,
+        "width_m": 30.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2093919",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 38.29,
+        "width_m": 39.84,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 13
+      },
+      {
+        "id": "2091226",
+        "address": "3050 PARK AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1960,
+        "floors": 16,
+        "height_m": 42.55,
+        "width_m": 17.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2091227",
+        "address": "3050 PARK AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1960,
+        "floors": 16,
+        "height_m": 42.65,
+        "width_m": 17.47,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "2120133",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 3,
+        "height_m": 11.28,
+        "width_m": 46.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2091224",
+        "address": "3050 PARK AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1960,
+        "floors": 16,
+        "height_m": 42.22,
+        "width_m": 40.33,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2091225",
+        "address": "3050 PARK AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1960,
+        "floors": 16,
+        "height_m": 42.65,
+        "width_m": 17.59,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2093922",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 37.54,
+        "width_m": 30.46,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2093924",
+        "address": "345 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1952,
+        "floors": 14,
+        "height_m": 37.97,
+        "width_m": 30.46,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2101214",
+        "address": "737 MELROSE AVENUE",
+        "landmark": "",
+        "bldgclass": "Y2",
+        "yearbuilt": 1992,
+        "floors": 3,
+        "height_m": 15.82,
+        "width_m": 29.14,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2090413",
+        "address": "370 EAST 152 STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1973,
+        "floors": 14,
+        "height_m": 38.21,
+        "width_m": 29.33,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2117421",
+        "address": "737 MELROSE AVENUE",
+        "landmark": "",
+        "bldgclass": "Y2",
+        "yearbuilt": 1992,
+        "floors": 1,
+        "height_m": 3.67,
+        "width_m": 5.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      }
+    ],
+    "industrial_auto": [
+      {
+        "id": "2001702",
+        "address": "365 EAST 153 STREET",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1968,
+        "floors": 1,
+        "height_m": 4.36,
+        "width_m": 7.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "2001861",
+        "address": "311 EAST 150 STREET",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 4.52,
+        "width_m": 14.78,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2109656",
+        "address": "341 EAST 150 STREET",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1931,
+        "floors": 3,
+        "height_m": 9.23,
+        "width_m": 7.44,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2001347",
+        "address": "404 EAST 152 STREET",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1957,
+        "floors": 3,
+        "height_m": 9.2,
+        "width_m": 7.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "3050 PARK AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.65,
+      "floors": 16,
+      "yearbuilt": 1960,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "3050 PARK AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.65,
+      "floors": 16,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "3050 PARK AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.55,
+      "floors": 16,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "3050 PARK AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 42.22,
+      "floors": 16,
+      "yearbuilt": 1960,
+      "ownership": "owned"
+    },
+    {
+      "address": "345 EAST 153 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 38.29,
+      "floors": 14,
+      "yearbuilt": 1952,
+      "ownership": "owned"
+    },
+    {
+      "address": "345 EAST 153 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 38.27,
+      "floors": 14,
+      "yearbuilt": 1952,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "345 EAST 153 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 38.24,
+      "floors": 14,
+      "yearbuilt": 1952,
+      "ownership": "owned"
+    },
+    {
+      "address": "370 EAST 152 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 38.21,
+      "floors": 14,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "345 EAST 153 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 37.97,
+      "floors": 14,
+      "yearbuilt": 1952,
+      "ownership": "owned"
+    },
+    {
+      "address": "345 EAST 153 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 37.8,
+      "floors": 14,
+      "yearbuilt": 1952,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

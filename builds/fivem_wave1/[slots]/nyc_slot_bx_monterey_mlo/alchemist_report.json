@@ -1,0 +1,21 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_monterey_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 9,
+  "total_bytes": 3461472,
+  "files": {
+    "stream_enhanced/nyc_slot_bx_monterey_mlo.ybn": 190306,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo.ytyp": 1821,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_elevator_corridor.ydr": 5672,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_limbo.ydr": 242945,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_lobby_vestibule.ydr": 4148,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_milo_.ymap": 1076,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_tower_unit_a.ydr": 5228
+  }
+}

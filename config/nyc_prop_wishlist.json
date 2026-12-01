@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "layer": "master_ir_wishlist",
+  "engine_agnostic": true,
+  "clean_ip": true,
+  "audit_slot": "bx_rpt",
+  "reference_board": "builds/bx_rpt/ref_board/bx_rpt_street_ref_board.png",
+  "source_photos_dir": "refs/mlo_ground_truth/bx_rpt",
+  "existing_prop_map_audited": "targets/fivem_gtav/prop_map.json",
+  "notes": "Recurring clean-IP NYC street and courtyard props observed in bx_rpt street captures that are missing from targets/fivem_gtav/prop_map.json. Zero trademarks, zero municipal agency names, and zero game-engine prop hashes.",
+  "static_mlo_baked": [
+    {
+      "id": "perimeter_wrought_iron_fence_panel",
+      "label": "Perimeter Wrought-Iron Picket Fence Panel (2.4m Bay)",
+      "category": "perimeter_enclosure",
+      "dimensions_m": {
+        "width": 2.4,
+        "depth": 0.08,
+        "height": 1.85
+      },
+      "target_tri_budget": 420,
+      "collision_type": "static",
+      "max_collision_tris": 24,
+      "materials": [
+        "Fence_Metal",
+        "WallSurface_Concrete"
+      ],
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180",
+        "mly_pano_1138978673596737_d180",
+        "mly_pano_474620168828000_d090"
+      ],
+      "design_notes": "Vertical square pickets with top/bottom horizontal rails and concrete curb base; bake directly into ROOM_00_limbo."
+    },
+    {
+      "id": "courtyard_double_swing_gate",
+      "label": "Courtyard Wrought-Iron Double Swing Gate & Masonry Piers",
+      "category": "perimeter_enclosure",
+      "dimensions_m": {
+        "width": 4.2,
+        "depth": 0.65,
+        "height": 2.25
+      },
+      "target_tri_budget": 950,
+      "collision_type": "static",
+      "max_collision_tris": 64,
+      "materials": [
+        "Fence_Metal",
+        "WallSurface_Concrete",
+        "WallSurface_Brick"
+      ],
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180",
+        "mly_pano_1138978673596737_d180",
+        "mly_pano_939861676900603_d000"
+      ],
+      "design_notes": "Open-leaf courtyard entrance gate flanked by stone-capped brick/concrete piers aligned to curb entry points."
+    },
+    {
+      "id": "precast_concrete_courtyard_planter",
+      "label": "Precast Concrete Courtyard Planter Bed",
+      "category": "courtyard_hardscape",
+      "dimensions_m": {
+        "width": 2.4,
+        "depth": 1.2,
+        "height": 0.65
+      },
+      "target_tri_budget": 280,
+      "collision_type": "static",
+      "max_collision_tris": 24,
+      "materials": [
+        "WallSurface_Concrete",
+        "Ground_Grass"
+      ],
+      "observed_in_refs": [
+        "mly_pano_149299600848656_d090",
+        "mly_pano_474620168828000_d090"
+      ],
+      "design_notes": "Chamfered precast concrete rectangular planter with recessed soil/turf bed flanking tower walkways."
+    },
+    {
+      "id": "tubular_steel_stoop_railing",
+      "label": "Tubular Steel Stoop & Ramp Handrail",
+      "category": "entry_circulation",
+      "dimensions_m": {
+        "width": 3.2,
+        "depth": 0.1,
+        "height": 0.95
+      },
+      "target_tri_budget": 380,
+      "collision_type": "static",
+      "max_collision_tris": 20,
+      "materials": [
+        "Fence_Metal"
+      ],
+      "observed_in_refs": [
+        "mly_pano_4768930959872799_d000",
+        "mly_pano_149299600848656_d090",
+        "mly_pano_1138978673596737_d180"
+      ],
+      "design_notes": "Painted black tubular steel stair handrail with vertical balusters anchored into concrete stoop coping."
+    },
+    {
+      "id": "cantilevered_lobby_entry_canopy",
+      "label": "Cantilevered Concrete & Steel Lobby Entry Canopy",
+      "category": "entry_circulation",
+      "dimensions_m": {
+        "width": 6.4,
+        "depth": 2.8,
+        "height": 3.6
+      },
+      "target_tri_budget": 640,
+      "collision_type": "static",
+      "max_collision_tris": 48,
+      "materials": [
+        "WallSurface_Concrete",
+        "Fence_Metal",
+        "RoofSurface_Tar"
+      ],
+      "observed_in_refs": [
+        "mly_pano_939861676900603_d000",
+        "mly_pano_458695219298066_d180"
+      ],
+      "design_notes": "Projecting weather canopy with steel support columns and recessed soffit trim placed cleanly outside the exterior entry portal plane."
+    },
+    {
+      "id": "sidewalk_tree_pit_iron_guard",
+      "label": "Sidewalk Tree Pit Wrought-Iron Curb Guard",
+      "category": "courtyard_hardscape",
+      "dimensions_m": {
+        "width": 1.6,
+        "depth": 1.6,
+        "height": 0.45
+      },
+      "target_tri_budget": 320,
+      "collision_type": "static",
+      "max_collision_tris": 16,
+      "materials": [
+        "Fence_Metal",
+        "Ground_Concrete"
+      ],
+      "observed_in_refs": [
+        "mly_pano_149299600848656_d090",
+        "mly_pano_1138978673596737_d180",
+        "mly_pano_474620168828000_d090"
+      ],
+      "design_notes": "Three-sided low hoop-bar iron guard framing sidewalk tree pits."
+    }
+  ],
+  "reusable_prop_pack": [
+    {
+      "id": "nyc_wire_mesh_litter_basket",
+      "proposed_layer2_socket": "litter_basket_wire_ny",
+      "label": "Expanded Wire-Mesh Corner Litter Basket",
+      "category": "sanitation",
+      "dimensions_m": {
+        "width": 0.56,
+        "depth": 0.56,
+        "height": 0.92
+      },
+      "target_tri_budget": 650,
+      "collision_type": "dynamic",
+      "max_collision_tris": 64,
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180",
+        "mly_pano_4768930959872799_d000"
+      ],
+      "design_notes": "Cylindrical dark-green/charcoal steel mesh street basket with rolled top rim; zero municipal decals."
+    },
+    {
+      "id": "nyc_cast_iron_wood_park_bench",
+      "proposed_layer2_socket": "bench_cast_iron_ny",
+      "label": "Cast-Iron Loop-Arm Wood-Slat Courtyard Bench",
+      "category": "seating",
+      "dimensions_m": {
+        "width": 1.85,
+        "depth": 0.68,
+        "height": 0.84
+      },
+      "target_tri_budget": 1400,
+      "collision_type": "static",
+      "max_collision_tris": 120,
+      "observed_in_refs": [
+        "mly_pano_474620168828000_d090",
+        "mly_pano_939861676900603_d000"
+      ],
+      "design_notes": "Classic dark-painted curved iron end frames with stained hardwood slats for plazas and courtyards."
+    },
+    {
+      "id": "steel_sidewalk_bollard",
+      "proposed_layer2_socket": "bollard_steel_ny",
+      "label": "Steel Pipe Protective Sidewalk Bollard",
+      "category": "curb_protection",
+      "dimensions_m": {
+        "width": 0.18,
+        "depth": 0.18,
+        "height": 0.96
+      },
+      "target_tri_budget": 240,
+      "collision_type": "static",
+      "max_collision_tris": 32,
+      "observed_in_refs": [
+        "mly_pano_253816383585721_d090",
+        "mly_pano_474620168828000_d090"
+      ],
+      "design_notes": "Domed concrete-filled steel safety bollard placed along driveway aprons, hydrants, and gate corners."
+    },
+    {
+      "id": "angled_steel_cellar_hatch",
+      "proposed_layer2_socket": "cellar_hatch_steel_ny",
+      "label": "Angled Double-Leaf Steel Sidewalk Cellar Bulkhead Hatch",
+      "category": "sidewalk_utility",
+      "dimensions_m": {
+        "width": 1.35,
+        "depth": 1.75,
+        "height": 0.55
+      },
+      "target_tri_budget": 420,
+      "collision_type": "static",
+      "max_collision_tris": 36,
+      "observed_in_refs": [
+        "mly_pano_1138978673596737_d180",
+        "mly_pano_4768930959872799_d000"
+      ],
+      "design_notes": "Diamond-plate galvanized or painted steel double-leaf basement entry doors set into concrete sidewalk."
+    },
+    {
+      "id": "storefront_rolldown_security_gate",
+      "proposed_layer2_socket": "security_gate_rolldown_ny",
+      "label": "Corrugated Steel Storefront Roll-Down Security Gate",
+      "category": "commercial_facade",
+      "dimensions_m": {
+        "width": 3.2,
+        "depth": 0.32,
+        "height": 2.9
+      },
+      "target_tri_budget": 780,
+      "collision_type": "static",
+      "max_collision_tris": 40,
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180",
+        "mly_pano_149299600848656_d090"
+      ],
+      "design_notes": "Perforated galvanized steel slat shutter with overhead hood box and side guide channels; clean blank finish."
+    },
+    {
+      "id": "corner_deli_fabric_awning",
+      "proposed_layer2_socket": "storefront_awning_ny",
+      "label": "Sloped Fabric Corner Storefront Awning (Unbranded)",
+      "category": "commercial_facade",
+      "dimensions_m": {
+        "width": 3.6,
+        "depth": 1.15,
+        "height": 0.95
+      },
+      "target_tri_budget": 460,
+      "collision_type": "static",
+      "max_collision_tris": 28,
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180"
+      ],
+      "design_notes": "Sloped striped/solid canvas awning over tubular frame with zero text, logos, or brand lettering."
+    },
+    {
+      "id": "rooftop_cedar_water_tower",
+      "proposed_layer2_socket": "rooftop_water_tower_ny",
+      "label": "Rooftop Timber Stave Water Tower on Steel Trestle",
+      "category": "rooftop_mechanical",
+      "dimensions_m": {
+        "width": 3.8,
+        "depth": 3.8,
+        "height": 7.6
+      },
+      "target_tri_budget": 2400,
+      "collision_type": "static",
+      "max_collision_tris": 240,
+      "observed_in_refs": [
+        "mly_2231512257344421",
+        "pmx_ec8054f1-078c-48b6-b3fd"
+      ],
+      "design_notes": "Iconic conical-roof cedar stave barrel banded with steel hoops on cross-braced structural steel legs."
+    },
+    {
+      "id": "curbside_steel_trash_enclosure",
+      "proposed_layer2_socket": "trash_enclosure_residential_ny",
+      "label": "Curbside Sloped-Lid Steel Residential Refuse Enclosure",
+      "category": "sanitation",
+      "dimensions_m": {
+        "width": 1.65,
+        "depth": 0.95,
+        "height": 1.25
+      },
+      "target_tri_budget": 520,
+      "collision_type": "dynamic",
+      "max_collision_tris": 64,
+      "observed_in_refs": [
+        "mly_pano_458695219298066_d180",
+        "mly_pano_4768930959872799_d000"
+      ],
+      "design_notes": "Dark painted sheet-steel multi-bin enclosure seated flush beside rowhouse and apartment walkways."
+    }
+  ]
+}

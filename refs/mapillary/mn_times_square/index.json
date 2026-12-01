@@ -1,0 +1,144 @@
+{
+  "zone_id": "mn_times_square",
+  "category": "macro",
+  "label": "Manhattan - Times Square / Midtown",
+  "center": [
+    40.758,
+    -73.9855
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_665759157715156.jpg",
+      "id": "665759157715156",
+      "quality_score": 0.739,
+      "compass_angle": 29.106308502088,
+      "captured_year": 2020,
+      "coords": [
+        -73.983693395148,
+        40.755642661349
+      ]
+    },
+    {
+      "file": "02_1269024347410613.jpg",
+      "id": "1269024347410613",
+      "quality_score": 0.737,
+      "compass_angle": 320.983,
+      "captured_year": 2024,
+      "coords": [
+        -73.98439,
+        40.755033
+      ]
+    },
+    {
+      "file": "03_411470914488410.jpg",
+      "id": "411470914488410",
+      "quality_score": 0.732,
+      "compass_angle": 202.54136421673,
+      "captured_year": 2022,
+      "coords": [
+        -73.987569600753,
+        40.755277753087
+      ]
+    },
+    {
+      "file": "04_1163437651194146.jpg",
+      "id": "1163437651194146",
+      "quality_score": 0.726,
+      "compass_angle": 132.88969769978,
+      "captured_year": 2022,
+      "coords": [
+        -73.987865028481,
+        40.754811728277
+      ]
+    },
+    {
+      "file": "05_750025407341194.jpg",
+      "id": "750025407341194",
+      "quality_score": 0.701,
+      "compass_angle": 309.995,
+      "captured_year": 2024,
+      "coords": [
+        -73.985,
+        40.755408
+      ]
+    },
+    {
+      "file": "06_142811811804586.jpg",
+      "id": "142811811804586",
+      "quality_score": 0.682,
+      "compass_angle": 0,
+      "captured_year": 2022,
+      "coords": [
+        -73.987155539489,
+        40.75609600418
+      ]
+    },
+    {
+      "file": "07_215527383716702.jpg",
+      "id": "215527383716702",
+      "quality_score": 0.679,
+      "compass_angle": 216.67375247288,
+      "captured_year": 2020,
+      "coords": [
+        -73.986519110778,
+        40.755416913174
+      ]
+    },
+    {
+      "file": "08_317730633909200.jpg",
+      "id": "317730633909200",
+      "quality_score": 0.665,
+      "compass_angle": 225.06532287598,
+      "captured_year": 2022,
+      "coords": [
+        -73.986528791428,
+        40.755983203036
+      ]
+    },
+    {
+      "file": "09_848288843838643.jpg",
+      "id": "848288843838643",
+      "quality_score": 0.658,
+      "compass_angle": 142.894,
+      "captured_year": 2024,
+      "coords": [
+        -73.985918,
+        40.755562
+      ]
+    },
+    {
+      "file": "10_442705051178647.jpg",
+      "id": "442705051178647",
+      "quality_score": 0.646,
+      "compass_angle": 231.18303018385,
+      "captured_year": 2022,
+      "coords": [
+        -73.987398599164,
+        40.755657119726
+      ]
+    },
+    {
+      "file": "11_485604227485682.jpg",
+      "id": "485604227485682",
+      "quality_score": 0.627,
+      "compass_angle": 251.014,
+      "captured_year": 2024,
+      "coords": [
+        -73.985442,
+        40.755632
+      ]
+    },
+    {
+      "file": "12_1109665633120042.jpg",
+      "id": "1109665633120042",
+      "quality_score": 0.585,
+      "compass_angle": 0,
+      "captured_year": 2022,
+      "coords": [
+        -73.9827202,
+        40.7548042
+      ]
+    }
+  ]
+}

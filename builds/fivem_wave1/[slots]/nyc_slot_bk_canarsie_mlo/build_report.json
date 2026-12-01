@@ -1,0 +1,34 @@
+{
+  "mlo_id": "nyc_slot_bk_canarsie_mlo",
+  "category": "canarsie_detached",
+  "lore_name": "Bk Canarsie Residential Homes",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 17500,
+  "world_position": [
+    963.9347,
+    -2591.9677,
+    1.4
+  ],
+  "heading_deg": 1.9877,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 256034,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 132,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_limbo.ydr": 256034,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_porch_foyer.ydr": 3706,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_living_dining.ydr": 3549,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_rear_kitchen.ydr": 3648,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo.ybn": 195228,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo.ytyp": 1783,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_milo_.ymap": 1077,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_manifest.ymf": 700
+  }
+}

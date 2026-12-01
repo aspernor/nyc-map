@@ -1,0 +1,668 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:43:14Z",
+  "slot_id": "bx_rpt",
+  "label": "Bronx - River Park Towers",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8515,
+      "lon": -73.9225
+    },
+    "slot_origin_global_xy_m": [
+      5312.285,
+      10335.49
+    ],
+    "bounds_local_en_m": {
+      "min_e": -260.366,
+      "max_e": 260.367,
+      "min_n": -260.0,
+      "max_n": 260.0,
+      "width_m": 520.73,
+      "height_m": 520.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 165,
+      "owned_by_neighbor_tile": 12,
+      "skyline_ring": 260
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 1.83,
+      "max_abs_m": 45.72,
+      "relief_m": 43.89
+    }
+  },
+  "inventory": {
+    "core_buildings": 177,
+    "skyline_buildings": 260,
+    "archetype_counts": {
+      "tenement_bodega": 4,
+      "brownstone_rowhouse": 51,
+      "outer_boro_house": 84,
+      "church_civic": 4,
+      "prewar_apartment": 16,
+      "postwar_apartment": 6,
+      "school_civic": 5,
+      "industrial_auto": 1,
+      "modern_infill": 6
+    },
+    "roads": 125,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 95,
+    "hydrants": 0,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 411,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {
+      "2017": 32,
+      "2018": 117,
+      "2019": 4,
+      "2020": 90,
+      "2022": 100,
+      "2025": 68
+    },
+    "owned_buildings_with_photos": 108,
+    "owned_buildings_blind_spot": 57
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 177
+  },
+  "anomalies": {
+    "time_travel_mismatches": [
+      {
+        "id": "2131256",
+        "address": "1647 POPHAM AVENUE",
+        "archetype": "modern_infill",
+        "yearbuilt": 2024,
+        "predating_photo_years": [
+          2017
+        ],
+        "post_build_photos": 0,
+        "total_matched": 10
+      }
+    ],
+    "elevation_outliers": [
+      {
+        "id": "2009189",
+        "address": "1750 SEDGWICK AVENUE",
+        "abs_elev_m": 14.02,
+        "neighbor_median_m": 25.91,
+        "delta_m": -11.89
+      },
+      {
+        "id": "2094548",
+        "address": "1771 POPHAM AVENUE",
+        "abs_elev_m": 37.19,
+        "neighbor_median_m": 25.3,
+        "delta_m": 11.89
+      }
+    ],
+    "storefronts_missing_street_edge": [],
+    "blind_spot_street_buildings": [
+      {
+        "id": "2009209",
+        "address": "1747 UNDERCLIFF AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2009207",
+        "address": "1755 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2008902",
+        "address": "1756 UNDERCLIFF AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2008908",
+        "address": "1774 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009210",
+        "address": "1743 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009203",
+        "address": "1769 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2113629",
+        "address": "16 RICHMAN PLAZA",
+        "archetype": "postwar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2113628",
+        "address": "16 RICHMAN PLAZA",
+        "archetype": "postwar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2009220",
+        "address": "1707 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2093973",
+        "address": "16 RICHMAN PLAZA",
+        "archetype": "postwar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2008904",
+        "address": "1764 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009216",
+        "address": "1719 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009214",
+        "address": "1729 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2114966",
+        "address": "1780 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2114227",
+        "address": "1751 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2128762",
+        "address": "1727 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009202",
+        "address": "1771 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2008907",
+        "address": "1772 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2127553",
+        "address": "WEST 176 STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2127552",
+        "address": "WEST 176 STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2009211",
+        "address": "1741 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2119731",
+        "address": "16 RICHMAN PLAZA",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2009225",
+        "address": "1735 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2009217",
+        "address": "1717 UNDERCLIFF AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2008909",
+        "address": "1778 UNDERCLIFF AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [],
+    "school_civic": [
+      {
+        "id": "2009254",
+        "address": "WEST 176 STREET",
+        "landmark": "",
+        "bldgclass": "Q9",
+        "yearbuilt": 1974,
+        "floors": 2,
+        "height_m": 10.8,
+        "width_m": 74.3,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2127553",
+        "address": "WEST 176 STREET",
+        "landmark": "",
+        "bldgclass": "Q9",
+        "yearbuilt": 1974,
+        "floors": 2,
+        "height_m": 6.1,
+        "width_m": 4.87,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2127552",
+        "address": "WEST 176 STREET",
+        "landmark": "",
+        "bldgclass": "Q9",
+        "yearbuilt": 1974,
+        "floors": 2,
+        "height_m": 7.14,
+        "width_m": 8.12,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2094548",
+        "address": "1771 POPHAM AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1950,
+        "floors": 3,
+        "height_m": 5.62,
+        "width_m": 15.77,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2009235",
+        "address": "264 WEST TREMONT AVENUE",
+        "landmark": "",
+        "bldgclass": "N9",
+        "yearbuilt": 1908,
+        "floors": 6,
+        "height_m": 19.44,
+        "width_m": 11.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "2009197",
+        "address": "1788 SEDGWICK AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1900,
+        "floors": 4,
+        "height_m": 11.83,
+        "width_m": 16.07,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 3,
+        "street_edges": 6
+      },
+      {
+        "id": "2008891",
+        "address": "1671 MONTGOMERY AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1905,
+        "floors": 2,
+        "height_m": 12.77,
+        "width_m": 11.72,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 6
+      },
+      {
+        "id": "2109820",
+        "address": "1671 MONTGOMERY AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1905,
+        "floors": 2,
+        "height_m": 6.37,
+        "width_m": 4.7,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 5
+      },
+      {
+        "id": "2008888",
+        "address": "1651 POPHAM AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 10.29,
+        "width_m": 7.92,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 8
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "2129750",
+        "address": "1819 SEDGWICK AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2021,
+        "floors": 5,
+        "height_m": 15.24,
+        "width_m": 7.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2129264",
+        "address": "1645 POPHAM AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2016,
+        "floors": 4,
+        "height_m": 14.02,
+        "width_m": 7.59,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 10,
+        "street_edges": 3
+      },
+      {
+        "id": "2116511",
+        "address": "1632 UNDERCLIFF AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2007,
+        "floors": 8,
+        "height_m": 21.95,
+        "width_m": 17.46,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2120359",
+        "address": "1650 UNDERCLIFF AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2013,
+        "floors": 8,
+        "height_m": 25.07,
+        "width_m": 18.36,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 4,
+        "street_edges": 6
+      },
+      {
+        "id": "2124482",
+        "address": "1610 SEDGWICK AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2011,
+        "floors": 9,
+        "height_m": 26.52,
+        "width_m": 17.91,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 2,
+        "street_edges": 10
+      },
+      {
+        "id": "2131256",
+        "address": "1647 POPHAM AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 2024,
+        "floors": 6,
+        "height_m": 19.81,
+        "width_m": 15.24,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 3
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "2113629",
+        "address": "16 RICHMAN PLAZA",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1973,
+        "floors": 44,
+        "height_m": 137.16,
+        "width_m": 33.85,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 12
+      },
+      {
+        "id": "2113628",
+        "address": "16 RICHMAN PLAZA",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1973,
+        "floors": 44,
+        "height_m": 121.01,
+        "width_m": 40.22,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2093973",
+        "address": "16 RICHMAN PLAZA",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1973,
+        "floors": 44,
+        "height_m": 121.31,
+        "width_m": 33.12,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2127134",
+        "address": "16 RICHMAN PLAZA",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1973,
+        "floors": 44,
+        "height_m": 137.16,
+        "width_m": 34.56,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2009189",
+        "address": "1750 SEDGWICK AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1974,
+        "floors": 20,
+        "height_m": 51.65,
+        "width_m": 15.82,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 7,
+        "street_edges": 11
+      },
+      {
+        "id": "2009182",
+        "address": "1655 UNDERCLIFF AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1967,
+        "floors": 18,
+        "height_m": 41.82,
+        "width_m": 37.14,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 1,
+        "street_edges": 19
+      }
+    ],
+    "nycha_tower": [],
+    "industrial_auto": [
+      {
+        "id": "2009234",
+        "address": "1828 CEDAR AVENUE",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 7.1,
+        "width_m": 22.75,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 2,
+        "street_edges": 11
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "16 RICHMAN PLAZA",
+      "archetype": "postwar_apartment",
+      "height_m": 137.16,
+      "floors": 44,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "16 RICHMAN PLAZA",
+      "archetype": "postwar_apartment",
+      "height_m": 137.16,
+      "floors": 44,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "16 RICHMAN PLAZA",
+      "archetype": "postwar_apartment",
+      "height_m": 121.31,
+      "floors": 44,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "16 RICHMAN PLAZA",
+      "archetype": "postwar_apartment",
+      "height_m": 121.01,
+      "floors": 44,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "1750 SEDGWICK AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 51.65,
+      "floors": 20,
+      "yearbuilt": 1974,
+      "ownership": "owned"
+    },
+    {
+      "address": "1655 UNDERCLIFF AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 41.82,
+      "floors": 18,
+      "yearbuilt": 1967,
+      "ownership": "owned"
+    },
+    {
+      "address": "67 WEST 176 STREET",
+      "archetype": "prewar_apartment",
+      "height_m": 29.17,
+      "floors": 9,
+      "yearbuilt": "",
+      "ownership": "owned"
+    },
+    {
+      "address": "1610 SEDGWICK AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 26.52,
+      "floors": 9,
+      "yearbuilt": 2011,
+      "ownership": "owned"
+    },
+    {
+      "address": "1650 UNDERCLIFF AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 25.07,
+      "floors": 8,
+      "yearbuilt": 2013,
+      "ownership": "owned"
+    },
+    {
+      "address": "1630 UNDERCLIFF AVENUE",
+      "archetype": "prewar_apartment",
+      "height_m": 23.46,
+      "floors": 7,
+      "yearbuilt": 1928,
+      "ownership": "neighbor_overlap"
+    }
+  ],
+  "user_qa_notes": []
+}

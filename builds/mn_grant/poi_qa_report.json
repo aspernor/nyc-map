@@ -1,0 +1,28 @@
+{
+  "slot_id": "mn_grant",
+  "overture_source": "osm_only_fallback",
+  "pois_harvested_total": 43,
+  "pois_rendered_total": 42,
+  "pois_skipped_near_portal": 1,
+  "pois_harvested_by_category": {
+    "civic_school": 7,
+    "restaurant": 12,
+    "retail_bodega": 16,
+    "plaza_venue": 8
+  },
+  "pois_rendered_by_category": {
+    "civic_school": 7,
+    "restaurant": 12,
+    "retail_bodega": 15,
+    "plaza_venue": 8
+  },
+  "barriers_rendered_by_type": {
+    "gate": 11,
+    "way_fence": 18,
+    "way_wall": 1
+  },
+  "entry_chokepoint_crops": [
+    "entry_00_primary_curb_entry_6in.png"
+  ],
+  "clean_ip_verified": true
+}

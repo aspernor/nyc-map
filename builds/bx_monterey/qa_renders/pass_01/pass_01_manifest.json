@@ -1,0 +1,49 @@
+{
+  "slot_id": "bx_monterey",
+  "pass_name": "pass_01",
+  "blend_file": "C:\\Users\\Joshua\\nyc-map\\builds\\bx_monterey\\bx_monterey_slot_final.blend",
+  "gis_hero_count": 2,
+  "frame": {
+    "archetype": "nycha_6story",
+    "centroid_x": 1711.8076809919567,
+    "centroid_y": 2537.6813568437146,
+    "pad_z": 6.5,
+    "heading_deg": 23.957473587728813,
+    "width_m": 115.9931463492563,
+    "depth_m": 92.0411321095089
+  },
+  "renders": [
+    {
+      "camera": "CAM_OVERVIEW_NW",
+      "file": "01_CAM_OVERVIEW_NW.png"
+    },
+    {
+      "camera": "CAM_OVERVIEW_SE",
+      "file": "02_CAM_OVERVIEW_SE.png"
+    },
+    {
+      "camera": "CAM_CURB_SEAM_0",
+      "file": "03_CAM_CURB_SEAM_0.png"
+    },
+    {
+      "camera": "CAM_CURB_SEAM_1",
+      "file": "04_CAM_CURB_SEAM_1.png"
+    },
+    {
+      "camera": "CAM_PLAZA_ENTRY",
+      "file": "05_CAM_PLAZA_ENTRY.png"
+    },
+    {
+      "camera": "CAM_INT_LOBBY",
+      "file": "06_CAM_INT_LOBBY.png"
+    },
+    {
+      "camera": "CAM_INT_HALL",
+      "file": "07_CAM_INT_HALL.png"
+    },
+    {
+      "camera": "CAM_INT_UNIT",
+      "file": "08_CAM_INT_UNIT.png"
+    }
+  ]
+}

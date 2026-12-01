@@ -46,6 +46,27 @@ LANDSCAPE_MATERIAL_ORDER: tuple[str, ...] = (
     "RoofSurface_Shingle",
 )
 
+INTERIOR_MATERIAL_ORDER: tuple[str, ...] = (
+    "WallSurface_BrownBrick_Plain",
+    "WallSurface_Brick_Plain",
+    "WallSurface_TanBrick_Plain",
+    "WallSurface_Concrete_Plain",
+    "Interior_Plaster",
+    "Interior_Tile",
+    "Interior_Ceiling",
+)
+
+SURFACE_MATERIAL_ORDER: tuple[str, ...] = (
+    "Surface_Playground_Red",
+    "Surface_Playground_Yellow",
+    "Surface_Court_Asphalt",
+    "Surface_Pool_Water",
+    "Surface_Rail_Ballast",
+    "Surface_BusLane_Red",
+    "Surface_BikeLane_Green",
+    "Surface_Crosshatch_Buffer",
+)
+
 MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
     "WallSurface_Brick": {
         "name": "WallSurface_Brick",
@@ -174,13 +195,155 @@ MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "WallSurface_BrownBrick_Plain": {
+        "name": "WallSurface_BrownBrick_Plain",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.54, 0.38, 0.29, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.87,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Brick_Plain": {
+        "name": "WallSurface_Brick_Plain",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.54, 0.27, 0.21, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.87,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_TanBrick_Plain": {
+        "name": "WallSurface_TanBrick_Plain",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.76, 0.66, 0.51, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.87,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Concrete_Plain": {
+        "name": "WallSurface_Concrete_Plain",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.70, 0.67, 0.62, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.88,
+        },
+        "doubleSided": False,
+    },
+    "Interior_Plaster": {
+        "name": "Interior_Plaster",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.87, 0.85, 0.82, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
+    "Interior_Tile": {
+        "name": "Interior_Tile",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.78, 0.76, 0.72, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.34,
+        },
+        "doubleSided": False,
+    },
+    "Interior_Ceiling": {
+        "name": "Interior_Ceiling",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.90, 0.90, 0.88, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.92,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Playground_Red": {
+        "name": "Surface_Playground_Red",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.68, 0.23, 0.19, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.82,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Playground_Yellow": {
+        "name": "Surface_Playground_Yellow",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.84, 0.68, 0.23, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.82,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Court_Asphalt": {
+        "name": "Surface_Court_Asphalt",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.22, 0.45, 0.35, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.78,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Pool_Water": {
+        "name": "Surface_Pool_Water",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.21, 0.69, 0.84, 1.0],
+            "metallicFactor": 0.05,
+            "roughnessFactor": 0.12,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Rail_Ballast": {
+        "name": "Surface_Rail_Ballast",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.44, 0.42, 0.38, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.94,
+        },
+        "doubleSided": False,
+    },
+    "Surface_BusLane_Red": {
+        "name": "Surface_BusLane_Red",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.64, 0.22, 0.18, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.84,
+        },
+        "doubleSided": False,
+    },
+    "Surface_BikeLane_Green": {
+        "name": "Surface_BikeLane_Green",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.18, 0.52, 0.31, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.80,
+        },
+        "doubleSided": False,
+    },
+    "Surface_Crosshatch_Buffer": {
+        "name": "Surface_Crosshatch_Buffer",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.36, 0.36, 0.37, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.86,
+        },
+        "doubleSided": False,
+    },
 }
 
 COLLISION_TAGS: dict[str, str] = {
     "WallSurface_Brick": "collision_masonry_wall",
+    "WallSurface_BrownBrick_Plain": "collision_masonry_wall",
+    "WallSurface_Brick_Plain": "collision_masonry_wall",
+    "WallSurface_TanBrick_Plain": "collision_masonry_wall",
     "WallSurface_Glass": "collision_glass_curtain",
     "WallSurface_Concrete": "collision_concrete_wall",
+    "WallSurface_Concrete_Plain": "collision_concrete_wall",
     "WallSurface_WindowEmissive": "collision_glass_curtain",
+    "Interior_Plaster": "collision_concrete_wall",
+    "Interior_Tile": "collision_ground_concrete",
+    "Interior_Ceiling": "collision_concrete_wall",
     "RoofSurface_Tar": "collision_roof_tar",
     "RoofSurface_Green": "collision_roof_tar",
     "RoofSurface_Shingle": "collision_roof_tar",
@@ -193,6 +356,14 @@ COLLISION_TAGS: dict[str, str] = {
     # Water is visual/game-water data, never static mesh collision.  The
     # FiveM compiler explicitly omits this tag from YBN triangle generation.
     "WaterSurface": "collision_none",
+    "Surface_Playground_Red": "collision_ground_concrete",
+    "Surface_Playground_Yellow": "collision_ground_concrete",
+    "Surface_Court_Asphalt": "collision_ground_asphalt",
+    "Surface_Pool_Water": "collision_ground_concrete",
+    "Surface_Rail_Ballast": "collision_ground_asphalt",
+    "Surface_BusLane_Red": "collision_ground_asphalt",
+    "Surface_BikeLane_Green": "collision_ground_asphalt",
+    "Surface_Crosshatch_Buffer": "collision_ground_asphalt",
 }
 
 _WALL_TYPE_ALIASES: dict[str, str] = {
@@ -897,6 +1068,11 @@ def export_block_glb(
         extra_special_mats += ("WallSurface_WindowEmissive",)
     if block_spec.get("road_markings") or block_spec.get("unified_streets"):
         extra_special_mats += ("Road_Markings",)
+    if block_spec.get("parametric_bridges") or block_spec.get("arch_details"):
+        extra_special_mats += ("WallSurface_Concrete_Plain",)
+    if block_spec.get("extra_submeshes"):
+        referenced = {str(sm.get("material", "")) for sm in block_spec["extra_submeshes"] if isinstance(sm, dict)}
+        extra_special_mats += tuple(m for m in INTERIOR_MATERIAL_ORDER if m in referenced and m not in extra_special_mats)
     active_materials = (
         MATERIAL_ORDER + LANDSCAPE_MATERIAL_ORDER + extra_special_mats
         if use_extended
@@ -1001,10 +1177,13 @@ def export_block_glb(
     for bridge_3d in block_spec.get("parametric_bridges", []) or []:
         if bridge_3d.get("deck") and bridge_3d["deck"].get("indices"):
             _append_submesh(buckets["Ground_Asphalt"], bridge_3d["deck"])
+        conc_plain = "WallSurface_Concrete_Plain" if "WallSurface_Concrete_Plain" in buckets else "WallSurface_Concrete"
         if bridge_3d.get("rails") and bridge_3d["rails"].get("indices"):
-            _append_submesh(buckets["WallSurface_Concrete"], bridge_3d["rails"])
+            _append_submesh(buckets[conc_plain], bridge_3d["rails"])
+        if bridge_3d.get("abutments") and bridge_3d["abutments"].get("indices"):
+            _append_submesh(buckets[conc_plain], bridge_3d["abutments"])
         if bridge_3d.get("structure") and bridge_3d["structure"].get("indices"):
-            target_st = "Fence_Metal" if "Fence_Metal" in buckets else "WallSurface_Concrete"
+            target_st = "Fence_Metal" if "Fence_Metal" in buckets else conc_plain
             _append_submesh(buckets[target_st], bridge_3d["structure"])
 
     if block_spec.get("real_features") or block_spec.get("arch_details"):

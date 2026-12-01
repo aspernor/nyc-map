@@ -1,0 +1,34 @@
+{
+  "mlo_id": "nyc_slot_bx_sevside_187_mlo",
+  "category": "brownstone_walkup",
+  "lore_name": "Bx Sevside 187 Brownstone Rowhouses",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 61442,
+  "world_position": [
+    1808.8,
+    2814.1,
+    6.4
+  ],
+  "heading_deg": 24.0235,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 882936,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 135,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_limbo.ydr": 882936,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_stoop_parlor.ydr": 6730,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_front_living.ydr": 3649,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_back_kitchen.ydr": 4360,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ybn": 655524,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo.ytyp": 1807,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_milo_.ymap": 1080,
+    "stream_enhanced/nyc_slot_bx_sevside_187_mlo_manifest.ymf": 700
+  }
+}

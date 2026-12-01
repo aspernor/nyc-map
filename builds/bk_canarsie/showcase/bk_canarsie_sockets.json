@@ -1,0 +1,94 @@
+{
+  "slot_id": "bk_canarsie",
+  "count": 11,
+  "sockets": [
+    {
+      "socket": "fire_hydrant_ny",
+      "room": "limbo",
+      "x": 12.0,
+      "y": -49.0289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_lobby_bench_ny",
+      "room": "porch_foyer",
+      "x": -2.2,
+      "y": -34.7289,
+      "z": 0.6,
+      "heading_deg": 180.0
+    },
+    {
+      "socket": "interior_mailbox_bank_ny",
+      "room": "limbo",
+      "x": -1.1,
+      "y": -46.2289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_trash_bin_ny",
+      "room": "rear_kitchen",
+      "x": 3.8,
+      "y": -27.8289,
+      "z": 0.6,
+      "heading_deg": 270.0
+    },
+    {
+      "socket": "interior_unit_table_ny",
+      "room": "living_dining",
+      "x": 2.2,
+      "y": -32.1289,
+      "z": 0.6,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": -24.0,
+      "y": -48.9289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": 24.0,
+      "y": -48.9289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -24.0,
+      "y": -4.0,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": 24.0,
+      "y": 4.0,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_street_maple_ny",
+      "room": "limbo",
+      "x": -12.5,
+      "y": -43.5289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_street_maple_ny",
+      "room": "limbo",
+      "x": 12.5,
+      "y": -43.5289,
+      "z": 0.0,
+      "heading_deg": 0.0
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "slot_id": "bx_rpt",
+  "count": 15,
+  "sockets": [
+    {
+      "socket": "basketball_hoop_ny",
+      "room": "limbo",
+      "x": 82.5998,
+      "y": 43.4484,
+      "z": 0.07,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "room": "limbo",
+      "x": 3.3265,
+      "y": -69.4813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_lobby_bench_ny",
+      "room": "lobby_vestibule",
+      "x": 34.327,
+      "y": -17.6532,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_mailbox_bank_ny",
+      "room": "lobby_vestibule",
+      "x": 35.1255,
+      "y": -17.7016,
+      "z": 0.05,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "interior_trash_bin_ny",
+      "room": "elevator_corridor",
+      "x": 31.5506,
+      "y": -10.7678,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_unit_table_ny",
+      "room": "tower_unit_a",
+      "x": 38.7125,
+      "y": -11.2015,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": -2.6735,
+      "y": -69.4813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": 91.3116,
+      "y": -3.8512,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "trash_bin_street_ny",
+      "room": "limbo",
+      "x": 1.1265,
+      "y": -68.9813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "trash_bin_street_ny",
+      "room": "limbo",
+      "x": 95.1116,
+      "y": -3.3512,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -32.389,
+      "y": 60.4929,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -44.1742,
+      "y": 53.7988,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -24.8659,
+      "y": 50.4698,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -19.2946,
+      "y": 63.2849,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -53.4208,
+      "y": 62.0169,
+      "z": 0.04,
+      "heading_deg": 0.0
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "mlo_id": "nyc_slot_qn_south_jamaica_mlo",
+  "category": "nycha_6story",
+  "lore_name": "Qn South Jamaica Garden Apartments",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 21450,
+  "world_position": [
+    1158.8715,
+    -316.3941,
+    4.5
+  ],
+  "heading_deg": 11.9846,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 304792,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 137,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_limbo.ydr": 304792,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_lobby_vestibule.ydr": 4161,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_elevator_corridor.ydr": 5683,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_tower_unit_a.ydr": 5235,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo.ybn": 236976,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo.ytyp": 1817,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_milo_.ymap": 1081,
+    "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_manifest.ymf": 700
+  },
+  "slot_id": "qn_south_jamaica",
+  "slot_mode": "mlo",
+  "resource_name": "nyc_slot_qn_south_jamaica_mlo",
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_qn_south_jamaica_mlo",
+  "pad_z": 4.5,
+  "streaming_radius_m": 180.0,
+  "archetype": "nycha_6story",
+  "slot_bounds_glb": "slot_bounds.glb",
+  "slot_bounds_triangles": 50,
+  "clamped_ymap_extents": {
+    "nyc_slot_qn_south_jamaica_mlo_milo_.ymap": {
+      "entities_extents_min": [
+        1082.2,
+        -383.8,
+        -1.5
+      ],
+      "entities_extents_max": [
+        1235.5,
+        -249.0,
+        124.5
+      ],
+      "streaming_extents_min": [
+        910.2,
+        -555.8,
+        -85.5
+      ],
+      "streaming_extents_max": [
+        1407.5,
+        -77.0,
+        184.5
+      ]
+    }
+  },
+  "enhanced": true,
+  "alchemist": {
+    "backend": "fivefury_gen9_adapter",
+    "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+    "alchemist_binary_present": false,
+    "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_qn_south_jamaica_mlo",
+    "stream_folder": "stream_enhanced",
+    "game": "gta5_enhanced",
+    "file_count": 9,
+    "total_bytes": 3570016,
+    "files": {
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo.ybn": 236976,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo.ytyp": 1817,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_elevator_corridor.ydr": 5683,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_limbo.ydr": 304792,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_lobby_vestibule.ydr": 4161,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_manifest.ymf": 700,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_milo_.ymap": 1076,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_pbr.ytd": 3009576,
+      "stream_enhanced/nyc_slot_qn_south_jamaica_mlo_tower_unit_a.ydr": 5235
+    }
+  }
+}

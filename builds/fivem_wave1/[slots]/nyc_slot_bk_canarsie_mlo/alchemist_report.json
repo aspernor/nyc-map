@@ -1,0 +1,21 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bk_canarsie_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 9,
+  "total_bytes": 3475300,
+  "files": {
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo.ybn": 195228,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo.ytyp": 1783,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_limbo.ydr": 256034,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_living_dining.ydr": 3549,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_milo_.ymap": 1076,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_porch_foyer.ydr": 3706,
+    "stream_enhanced/nyc_slot_bk_canarsie_mlo_rear_kitchen.ydr": 3648
+  }
+}

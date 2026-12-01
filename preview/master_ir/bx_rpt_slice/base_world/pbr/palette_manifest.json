@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "palette": "northeast_brick_limestone_glass",
-  "size": 128,
+  "size": 256,
   "uv_tile_metres": 4.0,
   "normal_convention": "opengl_tangent_space",
   "orm_channels": [
@@ -17,9 +17,9 @@
   "materials": {
     "WallSurface_Brick": {
       "sha256": {
-        "albedo": "4f9cecd6d9f2e44a6cb264292f0cfd0c6a948401f4ff4013a15f39db44cca131",
-        "normal": "1b9a61d1ac53a9a89fef6f5aee2df48398afff3ba21bea32f0fa60b969f0d8b2",
-        "orm": "398dc336763a9bc61944f01844d215b759ab8c36ad2f4efddf05a5736b86e2b2"
+        "albedo": "a878688fcbc34aadb09a0eca170695044c1cfbf72519c1a0275b295f70aae6a9",
+        "normal": "1628d63e4bda2e955296ae723ab21422de5c48c56691760d1c9bd65d9053b3d7",
+        "orm": "54d03e9056b57ba2a8365811535c886cf24b14439ae99397517c36e1b5261046"
       },
       "albedo": "WallSurface_Brick_albedo.png",
       "normal": "WallSurface_Brick_normal.png",
@@ -27,9 +27,9 @@
     },
     "WallSurface_Glass": {
       "sha256": {
-        "albedo": "03c79ca051d803acf8d7a8313afa4ab3b087bc47e7c910340d2c387ebad1c9eb",
-        "normal": "156a9251576f0d063e497f5f9fe57ec57c0c0956430f003c4e69cb8046e63981",
-        "orm": "2770b7553fa86eb14e6a6b23f29a5b2a705cc7249a09fdf716a17fe7822029a6"
+        "albedo": "013123e32c786cfe4c2ba532e2d3e8c68a7775598aec510424d97d6f896a7ec0",
+        "normal": "c781a8730404cf1be50fd82701b8047b6c1b240e103192f9bfe11f63046ccd1a",
+        "orm": "f5e831db14350a68d97aaad9546b5d35f01d17c06458508c7c9aae8a68c16052"
       },
       "albedo": "WallSurface_Glass_albedo.png",
       "normal": "WallSurface_Glass_normal.png",
@@ -37,9 +37,9 @@
     },
     "WallSurface_Concrete": {
       "sha256": {
-        "albedo": "9f3af4dc0d9db01be38838932c96612646389717b64400e35c89751b5394d071",
-        "normal": "780fd8f99c7092214c7e7a1b70ab7a413e8ab2602fea37819bf792642f619626",
-        "orm": "0a645b08e55abe96304e8efe3ad51d123f09d8a9558184c2516235d96b4e4a0e"
+        "albedo": "40bf39ab139d7bd6bcbd01a7f914ac0b8ab7a3c3f56e6adab6511d3630904151",
+        "normal": "16c519d32d980a549d97b1b7aa508548c416752843ba5ebbb673dbcbda4966b3",
+        "orm": "90c5562a2f245f6dbbf08b7d8cb292361f4d5093c60f4a7859c44c8ca9e8cc71"
       },
       "albedo": "WallSurface_Concrete_albedo.png",
       "normal": "WallSurface_Concrete_normal.png",
@@ -47,9 +47,9 @@
     },
     "RoofSurface_Tar": {
       "sha256": {
-        "albedo": "9db34e42cdf2c0bef458bad2d8b2925618a5833326823ccd22ffbcecb7793673",
-        "normal": "c0d259bc0bdcf84a6ae7f9b4b89c39ec104ecce19a633fcd43e8b5a45e2138fd",
-        "orm": "c8a5fa2536767593e281de7e1c122cb84b7d42fb7f18ed4e1d69990ec83aecdc"
+        "albedo": "886597f04240953d8d1d0ef839a7cd6a76136898da9312f37e47734b41551fef",
+        "normal": "654d5515594ffdc40c77c4d47e952e3c30cb76e6456bf1a32324bd27f4ea3569",
+        "orm": "a5e9cffa7112f94934893b418629d0674a7e63625e7827a374228535215cdca2"
       },
       "albedo": "RoofSurface_Tar_albedo.png",
       "normal": "RoofSurface_Tar_normal.png",
@@ -57,10 +57,10 @@
     },
     "Ground_Asphalt": {
       "sha256": {
-        "albedo": "3075b8490e69219d9b870675c90fc5d398cc3774c23f219f741079a611811ab9",
-        "normal": "eb93de23c5750c15fb3076f27d1e22318c192bdfdd295a64cb7abc69aed9dc3d",
-        "orm": "b0a9e75c4c143f03d145064a42ddbbcc4af55fc6cc0d083254e07854391c2b73",
-        "specular": "9754d35c65ffb8c96d0e2a2255bc60c5996cdd2b19f17c6ddf5f8388dc9bfc11"
+        "albedo": "3e89266fbd377e427b7fba3246a5fbc20e31756511d131a2e35b6b2221e2d5e0",
+        "normal": "ea91d40fbb03f7bb96163d39f9bc6f64bff64968ea8e162166ae658ec409f006",
+        "orm": "f86ff1e65473e86b3f6564b1f4ec50f80f73a283f5819d107862b672b35ecae3",
+        "specular": "24335febd00185150de5f3bd7b5c125cda5f1c1ece4e0911cfe048a5a8ddbc13"
       },
       "albedo": "Ground_Asphalt_albedo.png",
       "normal": "Ground_Asphalt_normal.png",
@@ -69,9 +69,9 @@
     },
     "Ground_Grass": {
       "sha256": {
-        "albedo": "150ca7c726fbed5031b788bd19b03b5229463e6484d9adaec9dbd5738ad0c09b",
-        "normal": "6469aae6547b1755820465063dc276f97f3ecf7b7617963c3d1167aba05b50ab",
-        "orm": "54b7032034616f7d5445e268c82fbd4c9e6051dc547c63f3561da0a0ee81f16b"
+        "albedo": "8485ceced1b637f35fbf4d48a4414524957d4f60ba8005425ca1e713eedf99fa",
+        "normal": "ffb69c5558254a166efe2c3a9df67ae64b75b6d1ddce2c58a2e7fe382ad076ba",
+        "orm": "6211a52a8a6f7c32501cd9c7cca0e9cac9b8aea073708c7fa60f1ce49ea43007"
       },
       "albedo": "Ground_Grass_albedo.png",
       "normal": "Ground_Grass_normal.png",
@@ -79,10 +79,10 @@
     },
     "Ground_Concrete": {
       "sha256": {
-        "albedo": "8ccaa2e360e734a0d8f6682e7391f93361a961927b89ea249599beb2ffca0042",
-        "normal": "dac2ebafa23a90dcff80cb36018dd7ff0feb4ddb9d1aed88e330665fa3d2ba17",
-        "orm": "018420bb05265535ab0b3f91d77d27110d8c440180bef75c1a343213d2fa9447",
-        "specular": "fd5dd6d1f006b74661540e4c26c558e59d0367d38e60b2508bb0a06dcbd011c8"
+        "albedo": "128db5bc4dfce826f1c5229ef69f99b86eed1502db90eb14f358138b6dca06d7",
+        "normal": "b4255145ee61bcccb2c4c0dab5321c1901d901b2f00011498226f18234c2f879",
+        "orm": "d13b631621db16e5f7a5ba6a82a094f3ccd45f501602d4b70baf3c0cb49358df",
+        "specular": "1a7a219c8e72c58632a0343119ea5cf61052b6e214aee4d863817f72440c024f"
       },
       "albedo": "Ground_Concrete_albedo.png",
       "normal": "Ground_Concrete_normal.png",
@@ -91,9 +91,9 @@
     },
     "Ground_Parking": {
       "sha256": {
-        "albedo": "a17969599a1d301e0cf3933ebdd547c93f097537e70d88c1d29779dd2d3a6245",
-        "normal": "6a1bb13d820277f433c592048695f08f5a310b61f7a2c291c3f9d08f02f0f7e8",
-        "orm": "890041a5ead116426b2291e7d8d6d2b5e6d662bdc868a77651b46c66fb8ea4e3"
+        "albedo": "f4d544e01e185d9f712bdd909273f19b8a3b961f5f738f1acded2268040cb980",
+        "normal": "98fa896489340d2d05ea4e9764b905732a973a34acf72506c795c5f1cf3d74d1",
+        "orm": "0d9edb722f551454d432061d3425ba46edfe1dc8e8bf50dcbab3bde06b094b44"
       },
       "albedo": "Ground_Parking_albedo.png",
       "normal": "Ground_Parking_normal.png",
@@ -101,9 +101,9 @@
     },
     "Fence_Metal": {
       "sha256": {
-        "albedo": "9abdd9442c1373bf69b819a9f851849bf3b24aaca2c87f8484359f0f588c116d",
-        "normal": "ced0cb7eff043f32655d3c54ad97cd92291e543aa0d4e7fa0885fafbf79381f3",
-        "orm": "e7799c54b0fcdc076eba6a0bd3fbdf8946793bd4f5d2b37fdf2e60d5101965eb"
+        "albedo": "0de16e86de669fdb0763b2caddf0a65b94f8964ed68463e12d2d22d6604bc980",
+        "normal": "c2468489f6ac2d491e533e4b5771d24f53e148473414b8f909811f86e478838c",
+        "orm": "25a209a0f4bb7ac8a0528588d18c67f90aa39d7d97cf30b5046d1b5a80f134de"
       },
       "albedo": "Fence_Metal_albedo.png",
       "normal": "Fence_Metal_normal.png",
@@ -111,9 +111,9 @@
     },
     "WaterSurface": {
       "sha256": {
-        "albedo": "fdbf82cb615f8a61c4328c0f409fbc51fddf81bd7ce6657045d832e8fb4fc945",
-        "normal": "0fb8bc054b5afeb6bf26d63736530a14e85cd52db809fb63ad3e7864ad3dacc4",
-        "orm": "900d4a51e336f9ed53281ca1cd63991f78fc1667f0a9767e89174a2fb975d6e0"
+        "albedo": "ae0ef69e09b304ad9fa4cc8a60b6e903466f6c4dfdf8280fbb55d01bed52a72c",
+        "normal": "428716d4913f7a7cb501c0e0be9bc109a6517ef74531cd4c331fa94ec0631f50",
+        "orm": "5c4fb2d8f28ee17366bcfe3deb82a20c5e264fcda0b421ee7464a2f48e429882"
       },
       "albedo": "WaterSurface_albedo.png",
       "normal": "WaterSurface_normal.png",
@@ -121,9 +121,9 @@
     },
     "RoofSurface_Green": {
       "sha256": {
-        "albedo": "9a69b44a658f33e7f869f30fc7ef6774ee953743a9ebe458e0490b256f4efe5e",
-        "normal": "b25f909934e578ec1846391812c44391c4657ce8ee8d0aab77f7d8d8cc1b868f",
-        "orm": "da8de319f4b8014d25ca1409f71417dad2279d0682a4cc137b6b9f547c7df098"
+        "albedo": "f0dca72b163464a93f03cc573a7b9be6c9272c6018a261054d44ff9fc478e7c5",
+        "normal": "fe1d6184b6ea963297dec12a3f646e1a346861164557d91254498d5525d17330",
+        "orm": "24a719f55096a1a1b8c9c4f5e4f616812083fe60af408439f869f72709212832"
       },
       "albedo": "RoofSurface_Green_albedo.png",
       "normal": "RoofSurface_Green_normal.png",
@@ -131,13 +131,163 @@
     },
     "RoofSurface_Shingle": {
       "sha256": {
-        "albedo": "a6e410731775e492d53f0fe015568875304545d87d4f2c809242ccb57a567d22",
-        "normal": "f6488592f8dd531ff33979bf21ca64a46a79484e724ae25be9c100290dfb97d4",
-        "orm": "e7098a2ecb65edf92f114921677428df4b5ad80b789eff65c225ade19605c784"
+        "albedo": "d6a3652424d816f7ac89e050cdc6b6e34c8c422671eed6ecbaf177d3a501e5df",
+        "normal": "0e56bb84f1129ea0bd8214916aad081cfca05fc2d40bcf29631c1e8bab8ed68a",
+        "orm": "332640bda49606726d7a280619c92e51d58f9f2a7a06b7a1f1cb6b960bfc1d19"
       },
       "albedo": "RoofSurface_Shingle_albedo.png",
       "normal": "RoofSurface_Shingle_normal.png",
       "orm": "RoofSurface_Shingle_orm.png"
+    },
+    "WallSurface_BrownBrick_Plain": {
+      "sha256": {
+        "albedo": "5f028c8fbce0197034c821de16dbd54b9683097e6dc69daab0ec82d9b5cd3f13",
+        "normal": "ae48fdef97857c0c3d0a91f603f925dc2e71a59c87e2b9d2879c456a8b1d68bf",
+        "orm": "60140559b1e8f205d0b9c4e4180d43536f6c7a8909d1628c771b5ecdb00d3c72"
+      },
+      "albedo": "WallSurface_BrownBrick_Plain_albedo.png",
+      "normal": "WallSurface_BrownBrick_Plain_normal.png",
+      "orm": "WallSurface_BrownBrick_Plain_orm.png"
+    },
+    "WallSurface_Brick_Plain": {
+      "sha256": {
+        "albedo": "42adc03ea22ec0fde7f5401e1f5b5bf0229b827f6391833f92ddeedc036b0219",
+        "normal": "dddeeae1408ab4a25f90ba6945b107d5223d5ac06e287860d50f1c6ae9aeecba",
+        "orm": "efbd923fbd4cf0e9f30a9116909b3f72c81aa1254057a9270f2ef3793fa90ef5"
+      },
+      "albedo": "WallSurface_Brick_Plain_albedo.png",
+      "normal": "WallSurface_Brick_Plain_normal.png",
+      "orm": "WallSurface_Brick_Plain_orm.png"
+    },
+    "WallSurface_TanBrick_Plain": {
+      "sha256": {
+        "albedo": "b4d1b7895f94f13f37a98bba1fb1ee045e84bda1f16e7400bceb5cf1aaeb3e49",
+        "normal": "04dc6134a27770580dc981c2ef0399b867108a9227ff8d3b4df36950ea56d4b7",
+        "orm": "212b00d8ee8b0143390e62d557afa2aab904d1ddce7cadc30b14857e7783b259"
+      },
+      "albedo": "WallSurface_TanBrick_Plain_albedo.png",
+      "normal": "WallSurface_TanBrick_Plain_normal.png",
+      "orm": "WallSurface_TanBrick_Plain_orm.png"
+    },
+    "WallSurface_Concrete_Plain": {
+      "sha256": {
+        "albedo": "60ce0f49c94839d3631460c05b75a1be4ffe5b4ea301b3e096a708bb00aa98b6",
+        "normal": "3b2e59e3cae35634e67dedeb53aa0548f4475a661945548aac12dea3884f20a5",
+        "orm": "cfd51c24cf08b64e6726faddd003b4553a4efe56642f1bcc4445a05ec4a1a785"
+      },
+      "albedo": "WallSurface_Concrete_Plain_albedo.png",
+      "normal": "WallSurface_Concrete_Plain_normal.png",
+      "orm": "WallSurface_Concrete_Plain_orm.png"
+    },
+    "Interior_Plaster": {
+      "sha256": {
+        "albedo": "b73ba2ef01224e44bb3b2976491e9f1a5e950cda12be20f81df08b116d11356b",
+        "normal": "03639080f36e88034faae21cb7e58aa17dc1bf3c7b2e7f9338813dd320ce652d",
+        "orm": "875f0a9c37d297c9c275597ca1f057d9f34a136c5cd0173c168763e076aa87a5"
+      },
+      "albedo": "Interior_Plaster_albedo.png",
+      "normal": "Interior_Plaster_normal.png",
+      "orm": "Interior_Plaster_orm.png"
+    },
+    "Interior_Tile": {
+      "sha256": {
+        "albedo": "a85bac23ef5186f8173fba9736eec7766efa911df087d6e99b638bd7e6718c79",
+        "normal": "33be06ec61504dff28da6013e36b983baf9ffd95ae2edd223c607c875901fcef",
+        "orm": "2271f03b8b1ca01fabbcf5855f300d5424ab3e8fd3a18a8f409c464e2c02c0c8"
+      },
+      "albedo": "Interior_Tile_albedo.png",
+      "normal": "Interior_Tile_normal.png",
+      "orm": "Interior_Tile_orm.png"
+    },
+    "Interior_Ceiling": {
+      "sha256": {
+        "albedo": "5e73bc2af31c6e94da8185e0c72c7e318926fb362e2424ee3a830b6e1c9027aa",
+        "normal": "6e7e790bd77963cfb815231a7bd98b3106ef891ecc07ca14d408d30418e0d542",
+        "orm": "5817fde94ce69653efe193e9c04babba470e83c065f33e16bc9caf9d98beb247"
+      },
+      "albedo": "Interior_Ceiling_albedo.png",
+      "normal": "Interior_Ceiling_normal.png",
+      "orm": "Interior_Ceiling_orm.png"
+    },
+    "Surface_Playground_Red": {
+      "sha256": {
+        "albedo": "7c09b55b59544bddb11ccbdc2cd4d841b67876b0a732cfe84831ee2e3a57c0dd",
+        "normal": "2fc402cc323e179207447b44c00d0899816597d111961fddbf202157334df90f",
+        "orm": "497de4ba8853e826f091408df091598477a7ea65f093b39be17a381e5086b218"
+      },
+      "albedo": "Surface_Playground_Red_albedo.png",
+      "normal": "Surface_Playground_Red_normal.png",
+      "orm": "Surface_Playground_Red_orm.png"
+    },
+    "Surface_Playground_Yellow": {
+      "sha256": {
+        "albedo": "aa4e75b0ebc04f9180b1a87d803ee12d29449d9cdddac32ca267f43b2ab85449",
+        "normal": "eb2163ae503ab7279e1b98ac0184091dba8b0069feea936f7caffd0974d11bf9",
+        "orm": "6fdacad5b5de17cc15e90b7fb7bf41f4ea7ffdb1e2584452c75c6a6327c8af91"
+      },
+      "albedo": "Surface_Playground_Yellow_albedo.png",
+      "normal": "Surface_Playground_Yellow_normal.png",
+      "orm": "Surface_Playground_Yellow_orm.png"
+    },
+    "Surface_Court_Asphalt": {
+      "sha256": {
+        "albedo": "390e89577d5ce7ad3dda8b52b3a86dc380b6694198181c365fc9dfd5d981c93f",
+        "normal": "436e2ea585484399b40abc2e1b28c904fb9971858c67f58434b1719c80d9875f",
+        "orm": "39ac31d1e3c1f49013a81fcc5e8b08465a0ea62b4e8a41d8160e8c32b629989d"
+      },
+      "albedo": "Surface_Court_Asphalt_albedo.png",
+      "normal": "Surface_Court_Asphalt_normal.png",
+      "orm": "Surface_Court_Asphalt_orm.png"
+    },
+    "Surface_Pool_Water": {
+      "sha256": {
+        "albedo": "547dc39eb6dcdf7773a479fc8907fc83bd7d8f30686e2b98418b16b407a3d3cc",
+        "normal": "7c1790482ec2836c6dc9f528cccb6dda813993a93ea0e7d9a61536fb2fa46e69",
+        "orm": "6a5fc8791bcba6831d7870ff0a5c81529e321b231fd090a980dd24b9cfd75a4a"
+      },
+      "albedo": "Surface_Pool_Water_albedo.png",
+      "normal": "Surface_Pool_Water_normal.png",
+      "orm": "Surface_Pool_Water_orm.png"
+    },
+    "Surface_Rail_Ballast": {
+      "sha256": {
+        "albedo": "64fae13233ed041d651d18408df3887bb2adeb758bcaaa11990324f739b4ccc8",
+        "normal": "22744caa00415d29105203e2b9cc88e274776d4b62332edfff0f38365af53069",
+        "orm": "cef6f1620d905b09046698f4524f2d985f45053ce2123df59ec4a2df4099cd08"
+      },
+      "albedo": "Surface_Rail_Ballast_albedo.png",
+      "normal": "Surface_Rail_Ballast_normal.png",
+      "orm": "Surface_Rail_Ballast_orm.png"
+    },
+    "Surface_BusLane_Red": {
+      "sha256": {
+        "albedo": "2a4d290366c2a29d00b273b05ffe0365bd253eefd353afc5a8a6868b13e5e877",
+        "normal": "e946efe5c0e984439bea674cde0d7cd48bf12b18d31518452aecdbb46e2e6687",
+        "orm": "60051d947741ea14670132d1e314d810c7055b62b57f4c5e71f0af950b6a0440"
+      },
+      "albedo": "Surface_BusLane_Red_albedo.png",
+      "normal": "Surface_BusLane_Red_normal.png",
+      "orm": "Surface_BusLane_Red_orm.png"
+    },
+    "Surface_BikeLane_Green": {
+      "sha256": {
+        "albedo": "36c887df336b286ea9c9de5737e5bb360aef35f4b182bbd917b639fb3b04e3c7",
+        "normal": "db93805eb32ea2288cfb8f408c0191e11987df53986d439cb1e00e085ebb291a",
+        "orm": "cb79b622c68a2be21c574489f71fa97eec628dd2213928db0865a941c794f7a8"
+      },
+      "albedo": "Surface_BikeLane_Green_albedo.png",
+      "normal": "Surface_BikeLane_Green_normal.png",
+      "orm": "Surface_BikeLane_Green_orm.png"
+    },
+    "Surface_Crosshatch_Buffer": {
+      "sha256": {
+        "albedo": "9bd64401b1ee2da78bd395344f9c204aa61196e2c27765c4a81ece1b95c6ffad",
+        "normal": "047d30ae09ff3af3cc249c62339182f368b253f44aa7ce774e7b8f0593a9b648",
+        "orm": "1b284b9cc22667e2f60d9a89a753317772a6053993551994d661b5fffb54ec3c"
+      },
+      "albedo": "Surface_Crosshatch_Buffer_albedo.png",
+      "normal": "Surface_Crosshatch_Buffer_normal.png",
+      "orm": "Surface_Crosshatch_Buffer_orm.png"
     }
   }
 }

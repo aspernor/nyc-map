@@ -1,0 +1,144 @@
+{
+  "zone_id": "bx_rpt",
+  "category": "mlo",
+  "label": "Bronx - River Park Towers",
+  "center": [
+    40.8558,
+    -73.9209
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_914474362677082.jpg",
+      "id": "914474362677082",
+      "quality_score": 0.827,
+      "compass_angle": 359.29541015625,
+      "captured_year": 2020,
+      "coords": [
+        -73.922881,
+        40.858365
+      ]
+    },
+    {
+      "file": "02_148688727226318.jpg",
+      "id": "148688727226318",
+      "quality_score": 0.811,
+      "compass_angle": 29.877868652344,
+      "captured_year": 2020,
+      "coords": [
+        -73.923673,
+        40.854468
+      ]
+    },
+    {
+      "file": "03_211255680569622.jpg",
+      "id": "211255680569622",
+      "quality_score": 0.791,
+      "compass_angle": 34.922058105469,
+      "captured_year": 2020,
+      "coords": [
+        -73.918171,
+        40.8551
+      ]
+    },
+    {
+      "file": "04_2591997664435399.jpg",
+      "id": "2591997664435399",
+      "quality_score": 0.783,
+      "compass_angle": 202.08221435547,
+      "captured_year": 2020,
+      "coords": [
+        -73.917812,
+        40.85372
+      ]
+    },
+    {
+      "file": "05_594126611562466.jpg",
+      "id": "594126611562466",
+      "quality_score": 0.771,
+      "compass_angle": 227.44488525391,
+      "captured_year": 2020,
+      "coords": [
+        -73.91816,
+        40.853111
+      ]
+    },
+    {
+      "file": "06_855200073890120.jpg",
+      "id": "855200073890120",
+      "quality_score": 0.765,
+      "compass_angle": 204.38,
+      "captured_year": 2025,
+      "coords": [
+        -73.9186814,
+        40.8548473
+      ]
+    },
+    {
+      "file": "07_474407147113967.jpg",
+      "id": "474407147113967",
+      "quality_score": 0.762,
+      "compass_angle": 188.94451904297,
+      "captured_year": 2020,
+      "coords": [
+        -73.922912,
+        40.856052
+      ]
+    },
+    {
+      "file": "08_1873987332765430.jpg",
+      "id": "1873987332765430",
+      "quality_score": 0.716,
+      "compass_angle": 30.976348876953,
+      "captured_year": 2020,
+      "coords": [
+        -73.923956,
+        40.853988
+      ]
+    },
+    {
+      "file": "09_558397848898521.jpg",
+      "id": "558397848898521",
+      "quality_score": 0.697,
+      "compass_angle": 177.83428955078,
+      "captured_year": 2020,
+      "coords": [
+        -73.922903,
+        40.857402
+      ]
+    },
+    {
+      "file": "10_340694447401064.jpg",
+      "id": "340694447401064",
+      "quality_score": 0.682,
+      "compass_angle": 28.373931884766,
+      "captured_year": 2020,
+      "coords": [
+        -73.923403288057,
+        40.854721171862
+      ]
+    },
+    {
+      "file": "11_1682144585325173.jpg",
+      "id": "1682144585325173",
+      "quality_score": 0.678,
+      "compass_angle": 355.04699707031,
+      "captured_year": 2020,
+      "coords": [
+        -73.92289,
+        40.858815
+      ]
+    },
+    {
+      "file": "12_1320568069873239.jpg",
+      "id": "1320568069873239",
+      "quality_score": 0.676,
+      "compass_angle": 225.295,
+      "captured_year": 2025,
+      "coords": [
+        -73.9204176,
+        40.8528867
+      ]
+    }
+  ]
+}

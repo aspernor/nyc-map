@@ -5,16 +5,16 @@
   "block_id": "nyc_slot_bx_rpt_proc_hd",
   "district_id": "bronx",
   "glb_file": "nyc_slot_bx_rpt_proc_hd.glb",
-  "glb_bytes": 239484,
+  "glb_bytes": 245772,
   "stats": {
     "building_count": 5,
     "has_ground_quad": false,
-    "total_tris": 2290,
-    "total_vertices": 4580,
+    "total_tris": 2354,
+    "total_vertices": 4700,
     "max_tris_budget": 24000,
     "within_budget": true
   },
-  "total_triangles": 2290,
+  "total_triangles": 2354,
   "materials": [
     "WallSurface_Brick",
     "WallSurface_Glass",
@@ -28,7 +28,8 @@
     "WaterSurface",
     "RoofSurface_Green",
     "RoofSurface_Shingle",
-    "WallSurface_WindowEmissive"
+    "WallSurface_WindowEmissive",
+    "WallSurface_Concrete_Plain"
   ],
   "building_materials_used": [
     "buff_tan_brick",
@@ -45,29 +46,29 @@
     {
       "material": "WallSurface_Brick",
       "collision_tag": "collision_masonry_wall",
-      "tris": 176,
-      "vertices": 352,
+      "tris": 208,
+      "vertices": 416,
       "has_vertex_colors": true
     },
     {
       "material": "WallSurface_Glass",
       "collision_tag": "collision_glass_curtain",
-      "tris": 436,
-      "vertices": 872,
+      "tris": 396,
+      "vertices": 792,
       "has_vertex_colors": true
     },
     {
       "material": "WallSurface_Concrete",
       "collision_tag": "collision_concrete_wall",
-      "tris": 1404,
-      "vertices": 2808,
+      "tris": 1428,
+      "vertices": 2856,
       "has_vertex_colors": true
     },
     {
       "material": "RoofSurface_Tar",
       "collision_tag": "collision_roof_tar",
-      "tris": 8,
-      "vertices": 16,
+      "tris": 16,
+      "vertices": 24,
       "has_vertex_colors": true
     },
     {
@@ -87,8 +88,8 @@
     {
       "material": "WallSurface_WindowEmissive",
       "collision_tag": "collision_glass_curtain",
-      "tris": 112,
-      "vertices": 224,
+      "tris": 152,
+      "vertices": 304,
       "has_vertex_colors": true
     }
   ],

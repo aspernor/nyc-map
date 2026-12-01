@@ -1,0 +1,14 @@
+{
+  "slot_id": "bk_flatbush",
+  "label": "BK_FLATBUSH Compressed Slot MLO",
+  "glb_file": "bk_flatbush_showcase.glb",
+  "sockets_file": "bk_flatbush_sockets.json",
+  "socket_count": 12,
+  "exported_meshes": 5,
+  "origin_global_xy": [
+    190.911,
+    -2488.774
+  ],
+  "min_abs_elev_m": 3.6,
+  "heading_deg": 1.9877
+}

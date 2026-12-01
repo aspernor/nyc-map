@@ -1,0 +1,14 @@
+{
+  "slot_id": "bx_highbridge",
+  "label": "BX_HIGHBRIDGE Compressed Slot MLO",
+  "glb_file": "bx_highbridge_showcase.glb",
+  "sockets_file": "bx_highbridge_sockets.json",
+  "socket_count": 15,
+  "exported_meshes": 5,
+  "origin_global_xy": [
+    1058.289,
+    2283.377
+  ],
+  "min_abs_elev_m": 7.2,
+  "heading_deg": 23.9573
+}

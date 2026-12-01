@@ -22,7 +22,12 @@ from typing import Any, Callable
 import numpy as np
 from PIL import Image
 
-from .glb_exporter import LANDSCAPE_MATERIAL_ORDER, MATERIAL_ORDER
+from .glb_exporter import (
+    INTERIOR_MATERIAL_ORDER,
+    LANDSCAPE_MATERIAL_ORDER,
+    MATERIAL_ORDER,
+    SURFACE_MATERIAL_ORDER,
+)
 
 DEFAULT_PALETTE = "northeast_brick_limestone_glass"
 DEFAULT_OUT_ROOT = Path(
@@ -451,10 +456,326 @@ def _mat_shingle_roof(p: dict, rng: np.random.Generator, size: int) -> dict[str,
     return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.2)
 
 
+def _mat_brown_brick_plain(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Warm brown/terracotta ribbed masonry (#8A614A) with subtle vertical flutes & ZERO painted windows."""
+    y, x = _grid(size)
+    row = np.floor(np.mod(y + 8, 512) / 16).astype(int) % 32
+    off = np.where(row % 2 == 1, 32, 0)
+    xs = np.mod(x + 8 + off, 512)
+    ym = np.mod(y + 8, 16)
+    xm = np.mod(xs, 64)
+    mortar = (ym < 2) | (xm < 2)
+    # Subtle ribbed architectural block fluting characteristic of Bronx waterfront towers
+    rib = (np.mod(x + 4, 16) < 3) & ~mortar
+    tint = rng.random((32, 8))
+    bi = (np.floor(xs / 64).astype(int)) % 8
+    t = tint[row, bi]
+    grain = _fbm(rng, size, 16, 4)
+    weather = _fbm(rng, size, 4, 3)
+
+    base_brown = np.array([138.0, 97.0, 74.0]) / 255.0  # #8A614A
+    mortar_base = np.array([150.0, 141.0, 131.0]) / 255.0
+    brick = (
+        base_brown[None, None, :]
+        * (0.82 + 0.28 * t[..., None])
+        * (0.88 + 0.22 * grain[..., None])
+        * (0.90 + 0.18 * weather[..., None])
+    )
+    brick = np.where(rib[..., None], brick * 0.90, brick)
+    mortar_col = mortar_base[None, None, :] * (0.78 + 0.20 * grain[..., None])
+    albedo = np.where(mortar[..., None], mortar_col, brick)
+    height = np.where(mortar, 0.14, np.where(rib, 0.56 + 0.14 * grain, 0.78 + 0.16 * grain))
+    ao = np.where(mortar, 0.62, np.where(rib, 0.84, 0.96))
+    rough = np.where(mortar, 0.95, 0.86 + 0.06 * (1.0 - grain))
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 4.0)
+
+
+def _mat_tan_brick_plain(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Buff/tan pre-war & public-housing running-bond brick + mortar with ZERO painted windows."""
+    y, x = _grid(size)
+    row = np.floor(np.mod(y + 8, 512) / 16).astype(int) % 32
+    off = np.where(row % 2 == 1, 32, 0)
+    xs = np.mod(x + 8 + off, 512)
+    ym = np.mod(y + 8, 16)
+    xm = np.mod(xs, 64)
+    mortar = (ym < 2) | (xm < 2)
+    tint = rng.random((32, 8))
+    bi = (np.floor(xs / 64).astype(int)) % 8
+    t = tint[row, bi]
+    grain = _fbm(rng, size, 16, 4)
+    weather = _fbm(rng, size, 4, 3)
+
+    base_tan = np.array([196.0, 171.0, 134.0]) / 255.0
+    mortar_base = np.array([168.0, 162.0, 150.0]) / 255.0
+    brick = (
+        base_tan[None, None, :]
+        * (0.84 + 0.26 * t[..., None])
+        * (0.88 + 0.22 * grain[..., None])
+        * (0.90 + 0.18 * weather[..., None])
+    )
+    mortar_col = mortar_base[None, None, :] * (0.76 + 0.22 * grain[..., None])
+    albedo = np.where(mortar[..., None], mortar_col, brick)
+    height = np.where(mortar, 0.14, 0.74 + 0.18 * grain)
+    ao = np.where(mortar, 0.64, 0.96)
+    rough = np.where(mortar, 0.95, 0.85 + 0.07 * (1.0 - grain))
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 4.0)
+
+
+def _mat_brick_plain(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Weathered Bronx running-bond red/brown brick + mortar with ZERO painted windows."""
+    y, x = _grid(size)
+    row = np.floor(np.mod(y + 8, 512) / 16).astype(int) % 32
+    off = np.where(row % 2 == 1, 32, 0)
+    xs = np.mod(x + 8 + off, 512)
+    ym = np.mod(y + 8, 16)
+    xm = np.mod(xs, 64)
+    mortar = (ym < 2) | (xm < 2)
+    tint = rng.random((32, 8))
+    bi = (np.floor(xs / 64).astype(int)) % 8
+    t = tint[row, bi]
+    grain = _fbm(rng, size, 16, 4)
+    weather = _fbm(rng, size, 4, 3)
+
+    brick = (
+        _rgb(p["brick"])[None, None, :]
+        * (0.76 + 0.34 * t[..., None])
+        * (0.86 + 0.24 * grain[..., None])
+        * (0.88 + 0.20 * weather[..., None])
+    )
+    mortar_col = _rgb(p["mortar"])[None, None, :] * (0.74 + 0.22 * grain[..., None])
+    albedo = np.where(mortar[..., None], mortar_col, brick)
+    height = np.where(mortar, 0.14, 0.74 + 0.18 * grain)
+    ao = np.where(mortar, 0.62, 0.96)
+    rough = np.where(mortar, 0.95, 0.86 + 0.06 * (1.0 - grain))
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 4.2)
+
+
+def _mat_concrete_plain(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Precast architectural concrete panels + crisp seams with ZERO painted windows."""
+    y, x = _grid(size)
+    row = np.floor(np.mod(y + 29, 512) / 64).astype(int) % 8
+    off = np.where(row % 2 == 1, 64, 0)
+    xs = np.mod(x + 37 + off, 512)
+    joint = (np.mod(y + 29, 64) < 2) | (np.mod(xs, 128) < 2)
+    # Subtle architectural form-tie recesses centered inside each panel
+    py = np.mod(y + 29, 64)
+    px = np.mod(xs, 128)
+    tie = (((px >= 24) & (px < 27)) | ((px >= 100) & (px < 103))) & ((py >= 30) & (py < 33))
+    tint = rng.random((8, 4))
+    t = tint[row, (np.floor(xs / 128).astype(int)) % 4]
+    grain = _fbm(rng, size, 8, 5)
+    speck = _pnoise(rng, size, 128)
+    # Warm tan-limestone precast concrete tone matching Bronx waterfront towers
+    base_col = _rgb(p["stone"]) * np.array([1.01, 0.99, 0.95])
+    block = base_col[None, None, :] * (0.90 + 0.13 * t[..., None]) * (0.90 + 0.18 * grain[..., None])
+    block = block * (0.96 + 0.08 * speck[..., None])
+    albedo = np.where((joint | tie)[..., None], block * 0.64, block)
+    height = np.where(joint, 0.06, np.where(tie, 0.25, 0.64 + 0.22 * grain))
+    ao = np.where(joint, 0.56, np.where(tie, 0.72, 0.94 + 0.06 * grain))
+    rough = np.where(joint, 0.95, 0.86 + 0.06 * (1.0 - speck))
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.4)
+
+
+def _mat_interior_plaster(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Warm off-white / soft-grey painted NYC apartment and corridor plaster."""
+    stipple = _pnoise(rng, size, 256)
+    roller = _fbm(rng, size, 12, 4)
+    macro = _fbm(rng, size, 2, 3)
+    base = np.array([224.0, 220.0, 212.0]) / 255.0
+    albedo = (
+        base[None, None, :]
+        * (0.95 + 0.07 * stipple[..., None])
+        * (0.96 + 0.06 * roller[..., None])
+        * (0.97 + 0.05 * macro[..., None])
+    )
+    height = 0.45 * stipple + 0.35 * roller + 0.20 * macro
+    ao = 0.92 + 0.08 * roller
+    rough = np.clip(0.84 + 0.08 * (1.0 - stipple), 0.72, 0.96)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 0.9)
+
+
+def _mat_interior_tile(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Public-housing lobby glazed ceramic wall & floor tile with subtle grout lines."""
+    y, x = _grid(size)
+    cell = 64.0  # 8x8 tiles per 4 m UV repeat (0.5 m lobby architectural ceramic modules)
+    # Offset by half a cell (32 px) so tile border seams sit safely inside the texture, not on pixel 0/N-1
+    xs = np.mod(x + 32.0, 512.0)
+    ys = np.mod(y + 32.0, 512.0)
+    gx = np.mod(xs, cell)
+    gy = np.mod(ys, cell)
+    grout = (gx < 2.5) | (gy < 2.5)
+    bevel = ((gx < 5.0) | (gx > cell - 2.5) | (gy < 5.0) | (gy > cell - 2.5)) & ~grout
+    tx = (np.floor(xs / cell).astype(int)) % 8
+    ty = (np.floor(ys / cell).astype(int)) % 8
+    tile_tint = rng.random((8, 8))
+    t = tile_tint[ty, tx]
+    glaze = _fbm(rng, size, 8, 4)
+    speck = _pnoise(rng, size, 192)
+
+    base = np.array([202.0, 197.0, 186.0]) / 255.0
+    grout_col = np.array([138.0, 134.0, 128.0]) / 255.0
+    tile_col = base[None, None, :] * (0.93 + 0.11 * t[..., None]) * (0.95 + 0.08 * glaze[..., None])
+    tile_col = tile_col * (0.98 + 0.04 * speck[..., None])
+    albedo = np.where(grout[..., None], grout_col[None, None, :] * (0.90 + 0.16 * speck[..., None]), tile_col)
+    height = np.where(grout, 0.15, np.where(bevel, 0.62, 0.85 + 0.06 * glaze))
+    ao = np.where(grout, 0.66, 0.95 + 0.05 * glaze)
+    rough = np.where(grout, 0.90, np.clip(0.26 + 0.09 * (1.0 - glaze), 0.18, 0.42))
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 2.2)
+
+
+def _mat_interior_ceiling(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Matte acoustic / painted concrete interior ceiling slab with ZERO windows."""
+    fine = _pnoise(rng, size, 256)
+    mid = _fbm(rng, size, 8, 4)
+    base = np.array([232.0, 231.0, 227.0]) / 255.0
+    albedo = base[None, None, :] * (0.95 + 0.07 * fine[..., None]) * (0.97 + 0.05 * mid[..., None])
+    height = 0.60 * fine + 0.40 * mid
+    ao = 0.93 + 0.07 * mid
+    rough = np.clip(0.91 + 0.06 * (1.0 - fine), 0.84, 0.98)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 0.8)
+
+
+def _mat_playground_epdm(base_rgb: tuple[float, float, float], rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless poured-in-place EPDM rubber playground safety surfacing."""
+    fine = _pnoise(rng, size, 128)
+    speck = _pnoise(rng, size, 64)
+    mid = _fbm(rng, size, 8, 4)
+    base = np.array(base_rgb, dtype=np.float64) / 255.0
+    fleck_col = np.clip(base * 0.65 + 0.18, 0.0, 1.0)
+    fleck_mask = fine > 0.84
+    albedo = base[None, None, :] * (0.88 + 0.22 * mid[..., None]) * (0.94 + 0.10 * speck[..., None])
+    albedo = np.where(fleck_mask[..., None], fleck_col[None, None, :], albedo)
+    height = 0.55 * fine + 0.30 * speck + 0.15 * mid
+    ao = 0.86 + 0.14 * mid
+    rough = np.clip(0.80 + 0.12 * (1.0 - fine), 0.72, 0.94)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 1.6)
+
+
+def _mat_playground_red(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    return _mat_playground_epdm((176.0, 60.0, 48.0), rng, size)
+
+
+def _mat_playground_yellow(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    return _mat_playground_epdm((216.0, 174.0, 56.0), rng, size)
+
+
+def _mat_court_asphalt(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless NYC acrylic-coated recreational basketball/tennis court asphalt."""
+    fine = _pnoise(rng, size, 128)
+    mid = _fbm(rng, size, 8, 4)
+    wear = _fbm(rng, size, 4, 3)
+    base = np.array([56.0, 114.0, 88.0], dtype=np.float64) / 255.0
+    scuff = np.array([76.0, 128.0, 102.0], dtype=np.float64) / 255.0
+    albedo = (base * (1.0 - 0.25 * wear[..., None]) + scuff * (0.25 * wear[..., None])) * (0.90 + 0.18 * fine[..., None])
+    height = 0.65 * fine + 0.35 * mid
+    ao = 0.88 + 0.12 * mid
+    rough = np.clip(0.74 + 0.14 * (1.0 - wear), 0.64, 0.90)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 1.4)
+
+
+def _mat_pool_water(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless turquoise public swimming pool water with periodic caustic shimmer & subtle tile grid."""
+    t = np.linspace(0.0, 2.0 * np.pi, size, endpoint=False)
+    gx, gy = np.meshgrid(t, t)
+    caustic = 0.5 + 0.25 * np.sin(3.0 * gx + 2.0 * gy) + 0.25 * np.cos(4.0 * gy - 2.0 * gx)
+    ripple = _fbm(rng, size, 8, 4)
+    # Subtle underwater ceramic pool grid (offset by half-cell for exact tile wrap)
+    cell = max(8, size // 16)
+    idx = (np.arange(size) + cell // 2) % cell
+    grid_line = (idx < 1)[:, None] | (idx < 1)[None, :]
+    base = np.array([48.0, 174.0, 212.0], dtype=np.float64) / 255.0
+    bright = np.array([128.0, 224.0, 242.0], dtype=np.float64) / 255.0
+    shimmer = np.clip(0.45 * caustic + 0.55 * ripple, 0.0, 1.0)
+    albedo = base[None, None, :] * (1.0 - 0.35 * shimmer[..., None]) + bright[None, None, :] * (0.35 * shimmer[..., None])
+    albedo = np.where(grid_line[..., None], albedo * 0.92, albedo)
+    height = 0.50 * caustic + 0.50 * ripple
+    ao = np.full((size, size), 0.98)
+    rough = np.clip(0.08 + 0.08 * (1.0 - shimmer), 0.05, 0.20)
+    return _pack(albedo, height, ao, rough, np.full((size, size), 0.04), 1.1)
+
+
+def _mat_rail_ballast(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless crushed granite rail track ballast with rhythmic weathered timber tie bands."""
+    gravel_hi = _pnoise(rng, size, 128)
+    gravel_mid = _pnoise(rng, size, 64)
+    gravel_lo = _fbm(rng, size, 8, 4)
+    # Periodic horizontal timber tie bands (4 ties per 4m tile -> 1.0m pitch, offset by half pitch for wrap)
+    tie_period = max(8, size // 4)
+    row_mod = (np.arange(size) + tie_period // 2) % tie_period
+    is_tie = (row_mod < max(3, tie_period // 4))[:, None]
+    stone = np.array([116.0, 111.0, 104.0], dtype=np.float64) / 255.0
+    tie_col = np.array([72.0, 58.0, 48.0], dtype=np.float64) / 255.0
+    ballast_rgb = stone[None, None, :] * (0.72 + 0.34 * gravel_hi[..., None]) * (0.85 + 0.25 * gravel_lo[..., None])
+    tie_rgb = tie_col[None, None, :] * (0.85 + 0.22 * gravel_mid[..., None])
+    albedo = np.where(is_tie[..., None], tie_rgb, ballast_rgb)
+    height = np.where(is_tie, 0.72 + 0.14 * gravel_mid, 0.42 * gravel_hi + 0.38 * gravel_mid + 0.20 * gravel_lo)
+    ao = np.where(is_tie, 0.76 + 0.14 * gravel_mid, 0.72 + 0.28 * gravel_hi)
+    rough = np.clip(0.90 + 0.08 * (1.0 - gravel_hi), 0.84, 0.98)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.2)
+
+
+def _mat_bus_lane_red(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless weathered NYC red-terracotta bus-only lane asphalt coating (100% Clean-IP)."""
+    fine = _pnoise(rng, size, 128)
+    med = _pnoise(rng, size, 32)
+    wear = _fbm(rng, size, 6, 4)
+    base = np.array([164.0, 54.0, 44.0], dtype=np.float64) / 255.0
+    asphalt = np.array([46.0, 46.0, 48.0], dtype=np.float64) / 255.0
+    # Subtle tire-wear flecks where dark asphalt shows lightly through red epoxy paint
+    paint_mask = np.clip(0.76 + 0.24 * wear - 0.14 * (fine > 0.72), 0.55, 1.0)
+    albedo = base[None, None, :] * paint_mask[..., None] + asphalt[None, None, :] * (1.0 - paint_mask[..., None])
+    albedo *= 0.90 + 0.16 * fine[..., None]
+    height = 0.55 * fine + 0.30 * med + 0.15 * wear
+    ao = 0.86 + 0.14 * med
+    rough = np.clip(0.78 + 0.14 * fine, 0.72, 0.94)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 1.9)
+
+
+def _mat_bike_lane_green(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless NYC green bike-path epoxy pavement coating (100% Clean-IP)."""
+    fine = _pnoise(rng, size, 128)
+    med = _pnoise(rng, size, 32)
+    wear = _fbm(rng, size, 6, 4)
+    base = np.array([46.0, 136.0, 80.0], dtype=np.float64) / 255.0
+    asphalt = np.array([44.0, 46.0, 46.0], dtype=np.float64) / 255.0
+    paint_mask = np.clip(0.80 + 0.20 * wear - 0.10 * (fine > 0.76), 0.62, 1.0)
+    albedo = base[None, None, :] * paint_mask[..., None] + asphalt[None, None, :] * (1.0 - paint_mask[..., None])
+    albedo *= 0.91 + 0.14 * fine[..., None]
+    height = 0.52 * fine + 0.32 * med + 0.16 * wear
+    ao = 0.88 + 0.12 * med
+    rough = np.clip(0.74 + 0.14 * fine, 0.68, 0.90)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 1.7)
+
+
+def _mat_crosshatch_buffer(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
+    """Seamless asphalt with crisp diagonal white painted gore/buffer striping for dividers."""
+    fine = _pnoise(rng, size, 128)
+    wear = _fbm(rng, size, 6, 4)
+    asphalt = np.array([40.0, 41.0, 44.0], dtype=np.float64) / 255.0 * (0.86 + 0.24 * fine[..., None])
+    paint = np.array([232.0, 232.0, 226.0], dtype=np.float64) / 255.0 * (0.90 + 0.12 * wear[..., None])
+    # Exact power-of-two diagonal period with smooth anti-aliased stripe edge for zero-seam tiling!
+    period = max(16, size // 4)
+    yy, xx = np.mgrid[0:size, 0:size]
+    phase = 2.0 * np.pi * ((xx + yy) % period) / float(period)
+    stripe_f = np.clip((np.cos(phase) - 0.52) / 0.22, 0.0, 1.0)
+    albedo = paint * stripe_f[..., None] + asphalt * (1.0 - stripe_f[..., None])
+    height = (0.56 + 0.20 * fine) * stripe_f + (0.45 * fine + 0.25 * wear) * (1.0 - stripe_f)
+    ao = 0.94 * stripe_f + (0.84 + 0.14 * fine) * (1.0 - stripe_f)
+    rough = np.clip(0.68 + 0.12 * fine, 0.62, 0.84) * stripe_f + np.clip(0.84 + 0.12 * fine, 0.78, 0.96) * (1.0 - stripe_f)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 1.8)
+
+
 _BUILDERS: dict[str, Callable[[dict, np.random.Generator, int], dict[str, np.ndarray]]] = {
     "WallSurface_Brick": _mat_brick,
+    "WallSurface_BrownBrick_Plain": _mat_brown_brick_plain,
+    "WallSurface_Brick_Plain": _mat_brick_plain,
+    "WallSurface_TanBrick_Plain": _mat_tan_brick_plain,
     "WallSurface_Glass": _mat_glass,
     "WallSurface_Concrete": _mat_concrete,
+    "WallSurface_Concrete_Plain": _mat_concrete_plain,
+    "Interior_Plaster": _mat_interior_plaster,
+    "Interior_Tile": _mat_interior_tile,
+    "Interior_Ceiling": _mat_interior_ceiling,
     "RoofSurface_Tar": _mat_tar,
     "RoofSurface_Green": _mat_green_roof,
     "RoofSurface_Shingle": _mat_shingle_roof,
@@ -464,6 +785,14 @@ _BUILDERS: dict[str, Callable[[dict, np.random.Generator, int], dict[str, np.nda
     "Ground_Parking": _mat_parking_lot,
     "Fence_Metal": _mat_fence_metal,
     "WaterSurface": _mat_water,
+    "Surface_Playground_Red": _mat_playground_red,
+    "Surface_Playground_Yellow": _mat_playground_yellow,
+    "Surface_Court_Asphalt": _mat_court_asphalt,
+    "Surface_Pool_Water": _mat_pool_water,
+    "Surface_Rail_Ballast": _mat_rail_ballast,
+    "Surface_BusLane_Red": _mat_bus_lane_red,
+    "Surface_BikeLane_Green": _mat_bike_lane_green,
+    "Surface_Crosshatch_Buffer": _mat_crosshatch_buffer,
 }
 
 
@@ -496,7 +825,12 @@ def generate_pbr_palette(
     out.mkdir(parents=True, exist_ok=True)
     colours = PALETTES[palette_name]
 
-    all_materials = tuple(MATERIAL_ORDER) + tuple(LANDSCAPE_MATERIAL_ORDER)
+    all_materials = (
+        tuple(MATERIAL_ORDER)
+        + tuple(LANDSCAPE_MATERIAL_ORDER)
+        + tuple(INTERIOR_MATERIAL_ORDER)
+        + tuple(SURFACE_MATERIAL_ORDER)
+    )
     materials: dict[str, dict[str, Any]] = {}
     for mat in all_materials:
         maps = _BUILDERS[mat](colours, _rng(palette_name, mat), size)

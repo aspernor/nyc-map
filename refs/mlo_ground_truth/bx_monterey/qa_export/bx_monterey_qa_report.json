@@ -1,0 +1,1023 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:46:48Z",
+  "slot_id": "bx_monterey",
+  "label": "Bronx - Twin Parks / Monterey",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8503,
+      "lon": -73.8925
+    },
+    "slot_origin_global_xy_m": [
+      7841.945,
+      10202.842
+    ],
+    "bounds_local_en_m": {
+      "min_e": -250.348,
+      "max_e": 250.348,
+      "min_n": -250.0,
+      "max_n": 250.0,
+      "width_m": 500.7,
+      "height_m": 500.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 260,
+      "owned_by_neighbor_tile": 35,
+      "skyline_ring": 709
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 21.64,
+      "max_abs_m": 33.53,
+      "relief_m": 11.89
+    }
+  },
+  "inventory": {
+    "core_buildings": 295,
+    "skyline_buildings": 709,
+    "archetype_counts": {
+      "outer_boro_house": 118,
+      "commercial_strip": 14,
+      "industrial_auto": 13,
+      "school_civic": 12,
+      "prewar_apartment": 47,
+      "brownstone_rowhouse": 50,
+      "tenement_bodega": 17,
+      "postwar_apartment": 4,
+      "modern_infill": 11,
+      "gas_station": 2,
+      "church_civic": 6,
+      "nycha_tower": 1
+    },
+    "roads": 60,
+    "roads_source": "nyc_cscl",
+    "parks_and_courts": 0,
+    "trees": 418,
+    "hydrants": 60,
+    "pois": 0,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 0,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {},
+    "owned_buildings_with_photos": 0,
+    "owned_buildings_blind_spot": 260
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 295
+  },
+  "anomalies": {
+    "time_travel_mismatches": [],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "2109931",
+        "address": "672 EAST 180 STREET",
+        "archetype": "tenement_bodega"
+      }
+    ],
+    "blind_spot_street_buildings": [
+      {
+        "id": "2011875",
+        "address": "2175 ARTHUR AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011531",
+        "address": "4441 3 AVENUE",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "2011508",
+        "address": "4389 3 AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "2011865",
+        "address": "588 EAST 182 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011496",
+        "address": "2106 WASHINGTON AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "2011876",
+        "address": "2173 ARTHUR AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011516",
+        "address": "2170 BATHGATE AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2011482",
+        "address": "2087 BATHGATE AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2012048",
+        "address": "2172 ARTHUR AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2118236",
+        "address": "4400 3 AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "2011536",
+        "address": "4413 3 AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2118237",
+        "address": "4422 3 AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2113782",
+        "address": "459 EAST 181 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011879",
+        "address": "WADE SQUARE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2094219",
+        "address": "4422 3 AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2012049",
+        "address": "2174 ARTHUR AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011868",
+        "address": "8 WADE SQUARE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011869",
+        "address": "10 WADE SQUARE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2099576",
+        "address": "619 OAK TREE PLACE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2011501",
+        "address": "482 EAST 181 STREET",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2113779",
+        "address": "465 EAST 181 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011500",
+        "address": "2124 WASHINGTON AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011499",
+        "address": "2122 WASHINGTON AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011497",
+        "address": "2118 WASHINGTON AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2011517",
+        "address": "2174 BATHGATE AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [
+      {
+        "id": "2011507",
+        "address": "495 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "G4",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.14,
+        "width_m": 8.72,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2127587",
+        "address": "495 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "G4",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.13,
+        "width_m": 2.63,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      }
+    ],
+    "school_civic": [
+      {
+        "id": "2115960",
+        "address": "2121 WASHINGTON AVENUE",
+        "landmark": "",
+        "bldgclass": "P5",
+        "yearbuilt": 1996,
+        "floors": 3,
+        "height_m": 10.92,
+        "width_m": 23.74,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 12
+      },
+      {
+        "id": "2094221",
+        "address": "4418 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I6",
+        "yearbuilt": 1992,
+        "floors": 7,
+        "height_m": 27.85,
+        "width_m": 23.73,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2118237",
+        "address": "4422 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I1",
+        "yearbuilt": 1943,
+        "floors": 8,
+        "height_m": 18.59,
+        "width_m": 22.22,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2094219",
+        "address": "4422 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I1",
+        "yearbuilt": 1943,
+        "floors": 8,
+        "height_m": 22.72,
+        "width_m": 31.37,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2123736",
+        "address": "4422 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I1",
+        "yearbuilt": 1943,
+        "floors": 3,
+        "height_m": 10.05,
+        "width_m": 16.3,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011530",
+        "address": "4451 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "I1",
+        "yearbuilt": 1911,
+        "floors": 2,
+        "height_m": 7.85,
+        "width_m": 18.23,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011852",
+        "address": "2112 QUARRY ROAD",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1973,
+        "floors": 1,
+        "height_m": 4.82,
+        "width_m": 31.82,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2112812",
+        "address": "601 EAST 181 STREET",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": "",
+        "floors": 1,
+        "height_m": 4.61,
+        "width_m": 6.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2099356",
+        "address": "577 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1992,
+        "floors": 4,
+        "height_m": 23.01,
+        "width_m": 58.28,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 23
+      },
+      {
+        "id": "2109921",
+        "address": "2070 LAFONTAINE AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1938,
+        "floors": 1,
+        "height_m": 4.15,
+        "width_m": 27.21,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011995",
+        "address": "2070 LAFONTAINE AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1938,
+        "floors": 4,
+        "height_m": 23.94,
+        "width_m": 54.42,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 15
+      },
+      {
+        "id": "2011844",
+        "address": "560 EAST 179 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1914,
+        "floors": 4,
+        "height_m": 20.19,
+        "width_m": 30.2,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "2012068",
+        "address": "609 EAST 182 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1900,
+        "floors": 2,
+        "height_m": 9.68,
+        "width_m": 9.76,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2012009",
+        "address": "2084 ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1915,
+        "floors": 3,
+        "height_m": 12.81,
+        "width_m": 15.5,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2012013",
+        "address": "616 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 4.44,
+        "width_m": 24.88,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "2011839",
+        "address": "2009 MONTEREY AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 8.48,
+        "width_m": 8.2,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2012014",
+        "address": "2047 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 3.59,
+        "width_m": 14.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2012340",
+        "address": "662 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.63,
+        "width_m": 23.13,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "2127259",
+        "address": "4439 THIRD AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2016,
+        "floors": 12,
+        "height_m": 36.58,
+        "width_m": 29.93,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2129808",
+        "address": "EAST 182ND STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2022,
+        "floors": 8,
+        "height_m": 25.91,
+        "width_m": 28.01,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "2119001",
+        "address": "2119 BATHGATE AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2022,
+        "floors": 4,
+        "height_m": 15.54,
+        "width_m": 8.17,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2130666",
+        "address": "590 EAST 182 STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2021,
+        "floors": 7,
+        "height_m": 22.86,
+        "width_m": 12.29,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2129816",
+        "address": "2176 BATHGATE AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2024,
+        "floors": 7,
+        "height_m": 21.03,
+        "width_m": 14.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2129763",
+        "address": "2180 ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2021,
+        "floors": 8,
+        "height_m": 22.83,
+        "width_m": 20.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2127264",
+        "address": "2110 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 15.24,
+        "width_m": 7.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2012018",
+        "address": "2031 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2009,
+        "floors": 7,
+        "height_m": 25.3,
+        "width_m": 22.61,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2129618",
+        "address": "2021 ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2020,
+        "floors": 5,
+        "height_m": 17.07,
+        "width_m": 19.3,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2113159",
+        "address": "2007 LAFONTAINE AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2005,
+        "floors": 7,
+        "height_m": 20.75,
+        "width_m": 19.64,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 11
+      },
+      {
+        "id": "2118235",
+        "address": "4278 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2007,
+        "floors": 8,
+        "height_m": 26.52,
+        "width_m": 17.6,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "2011535",
+        "address": "4415 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 1967,
+        "floors": 6,
+        "height_m": 11.18,
+        "width_m": 7.88,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 2
+      },
+      {
+        "id": "2114260",
+        "address": "2080 LAFONTAINE AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2003,
+        "floors": 8,
+        "height_m": 26.28,
+        "width_m": 30.4,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "2114116",
+        "address": "2120 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1995,
+        "floors": 6,
+        "height_m": 22.02,
+        "width_m": 35.02,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2114115",
+        "address": "2111 HUGHES AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1998,
+        "floors": 6,
+        "height_m": 17.62,
+        "width_m": 22.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      }
+    ],
+    "nycha_tower": [
+      {
+        "id": "2011855",
+        "address": "559 EAST 180 STREET",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 1973,
+        "floors": 10,
+        "height_m": 35.55,
+        "width_m": 53.88,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 43
+      }
+    ],
+    "industrial_auto": [
+      {
+        "id": "2011508",
+        "address": "4389 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 7.37,
+        "width_m": 30.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2011496",
+        "address": "2106 WASHINGTON AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1936,
+        "floors": 1,
+        "height_m": 3.93,
+        "width_m": 14.02,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2118236",
+        "address": "4400 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 2012,
+        "floors": 6,
+        "height_m": 22.56,
+        "width_m": 37.58,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2012028",
+        "address": "2114 ARTHUR AVENUE",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1962,
+        "floors": 1,
+        "height_m": 4.86,
+        "width_m": 7.55,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2011455",
+        "address": "4309 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "G2",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.67,
+        "width_m": 26.75,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "2097994",
+        "address": "4367 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 11.67,
+        "width_m": 28.93,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2011848",
+        "address": "551 EAST 179 STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1947,
+        "floors": 1,
+        "height_m": 4.6,
+        "width_m": 22.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011470",
+        "address": "4315 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1925,
+        "floors": 2,
+        "height_m": 6.91,
+        "width_m": 25.71,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "2011469",
+        "address": "4367 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E9",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 6.77,
+        "width_m": 25.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "2011831",
+        "address": "4270 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E7",
+        "yearbuilt": 1928,
+        "floors": 7,
+        "height_m": 23.76,
+        "width_m": 14.55,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "2011967",
+        "address": "2030 LAFONTAINE AVENUE",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.6,
+        "width_m": 11.71,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2011849",
+        "address": "571 EAST 179 STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1947,
+        "floors": 2,
+        "height_m": 7.17,
+        "width_m": 27.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2011833",
+        "address": "4292 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 6.45,
+        "width_m": 30.93,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "4439 THIRD AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 36.58,
+      "floors": 12,
+      "yearbuilt": 2016,
+      "ownership": "owned"
+    },
+    {
+      "address": "559 EAST 180 STREET",
+      "archetype": "nycha_tower",
+      "height_m": 35.55,
+      "floors": 10,
+      "yearbuilt": 1973,
+      "ownership": "owned"
+    },
+    {
+      "address": "4418 3 AVENUE",
+      "archetype": "school_civic",
+      "height_m": 27.85,
+      "floors": 7,
+      "yearbuilt": 1992,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "4278 3 AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 26.52,
+      "floors": 8,
+      "yearbuilt": 2007,
+      "ownership": "owned"
+    },
+    {
+      "address": "2080 LAFONTAINE AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 26.28,
+      "floors": 8,
+      "yearbuilt": 2003,
+      "ownership": "owned"
+    },
+    {
+      "address": "EAST 182ND STREET",
+      "archetype": "modern_infill",
+      "height_m": 25.91,
+      "floors": 8,
+      "yearbuilt": 2022,
+      "ownership": "owned"
+    },
+    {
+      "address": "2031 HUGHES AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 25.3,
+      "floors": 7,
+      "yearbuilt": 2009,
+      "ownership": "owned"
+    },
+    {
+      "address": "2070 LAFONTAINE AVENUE",
+      "archetype": "school_civic",
+      "height_m": 23.94,
+      "floors": 4,
+      "yearbuilt": 1938,
+      "ownership": "owned"
+    },
+    {
+      "address": "4270 3 AVENUE",
+      "archetype": "industrial_auto",
+      "height_m": 23.76,
+      "floors": 7,
+      "yearbuilt": 1928,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "577 EAST 180 STREET",
+      "archetype": "school_civic",
+      "height_m": 23.01,
+      "floors": 4,
+      "yearbuilt": 1992,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}

@@ -1,0 +1,123 @@
+{
+  "resource": "nyc_custom_props",
+  "game": "gta5_enhanced",
+  "stream_folder": "stream_enhanced",
+  "prop_count": 22,
+  "ytd_bytes": 4523946,
+  "max_ydr_bytes": 3828,
+  "max_prop_tris": 116,
+  "fivefury_valid": true,
+  "within_budget": true,
+  "props": {
+    "nyc_prop_basketball_hoop": {
+      "tris": 48,
+      "ydr_bytes": 1982,
+      "ybn_bytes": 924
+    },
+    "nyc_prop_bench_courtyard": {
+      "tris": 36,
+      "ydr_bytes": 1450,
+      "ybn_bytes": 748
+    },
+    "nyc_prop_bench_park": {
+      "tris": 48,
+      "ydr_bytes": 1628,
+      "ybn_bytes": 873
+    },
+    "nyc_prop_bike_rack": {
+      "tris": 108,
+      "ydr_bytes": 2136,
+      "ybn_bytes": 1498
+    },
+    "nyc_prop_bus_shelter": {
+      "tris": 96,
+      "ydr_bytes": 2551,
+      "ybn_bytes": 1451
+    },
+    "nyc_prop_court_fence": {
+      "tris": 84,
+      "ydr_bytes": 2217,
+      "ybn_bytes": 1275
+    },
+    "nyc_prop_delineator": {
+      "tris": 36,
+      "ydr_bytes": 1622,
+      "ybn_bytes": 715
+    },
+    "nyc_prop_fire_hydrant": {
+      "tris": 44,
+      "ydr_bytes": 1994,
+      "ybn_bytes": 953
+    },
+    "nyc_prop_keep_right": {
+      "tris": 36,
+      "ydr_bytes": 1671,
+      "ybn_bytes": 782
+    },
+    "nyc_prop_lobby_bench": {
+      "tris": 36,
+      "ydr_bytes": 1444,
+      "ybn_bytes": 748
+    },
+    "nyc_prop_mailbox_bank": {
+      "tris": 24,
+      "ydr_bytes": 1307,
+      "ybn_bytes": 627
+    },
+    "nyc_prop_muni_meter": {
+      "tris": 36,
+      "ydr_bytes": 1638,
+      "ybn_bytes": 771
+    },
+    "nyc_prop_planter": {
+      "tris": 24,
+      "ydr_bytes": 1200,
+      "ybn_bytes": 592
+    },
+    "nyc_prop_streetlight_cobra": {
+      "tris": 48,
+      "ydr_bytes": 1924,
+      "ybn_bytes": 961
+    },
+    "nyc_prop_streetlight_double": {
+      "tris": 72,
+      "ydr_bytes": 2228,
+      "ybn_bytes": 1199
+    },
+    "nyc_prop_streetlight_single": {
+      "tris": 48,
+      "ydr_bytes": 1946,
+      "ybn_bytes": 959
+    },
+    "nyc_prop_traffic_signal": {
+      "tris": 60,
+      "ydr_bytes": 2108,
+      "ybn_bytes": 1103
+    },
+    "nyc_prop_trash_bin": {
+      "tris": 16,
+      "ydr_bytes": 1115,
+      "ybn_bytes": 505
+    },
+    "nyc_prop_trash_dumpster": {
+      "tris": 24,
+      "ydr_bytes": 1279,
+      "ybn_bytes": 603
+    },
+    "nyc_prop_tree_park": {
+      "tris": 116,
+      "ydr_bytes": 3804,
+      "ybn_bytes": 2102
+    },
+    "nyc_prop_tree_street": {
+      "tris": 116,
+      "ydr_bytes": 3828,
+      "ybn_bytes": 2087
+    },
+    "nyc_prop_unit_table": {
+      "tris": 60,
+      "ydr_bytes": 1630,
+      "ybn_bytes": 993
+    }
+  }
+}

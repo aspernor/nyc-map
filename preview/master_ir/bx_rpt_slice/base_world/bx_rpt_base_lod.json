@@ -5,16 +5,16 @@
   "block_id": "bx_rpt_base_lod",
   "district_id": "bronx",
   "glb_file": "bx_rpt_base_lod.glb",
-  "glb_bytes": 147196,
+  "glb_bytes": 978596,
   "stats": {
     "building_count": 7,
     "has_ground_quad": true,
-    "total_tris": 1946,
-    "total_vertices": 3517,
-    "max_tris_budget": 18000,
+    "total_tris": 10571,
+    "total_vertices": 28084,
+    "max_tris_budget": 32000,
     "within_budget": true
   },
-  "total_triangles": 1946,
+  "total_triangles": 10571,
   "materials": [
     "WallSurface_Brick",
     "WallSurface_Glass",
@@ -29,7 +29,8 @@
     "RoofSurface_Green",
     "RoofSurface_Shingle",
     "WallSurface_WindowEmissive",
-    "Road_Markings"
+    "Road_Markings",
+    "WallSurface_Concrete_Plain"
   ],
   "building_materials_used": [
     "buff_tan_brick",
@@ -62,8 +63,8 @@
     {
       "material": "WallSurface_Concrete",
       "collision_tag": "collision_concrete_wall",
-      "tris": 264,
-      "vertices": 528,
+      "tris": 24,
+      "vertices": 48,
       "has_vertex_colors": true
     },
     {
@@ -76,22 +77,22 @@
     {
       "material": "Ground_Asphalt",
       "collision_tag": "collision_ground_asphalt",
-      "tris": 844,
-      "vertices": 1077,
+      "tris": 1566,
+      "vertices": 4869,
       "has_vertex_colors": false
     },
     {
       "material": "Ground_Concrete",
       "collision_tag": "collision_ground_concrete",
-      "tris": 708,
-      "vertices": 1644,
+      "tris": 8077,
+      "vertices": 21351,
       "has_vertex_colors": false
     },
     {
       "material": "Fence_Metal",
       "collision_tag": "collision_fence_metal",
-      "tris": 60,
-      "vertices": 120,
+      "tris": 514,
+      "vertices": 1028,
       "has_vertex_colors": false
     },
     {
@@ -107,6 +108,13 @@
       "tris": 8,
       "vertices": 24,
       "has_vertex_colors": true
+    },
+    {
+      "material": "WallSurface_Concrete_Plain",
+      "collision_tag": "collision_concrete_wall",
+      "tris": 320,
+      "vertices": 640,
+      "has_vertex_colors": false
     }
   ],
   "collision_tags": [

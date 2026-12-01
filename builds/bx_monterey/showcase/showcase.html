@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYC Approved Blender MLO — Three.js 1:1 Showcase</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0f17; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  #hud {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: rgba(12, 17, 26, 0.88); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 14px;
+  }
+  .title { font-size: 14px; font-weight: 700; }
+  .sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, select {
+    background: #1d2637; color: #f1f5f9; border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px; padding: 6px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  button:hover, select:hover { background: #29354d; }
+  button.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  #walkHint {
+    position: fixed; left: 14px; bottom: 14px; z-index: 10;
+    background: rgba(12, 17, 26, 0.86); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; padding: 8px 12px; font-size: 11px; color: #cbd5e1;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">
+  <div>
+    <div class="title" id="title">Loading Approved Blender 5.3 MLO (.glb)...</div>
+    <div class="sub" id="sub">1:1 Metric Photogrammetry PBR + Vertex AO + Native GTA V Prop Sockets</div>
+  </div>
+  <div class="controls">
+    <button id="btnOrbit" class="active">Aerial Orbit</button>
+    <button id="btnWalk">1.75m Street Walk (WASD)</button>
+    <select id="selLight">
+      <option value="day">NYC Daylight (HDRI)</option>
+      <option value="golden">Golden Hour</option>
+      <option value="night">Night Street</option>
+    </select>
+    <button id="btnSockets" class="active">GTA V Sockets</button>
+    <button id="btnWire">Wireframe</button>
+  </div>
+</div>
+<div id="walkHint">Orbit: Drag to rotate, Right-drag to pan, Scroll to zoom • Street Walk: W/A/S/D or Arrows to walk, Q/E to adjust height</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+const meta = await (await fetch('./showcase_meta.json?v=' + Date.now())).json();
+document.getElementById('title').textContent = `${meta.label} (${meta.slot_id}) — Approved Blender 5.3 Showcase`;
+document.getElementById('sub').textContent =
+  `Global NYC XY: [${meta.origin_global_xy.join(', ')}]m • Sea-Level Base: ${meta.min_abs_elev_m}m • ${meta.socket_count} Native GTA V Prop Sockets`;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.2, 2200);
+camera.position.set(175, 130, 195);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, 14, 0);
+controls.update();
+
+let skyEnv = null;
+try {
+  const hdr = await new RGBELoader().loadAsync('./studio_sky.hdr');
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  skyEnv = hdr;
+  scene.environment = skyEnv;
+  scene.background = skyEnv;
+  scene.backgroundBlurriness = 0.06;
+} catch (_) {
+  scene.background = new THREE.Color(0x9cb8d4);
+}
+
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x4b4640, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
+sun.position.set(160, 240, 140);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sd = 280;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.camera.far = 760;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+function setLighting(mode) {
+  if (mode === 'day') {
+    if (skyEnv) { scene.background = skyEnv; scene.environment = skyEnv; }
+    scene.fog = new THREE.Fog(0x9fb8d1, 260, 820);
+    sun.color.setHex(0xfff4e0); sun.intensity = 2.4; sun.position.set(160, 240, 140);
+    hemi.intensity = 0.9; scene.environmentIntensity = 0.95; renderer.toneMappingExposure = 1.0;
+  } else if (mode === 'golden') {
+    scene.background = new THREE.Color(0x664948);
+    scene.fog = new THREE.Fog(0x664948, 220, 680);
+    sun.color.setHex(0xffa95c); sun.intensity = 3.0; sun.position.set(240, 72, 120);
+    hemi.intensity = 0.65; scene.environmentIntensity = 0.55; renderer.toneMappingExposure = 1.06;
+  } else {
+    scene.background = new THREE.Color(0x090e18);
+    scene.fog = new THREE.Fog(0x090e18, 170, 560);
+    sun.color.setHex(0x6d92c9); sun.intensity = 0.55; sun.position.set(-120, 180, 130);
+    hemi.intensity = 0.42; scene.environmentIntensity = 0.20; renderer.toneMappingExposure = 1.18;
+  }
+}
+setLighting('day');
+
+const gltf = await new GLTFLoader().loadAsync('./' + meta.glb_file + '?v=' + Date.now());
+const mloRoot = gltf.scene;
+mloRoot.traverse(o => {
+  if (o.isMesh) {
+    o.castShadow = true;
+    o.receiveShadow = true;
+  }
+});
+scene.add(mloRoot);
+
+// Visualize Native GTA V Prop Sockets exported alongside the .blend
+const socketsGroup = new THREE.Group();
+try {
+  const sdoc = await (await fetch('./' + meta.sockets_file + '?v=' + Date.now())).json();
+  const colors = {
+    prop_tree_eng_oak_01: 0x22c55e,
+    prop_fire_hydrant_1: 0xef4444,
+    prop_traffic_01a: 0xfacc15,
+    prop_gas_pump_1a: 0x38bdf8,
+    prop_gas_pump_1b: 0x38bdf8,
+    nyc_subway_entrance: 0x10b981,
+  };
+  for (const s of (sdoc.sockets || [])) {
+    const col = colors[s.gtav_archetype] || 0xf59e0b;
+    const isTree = s.gtav_archetype.includes('tree');
+    const geo = isTree ? new THREE.ConeGeometry(1.4, 4.2, 6) : new THREE.BoxGeometry(0.65, 1.4, 0.65);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, wireframe: true }));
+    // Blender Z-up (x, y, z) -> Three.js Y-up (x, z, -y)
+    mesh.position.set(s.local_xyz[0], s.local_xyz[2] + (isTree ? 2.1 : 0.7), -s.local_xyz[1]);
+    socketsGroup.add(mesh);
+  }
+} catch (_) {}
+scene.add(socketsGroup);
+
+let walkMode = false;
+let wireframe = false;
+const keys = new Set();
+window.addEventListener('keydown', e => keys.add(e.code));
+window.addEventListener('keyup', e => keys.delete(e.code));
+
+document.getElementById('btnOrbit').onclick = () => {
+  walkMode = false;
+  document.getElementById('btnOrbit').classList.add('active');
+  document.getElementById('btnWalk').classList.remove('active');
+  camera.position.set(175, 130, 195);
+  controls.target.set(0, 14, 0);
+  controls.update();
+};
+document.getElementById('btnWalk').onclick = () => {
+  walkMode = true;
+  document.getElementById('btnWalk').classList.add('active');
+  document.getElementById('btnOrbit').classList.remove('active');
+  camera.position.set(0, 12.0, 28.0);
+  controls.target.set(0, 11.8, 0.0);
+  controls.update();
+};
+document.getElementById('selLight').onchange = e => setLighting(e.target.value);
+document.getElementById('btnSockets').onclick = e => {
+  socketsGroup.visible = !socketsGroup.visible;
+  e.target.classList.toggle('active', socketsGroup.visible);
+};
+document.getElementById('btnWire').onclick = e => {
+  wireframe = !wireframe;
+  e.target.classList.toggle('active', wireframe);
+  mloRoot.traverse(o => { if (o.isMesh && o.material) o.material.wireframe = wireframe; });
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const fwd = new THREE.Vector3();
+const right = new THREE.Vector3();
+const up = new THREE.Vector3(0, 1, 0);
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  if (walkMode && keys.size > 0) {
+    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 36.0 : 14.0;
+    camera.getWorldDirection(fwd);
+    fwd.y = 0; fwd.normalize();
+    right.crossVectors(fwd, up).normalize();
+    const move = new THREE.Vector3();
+    if (keys.has('KeyW') || keys.has('ArrowUp')) move.add(fwd);
+    if (keys.has('KeyS') || keys.has('ArrowDown')) move.sub(fwd);
+    if (keys.has('KeyD') || keys.has('ArrowRight')) move.add(right);
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) move.sub(right);
+    if (keys.has('KeyE')) move.y += 0.6;
+    if (keys.has('KeyQ')) move.y -= 0.6;
+    if (move.lengthSq() > 0) {
+      move.multiplyScalar(speed * dt);
+      camera.position.add(move);
+      controls.target.add(move);
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

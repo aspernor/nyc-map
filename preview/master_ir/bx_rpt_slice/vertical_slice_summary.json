@@ -1,23 +1,23 @@
 {
   "slice_id": "bx_rpt_250m_vertical_slice",
   "world_origin": [
-    1233.274,
-    2758.815,
+    1218.049,
+    2751.171,
     0.0
   ],
   "pad_z": 6.0,
   "slice_size_m": [
-    250.0,
-    250.0
+    348.0,
+    348.0
   ],
-  "base_world_dir": "/app/applet/preview/master_ir/bx_rpt_slice/base_world",
-  "slot_proc_dir": "/app/applet/preview/master_ir/bx_rpt_slice/slot_bx_rpt_proc",
+  "base_world_dir": "C:\\Users\\Joshua\\nyc-map\\preview\\master_ir\\bx_rpt_slice\\base_world",
+  "slot_proc_dir": "C:\\Users\\Joshua\\nyc-map\\preview\\master_ir\\bx_rpt_slice\\slot_bx_rpt_proc",
   "base_hd_glb": "base_world/bx_rpt_base_hd.glb",
   "slot_hd_glb": "slot_bx_rpt_proc/nyc_slot_bx_rpt_proc_hd.glb",
   "slot_bounds_glb": "slot_bx_rpt_proc/slot_bounds.glb",
-  "base_hd_triangles": 8374,
-  "slot_hd_triangles": 2290,
-  "slot_bounds_triangles": 50,
+  "base_hd_triangles": 17947,
+  "slot_hd_triangles": 2354,
+  "slot_bounds_triangles": 102,
   "pbr_enhanced_specular": [
     "Ground_Asphalt",
     "Ground_Concrete"
@@ -27,44 +27,60 @@
     "slot_pad_z": 6.0,
     "slot_footprint_world": [
       [
-        1199,
-        2693.2
+        1226.5,
+        2634.0
       ],
       [
-        1305,
-        2740.4
+        1326.6,
+        2793.1
       ],
       [
-        1267.5,
-        2824.4
+        1215.4,
+        2863.1
       ],
       [
-        1161.6,
-        2777.3
+        1199.9,
+        2843.3
+      ],
+      [
+        1192.3,
+        2848.9
+      ],
+      [
+        1164.3,
+        2808.0
+      ],
+      [
+        1130.2,
+        2733.3
+      ],
+      [
+        1114.8,
+        2704.2
       ]
     ],
-    "max_road_grade_pct": 7.56,
-    "carved_roadbed_cells": 136,
-    "snapped_terrain_vertices": 201,
-    "slot_carved_cells": 100,
-    "unified_block_islands": 9,
+    "max_road_grade_pct": 7.81,
+    "carved_roadbed_cells": 89,
+    "snapped_terrain_vertices": 155,
+    "slot_carved_cells": 162,
+    "unified_block_islands": 8,
     "road_markings": {
-      "centerline_segs": 496,
-      "lane_dashes": 252,
-      "crosswalk_bars": 76
+      "centerline_segs": 802,
+      "lane_dashes": 418,
+      "crosswalk_bars": 143
     },
     "bridge_snap_reports": [
       {
         "name": "Harlem River Morris Heights Crossing Ramp",
         "kind": "bridge_ramp",
-        "span_m": 34.0,
+        "span_m": 44.0,
         "ends": [
           {
             "snapped": true,
             "snap_delta_m": 1.02,
             "node_xy": [
-              1111.27,
-              2674.81
+              1047.05,
+              2615.17
             ],
             "z": 2.0
           },
@@ -72,18 +88,18 @@
             "snapped": true,
             "snap_delta_m": 1.22,
             "node_xy": [
-              1145.27,
-              2674.82
+              1091.05,
+              2615.17
             ],
-            "z": 3.56
+            "z": 2.0
           }
         ],
         "start": {
           "snapped": true,
           "snap_delta_m": 1.02,
           "node_xy": [
-            1111.27,
-            2674.81
+            1047.05,
+            2615.17
           ],
           "z": 2.0
         },
@@ -91,19 +107,19 @@
           "snapped": true,
           "snap_delta_m": 1.22,
           "node_xy": [
-            1145.27,
-            2674.82
+            1091.05,
+            2615.17
           ],
-          "z": 3.56
+          "z": 2.0
         },
         "all_snapped": true,
         "profile_points": 17
       }
     ],
     "prop_filter_report": {
-      "candidates": 75,
-      "kept": 67,
-      "dropped_excluded": 8
+      "candidates": 103,
+      "kept": 90,
+      "dropped_excluded": 13
     }
   },
   "building_materials_used": [

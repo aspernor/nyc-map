@@ -1,0 +1,30 @@
+{
+  "slot_id": "mn_grant",
+  "origin_wgs84": {
+    "lat": 40.8139,
+    "lon": -73.9565
+  },
+  "bbox_wgs84": [
+    -73.9593581,
+    40.8117223,
+    -73.9536419,
+    40.8160777
+  ],
+  "extent_m": {
+    "min_e": -240.8,
+    "min_n": -240.8,
+    "max_e": 240.8,
+    "max_n": 240.8,
+    "width_m": 481.6,
+    "height_m": 481.6
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

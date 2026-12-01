@@ -1,0 +1,21 @@
+{
+  "backend": "fivefury_gen9_adapter",
+  "alchemist_binary": "D:\\nyc-map-build\\tools\\alchemist.exe",
+  "alchemist_binary_present": false,
+  "resource_dir": "C:\\Users\\Joshua\\nyc-map\\builds\\fivem_wave1\\[slots]\\nyc_slot_bx_highbridge_mlo",
+  "stream_folder": "stream_enhanced",
+  "game": "gta5_enhanced",
+  "file_count": 9,
+  "total_bytes": 3540996,
+  "files": {
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo.ybn": 223297,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo.ytyp": 1819,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_elevator_corridor.ydr": 5678,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_limbo.ydr": 289465,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_lobby_vestibule.ydr": 4151,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_manifest.ymf": 700,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_milo_.ymap": 1077,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_highbridge_mlo_tower_unit_a.ydr": 5233
+  }
+}

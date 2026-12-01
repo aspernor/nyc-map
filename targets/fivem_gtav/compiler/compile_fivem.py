@@ -122,9 +122,16 @@ _FOURCC_TO_TEXTURE_FORMAT: dict[int, TextureFormat] = {
 
 MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "WallSurface_Brick": "collision_masonry_wall",
+    "WallSurface_BrownBrick_Plain": "collision_masonry_wall",
+    "WallSurface_Brick_Plain": "collision_masonry_wall",
+    "WallSurface_TanBrick_Plain": "collision_masonry_wall",
     "WallSurface_Glass": "collision_glass_curtain",
     "WallSurface_WindowEmissive": "collision_glass_curtain",
     "WallSurface_Concrete": "collision_concrete_wall",
+    "WallSurface_Concrete_Plain": "collision_concrete_wall",
+    "Interior_Plaster": "collision_concrete_wall",
+    "Interior_Tile": "collision_ground_concrete",
+    "Interior_Ceiling": "collision_concrete_wall",
     "RoofSurface_Tar": "collision_roof_tar",
     "RoofSurface_Green": "collision_ground_grass",
     "RoofSurface_Shingle": "collision_roof_tar",
@@ -135,6 +142,14 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     "WaterSurface": "collision_none",
+    "Surface_Playground_Red": "collision_ground_concrete",
+    "Surface_Playground_Yellow": "collision_ground_concrete",
+    "Surface_Court_Asphalt": "collision_ground_asphalt",
+    "Surface_Pool_Water": "collision_ground_concrete",
+    "Surface_Rail_Ballast": "collision_ground_asphalt",
+    "Surface_BusLane_Red": "collision_ground_asphalt",
+    "Surface_BikeLane_Green": "collision_ground_asphalt",
+    "Surface_Crosshatch_Buffer": "collision_ground_asphalt",
 }
 
 # RAGE water is supplied by ``city_world_loader/data/water.xml``.  The Master
@@ -156,9 +171,16 @@ COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
 
 _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "wallsurface_brick": (148, 71, 56, 255),
+    "wallsurface_brownbrick_plain": (138, 97, 74, 255),
+    "wallsurface_brick_plain": (142, 68, 52, 255),
+    "wallsurface_tanbrick_plain": (196, 171, 134, 255),
     "wallsurface_glass": (89, 133, 158, 255),
     "wallsurface_windowemissive": (245, 212, 132, 255),
     "wallsurface_concrete": (158, 156, 148, 255),
+    "wallsurface_concrete_plain": (180, 173, 160, 255),
+    "interior_plaster": (224, 220, 212, 255),
+    "interior_tile": (202, 197, 186, 255),
+    "interior_ceiling": (232, 231, 227, 255),
     "roofsurface_tar": (46, 48, 51, 255),
     "roofsurface_green": (74, 118, 62, 255),
     "roofsurface_shingle": (108, 86, 74, 255),
@@ -169,13 +191,28 @@ _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "road_markings": (242, 204, 62, 255),
     "fence_metal": (34, 37, 40, 255),
     "watersurface": (32, 104, 143, 255),
+    "surface_playground_red": (176, 60, 48, 255),
+    "surface_playground_yellow": (216, 174, 56, 255),
+    "surface_court_asphalt": (56, 114, 88, 255),
+    "surface_pool_water": (48, 174, 212, 255),
+    "surface_rail_ballast": (116, 111, 104, 255),
+    "surface_buslane_red": (164, 54, 44, 255),
+    "surface_bikelane_green": (46, 136, 80, 255),
+    "surface_crosshatch_buffer": (92, 92, 96, 255),
 }
 
 _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "wallsurface_brick": ("wallsurface_brick", "brick", "masonry"),
+    "wallsurface_brownbrick_plain": ("wallsurface_brownbrick_plain", "brownbrick", "brick_plain"),
+    "wallsurface_brick_plain": ("wallsurface_brick_plain", "brick_plain", "brick"),
+    "wallsurface_tanbrick_plain": ("wallsurface_tanbrick_plain", "tanbrick", "brick_plain"),
     "wallsurface_glass": ("wallsurface_glass", "glass", "curtain"),
     "wallsurface_windowemissive": ("wallsurface_windowemissive", "wallsurface_glass", "glass"),
     "wallsurface_concrete": ("wallsurface_concrete", "concrete", "stone", "limestone"),
+    "wallsurface_concrete_plain": ("wallsurface_concrete_plain", "concrete_plain", "concrete"),
+    "interior_plaster": ("interior_plaster", "plaster", "drywall"),
+    "interior_tile": ("interior_tile", "tile", "ceramic"),
+    "interior_ceiling": ("interior_ceiling", "ceiling", "acoustic"),
     "roofsurface_tar": ("roofsurface_tar", "tar", "roof"),
     "roofsurface_green": ("roofsurface_green", "green_roof", "sedum", "roof"),
     "roofsurface_shingle": ("roofsurface_shingle", "shingle", "roof"),
@@ -186,6 +223,14 @@ _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "road_markings": ("road_markings", "ground_asphalt", "asphalt"),
     "fence_metal": ("fence_metal", "fence", "iron", "metal"),
     "watersurface": ("watersurface", "water", "river", "harbour"),
+    "surface_playground_red": ("surface_playground_red", "playground_red"),
+    "surface_playground_yellow": ("surface_playground_yellow", "playground_yellow"),
+    "surface_court_asphalt": ("surface_court_asphalt", "court_asphalt", "asphalt"),
+    "surface_pool_water": ("surface_pool_water", "pool_water", "watersurface"),
+    "surface_rail_ballast": ("surface_rail_ballast", "rail_ballast", "asphalt"),
+    "surface_buslane_red": ("surface_buslane_red", "buslane_red", "asphalt"),
+    "surface_bikelane_green": ("surface_bikelane_green", "bikelane_green", "asphalt"),
+    "surface_crosshatch_buffer": ("surface_crosshatch_buffer", "crosshatch_buffer", "asphalt"),
 }
 
 _SAFE_NAME_RE = re.compile(r"[^a-z0-9_]+")
@@ -563,10 +608,10 @@ def _ytd_cache_put(key: str | None, ytd_path: Path, names: list[str]) -> None:
 def _match_material_textures(
     mat_name: str,
     available_textures: list[str],
-) -> tuple[str | None, str | None]:
-    """Match a Master IR glTF material name to diffuse & optional normal textures in `<slice_id>_pbr`."""
+) -> tuple[str | None, str | None, str | None]:
+    """Match a Master IR glTF material name to diffuse, optional normal & optional specular textures in `<slice_id>_pbr`."""
     if not available_textures:
-        return _sanitize_rage_name(mat_name), None
+        return _sanitize_rage_name(mat_name), None, None
 
     by_lower = {t.lower(): t for t in available_textures}
     diffuse_candidates = [
@@ -613,7 +658,18 @@ def _match_material_textures(
             normal_match = by_lower[nprobe]
             break
 
-    return diffuse_match, normal_match
+    specular_match: str | None = None
+    for sprobe in (
+        f"{clean}_specular",
+        f"{clean}_spec",
+        f"{base_stem}_specular",
+        f"{base_stem}_spec",
+    ):
+        if sprobe in by_lower:
+            specular_match = by_lower[sprobe]
+            break
+
+    return diffuse_match, normal_match, specular_match
 
 
 def _make_named_texture_proxy(tex_name: str) -> Image.Image:
@@ -664,6 +720,61 @@ def _compute_gta_bounds_from_scene(
     )
 
 
+def _bind_material_texture_proxies(
+    mat: Any,
+    raw_mat_name: str,
+    available_textures: list[str],
+) -> Any:
+    """Attach DiffuseSampler/BumpSampler/SpecSampler proxy textures onto a trimesh material.
+
+    `fivefury.ydr.trimesh.materials._parse_material()` only extracts `specularTexture`
+    from `SimpleMaterial` (not `PBRMaterial`), so materials with a matched specular
+    texture are promoted to `SimpleMaterial` carrying diffuse, normal, and specular
+    proxies (which selects `normal_spec.sps` or `spec.sps`). Materials without a
+    specular texture keep their original `PBRMaterial` intact.
+    """
+    from trimesh.visual.material import PBRMaterial, SimpleMaterial
+
+    diff_tex, norm_tex, spec_tex = _match_material_textures(str(raw_mat_name), available_textures)
+    if isinstance(mat, PBRMaterial):
+        diff_img = getattr(mat, "baseColorTexture", None)
+        if diff_tex and diff_img is None:
+            diff_img = _make_named_texture_proxy(diff_tex)
+            mat.baseColorTexture = diff_img
+        norm_img = getattr(mat, "normalTexture", None)
+        if norm_tex and norm_img is None:
+            norm_img = _make_named_texture_proxy(norm_tex)
+            mat.normalTexture = norm_img
+        if spec_tex:
+            simple = SimpleMaterial(
+                name=getattr(mat, "name", None) or str(raw_mat_name),
+                image=diff_img,
+                diffuse=getattr(mat, "baseColorFactor", None),
+            )
+            if norm_img is not None:
+                simple.normalTexture = norm_img
+            simple.specularTexture = _make_named_texture_proxy(spec_tex)
+            return simple
+        return mat
+
+    if isinstance(mat, SimpleMaterial):
+        if diff_tex and getattr(mat, "image", None) is None:
+            mat.image = _make_named_texture_proxy(diff_tex)
+        if norm_tex and getattr(mat, "normalTexture", None) is None:
+            mat.normalTexture = _make_named_texture_proxy(norm_tex)
+        if spec_tex and getattr(mat, "specularTexture", None) is None:
+            mat.specularTexture = _make_named_texture_proxy(spec_tex)
+        return mat
+
+    if diff_tex and getattr(mat, "baseColorTexture", None) is None:
+        mat.baseColorTexture = _make_named_texture_proxy(diff_tex)
+    if norm_tex and getattr(mat, "normalTexture", None) is None:
+        mat.normalTexture = _make_named_texture_proxy(norm_tex)
+    if spec_tex and getattr(mat, "specularTexture", None) is None:
+        mat.specularTexture = _make_named_texture_proxy(spec_tex)
+    return mat
+
+
 def _compile_glb_to_ydr(
     glb_path: Path,
     out_ydr_path: Path,
@@ -679,21 +790,33 @@ def _compile_glb_to_ydr(
     scene = trimesh.load(glb_path, force="scene", process=False)
     bounds = _compute_gta_bounds_from_scene(scene)
 
+    from trimesh.visual.material import MultiMaterial
+
     for idx, geom in enumerate(scene.geometry.values()):
         mat = getattr(geom.visual, "material", None)
         if mat is None:
             continue
-        raw_mat_name = getattr(mat, "name", None) or f"material_{idx}"
-        diff_tex, norm_tex = _match_material_textures(str(raw_mat_name), available_textures)
-        if diff_tex and getattr(mat, "baseColorTexture", None) is None:
-            mat.baseColorTexture = _make_named_texture_proxy(diff_tex)
-        if norm_tex and getattr(mat, "normalTexture", None) is None:
-            mat.normalTexture = _make_named_texture_proxy(norm_tex)
+        if isinstance(mat, MultiMaterial):
+            mat.materials = [
+                _bind_material_texture_proxies(
+                    sub_mat,
+                    getattr(sub_mat, "name", None) or f"material_{idx}_{sub_i}",
+                    available_textures,
+                )
+                if sub_mat is not None
+                else None
+                for sub_i, sub_mat in enumerate(mat.materials)
+            ]
+        else:
+            raw_mat_name = getattr(mat, "name", None) or f"material_{idx}"
+            geom.visual.material = _bind_material_texture_proxies(
+                mat, str(raw_mat_name), available_textures
+            )
 
     out_ydr_path.parent.mkdir(parents=True, exist_ok=True)
     # Note: fivefury.trimesh_to_ydr applies GTA_SOURCE_AXIS_TRANSFORM
     # `(gx, gy_up, gz) -> (gx, -gz, gy_up)` internally and leaves `embedded_textures=None`
-    # so RAGE resolves DiffuseSampler/BumpSampler names from `<slice_id>_pbr.ytd`.
+    # so RAGE resolves DiffuseSampler/BumpSampler/SpecSampler names from `<slice_id>_pbr.ytd`.
     ydr_build = trimesh_to_ydr(
         scene,
         out_ydr_path,

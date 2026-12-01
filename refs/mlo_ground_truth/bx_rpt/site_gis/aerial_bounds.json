@@ -1,0 +1,30 @@
+{
+  "slot_id": "bx_rpt",
+  "origin_wgs84": {
+    "lat": 40.8519074,
+    "lon": -73.922369
+  },
+  "bbox_wgs84": [
+    -73.9255458,
+    40.8494882,
+    -73.9191921,
+    40.8543266
+  ],
+  "extent_m": {
+    "min_e": -267.5,
+    "min_n": -267.5,
+    "max_e": 267.5,
+    "max_n": 267.5,
+    "width_m": 535.0,
+    "height_m": 535.0
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    11.03,
+    45.05
+  ]
+}

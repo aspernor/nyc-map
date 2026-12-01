@@ -1,0 +1,307 @@
+{
+  "schema_version": 2,
+  "layer": "master_ir_mlo",
+  "engine_agnostic": true,
+  "slot_id": "bx_rpt",
+  "archetype": "highrise_tower",
+  "mlo_id": "nyc_slot_bx_rpt_mlo",
+  "category": "highrise_tower",
+  "lore_name": "Bx Rpt Residential Towers",
+  "pbr_dir": "../../../preview/master_ir/bx_rpt_slice/base_world/pbr",
+  "room_count": 4,
+  "portal_count": 3,
+  "world_position": [
+    1218.0493,
+    2751.1707,
+    6.0
+  ],
+  "heading_deg": 57.8234,
+  "pad_z": 6.0,
+  "streaming_radius_m": 180.0,
+  "envelope": {
+    "bb_min": [
+      -95.408,
+      -70.05,
+      -3.9
+    ],
+    "bb_max": [
+      104.114,
+      76.377,
+      118.0
+    ]
+  },
+  "rooms": [
+    {
+      "index": 0,
+      "name": "limbo",
+      "bb_min": [
+        -95.408,
+        -70.05,
+        -3.9
+      ],
+      "bb_max": [
+        104.114,
+        76.377,
+        118.0
+      ],
+      "glb": "meshes/nyc_slot_bx_rpt_mlo_limbo.glb",
+      "is_exterior_shell": true
+    },
+    {
+      "index": 1,
+      "name": "lobby_vestibule",
+      "bb_min": [
+        27.22,
+        -21.415,
+        -0.1
+      ],
+      "bb_max": [
+        42.233,
+        -13.94,
+        3.6
+      ],
+      "glb": "meshes/nyc_slot_bx_rpt_mlo_lobby_vestibule.glb",
+      "timecycle": "int_GasStation"
+    },
+    {
+      "index": 2,
+      "name": "elevator_corridor",
+      "bb_min": [
+        27.601,
+        -14.681,
+        -0.1
+      ],
+      "bb_max": [
+        35.5,
+        -6.855,
+        3.6
+      ],
+      "glb": "meshes/nyc_slot_bx_rpt_mlo_elevator_corridor.glb",
+      "timecycle": "int_GasStation"
+    },
+    {
+      "index": 3,
+      "name": "tower_unit_a",
+      "bb_min": [
+        34.767,
+        -15.111,
+        -0.1
+      ],
+      "bb_max": [
+        42.658,
+        -7.292,
+        3.52
+      ],
+      "glb": "meshes/nyc_slot_bx_rpt_mlo_tower_unit_a.glb",
+      "timecycle": "int_GasStation"
+    }
+  ],
+  "portals": [
+    {
+      "name": "PORTAL_01_to_00_entry",
+      "room_from": 1,
+      "room_to": 0,
+      "exterior": true,
+      "corners": [
+        [
+          33.5727,
+          -21.0098,
+          0.05
+        ],
+        [
+          35.4693,
+          -21.1246,
+          0.05
+        ],
+        [
+          35.4693,
+          -21.1246,
+          2.6
+        ],
+        [
+          33.5727,
+          -21.0098,
+          2.6
+        ]
+      ]
+    },
+    {
+      "name": "PORTAL_01_to_02_corridor",
+      "room_from": 1,
+      "room_to": 2,
+      "exterior": false,
+      "corners": [
+        [
+          30.2381,
+          -14.2439,
+          0.05
+        ],
+        [
+          32.4341,
+          -14.3768,
+          0.05
+        ],
+        [
+          32.4341,
+          -14.3768,
+          2.6
+        ],
+        [
+          30.2381,
+          -14.2439,
+          2.6
+        ]
+      ]
+    },
+    {
+      "name": "PORTAL_02_to_03_unit",
+      "room_from": 2,
+      "room_to": 3,
+      "exterior": false,
+      "corners": [
+        [
+          34.9623,
+          -13.7785,
+          0.05
+        ],
+        [
+          35.0711,
+          -11.9818,
+          0.05
+        ],
+        [
+          35.0711,
+          -11.9818,
+          2.5
+        ],
+        [
+          34.9623,
+          -13.7785,
+          2.5
+        ]
+      ]
+    }
+  ],
+  "prop_sockets": [
+    {
+      "socket": "basketball_hoop_ny",
+      "room": "limbo",
+      "x": 82.5998,
+      "y": 43.4484,
+      "z": 0.07,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "fire_hydrant_ny",
+      "room": "limbo",
+      "x": 3.3265,
+      "y": -69.4813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_lobby_bench_ny",
+      "room": "lobby_vestibule",
+      "x": 34.327,
+      "y": -17.6532,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_mailbox_bank_ny",
+      "room": "lobby_vestibule",
+      "x": 35.1255,
+      "y": -17.7016,
+      "z": 0.05,
+      "heading_deg": 90.0
+    },
+    {
+      "socket": "interior_trash_bin_ny",
+      "room": "elevator_corridor",
+      "x": 31.5506,
+      "y": -10.7678,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "interior_unit_table_ny",
+      "room": "tower_unit_a",
+      "x": 38.7125,
+      "y": -11.2015,
+      "z": 0.05,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": -2.6735,
+      "y": -69.4813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "streetlight_single_ny",
+      "room": "limbo",
+      "x": 91.3116,
+      "y": -3.8512,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "trash_bin_street_ny",
+      "room": "limbo",
+      "x": 1.1265,
+      "y": -68.9813,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "trash_bin_street_ny",
+      "room": "limbo",
+      "x": 95.1116,
+      "y": -3.3512,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -32.389,
+      "y": 60.4929,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -44.1742,
+      "y": 53.7988,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -24.8659,
+      "y": 50.4698,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -19.2946,
+      "y": 63.2849,
+      "z": 0.04,
+      "heading_deg": 0.0
+    },
+    {
+      "socket": "tree_courtyard_oak_ny",
+      "room": "limbo",
+      "x": -53.4208,
+      "y": 62.0169,
+      "z": 0.04,
+      "heading_deg": 0.0
+    }
+  ]
+}

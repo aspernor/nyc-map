@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYC MLO 1:1 Layout &amp; Photo-Match Studio v3.3</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0c1017; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  #app { display: grid; grid-template-columns: 1fr 390px; width: 100%; height: 100%; }
+  #stage { position: relative; overflow: hidden; background: #0c1017; }
+  #canvasWrap { width: 100%; height: 100%; position: relative; }
+  #poiLabels { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+  .poi-tag {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(10, 15, 24, 0.86); border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 5px; padding: 2px 6px; font-size: 10px; font-weight: 600;
+    white-space: nowrap; color: #f8fafc; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .poi-tag.school { border-color: #a78bfa; color: #ddd6fe; }
+  .poi-tag.church { border-color: #c084fc; color: #f3e8ff; }
+  .poi-tag.gas { border-color: #34d399; color: #a7f3d0; }
+  .poi-tag.shop { border-color: #fb923c; color: #ffedd5; }
+  .poi-tag.subway { border-color: #22c55e; background: rgba(6, 78, 59, 0.92); color: #dcfce7; }
+  .poi-tag.park { border-color: #4ade80; color: #bbf7d0; }
+  #ghostOverlay {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none; opacity: 0; display: none; z-index: 4;
+  }
+  #hudTop {
+    position: absolute; top: 10px; left: 10px; right: 10px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: rgba(13, 18, 28, 0.90); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 8px 12px;
+  }
+  .brand { font-size: 13px; font-weight: 700; color: #f8fafc; }
+  .sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+  .toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  button, select, input, textarea {
+    background: #1b2434; color: #f1f5f9; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 6px; font-size: 11px; padding: 5px 8px; font-family: inherit;
+  }
+  button { cursor: pointer; font-weight: 500; transition: background 0.15s; }
+  button:hover { background: #27344a; }
+  button.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  button.btn-ok { background: #059669; border-color: #34d399; color: #fff; }
+  button.btn-warn { background: #d97706; border-color: #fbbf24; color: #fff; }
+  #photoCompareBar {
+    position: absolute; left: 12px; bottom: 12px; z-index: 12;
+    width: min(500px, calc(100% - 24px));
+    background: rgba(13, 18, 28, 0.94); border: 1px solid rgba(96,165,250,0.40);
+    border-radius: 10px; padding: 10px; display: none; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  }
+  #photoCompareBar img { width: 100%; max-height: 235px; object-fit: contain; border-radius: 6px; background: #05070b; }
+  .cmp-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11.5px; gap: 6px; }
+  .date-warn {
+    display: none; margin-bottom: 6px; padding: 5px 8px; border-radius: 6px;
+    background: rgba(180, 83, 9, 0.28); border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde68a; font-size: 10.5px; line-height: 1.35;
+  }
+  .cmp-ctrl { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11px; color: #cbd5e1; flex-wrap: wrap; }
+  .cmp-ctrl input[type=range] { flex: 1; min-width: 110px; padding: 0; }
+  .nudge-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .nudge-row button { padding: 3px 7px; font-size: 10.5px; }
+  #sidebar {
+    background: #111722; border-left: 1px solid rgba(255,255,255,0.10);
+    display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  }
+  .sb-head { padding: 11px 13px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .prog-bar { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); width: 0%; transition: width 0.25s; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .chip {
+    font-size: 10px; padding: 3px 7px; border-radius: 99px; cursor: pointer;
+    background: #1a2333; border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1;
+  }
+  .chip.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+  .sb-body { flex: 1; overflow-y: auto; padding: 11px 13px; display: flex; flex-direction: column; gap: 11px; }
+  .card { background: #161e2d; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; }
+  .card h3 { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: #7dd3fc; margin-bottom: 7px; }
+  .kv { display: grid; grid-template-columns: 90px 1fr; gap: 4px 8px; font-size: 11px; }
+  .kv .k { color: #94a3b8; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: #cbd5e1; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; font-size: 11px; }
+  .checks label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .thumb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .thumb { position: relative; border-radius: 6px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #0a0e16; }
+  .thumb:hover { border-color: #60a5fa; }
+  .thumb.active { border-color: #34d399; }
+  .thumb.predates { border-color: rgba(245, 158, 11, 0.75); }
+  .thumb img { width: 100%; height: 82px; object-fit: cover; display: block; }
+  .thumb span {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 2px 5px;
+    background: rgba(0,0,0,0.78); font-size: 9.5px; color: #e2e8f0;
+  }
+  .thumb.predates span { background: rgba(146, 64, 14, 0.90); color: #fef3c7; }
+  .bldg-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
+  .bldg-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 5px 7px; border-radius: 6px; background: #101622; cursor: pointer; font-size: 11px;
+    border: 1px solid transparent;
+  }
+  .bldg-row:hover { border-color: rgba(96,165,250,0.45); }
+  .bldg-row.sel { border-color: #38bdf8; background: #172438; }
+  .badge { font-size: 9.5px; padding: 1px 5px; border-radius: 4px; background: #1e293b; color: #cbd5e1; flex-shrink: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot.unverified { background: #64748b; }
+  .dot.verified_1to1 { background: #10b981; }
+  .dot.needs_fix { background: #f59e0b; }
+  #toast {
+    position: fixed; bottom: 16px; right: 405px; z-index: 30;
+    background: #064e3b; border: 1px solid #34d399; color: #d1fae5;
+    padding: 8px 12px; border-radius: 8px; font-size: 12px; display: none;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; }
+  .leg-item { display: flex; align-items: center; gap: 4px; color: #cbd5e1; }
+  .leg-sw { width: 10px; height: 10px; border-radius: 2px; }
+  @media (max-width: 920px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 58vh 42vh; }
+    #sidebar { border-left: none; border-top: 1px solid rgba(255,255,255,0.12); }
+    #toast { right: 16px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="hudTop">
+      <div>
+        <div class="brand" id="slotTitle">Loading NYC 1:1 MLO Blueprint...</div>
+        <div class="sub" id="slotSub">Global NYC Grid + Sea-Level Elev + Seamless Tile Ownership + Dated Street Photos</div>
+      </div>
+      <div class="toolbar">
+        <button id="btn3D" class="active">3D 1:1</button>
+        <button id="btn2D">2D Plan</button>
+        <select id="selColorMode">
+          <option value="realistic">Realistic NYC Types</option>
+          <option value="class">Building Class Map</option>
+          <option value="seam">Tile Seam Ownership</option>
+          <option value="qa">QA Status</option>
+        </select>
+        <button id="btnLabels" class="active">POIs</button>
+        <button id="btnSkyline" class="active">Skyline</button>
+        <button id="btnCams" class="active">Photos</button>
+        <button id="btnTrees" class="active">Trees</button>
+        <button id="btnAerial" class="active">Aerial</button>
+        <button id="btnPrevCam">&larr; Cam</button>
+        <button id="btnNextCam">Cam &rarr;</button>
+        <button id="btnExportQA" class="btn-ok" title="Auto-capture 6-panel visual contact sheet PNG + AI QA report (.md/.json)">Export QA Packet</button>
+      </div>
+    </div>
+
+    <div id="canvasWrap"></div>
+    <div id="poiLabels"></div>
+    <img id="ghostOverlay" alt="Real street photo overlay" />
+
+    <div id="photoCompareBar">
+      <div class="cmp-hdr">
+        <strong id="cmpTitle">Camera Photo</strong>
+        <button id="btnCloseCmp">Close</button>
+      </div>
+      <div class="date-warn" id="cmpDateWarn"></div>
+      <img id="cmpImg" alt="Matched real NYC street photo" />
+      <div class="cmp-ctrl">
+        <span>Ghost:</span>
+        <input id="rngGhost" type="range" min="0" max="85" value="0" />
+        <span id="lblGhost">0%</span>
+        <button id="btnResnapCam">Re-Snap</button>
+      </div>
+      <div class="nudge-row">
+        <span style="font-size:10px;color:#94a3b8;">GPS Nudge:</span>
+        <button id="nFwd">Fwd +2m</button>
+        <button id="nBack">Back -2m</button>
+        <button id="nLeft">Left</button>
+        <button id="nRight">Right</button>
+        <button id="nYawL">Yaw -2°</button>
+        <button id="nYawR">Yaw +2°</button>
+        <button id="btnSaveCam" class="btn-ok" style="margin-left:auto;">Save Pose</button>
+      </div>
+    </div>
+  </div>
+
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:12.5px;">1:1 Verification Loop</strong>
+        <span id="qaCount" style="font-size:11px;color:#34d399;">0 / 0 Verified</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="qaFill"></div></div>
+      <div style="display:flex;gap:5px;margin-top:7px;">
+        <input id="txtSearch" type="text" placeholder="Search address, school, deli, BIN..." style="flex:1;" />
+        <select id="selFilter">
+          <option value="all">All QA</option>
+          <option value="unverified">Unverified</option>
+          <option value="needs_fix">Needs Fix</option>
+          <option value="verified_1to1">Verified</option>
+        </select>
+      </div>
+      <div class="chips" id="archChips"></div>
+    </div>
+
+    <div class="sb-body">
+      <div class="card">
+        <h3>Buildings in MLO (<span id="bldgShownCount">0</span>)</h3>
+        <div class="bldg-list" id="bldgList"></div>
+      </div>
+
+      <div class="card" id="inspectorCard">
+        <h3>Selected Building Inspector</h3>
+        <div id="noSelMsg" style="font-size:11px;color:#94a3b8;">
+          Click any building in 3D/2D (or pick a category chip above) to inspect its Global NYC coords, sea-level elevation, tile ownership, and dated street photos.
+        </div>
+        <div id="selDetails" style="display:none;">
+          <div class="kv" id="kvMeta" style="margin-bottom:9px;"></div>
+          <div class="form-grid">
+            <label class="field">Archetype
+              <select id="edArch">
+                <option value="brownstone_rowhouse">Brownstone Rowhouse</option>
+                <option value="outer_boro_house">Outer-Boro 1-2F House</option>
+                <option value="tenement_bodega">Tenement + Bodega</option>
+                <option value="commercial_strip">Commercial / Retail</option>
+                <option value="prewar_apartment">Pre-War Apartment</option>
+                <option value="postwar_apartment">Post-War Tower</option>
+                <option value="school_civic">School / Rec / Civic</option>
+                <option value="church_civic">Church / Religious</option>
+                <option value="modern_infill">Modern Glass Infill</option>
+                <option value="gas_station">Gas Station</option>
+                <option value="industrial_auto">Warehouse / Auto</option>
+                <option value="nycha_tower">NYCHA Housing</option>
+              </select>
+            </label>
+            <label class="field">Facade Material
+              <select id="edMat">
+                <option value="brownstone">Harlem Brownstone</option>
+                <option value="vinyl_siding">Outer-Boro Siding / Porch</option>
+                <option value="brick_red">Weathered Red Brick</option>
+                <option value="brick_tan">Pre-War Tan Brick</option>
+                <option value="nycha_brick">NYCHA Brown-Red Brick</option>
+                <option value="limestone">Indiana Limestone</option>
+                <option value="modern_dark">Modern Glass &amp; Panel</option>
+                <option value="concrete">Industrial Concrete</option>
+              </select>
+            </label>
+            <label class="field">Floors <input id="edFloors" type="number" min="1" max="50" /></label>
+            <label class="field">Window Bays <input id="edBays" type="number" min="1" max="20" /></label>
+          </div>
+          <div class="checks">
+            <label><input id="edStoop" type="checkbox" /> Brownstone Stoop</label>
+            <label><input id="edBay" type="checkbox" /> Curved Bow-Bay</label>
+            <label><input id="edStore" type="checkbox" /> Ground Storefront</label>
+            <label><input id="edFE" type="checkbox" /> Fire Escapes</label>
+            <label><input id="edWT" type="checkbox" /> Roof Water Tower</label>
+          </div>
+          <label class="field" style="margin-top:7px;">1:1 QA Notes (awning color, signage, door, etc.)
+            <textarea id="edNotes" rows="2" placeholder="e.g. Corner deli burgundy awning, brick school, gothic church..."></textarea>
+          </label>
+          <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;">
+            <button id="btnSaveSpec" class="active" style="flex:1;">Save Spec</button>
+            <button id="btnMarkOk" class="btn-ok">Verified 1:1</button>
+            <button id="btnMarkFix" class="btn-warn">Needs Fix</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="photosCard">
+        <h3>Matched Real Street Photos (<span id="photoMatchCount">0</span>)</h3>
+        <div id="photoHint" style="font-size:11px;color:#94a3b8;">Select a building to see dated Mapillary/KartaView/Panoramax shots aimed at it.</div>
+        <div class="thumb-grid" id="thumbGrid" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Color Legend</h3>
+        <div class="legend">
+          <div class="leg-item"><span class="leg-sw" style="background:#8b5240"></span>Brownstone</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#65a30d"></span>Outer-Boro House</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#ea580c"></span>Bodega/Retail</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#c49a6c"></span>Pre-War Apt</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#b45309"></span>Post-War Tower</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#7c3aed"></span>School/Rec</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#c026d3"></span>Church</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#16a34a"></span>Gas Station</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#38bdf8"></span>Modern Glass</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#10b981"></span>Seam: Owned</div>
+          <div class="leg-item"><span class="leg-sw" style="background:#f59e0b"></span>Seam: Neighbor</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="toast">Saved</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const bp = await (await fetch('./mlo_1to1_blueprint.json?v=' + Date.now())).json();
+const ss = bp.seam_stats || { owned_by_this_tile: bp.buildings.length, owned_by_neighbor_tile: 0 };
+document.getElementById('slotTitle').textContent = `${bp.label} (${bp.slot_id}) — 1:1 Studio v3.3`;
+document.getElementById('slotSub').textContent =
+  `${ss.owned_by_this_tile} owned + ${ss.owned_by_neighbor_tile} border-neighbor (+${(bp.skyline_buildings || []).length} skyline) • ` +
+  `${bp.elevation_stats_m.relief_m}m slope (sea-level ${bp.elevation_stats_m.min_abs_m}–${bp.elevation_stats_m.max_abs_m}m) • ${bp.cameras.length} photos`;
+
+const wrap = document.getElementById('canvasWrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb8d1);
+scene.fog = new THREE.Fog(0x9fb8d1, 290, 880);
+
+const perspCam = new THREE.PerspectiveCamera(62, wrap.clientWidth / wrap.clientHeight, 0.2, 1800);
+perspCam.position.set(0, 155, 235);
+
+const orthoSpan = Math.max(bp.bounds_en.width_m, bp.bounds_en.height_m) * 0.58;
+const aspect = wrap.clientWidth / wrap.clientHeight;
+const orthoCam = new THREE.OrthographicCamera(
+  -orthoSpan * aspect, orthoSpan * aspect, orthoSpan, -orthoSpan, 0.5, 1400
+);
+orthoCam.position.set(0, 400, 0);
+orthoCam.up.set(0, 0, -1);
+orthoCam.lookAt(0, 0, 0);
+
+let activeCam = perspCam;
+let viewMode = '3d';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(perspCam, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.target.set(0, 8, 0);
+controls.update();
+
+const orthoControls = new OrbitControls(orthoCam, renderer.domElement);
+orthoControls.enableRotate = false;
+orthoControls.enableDamping = true;
+orthoControls.enabled = false;
+orthoControls.target.set(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x4b4640, 0.98));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.25);
+sun.position.set(170, 260, 150);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sd = 310;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd; sun.shadow.camera.bottom = -sd;
+sun.shadow.camera.far = 750;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0xcbdcf5, 0.58);
+fill.position.set(-150, 120, -130);
+scene.add(fill);
+
+const elevPts = bp.elev_samples || [];
+function sampleTerrainY(east, north) {
+  if (!elevPts.length) return 0;
+  let num = 0, den = 0;
+  for (let i = 0; i < elevPts.length; i++) {
+    const dx = east - elevPts[i][0];
+    const dy = north - elevPts[i][1];
+    const d2 = dx * dx + dy * dy;
+    if (d2 < 4.0) return elevPts[i][2];
+    const w = 1.0 / (d2 + 120.0);
+    num += w * elevPts[i][2];
+    den += w;
+  }
+  return den > 0 ? (num / den) : 0;
+}
+
+const bw = bp.bounds_en.width_m;
+const bh = bp.bounds_en.height_m;
+const terrGeo = new THREE.PlaneGeometry(bw, bh, 48, 48);
+const tPos = terrGeo.attributes.position;
+const midE = (bp.bounds_en.min_e + bp.bounds_en.max_e) * 0.5;
+const midN = (bp.bounds_en.min_n + bp.bounds_en.max_n) * 0.5;
+for (let i = 0; i < tPos.count; i++) {
+  const lx = tPos.getX(i) + midE;
+  const ly = tPos.getY(i) + midN;
+  tPos.setZ(i, sampleTerrainY(lx, ly) - 0.15);
+}
+terrGeo.computeVertexNormals();
+
+const terrMat = new THREE.MeshStandardMaterial({ color: 0x5d6268, roughness: 0.95, metalness: 0.02 });
+if (bp.has_aerial) {
+  const tex = new THREE.TextureLoader().load('./' + bp.aerial_file + '?v=' + Date.now());
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  terrMat.map = tex;
+  terrMat.color.setHex(0xffffff);
+}
+const terrainMesh = new THREE.Mesh(terrGeo, terrMat);
+terrainMesh.rotation.x = -Math.PI / 2;
+terrainMesh.position.set(midE, 0, -midN);
+terrainMesh.receiveShadow = true;
+scene.add(terrainMesh);
+
+const seamPts = [
+  [bp.bounds_en.min_e, bp.bounds_en.min_n],
+  [bp.bounds_en.max_e, bp.bounds_en.min_n],
+  [bp.bounds_en.max_e, bp.bounds_en.max_n],
+  [bp.bounds_en.min_e, bp.bounds_en.max_n],
+  [bp.bounds_en.min_e, bp.bounds_en.min_n],
+].map(p => new THREE.Vector3(p[0], sampleTerrainY(p[0], p[1]) + 0.55, -p[1]));
+scene.add(new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(seamPts),
+  new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+));
+
+const MAT_PALETTES = {
+  brownstone:   { wall: '#7a5241', mortar: '#5d3d30', sill: '#4e3227', glass: '#1a2430' },
+  vinyl_siding: { wall: '#6c8784', mortar: '#4c6361', sill: '#e2e8f0', glass: '#182430' },
+  brick_red:    { wall: '#8f4638', mortar: '#6f3428', sill: '#bfb8aa', glass: '#18222e' },
+  brick_tan:    { wall: '#b8946e', mortar: '#937352', sill: '#cfc8b8', glass: '#1b2633' },
+  nycha_brick:  { wall: '#78372e', mortar: '#5a2822', sill: '#aca79c', glass: '#151f29' },
+  limestone:    { wall: '#ccc5b6', mortar: '#aca596', sill: '#9c9586', glass: '#1b2733' },
+  modern_dark:  { wall: '#283240', mortar: '#1a222d', sill: '#475569', glass: '#264663' },
+  concrete:     { wall: '#8c8a84', mortar: '#706e69', sill: '#a8a69e', glass: '#1b242e' },
+};
+
+const ARCH_LABELS = {
+  brownstone_rowhouse: 'Brownstone',
+  outer_boro_house: '1-2F House',
+  tenement_bodega: 'Bodega/Tenement',
+  commercial_strip: 'Commercial',
+  prewar_apartment: 'Pre-War Apt',
+  postwar_apartment: 'Post-War Tower',
+  school_civic: 'School/Civic',
+  church_civic: 'Church',
+  modern_infill: 'Modern Glass',
+  gas_station: 'Gas Station',
+  industrial_auto: 'Warehouse/Auto',
+  nycha_tower: 'NYCHA',
+};
+
+const ARCH_COLORS = {
+  brownstone_rowhouse: 0x8b5240,
+  outer_boro_house: 0x65a30d,
+  tenement_bodega: 0xea580c,
+  commercial_strip: 0xf59e0b,
+  prewar_apartment: 0xc49a6c,
+  postwar_apartment: 0xb45309,
+  school_civic: 0x7c3aed,
+  church_civic: 0xc026d3,
+  modern_infill: 0x38bdf8,
+  gas_station: 0x16a34a,
+  industrial_auto: 0x64748b,
+  nycha_tower: 0x991b1b,
+};
+
+const facadeMatCache = new Map();
+
+function getUpperFacadeMaterial(arch, matKey) {
+  const key = `up_${arch}_${matKey}`;
+  if (facadeMatCache.has(key)) return facadeMatCache.get(key);
+  const pal = MAT_PALETTES[matKey] || MAT_PALETTES.brick_red;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = pal.wall;
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.fillStyle = pal.mortar;
+  ctx.globalAlpha = 0.22;
+  for (let y = 0; y < 256; y += (arch === 'brownstone_rowhouse' || arch === 'church_civic' ? 16 : 8)) {
+    ctx.fillRect(0, y, 256, 2);
+  }
+  ctx.globalAlpha = 1.0;
+
+  if (arch === 'modern_infill') {
+    for (let r = 0; r < 2; r++) {
+      const y0 = r * 128;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, y0, 256, 26);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, y0 + 26, 256, 4);
+      for (let col = 0; col < 3; col++) {
+        const x0 = col * 85 + 6;
+        ctx.fillStyle = '#254461';
+        ctx.fillRect(x0, y0 + 32, 74, 92);
+        ctx.fillStyle = 'rgba(186,230,253,0.18)';
+        ctx.fillRect(x0 + 4, y0 + 36, 30, 84);
+      }
+    }
+  } else if (arch === 'postwar_apartment') {
+    for (let r = 0; r < 2; r++) {
+      const y0 = r * 128;
+      ctx.fillStyle = pal.sill;
+      ctx.fillRect(0, y0 + 104, 256, 6);
+      for (let col = 0; col < 2; col++) {
+        const x0 = col * 128 + 14;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x0, y0 + 28, 100, 74);
+        ctx.fillStyle = pal.glass;
+        ctx.fillRect(x0 + 4, y0 + 32, 92, 66);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(x0 + 48, y0 + 32, 4, 66);
+      }
+    }
+  } else if (arch === 'church_civic') {
+    for (let col = 0; col < 2; col++) {
+      const cx = col * 128 + 64;
+      ctx.fillStyle = pal.sill;
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, 210); ctx.lineTo(cx - 34, 95);
+      ctx.quadraticCurveTo(cx - 34, 42, cx, 24);
+      ctx.quadraticCurveTo(cx + 34, 42, cx + 34, 95);
+      ctx.lineTo(cx + 34, 210); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.moveTo(cx - 26, 204); ctx.lineTo(cx - 26, 98);
+      ctx.quadraticCurveTo(cx - 26, 52, cx, 36);
+      ctx.quadraticCurveTo(cx + 26, 52, cx + 26, 98);
+      ctx.lineTo(cx + 26, 204); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.22)';
+      ctx.fillRect(cx - 18, 92, 36, 98);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 2, 42, 4, 160);
+    }
+  } else if (arch === 'school_civic') {
+    for (let r = 0; r < 2; r++) {
+      const y0 = r * 128;
+      ctx.fillStyle = pal.sill;
+      ctx.fillRect(0, y0 + 114, 256, 10);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(18, y0 + 20, 220, 86);
+      for (let k = 0; k < 3; k++) {
+        ctx.fillStyle = '#243447';
+        ctx.fillRect(24 + k * 72, y0 + 25, 64, 76);
+        ctx.fillStyle = 'rgba(226,232,240,0.18)';
+        ctx.fillRect(26 + k * 72, y0 + 27, 60, 22);
+      }
+    }
+  } else if (arch === 'industrial_auto') {
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(20, 110, 216, 140);
+    ctx.fillStyle = '#334155';
+    for (let y = 118; y < 248; y += 10) ctx.fillRect(22, y, 212, 3);
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(22 + k * 54, 24, 42, 46);
+    }
+  } else if (arch === 'brownstone_rowhouse') {
+    for (let r = 0; r < 2; r++) {
+      for (let col = 0; col < 3; col++) {
+        const wx = col * 84 + 18;
+        const wy = r * 128 + 18;
+        ctx.fillStyle = pal.sill;
+        ctx.fillRect(wx - 5, wy - 9, 60, 10);
+        ctx.fillRect(wx - 4, wy + 88, 58, 8);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(wx, wy, 50, 88);
+        ctx.fillStyle = pal.glass;
+        ctx.fillRect(wx + 4, wy + 4, 42, 80);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(wx + 3, wy + 42, 44, 4);
+      }
+    }
+  } else {
+    for (let r = 0; r < 2; r++) {
+      for (let col = 0; col < 2; col++) {
+        const wx = col * 128 + 30;
+        const wy = r * 128 + 24;
+        ctx.fillStyle = pal.sill;
+        ctx.fillRect(wx - 4, wy - 8, 76, 9);
+        ctx.fillRect(wx - 5, wy + 80, 78, 8);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(wx, wy, 68, 80);
+        ctx.fillStyle = pal.glass;
+        ctx.fillRect(wx + 4, wy + 4, 60, 72);
+        ctx.fillStyle = 'rgba(200,215,230,0.16)';
+        for (let bl = 0; bl < 26; bl += 4) ctx.fillRect(wx + 5, wy + 5 + bl, 58, 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(wx + 3, wy + 38, 62, 5);
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(arch === 'school_civic' ? 0.14 : 0.18, 0.16);
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    roughness: arch === 'modern_infill' ? 0.42 : 0.90,
+    metalness: arch === 'modern_infill' ? 0.30 : 0.05,
+  });
+  facadeMatCache.set(key, mat);
+  return mat;
+}
+
+function getModernStorefrontMaterial() {
+  if (facadeMatCache.has('sf_modern')) return facadeMatCache.get('sf_modern');
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1e2530';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, 256, 18);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(8, 22, 240, 102);
+  for (let col = 0; col < 3; col++) {
+    const x0 = 14 + col * 78;
+    ctx.fillStyle = '#1e3a52';
+    ctx.fillRect(x0, 28, 70, 90);
+    ctx.fillStyle = 'rgba(254, 243, 199, 0.16)';
+    ctx.fillRect(x0 + 6, 36, 58, 72);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(0.18, 0.26);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.36, metalness: 0.35 });
+  facadeMatCache.set('sf_modern', mat);
+  return mat;
+}
+
+function getStorefrontMaterial(variantIdx) {
+  const key = `sf_${variantIdx % 4}`;
+  if (facadeMatCache.has(key)) return facadeMatCache.get(key);
+  const awnings = ['#881337', '#14532d', '#1e3a8a', '#9a3412'];
+  const signs = ['#d97706', '#dc2626', '#2563eb', '#059669'];
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#7b4135';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(8, 6, 240, 26);
+  ctx.fillStyle = signs[variantIdx % 4];
+  ctx.fillRect(12, 10, 232, 18);
+  ctx.fillStyle = '#fef3c7';
+  ctx.fillRect(28, 15, 160, 7);
+  ctx.fillStyle = awnings[variantIdx % 4];
+  ctx.fillRect(8, 34, 240, 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  for (let x = 14; x < 246; x += 22) ctx.fillRect(x, 34, 5, 20);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(10, 56, 236, 70);
+  ctx.fillStyle = '#172536';
+  ctx.fillRect(15, 60, 150, 56);
+  ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+  ctx.fillRect(22, 68, 136, 38);
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(174, 60, 66, 66);
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(180, 66, 54, 40);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(0.20, 0.26);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.12 });
+  facadeMatCache.set(key, mat);
+  return mat;
+}
+
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.96, metalness: 0.02 });
+const churchRoofMat = new THREE.MeshStandardMaterial({ color: 0x2f3c42, roughness: 0.88, metalness: 0.08 });
+const gasCanopyMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.52, metalness: 0.25 });
+const gasTrimMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.48, metalness: 0.2 });
+const skylineMat = new THREE.MeshStandardMaterial({ color: 0x7b8594, roughness: 0.94, metalness: 0.02, transparent: true, opacity: 0.72 });
+
+const bldgGroup = new THREE.Group();
+const skylineGroup = new THREE.Group();
+scene.add(bldgGroup, skylineGroup);
+
+const bldgEntries = [];
+const bldgMeshList = [];
+let selectedEntry = null;
+let highlightLine = null;
+let colorMode = 'realistic';
+
+function makeBuildingMaterials(b, isGroundStorefront = false) {
+  if (colorMode === 'realistic') {
+    if (isGroundStorefront) {
+      const sfMat = (b.archetype === 'modern_infill' || b.archetype === 'postwar_apartment')
+        ? getModernStorefrontMaterial()
+        : getStorefrontMaterial(Math.abs(Math.round(b.center[0] + b.center[1])));
+      return [roofMat, sfMat];
+    }
+    const rMat = b.archetype === 'church_civic' ? churchRoofMat : (b.archetype === 'gas_station' ? gasCanopyMat : roofMat);
+    return [rMat, getUpperFacadeMaterial(b.archetype, b.material)];
+  }
+  if (colorMode === 'class') {
+    const col = ARCH_COLORS[b.archetype] || 0x94a3b8;
+    const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.84 });
+    return [m, m];
+  }
+  if (colorMode === 'seam') {
+    const col = b.tile_ownership === 'owned' ? 0x10b981 : 0xf59e0b;
+    const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.84 });
+    return [m, m];
+  }
+  const qaCol = b.status === 'verified_1to1' ? 0x10b981 : (b.status === 'needs_fix' ? 0xf59e0b : 0x64748b);
+  const m = new THREE.MeshStandardMaterial({ color: qaCol, roughness: 0.84 });
+  return [m, m];
+}
+
+function buildShapeFromFootprint(b) {
+  const shape = new THREE.Shape();
+  b.outer.forEach((pt, idx) => {
+    if (idx === 0) shape.moveTo(pt[0], pt[1]);
+    else shape.lineTo(pt[0], pt[1]);
+  });
+  for (const h of (b.holes || [])) {
+    const hp = new THREE.Path();
+    h.forEach((pt, idx) => {
+      if (idx === 0) hp.moveTo(pt[0], pt[1]);
+      else hp.lineTo(pt[0], pt[1]);
+    });
+    shape.holes.push(hp);
+  }
+  return shape;
+}
+
+for (const b of bp.buildings) {
+  const shape = buildShapeFromFootprint(b);
+  const skirt = 3.0;
+  const splitStorefront = b.has_storefront && b.height_m >= 5.5 && b.archetype !== 'gas_station';
+
+  const group = new THREE.Group();
+  let mainMesh, mainGeom, sfMesh = null;
+
+  if (splitStorefront) {
+    const sfH = 3.7;
+    const sfGeom = new THREE.ExtrudeGeometry(shape, { depth: sfH + skirt, bevelEnabled: false });
+    sfMesh = new THREE.Mesh(sfGeom, makeBuildingMaterials(b, true));
+    sfMesh.rotation.x = -Math.PI / 2;
+    sfMesh.position.y = b.ground_z_m - skirt;
+    sfMesh.castShadow = true;
+    sfMesh.receiveShadow = true;
+    sfMesh.userData = { bldgId: b.id };
+    group.add(sfMesh);
+    bldgMeshList.push(sfMesh);
+
+    mainGeom = new THREE.ExtrudeGeometry(shape, { depth: b.height_m - sfH, bevelEnabled: false });
+    mainMesh = new THREE.Mesh(mainGeom, makeBuildingMaterials(b, false));
+    mainMesh.rotation.x = -Math.PI / 2;
+    mainMesh.position.y = b.ground_z_m + sfH;
+    mainMesh.castShadow = true;
+    mainMesh.receiveShadow = true;
+    mainMesh.userData = { bldgId: b.id };
+    group.add(mainMesh);
+    bldgMeshList.push(mainMesh);
+  } else {
+    mainGeom = new THREE.ExtrudeGeometry(shape, { depth: b.height_m + skirt, bevelEnabled: false });
+    mainMesh = new THREE.Mesh(mainGeom, makeBuildingMaterials(b, b.has_storefront && b.archetype === 'commercial_strip'));
+    mainMesh.rotation.x = -Math.PI / 2;
+    mainMesh.position.y = b.ground_z_m - skirt;
+    mainMesh.castShadow = true;
+    mainMesh.receiveShadow = true;
+    mainMesh.userData = { bldgId: b.id };
+    group.add(mainMesh);
+    bldgMeshList.push(mainMesh);
+  }
+
+  if (b.archetype === 'gas_station') {
+    const cap = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.85, bevelEnabled: false }), [gasCanopyMat, gasTrimMat]);
+    cap.rotation.x = -Math.PI / 2;
+    cap.position.y = b.ground_z_m + b.height_m;
+    group.add(cap);
+  }
+
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(mainGeom, 35),
+    new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.32 })
+  );
+  mainMesh.add(edges);
+
+  bldgGroup.add(group);
+  bldgEntries.push({ data: b, group, mesh: mainMesh, sfMesh, geom: mainGeom });
+}
+
+for (const sb of (bp.skyline_buildings || [])) {
+  const shape = buildShapeFromFootprint(sb);
+  const geom = new THREE.ExtrudeGeometry(shape, { depth: sb.height_m + 3.0, bevelEnabled: false });
+  const m = new THREE.Mesh(geom, skylineMat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = sb.ground_z_m - 3.0;
+  skylineGroup.add(m);
+}
+
+const overlaysGroup = new THREE.Group();
+scene.add(overlaysGroup);
+
+for (const rd of bp.roads) {
+  const pts3 = rd.pts.map(p => new THREE.Vector3(p[0], sampleTerrainY(p[0], p[1]) + 0.22, -p[1]));
+  overlaysGroup.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts3),
+    new THREE.LineBasicMaterial({ color: rd.kind === 'avenue' ? 0xfacc15 : 0x94a3b8, transparent: true, opacity: 0.55 })
+  ));
+}
+
+const poiMarkers = [];
+const poiLabelsEl = document.getElementById('poiLabels');
+function addPoiLabel(text, cssClass, x, y, z) {
+  const el = document.createElement('div');
+  el.className = `poi-tag ${cssClass}`;
+  el.textContent = text;
+  poiLabelsEl.appendChild(el);
+  poiMarkers.push({ el, pos: new THREE.Vector3(x, y, z) });
+}
+
+for (const pk of bp.parks) {
+  const pts3 = pk.pts.map(p => new THREE.Vector3(p[0], sampleTerrainY(p[0], p[1]) + 0.32, -p[1]));
+  const isCourt = pk.kind === 'basketball' || pk.kind === 'pitch';
+  overlaysGroup.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts3),
+    new THREE.LineBasicMaterial({ color: isCourt ? 0xf97316 : 0x22c55e, transparent: true, opacity: 0.90 })
+  ));
+  if (pk.name || isCourt) {
+    const cx = pk.pts.reduce((s, p) => s + p[0], 0) / pk.pts.length;
+    const cy = pk.pts.reduce((s, p) => s + p[1], 0) / pk.pts.length;
+    addPoiLabel(pk.name || 'Basketball Court', 'park', cx, sampleTerrainY(cx, cy) + 3.5, -cy);
+  }
+}
+
+const treesGroup = new THREE.Group();
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.95 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.90 });
+const trunkGeo = new THREE.CylinderGeometry(0.16, 0.24, 2.8, 6);
+const crownGeo = new THREE.IcosahedronGeometry(1.0, 1);
+for (const tr of bp.trees) {
+  const ty = sampleTerrainY(tr.x, tr.y);
+  const g = new THREE.Group();
+  g.position.set(tr.x, ty, -tr.y);
+  const tMesh = new THREE.Mesh(trunkGeo, trunkMat);
+  tMesh.position.y = 1.4;
+  const cMesh = new THREE.Mesh(crownGeo, leafMat);
+  cMesh.scale.setScalar(tr.radius_m * 0.85);
+  cMesh.position.y = 3.2 + tr.radius_m * 0.45;
+  g.add(tMesh, cMesh);
+  treesGroup.add(g);
+}
+scene.add(treesGroup);
+
+const hydGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.9, 8);
+const hydMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 });
+for (const h of bp.hydrants) {
+  const hm = new THREE.Mesh(hydGeo, hydMat);
+  hm.position.set(h[0], sampleTerrainY(h[0], h[1]) + 0.45, -h[1]);
+  overlaysGroup.add(hm);
+}
+
+const subPostMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.5 });
+const subGlobeMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.7 });
+for (const p of bp.pois) {
+  const py = sampleTerrainY(p.x, p.y);
+  if (p.kind === 'subway_entrance') {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 3.2, 8), subPostMat);
+    post.position.set(p.x, py + 1.6, -p.y);
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), subGlobeMat);
+    globe.position.set(p.x, py + 3.35, -p.y);
+    overlaysGroup.add(post, globe);
+    addPoiLabel(p.name ? `M ${p.name}` : 'SUBWAY', 'subway', p.x, py + 4.4, -p.y);
+  } else if (p.kind === 'fuel') {
+    addPoiLabel(p.name || 'GAS STATION', 'gas', p.x, py + 7.5, -p.y);
+  } else if (p.name && ['school', 'college', 'university', 'community_centre', 'library', 'hospital', 'clinic'].includes(p.kind)) {
+    addPoiLabel(p.name, 'school', p.x, py + 14.0, -p.y);
+  } else if (p.name && p.kind === 'place_of_worship') {
+    addPoiLabel(p.name, 'church', p.x, py + 14.0, -p.y);
+  } else if (p.name && ['convenience', 'supermarket', 'deli', 'restaurant', 'pharmacy', 'bank', 'fast_food'].includes(p.kind)) {
+    addPoiLabel(p.name, 'shop', p.x, py + 6.5, -p.y);
+  }
+}
+
+for (const e of bldgEntries) {
+  const b = e.data;
+  if (b.archetype === 'gas_station' && !b.landmark_name) {
+    addPoiLabel('GAS STATION', 'gas', b.center[0], b.ground_z_m + b.height_m + 2.0, -b.center[1]);
+  } else if (b.archetype === 'school_civic' && !b.landmark_name) {
+    addPoiLabel(`SCHOOL / CIVIC (${b.bldgclass})`, 'school', b.center[0], b.ground_z_m + b.height_m + 2.0, -b.center[1]);
+  } else if (b.archetype === 'church_civic' && !b.landmark_name) {
+    addPoiLabel('CHURCH', 'church', b.center[0], b.ground_z_m + b.height_m + 2.0, -b.center[1]);
+  }
+}
+
+const camsGroup = new THREE.Group();
+const camPinMeshes = [];
+const camById = new Map();
+const pinGeo = new THREE.ConeGeometry(0.60, 1.65, 6);
+pinGeo.rotateX(-Math.PI / 2);
+const pinMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+const pinSelMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+
+bp.cameras.forEach((cam, idx) => {
+  camById.set(cam.id, { cam, idx });
+  const cx = cam.blender_xyz[0];
+  const cy = cam.blender_xyz[1];
+  const cz = sampleTerrainY(cx, cy) + 2.1;
+  const cone = new THREE.Mesh(pinGeo, pinMat);
+  cone.position.set(cx, cz, -cy);
+  cone.rotation.y = -THREE.MathUtils.degToRad(cam.compass_deg || 0);
+  cone.userData = { camId: cam.id };
+  camsGroup.add(cone);
+  camPinMeshes.push(cone);
+});
+scene.add(camsGroup);
+
+let currentCamIdx = -1;
+let userWantsCams = true;
+let showPoiLabels = true;
+
+const cmpBar = document.getElementById('photoCompareBar');
+const cmpTitle = document.getElementById('cmpTitle');
+const cmpDateWarn = document.getElementById('cmpDateWarn');
+const cmpImg = document.getElementById('cmpImg');
+const ghostEl = document.getElementById('ghostOverlay');
+const rngGhost = document.getElementById('rngGhost');
+const lblGhost = document.getElementById('lblGhost');
+
+function updateTimeTravelWarning(cam) {
+  const b = selectedEntry ? selectedEntry.data : null;
+  const bYr = b ? Number(b.yearbuilt || 0) : 0;
+  const cYr = Number(cam.capture_year || 0);
+  if (b && bYr >= 2010 && cYr > 0 && cYr < bYr) {
+    cmpDateWarn.style.display = 'block';
+    cmpDateWarn.textContent =
+      `⚠ Time-travel mismatch: This photo was taken in ${cam.captured_at || cYr}, before ${b.address} was built (${bYr}). ` +
+      `Your 3D NYC GIS footprint is current; the photo shows the previous building/site.`;
+  } else {
+    cmpDateWarn.style.display = 'none';
+  }
+}
+
+function snapToRealCamera(camId) {
+  const rec = camById.get(camId);
+  if (!rec) return;
+  currentCamIdx = rec.idx;
+  const cam = rec.cam;
+  setViewMode('3d');
+  camsGroup.visible = false;
+
+  const ex = cam.blender_xyz[0];
+  const ny = cam.blender_xyz[1];
+  const baseZ = sampleTerrainY(ex, ny);
+  const eyeY = baseZ + (cam.blender_xyz[2] || 1.8);
+
+  const compRad = THREE.MathUtils.degToRad(cam.compass_deg || 0);
+  const pitchRad = THREE.MathUtils.degToRad(cam.blender_pitch_deg || 4.0);
+  const dx = Math.sin(compRad) * Math.cos(pitchRad);
+  const dy = Math.sin(pitchRad);
+  const dz = -Math.cos(compRad) * Math.cos(pitchRad);
+
+  perspCam.fov = cam.fov_deg ? Math.min(82, Math.max(48, cam.fov_deg * 0.78)) : 62;
+  perspCam.updateProjectionMatrix();
+  perspCam.position.set(ex, eyeY, -ny);
+  controls.target.set(ex + dx * 24, eyeY + dy * 24, -ny + dz * 24);
+  controls.update();
+
+  const pinMesh = camPinMeshes[rec.idx];
+  if (pinMesh) {
+    pinMesh.position.set(ex, baseZ + 2.1, -ny);
+    pinMesh.rotation.y = -compRad;
+  }
+  camPinMeshes.forEach(m => { m.material = (m.userData.camId === camId) ? pinSelMat : pinMat; });
+
+  const src = './' + cam.file;
+  const yrStr = cam.captured_at || (cam.capture_year ? String(cam.capture_year) : 'date n/a');
+  cmpTitle.textContent = `${cam.id} • ${yrStr} • Heading ${Math.round(cam.compass_deg || 0)}°`;
+  updateTimeTravelWarning(cam);
+  cmpImg.src = src;
+  ghostEl.src = src;
+  cmpBar.style.display = 'block';
+  updateGhostOpacity();
+
+  document.querySelectorAll('.thumb').forEach(el => {
+    el.classList.toggle('active', el.dataset.camId === camId);
+  });
+}
+
+function nudgeCurrentCamera(fwdM, rightM, dYawDeg) {
+  if (currentCamIdx < 0 || !bp.cameras[currentCamIdx]) return;
+  const cam = bp.cameras[currentCamIdx];
+  const rad = THREE.MathUtils.degToRad(cam.compass_deg || 0);
+  cam.blender_xyz[0] = Number((cam.blender_xyz[0] + Math.sin(rad) * fwdM + Math.cos(rad) * rightM).toFixed(2));
+  cam.blender_xyz[1] = Number((cam.blender_xyz[1] + Math.cos(rad) * fwdM - Math.sin(rad) * rightM).toFixed(2));
+  cam.compass_deg = Number((((cam.compass_deg || 0) + dYawDeg) % 360 + 360) % 360);
+  cam.blender_yaw_deg = Number(((-cam.compass_deg) % 360 + 360) % 360);
+  snapToRealCamera(cam.id);
+}
+
+document.getElementById('nFwd').onclick = () => nudgeCurrentCamera(2.0, 0, 0);
+document.getElementById('nBack').onclick = () => nudgeCurrentCamera(-2.0, 0, 0);
+document.getElementById('nLeft').onclick = () => nudgeCurrentCamera(0, -2.0, 0);
+document.getElementById('nRight').onclick = () => nudgeCurrentCamera(0, 2.0, 0);
+document.getElementById('nYawL').onclick = () => nudgeCurrentCamera(0, 0, -2.0);
+document.getElementById('nYawR').onclick = () => nudgeCurrentCamera(0, 0, 2.0);
+document.getElementById('btnSaveCam').onclick = async () => {
+  if (currentCamIdx < 0 || !bp.cameras[currentCamIdx]) return;
+  const cam = bp.cameras[currentCamIdx];
+  try {
+    const res = await fetch('/api/save_camera', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: cam.id,
+        blender_xyz: cam.blender_xyz,
+        compass_deg: cam.compass_deg,
+        blender_yaw_deg: cam.blender_yaw_deg,
+      }),
+    });
+    if (res.ok) showToast(`Saved calibrated camera pose (${cam.id}) -> cameras.json`);
+  } catch (err) {
+    showToast('Camera pose updated in viewer');
+  }
+};
+
+function updateGhostOpacity() {
+  const v = Number(rngGhost.value);
+  lblGhost.textContent = v + '%';
+  if (v > 0 && cmpBar.style.display !== 'none') {
+    ghostEl.style.display = 'block';
+    ghostEl.style.opacity = (v / 100).toFixed(2);
+  } else {
+    ghostEl.style.display = 'none';
+  }
+}
+rngGhost.oninput = updateGhostOpacity;
+document.getElementById('btnCloseCmp').onclick = () => {
+  cmpBar.style.display = 'none';
+  ghostEl.style.display = 'none';
+  camsGroup.visible = userWantsCams;
+};
+document.getElementById('btnResnapCam').onclick = () => {
+  if (currentCamIdx >= 0 && bp.cameras[currentCamIdx]) snapToRealCamera(bp.cameras[currentCamIdx].id);
+};
+
+const bldgListEl = document.getElementById('bldgList');
+const bldgShownCount = document.getElementById('bldgShownCount');
+const qaCountEl = document.getElementById('qaCount');
+const qaFillEl = document.getElementById('qaFill');
+const toastEl = document.getElementById('toast');
+let activeArchFilter = 'all';
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { toastEl.style.display = 'none'; }, 2400);
+}
+
+function renderArchChips() {
+  const counts = {};
+  for (const e of bldgEntries) counts[e.data.archetype] = (counts[e.data.archetype] || 0) + 1;
+  const chipsEl = document.getElementById('archChips');
+  const order = [
+    'brownstone_rowhouse', 'outer_boro_house', 'tenement_bodega', 'commercial_strip', 'school_civic',
+    'church_civic', 'gas_station', 'modern_infill', 'postwar_apartment',
+    'industrial_auto', 'prewar_apartment', 'nycha_tower'
+  ];
+  let html = `<span class="chip ${activeArchFilter === 'all' ? 'active' : ''}" data-arch="all">All (${bldgEntries.length})</span>`;
+  for (const k of order) {
+    const n = counts[k] || 0;
+    if (n === 0 && k !== 'gas_station') continue;
+    html += `<span class="chip ${activeArchFilter === k ? 'active' : ''}" data-arch="${k}">${ARCH_LABELS[k]} (${n})</span>`;
+  }
+  chipsEl.innerHTML = html;
+  chipsEl.querySelectorAll('.chip').forEach(ch => {
+    ch.onclick = () => {
+      activeArchFilter = ch.dataset.arch;
+      renderArchChips();
+      refreshBuildingList();
+    };
+  });
+}
+
+function updateProgress() {
+  const verified = bldgEntries.filter(e => e.data.status === 'verified_1to1').length;
+  const total = bldgEntries.length;
+  qaCountEl.textContent = `${verified} / ${total} Verified`;
+  qaFillEl.style.width = total ? `${(verified / total) * 100}%` : '0%';
+}
+
+function refreshBuildingList() {
+  const q = document.getElementById('txtSearch').value.trim().toLowerCase();
+  const f = document.getElementById('selFilter').value;
+  const filtered = bldgEntries.filter(e => {
+    const b = e.data;
+    if (activeArchFilter !== 'all' && b.archetype !== activeArchFilter) return false;
+    if (f !== 'all' && b.status !== f) return false;
+    if (!q) return true;
+    return (
+      b.address.toLowerCase().includes(q) ||
+      b.bin.toLowerCase().includes(q) ||
+      b.archetype.toLowerCase().includes(q) ||
+      (b.landmark_name || '').toLowerCase().includes(q) ||
+      (b.pois || []).join(' ').toLowerCase().includes(q)
+    );
+  });
+  bldgShownCount.textContent = filtered.length;
+  bldgListEl.innerHTML = filtered.slice(0, 140).map(e => {
+    const b = e.data;
+    const isSel = selectedEntry === e;
+    const title = (b.landmark_name && b.landmark_name !== b.address) ? `${b.landmark_name} — ${b.address}` : b.address;
+    return `
+      <div class="bldg-row ${isSel ? 'sel' : ''}" data-id="${b.id}">
+        <div style="display:flex;align-items:center;gap:6px;overflow:hidden;">
+          <span class="dot ${b.status}"></span>
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</span>
+        </div>
+        <span class="badge">${ARCH_LABELS[b.archetype] || b.archetype}</span>
+      </div>`;
+  }).join('');
+  bldgListEl.querySelectorAll('.bldg-row').forEach(el => {
+    el.onclick = () => {
+      const found = bldgEntries.find(x => x.data.id === el.dataset.id);
+      if (found) selectBuilding(found, true);
+    };
+  });
+}
+
+function selectBuilding(entry, focusCam = false) {
+  selectedEntry = entry;
+  const b = entry.data;
+  const bYr = Number(b.yearbuilt || 0);
+
+  if (highlightLine) {
+    highlightLine.parent.remove(highlightLine);
+    highlightLine = null;
+  }
+  highlightLine = new THREE.LineSegments(
+    new THREE.EdgesGeometry(entry.geom, 20),
+    new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+  );
+  entry.mesh.add(highlightLine);
+
+  if (focusCam) {
+    const tx = b.center[0];
+    const tz = -b.center[1];
+    const ty = b.ground_z_m + b.height_m * 0.5;
+    if (viewMode === '3d') {
+      perspCam.position.set(tx + 34, ty + 26, tz + 38);
+      controls.target.set(tx, ty, tz);
+      controls.update();
+    } else {
+      orthoCam.position.set(tx, 400, tz);
+      orthoControls.target.set(tx, 0, tz);
+      orthoControls.update();
+    }
+  }
+
+  const seamLabel = b.tile_ownership === 'owned'
+    ? '<span style="color:#34d399;">Owned by this slice</span>'
+    : '<span style="color:#fbbf24;">Border neighbor (exported by adjacent slice)</span>';
+
+  document.getElementById('noSelMsg').style.display = 'none';
+  document.getElementById('selDetails').style.display = 'block';
+  const hdrAddr = (b.landmark_name && b.landmark_name !== b.address) ? `${b.landmark_name} (${b.address})` : b.address;
+  document.getElementById('kvMeta').innerHTML = `
+    <span class="k">Address</span><strong>${hdrAddr}</strong>
+    <span class="k">BIN / BBL</span><span>${b.bin} / ${b.bbl || 'n/a'}</span>
+    <span class="k">PLUTO Class</span><span>${b.bldgclass || 'n/a'} • Built ${b.yearbuilt || 'n/a'}</span>
+    <span class="k">Size / Elev</span><span>${b.width_m}m×${b.length_m}m • ${b.height_m}m tall • Elev ${b.abs_elev_m}m</span>
+    <span class="k">Tile Seam</span><span>${seamLabel}</span>
+    <span class="k">Owner / POIs</span><span>${b.pois?.length ? b.pois.join(', ') : (b.owner || 'Private')}</span>
+  `;
+
+  document.getElementById('edArch').value = b.archetype;
+  document.getElementById('edMat').value = b.material;
+  document.getElementById('edFloors').value = b.floors;
+  document.getElementById('edBays').value = b.window_bays;
+  document.getElementById('edStoop').checked = !!b.has_stoop;
+  document.getElementById('edBay').checked = !!b.has_curved_bay;
+  document.getElementById('edStore').checked = !!b.has_storefront;
+  document.getElementById('edFE').checked = !!b.has_fire_escape;
+  document.getElementById('edWT').checked = !!b.has_water_tower;
+  document.getElementById('edNotes').value = b.notes || '';
+
+  const matches = (b.matched_cameras || []).map(id => camById.get(id)?.cam).filter(Boolean);
+  document.getElementById('photoMatchCount').textContent = matches.length;
+  const grid = document.getElementById('thumbGrid');
+  if (!matches.length) {
+    document.getElementById('photoHint').textContent =
+      bp.cameras.length ? 'No street photo aimed directly at this building (covered by NYS Aerial + PLUTO archetype).' : 'Run harvest_mlo_ground_truth.py to load street photos.';
+    grid.innerHTML = '';
+  } else {
+    document.getElementById('photoHint').textContent = 'Click any photo to snap 3D view (amber = photo predates building):';
+    grid.innerHTML = matches.map(c => {
+      const cYr = Number(c.capture_year || 0);
+      const predates = (bYr >= 2010 && cYr > 0 && cYr < bYr);
+      const yrTag = cYr ? (predates ? `⚠ ${cYr}` : `${cYr}`) : 'date n/a';
+      return `
+        <div class="thumb ${predates ? 'predates' : ''}" data-cam-id="${c.id}">
+          <img loading="lazy" src="./${c.file}" />
+          <span>${yrTag} • ${Math.round(c.compass_deg || 0)}°</span>
+        </div>`;
+    }).join('');
+    grid.querySelectorAll('.thumb').forEach(el => {
+      el.onclick = () => snapToRealCamera(el.dataset.camId);
+    });
+  }
+  if (currentCamIdx >= 0 && bp.cameras[currentCamIdx]) updateTimeTravelWarning(bp.cameras[currentCamIdx]);
+  refreshBuildingList();
+}
+
+async function saveCurrentOverride(newStatus = null) {
+  if (!selectedEntry) return;
+  const b = selectedEntry.data;
+  const patch = {
+    archetype: document.getElementById('edArch').value,
+    material: document.getElementById('edMat').value,
+    floors: Math.max(1, parseInt(document.getElementById('edFloors').value || b.floors, 10)),
+    window_bays: Math.max(1, parseInt(document.getElementById('edBays').value || b.window_bays, 10)),
+    has_stoop: document.getElementById('edStoop').checked,
+    has_curved_bay: document.getElementById('edBay').checked,
+    has_storefront: document.getElementById('edStore').checked,
+    has_fire_escape: document.getElementById('edFE').checked,
+    has_water_tower: document.getElementById('edWT').checked,
+    notes: document.getElementById('edNotes').value.trim(),
+    status: newStatus || b.status,
+  };
+  Object.assign(b, patch);
+  selectedEntry.mesh.material = makeBuildingMaterials(b, false);
+  if (selectedEntry.sfMesh) selectedEntry.sfMesh.material = makeBuildingMaterials(b, true);
+  updateProgress();
+  renderArchChips();
+  refreshBuildingList();
+
+  try {
+    const res = await fetch('/api/save_override', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: b.id, patch }),
+    });
+    if (res.ok) showToast(`Saved 1:1 spec for ${b.address} -> mlo_overrides.json`);
+  } catch (err) {
+    showToast('Updated in viewer');
+  }
+}
+
+document.getElementById('btnSaveSpec').onclick = () => saveCurrentOverride(null);
+document.getElementById('btnMarkOk').onclick = () => saveCurrentOverride('verified_1to1');
+document.getElementById('btnMarkFix').onclick = () => saveCurrentOverride('needs_fix');
+
+function setViewMode(mode) {
+  viewMode = mode;
+  activeCam = mode === '3d' ? perspCam : orthoCam;
+  controls.enabled = (mode === '3d');
+  orthoControls.enabled = (mode === '2d');
+  document.getElementById('btn3D').classList.toggle('active', mode === '3d');
+  document.getElementById('btn2D').classList.toggle('active', mode === '2d');
+  if (mode === '2d') ghostEl.style.display = 'none';
+}
+
+document.getElementById('btn3D').onclick = () => setViewMode('3d');
+document.getElementById('btn2D').onclick = () => setViewMode('2d');
+document.getElementById('selColorMode').onchange = e => {
+  colorMode = e.target.value;
+  bldgEntries.forEach(en => {
+    en.mesh.material = makeBuildingMaterials(en.data, en.data.has_storefront && en.data.archetype === 'commercial_strip' && !en.sfMesh);
+    if (en.sfMesh) en.sfMesh.material = makeBuildingMaterials(en.data, true);
+  });
+};
+document.getElementById('btnLabels').onclick = e => {
+  showPoiLabels = !showPoiLabels;
+  e.target.classList.toggle('active', showPoiLabels);
+  poiLabelsEl.style.display = showPoiLabels ? 'block' : 'none';
+};
+document.getElementById('btnSkyline').onclick = e => {
+  skylineGroup.visible = !skylineGroup.visible;
+  e.target.classList.toggle('active', skylineGroup.visible);
+};
+document.getElementById('btnCams').onclick = e => {
+  userWantsCams = !userWantsCams;
+  camsGroup.visible = userWantsCams;
+  e.target.classList.toggle('active', userWantsCams);
+};
+document.getElementById('btnTrees').onclick = e => {
+  treesGroup.visible = !treesGroup.visible;
+  e.target.classList.toggle('active', treesGroup.visible);
+};
+document.getElementById('btnAerial').onclick = e => {
+  terrainMesh.visible = !terrainMesh.visible;
+  e.target.classList.toggle('active', terrainMesh.visible);
+};
+document.getElementById('btnPrevCam').onclick = () => {
+  if (!bp.cameras.length) return;
+  snapToRealCamera(bp.cameras[(currentCamIdx - 1 + bp.cameras.length) % bp.cameras.length].id);
+};
+document.getElementById('btnNextCam').onclick = () => {
+  if (!bp.cameras.length) return;
+  snapToRealCamera(bp.cameras[(currentCamIdx + 1) % bp.cameras.length].id);
+};
+document.getElementById('txtSearch').oninput = refreshBuildingList;
+document.getElementById('selFilter').onchange = refreshBuildingList;
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downXY = [0, 0];
+renderer.domElement.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, activeCam);
+
+  if (camsGroup.visible) {
+    const camHits = raycaster.intersectObjects(camPinMeshes, false);
+    if (camHits.length) {
+      snapToRealCamera(camHits[0].object.userData.camId);
+      return;
+    }
+  }
+  const bHits = raycaster.intersectObjects(bldgMeshList, false);
+  if (bHits.length) {
+    const id = bHits[0].object.userData.bldgId;
+    const found = bldgEntries.find(x => x.data.id === id);
+    if (found) selectBuilding(found, false);
+  }
+});
+
+window.addEventListener('resize', () => {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  perspCam.aspect = w / h;
+  perspCam.updateProjectionMatrix();
+  const asp = w / h;
+  orthoCam.left = -orthoSpan * asp;
+  orthoCam.right = orthoSpan * asp;
+  orthoCam.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+updateProgress();
+renderArchChips();
+refreshBuildingList();
+
+async function exportQAPacket() {
+  const btn = document.getElementById('btnExportQA');
+  const prevText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Capturing 6 Views...';
+
+  const savedMode = viewMode;
+  const savedColor = colorMode;
+  const savedCamsVis = camsGroup.visible;
+  const savedSkyVis = skylineGroup.visible;
+  const savedAerialVis = terrainMesh.visible;
+  const savedCmpDisp = cmpBar.style.display;
+  const savedPos = perspCam.position.clone();
+  const savedTgt = controls.target.clone();
+  const savedFov = perspCam.fov;
+  const savedOrthoPos = orthoCam.position.clone();
+  const savedOrthoZoom = orthoCam.zoom;
+
+  const setAllColorMode = (mode) => {
+    colorMode = mode;
+    bldgEntries.forEach(en => {
+      en.mesh.material = makeBuildingMaterials(en.data, en.data.has_storefront && en.data.archetype === 'commercial_strip' && !en.sfMesh);
+      if (en.sfMesh) en.sfMesh.material = makeBuildingMaterials(en.data, true);
+    });
+  };
+
+  const renderFrameImg = (cam) => new Promise((resolve) => {
+    renderer.render(scene, cam);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.src = renderer.domElement.toDataURL('image/png');
+  });
+
+  const loadImageSafe = (url) => new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+
+  try {
+    const W = 1920, H = 1280;
+    const cols = 3, rows = 2;
+    const pad = 16, hdrH = 54, capH = 26;
+    const cellW = Math.floor((W - pad * (cols + 1)) / cols);
+    const cellH = Math.floor((H - hdrH - pad * (rows + 1)) / rows);
+
+    const sheet = document.createElement('canvas');
+    sheet.width = W;
+    sheet.height = H;
+    const ctx = sheet.getContext('2d');
+    ctx.fillStyle = '#0b0f17';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, W, hdrH);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 20px Inter, Segoe UI, sans-serif';
+    ctx.fillText(`NYC 1:1 QA Contact Sheet — ${bp.label} (${bp.slot_id})`, 18, 26);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '13px Inter, Segoe UI, sans-serif';
+    ctx.fillText(
+      `Owned: ${ss.owned_by_this_tile} | Border-Neighbor: ${ss.owned_by_neighbor_tile} | Skyline: ${(bp.skyline_buildings || []).length} | ` +
+      `Core Slope: ${bp.elevation_stats_m.relief_m}m (${bp.elevation_stats_m.min_abs_m}–${bp.elevation_stats_m.max_abs_m}m NAVD88) | Photos: ${bp.cameras.length}`,
+      18, 45
+    );
+
+    const drawPanel = (idx, title, img, subImg = null) => {
+      const c = idx % cols;
+      const r = Math.floor(idx / cols);
+      const x = pad + c * (cellW + pad);
+      const y = hdrH + pad + r * (cellH + pad);
+      ctx.fillStyle = '#161e2d';
+      ctx.fillRect(x, y, cellW, cellH);
+
+      const imgH = cellH - capH;
+      if (img) {
+        if (subImg) {
+          const halfW = Math.floor(cellW / 2) - 2;
+          ctx.drawImage(img, 0, 0, img.width, img.height, x, y, halfW, imgH);
+          ctx.drawImage(subImg, 0, 0, subImg.width, subImg.height, x + halfW + 4, y, cellW - halfW - 4, imgH);
+        } else {
+          ctx.drawImage(img, 0, 0, img.width, img.height, x, y, cellW, imgH);
+        }
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y + imgH, cellW, capH);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12.5px Inter, Segoe UI, sans-serif';
+      ctx.fillText(title, x + 8, y + imgH + 17);
+      ctx.strokeStyle = 'rgba(148,163,184,0.32)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+    };
+
+    terrainMesh.visible = true;
+    skylineGroup.visible = true;
+    camsGroup.visible = false;
+    setAllColorMode('realistic');
+    orthoCam.position.set(midE, 420, -midN);
+    orthoCam.zoom = 1.02;
+    orthoCam.updateProjectionMatrix();
+    orthoCam.lookAt(midE, 0, -midN);
+    drawPanel(0, '1. 2D Top-Down Blueprint + Aerial (Cyan = Tile Seam)', await renderFrameImg(orthoCam));
+
+    perspCam.fov = 52;
+    perspCam.updateProjectionMatrix();
+    perspCam.position.set(midE + 185, 135, -midN + 205);
+    perspCam.lookAt(midE, 8, -midN);
+    drawPanel(1, '2. 3D Realistic Overview (Looking NW)', await renderFrameImg(perspCam));
+
+    perspCam.position.set(midE - 185, 135, -midN - 205);
+    perspCam.lookAt(midE, 8, -midN);
+    drawPanel(2, '3. 3D Realistic Overview (Looking SE)', await renderFrameImg(perspCam));
+
+    setAllColorMode('class');
+    drawPanel(3, '4. Building Class Map (Brown=Brownstone, Orange=Retail, Purple=School, Green=Gas)', await renderFrameImg(orthoCam));
+
+    setAllColorMode('seam');
+    drawPanel(4, '5. Tile Seam Ownership (Emerald=Owned Here, Amber=Adjacent Slice)', await renderFrameImg(orthoCam));
+
+    setAllColorMode('realistic');
+    const sampleCam = (currentCamIdx >= 0 && bp.cameras[currentCamIdx])
+      ? bp.cameras[currentCamIdx]
+      : (bp.cameras.find(c => (c.capture_year || 0) >= 2021) || bp.cameras[0] || null);
+
+    if (sampleCam) {
+      const ex = sampleCam.blender_xyz[0];
+      const ny = sampleCam.blender_xyz[1];
+      const eyeY = sampleTerrainY(ex, ny) + (sampleCam.blender_xyz[2] || 1.8);
+      const compRad = THREE.MathUtils.degToRad(sampleCam.compass_deg || 0);
+      const pitchRad = THREE.MathUtils.degToRad(sampleCam.blender_pitch_deg || 4.0);
+      perspCam.fov = sampleCam.fov_deg ? Math.min(82, Math.max(48, sampleCam.fov_deg * 0.78)) : 62;
+      perspCam.updateProjectionMatrix();
+      perspCam.position.set(ex, eyeY, -ny);
+      perspCam.lookAt(
+        ex + Math.sin(compRad) * Math.cos(pitchRad) * 24,
+        eyeY + Math.sin(pitchRad) * 24,
+        -ny - Math.cos(compRad) * Math.cos(pitchRad) * 24
+      );
+      const eye3D = await renderFrameImg(perspCam);
+      const realPhoto = await loadImageSafe('./' + sampleCam.file);
+      const yrTag = sampleCam.captured_at || sampleCam.capture_year || 'date n/a';
+      drawPanel(5, `6. Street Match: 3D vs Real (${sampleCam.id} • ${yrTag})`, eye3D, realPhoto);
+    } else {
+      perspCam.position.set(midE + 95, 55, -midN + 95);
+      perspCam.lookAt(midE, 10, -midN);
+      drawPanel(5, '6. Low-Angle Close-Up (No Street Photos Cached)', await renderFrameImg(perspCam));
+    }
+
+    const pngDataUrl = sheet.toDataURL('image/png');
+
+    let mdText = '';
+    try {
+      const res = await fetch('/api/export_qa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contact_sheet_png: pngDataUrl }),
+      });
+      if (res.ok) {
+        const out = await res.json();
+        mdText = out.report_md || '';
+      }
+    } catch (_) {}
+
+    const dlPng = document.createElement('a');
+    dlPng.href = pngDataUrl;
+    dlPng.download = `${bp.slot_id}_qa_contact_sheet.png`;
+    document.body.appendChild(dlPng);
+    dlPng.click();
+    document.body.removeChild(dlPng);
+
+    if (mdText) {
+      const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const dlMd = document.createElement('a');
+      dlMd.href = url;
+      dlMd.download = `${bp.slot_id}_qa_report.md`;
+      document.body.appendChild(dlMd);
+      dlMd.click();
+      document.body.removeChild(dlMd);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    showToast(`Exported QA Contact Sheet PNG + Audit Report -> qa_export/`);
+  } finally {
+    setAllColorMode(savedColor);
+    camsGroup.visible = savedCamsVis;
+    skylineGroup.visible = savedSkyVis;
+    terrainMesh.visible = savedAerialVis;
+    cmpBar.style.display = savedCmpDisp;
+    perspCam.position.copy(savedPos);
+    perspCam.fov = savedFov;
+    perspCam.updateProjectionMatrix();
+    controls.target.copy(savedTgt);
+    controls.update();
+    orthoCam.position.copy(savedOrthoPos);
+    orthoCam.zoom = savedOrthoZoom;
+    orthoCam.updateProjectionMatrix();
+    setViewMode(savedMode);
+    btn.disabled = false;
+    btn.textContent = prevText;
+  }
+}
+
+document.getElementById('btnExportQA').onclick = exportQAPacket;
+
+const projV = new THREE.Vector3();
+function animate() {
+  requestAnimationFrame(animate);
+  if (viewMode === '3d') controls.update();
+  else orthoControls.update();
+  renderer.render(scene, activeCam);
+
+  if (showPoiLabels && cmpBar.style.display === 'none') {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    for (const pm of poiMarkers) {
+      projV.copy(pm.pos).project(activeCam);
+      if (projV.z > 1 || projV.z < -1) {
+        pm.el.style.display = 'none';
+      } else {
+        pm.el.style.display = 'block';
+        pm.el.style.left = `${(projV.x * 0.5 + 0.5) * w}px`;
+        pm.el.style.top = `${(-projV.y * 0.5 + 0.5) * h}px`;
+      }
+    }
+  } else {
+    for (const pm of poiMarkers) pm.el.style.display = 'none';
+  }
+}
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "slot_id": "bx_rpt",
+  "all_passed": true,
+  "total_violations": 0,
+  "checks": {
+    "ZERO_WALL_ROAD_CROSSINGS": {
+      "check": "ZERO_WALL_ROAD_CROSSINGS",
+      "passed": true,
+      "violation_count": 0,
+      "violations": []
+    },
+    "ZERO_PROP_COLLISIONS": {
+      "check": "ZERO_PROP_COLLISIONS",
+      "passed": true,
+      "violation_count": 0,
+      "solid_prop_count": 115,
+      "violations": []
+    },
+    "ZERO_PLAYGROUND_ON_COURT": {
+      "check": "ZERO_PLAYGROUND_ON_COURT",
+      "passed": true,
+      "violation_count": 0,
+      "overlap_m2": 0.0001,
+      "violations": []
+    },
+    "ZERO_SAME_LAYER_OVERLAPS": {
+      "check": "ZERO_SAME_LAYER_OVERLAPS",
+      "passed": true,
+      "violation_count": 0,
+      "max_pair_overlap_m2": 0.0319,
+      "violations": []
+    },
+    "UNOBSTRUCTED_PORTALS_AND_MIN_INTERIOR_DETAIL": {
+      "check": "UNOBSTRUCTED_PORTALS_AND_MIN_INTERIOR_DETAIL",
+      "passed": true,
+      "violation_count": 0,
+      "room_tris": {
+        "limbo": 30575,
+        "lobby_vestibule": 880,
+        "elevator_corridor": 704,
+        "tower_unit_a": 820
+      },
+      "portal_piercing_counts": {
+        "PORTAL_01_to_00_entry": 0,
+        "PORTAL_01_to_02_corridor": 0,
+        "PORTAL_02_to_03_unit": 0
+      },
+      "entry_sightline_m": 6.432,
+      "violations": []
+    },
+    "ZERO_SLOT_ID_HARDCODING": {
+      "check": "ZERO_SLOT_ID_HARDCODING",
+      "passed": true,
+      "violation_count": 0,
+      "audited_files": [
+        "pipeline/scripts/fetch_slot_site_data.py",
+        "pipeline/scripts/build_1to1_slot_slice.py",
+        "src/gis/road_graph.py",
+        "src/gis/spatial_registry.py",
+        "pipeline/scripts/lint_slot_geometry.py"
+      ],
+      "violations": []
+    }
+  }
+}

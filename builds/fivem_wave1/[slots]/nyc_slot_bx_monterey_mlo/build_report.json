@@ -1,0 +1,34 @@
+{
+  "mlo_id": "nyc_slot_bx_monterey_mlo",
+  "category": "nycha_6story",
+  "lore_name": "Bx Monterey Garden Apartments",
+  "game": "gta5_enhanced",
+  "room_count": 4,
+  "portal_count": 3,
+  "exit_portal_count": 1,
+  "collision_triangles": 17870,
+  "world_position": [
+    1711.8077,
+    2537.6814,
+    6.5
+  ],
+  "heading_deg": 23.9575,
+  "unmapped_sockets": [],
+  "budgets": {
+    "ytd_bytes": 3009576,
+    "max_ydr_bytes": 242945,
+    "within_budget": true
+  },
+  "files": {
+    "fxmanifest.lua": 132,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_pbr.ytd": 3009576,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_limbo.ydr": 242945,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_lobby_vestibule.ydr": 4148,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_elevator_corridor.ydr": 5672,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_tower_unit_a.ydr": 5228,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo.ybn": 190306,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo.ytyp": 1821,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_milo_.ymap": 1079,
+    "stream_enhanced/nyc_slot_bx_monterey_mlo_manifest.ymf": 700
+  }
+}

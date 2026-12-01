@@ -1,0 +1,144 @@
+{
+  "zone_id": "qn_south_jamaica",
+  "category": "mlo",
+  "label": "Queens - South Jamaica (40 Projects)",
+  "center": [
+    40.6946,
+    -73.7908
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_882519738963084.jpg",
+      "id": "882519738963084",
+      "quality_score": 0.779,
+      "compass_angle": 57.840026855469,
+      "captured_year": 2019,
+      "coords": [
+        -73.788718,
+        40.691427
+      ]
+    },
+    {
+      "file": "02_337348461067583.jpg",
+      "id": "337348461067583",
+      "quality_score": 0.77,
+      "compass_angle": 120.20224761963,
+      "captured_year": 2017,
+      "coords": [
+        -73.787940228036,
+        40.693749462645
+      ]
+    },
+    {
+      "file": "03_143339444441444.jpg",
+      "id": "143339444441444",
+      "quality_score": 0.75,
+      "compass_angle": 331.63372802734,
+      "captured_year": 2019,
+      "coords": [
+        -73.788866,
+        40.693349
+      ]
+    },
+    {
+      "file": "04_320832909632970.jpg",
+      "id": "320832909632970",
+      "quality_score": 0.745,
+      "compass_angle": 238.76873779297,
+      "captured_year": 2019,
+      "coords": [
+        -73.789564,
+        40.691096
+      ]
+    },
+    {
+      "file": "05_475416247232700.jpg",
+      "id": "475416247232700",
+      "quality_score": 0.742,
+      "compass_angle": 328.76007080078,
+      "captured_year": 2019,
+      "coords": [
+        -73.788293,
+        40.69259
+      ]
+    },
+    {
+      "file": "06_207351724333946.jpg",
+      "id": "207351724333946",
+      "quality_score": 0.741,
+      "compass_angle": 61.714721679688,
+      "captured_year": 2019,
+      "coords": [
+        -73.788324,
+        40.693628
+      ]
+    },
+    {
+      "file": "07_220173979543901.jpg",
+      "id": "220173979543901",
+      "quality_score": 0.74,
+      "compass_angle": 246.59808349609,
+      "captured_year": 2019,
+      "coords": [
+        -73.793151,
+        40.695811
+      ]
+    },
+    {
+      "file": "08_293566265583986.jpg",
+      "id": "293566265583986",
+      "quality_score": 0.738,
+      "compass_angle": 71.751770019531,
+      "captured_year": 2019,
+      "coords": [
+        -73.78829,
+        40.691631
+      ]
+    },
+    {
+      "file": "09_1141709103002560.jpg",
+      "id": "1141709103002560",
+      "quality_score": 0.736,
+      "compass_angle": 330.09356689453,
+      "captured_year": 2019,
+      "coords": [
+        -73.79308,
+        40.695445
+      ]
+    },
+    {
+      "file": "10_265592185256022.jpg",
+      "id": "265592185256022",
+      "quality_score": 0.735,
+      "compass_angle": 61.040100097656,
+      "captured_year": 2019,
+      "coords": [
+        -73.791109,
+        40.694555
+      ]
+    },
+    {
+      "file": "11_297160688718648.jpg",
+      "id": "297160688718648",
+      "quality_score": 0.733,
+      "compass_angle": 250.06390380859,
+      "captured_year": 2019,
+      "coords": [
+        -73.793646,
+        40.695571
+      ]
+    },
+    {
+      "file": "12_1280087419053101.jpg",
+      "id": "1280087419053101",
+      "quality_score": 0.729,
+      "compass_angle": 331.46130371094,
+      "captured_year": 2019,
+      "coords": [
+        -73.790454,
+        40.691844
+      ]
+    }
+  ]
+}

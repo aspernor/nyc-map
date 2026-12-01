@@ -1,0 +1,144 @@
+{
+  "zone_id": "si_st_george",
+  "category": "macro",
+  "label": "Staten Island - St. George North Shore",
+  "center": [
+    40.6437,
+    -74.076
+  ],
+  "count": 12,
+  "images": [
+    {
+      "file": "01_1344320860613265.jpg",
+      "id": "1344320860613265",
+      "quality_score": 0.747,
+      "compass_angle": 152.212,
+      "captured_year": 2025,
+      "coords": [
+        -74.0790706,
+        40.6432873
+      ]
+    },
+    {
+      "file": "02_1351794289687745.jpg",
+      "id": "1351794289687745",
+      "quality_score": 0.721,
+      "compass_angle": 263.486,
+      "captured_year": 2025,
+      "coords": [
+        -74.0788572,
+        40.6421206
+      ]
+    },
+    {
+      "file": "03_1222263123296449.jpg",
+      "id": "1222263123296449",
+      "quality_score": 0.717,
+      "compass_angle": 254.331,
+      "captured_year": 2025,
+      "coords": [
+        -74.0784242,
+        40.6422208
+      ]
+    },
+    {
+      "file": "04_842397548343230.jpg",
+      "id": "842397548343230",
+      "quality_score": 0.694,
+      "compass_angle": 353.214,
+      "captured_year": 2025,
+      "coords": [
+        -74.0785654,
+        40.641109
+      ]
+    },
+    {
+      "file": "05_1293730566130332.jpg",
+      "id": "1293730566130332",
+      "quality_score": 0.688,
+      "compass_angle": 130.133,
+      "captured_year": 2025,
+      "coords": [
+        -74.0786915,
+        40.6427081
+      ]
+    },
+    {
+      "file": "06_840591868919080.jpg",
+      "id": "840591868919080",
+      "quality_score": 0.591,
+      "compass_angle": 155.273,
+      "captured_year": 2025,
+      "coords": [
+        -74.0786094,
+        40.6415132
+      ]
+    },
+    {
+      "file": "07_1345067877294121.jpg",
+      "id": "1345067877294121",
+      "quality_score": 0.581,
+      "compass_angle": 6.944,
+      "captured_year": 2025,
+      "coords": [
+        -74.0784148,
+        40.6405581
+      ]
+    },
+    {
+      "file": "08_25388929707398059.jpg",
+      "id": "25388929707398059",
+      "quality_score": 0.539,
+      "compass_angle": 207.168,
+      "captured_year": 2025,
+      "coords": [
+        -74.0762981,
+        40.6419522
+      ]
+    },
+    {
+      "file": "09_1472511873858689.jpg",
+      "id": "1472511873858689",
+      "quality_score": 0.35,
+      "compass_angle": 48.804,
+      "captured_year": 2025,
+      "coords": [
+        -74.076097,
+        40.641639
+      ]
+    },
+    {
+      "file": "10_2891072037948138.jpg",
+      "id": "2891072037948138",
+      "quality_score": 0.335,
+      "compass_angle": 51.179,
+      "captured_year": 2025,
+      "coords": [
+        -74.0772784,
+        40.6418244
+      ]
+    },
+    {
+      "file": "11_622387040869630.jpg",
+      "id": "622387040869630",
+      "quality_score": 0.307,
+      "compass_angle": 172.231,
+      "captured_year": 2025,
+      "coords": [
+        -74.0759973,
+        40.6412088
+      ]
+    },
+    {
+      "file": "12_1009333128368692.jpg",
+      "id": "1009333128368692",
+      "quality_score": 0.209,
+      "compass_angle": 155,
+      "captured_year": 2025,
+      "coords": [
+        -74.0781715,
+        40.6419702
+      ]
+    }
+  ]
+}

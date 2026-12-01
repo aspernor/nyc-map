@@ -1,0 +1,989 @@
+{
+  "schema_version": 3,
+  "generated_utc": "2026-12-01T09:47:14Z",
+  "slot_id": "mn_sugar_hill",
+  "label": "Harlem - Sugar Hill",
+  "global_grid": {
+    "global_nyc_origin_wgs84": {
+      "lat": 40.758,
+      "lon": -73.9855
+    },
+    "slot_origin_wgs84": {
+      "lat": 40.8296,
+      "lon": -73.9437
+    },
+    "slot_origin_global_xy_m": [
+      3524.659,
+      7914.664
+    ],
+    "bounds_local_en_m": {
+      "min_e": -250.27,
+      "max_e": 250.27,
+      "min_n": -250.0,
+      "max_n": 250.0,
+      "width_m": 500.54,
+      "height_m": 500.0
+    },
+    "seam_stats": {
+      "owned_by_this_tile": 362,
+      "owned_by_neighbor_tile": 22,
+      "skyline_ring": 489
+    },
+    "elevation_stats_m": {
+      "min_abs_m": 27.13,
+      "max_abs_m": 45.11,
+      "relief_m": 17.98
+    }
+  },
+  "inventory": {
+    "core_buildings": 384,
+    "skyline_buildings": 489,
+    "archetype_counts": {
+      "prewar_apartment": 111,
+      "school_civic": 11,
+      "church_civic": 18,
+      "tenement_bodega": 48,
+      "brownstone_rowhouse": 176,
+      "postwar_apartment": 5,
+      "commercial_strip": 3,
+      "outer_boro_house": 1,
+      "modern_infill": 8,
+      "industrial_auto": 1,
+      "gas_station": 2
+    },
+    "roads": 212,
+    "roads_source": "osm",
+    "parks_and_courts": 8,
+    "trees": 415,
+    "hydrants": 66,
+    "pois": 42,
+    "has_aerial": true
+  },
+  "photo_coverage": {
+    "total_street_cameras": 452,
+    "calibrated_cameras": 0,
+    "capture_year_histogram": {
+      "2016": 209,
+      "2018": 81,
+      "2020": 120,
+      "2023": 42
+    },
+    "owned_buildings_with_photos": 109,
+    "owned_buildings_blind_spot": 253
+  },
+  "qa_progress": {
+    "verified_1to1": 0,
+    "needs_fix": 0,
+    "unverified": 384
+  },
+  "anomalies": {
+    "time_travel_mismatches": [
+      {
+        "id": "1061643",
+        "address": "1871 AMSTERDAM AVENUE",
+        "archetype": "modern_infill",
+        "yearbuilt": 2025,
+        "predating_photo_years": [
+          2016,
+          2020
+        ],
+        "post_build_photos": 0,
+        "total_matched": 10
+      },
+      {
+        "id": "1091967",
+        "address": "1867 AMSTERDAM AVENUE",
+        "archetype": "modern_infill",
+        "yearbuilt": 2025,
+        "predating_photo_years": [
+          2016,
+          2020
+        ],
+        "post_build_photos": 0,
+        "total_matched": 10
+      }
+    ],
+    "elevation_outliers": [],
+    "storefronts_missing_street_edge": [],
+    "blind_spot_street_buildings": [
+      {
+        "id": "1062146",
+        "address": "525 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062239",
+        "address": "514 WEST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062241",
+        "address": "520 WEST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062110",
+        "address": "526 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062224",
+        "address": "531 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062150",
+        "address": "513 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062174",
+        "address": "509 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062240",
+        "address": "516 WEST 153 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062223",
+        "address": "535 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062143",
+        "address": "533 WEST 150 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062225",
+        "address": "529 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062197",
+        "address": "522 WEST 152 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062172",
+        "address": "521 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062232",
+        "address": "509 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062231",
+        "address": "513 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062244",
+        "address": "526 WEST 153 STREET",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1062226",
+        "address": "527 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062147",
+        "address": "523 WEST 150 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062218",
+        "address": "553 WEST 152 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062159",
+        "address": "510 WEST 151 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062111",
+        "address": "530 WEST 150 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062199",
+        "address": "526 WEST 152 STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "1062162",
+        "address": "520 WEST 151 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "1062184",
+        "address": "521 WEST 151 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "1062227",
+        "address": "523 WEST 152 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      }
+    ]
+  },
+  "special_landmarks": {
+    "gas_station": [
+      {
+        "id": "1061580",
+        "address": "800 ST NICHOLAS AVENUE",
+        "landmark": "",
+        "bldgclass": "G4",
+        "yearbuilt": 1963,
+        "floors": 1,
+        "height_m": 4.21,
+        "width_m": 8.84,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "1061704",
+        "address": "89 ST NICHOLAS PLACE",
+        "landmark": "",
+        "bldgclass": "G4",
+        "yearbuilt": 1920,
+        "floors": 1,
+        "height_m": 4.58,
+        "width_m": 13.98,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      }
+    ],
+    "school_civic": [
+      {
+        "id": "1076739",
+        "address": "1921 AMSTERDAM AVENUE",
+        "landmark": "P.S. 28 - The Wright Brothers School",
+        "bldgclass": "W1",
+        "yearbuilt": 1959,
+        "floors": 3,
+        "height_m": 12.59,
+        "width_m": 57.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 10
+      },
+      {
+        "id": "1062155",
+        "address": "1820 AMSTERDAM AVENUE",
+        "landmark": "Wimpy's",
+        "bldgclass": "W9",
+        "yearbuilt": 1886,
+        "floors": 4,
+        "height_m": 17.95,
+        "width_m": 30.7,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 8
+      },
+      {
+        "id": "1062199",
+        "address": "526 WEST 152 STREET",
+        "landmark": "",
+        "bldgclass": "I7",
+        "yearbuilt": 1950,
+        "floors": 6,
+        "height_m": 21.43,
+        "width_m": 12.12,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "1084176",
+        "address": "505 WEST 152 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 2008,
+        "floors": 4,
+        "height_m": 12.79,
+        "width_m": 5.35,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 3,
+        "street_edges": 5
+      },
+      {
+        "id": "1062237",
+        "address": "508 WEST 153 STREET",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1938,
+        "floors": 4,
+        "height_m": 18.45,
+        "width_m": 14.64,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "1087824",
+        "address": "501 WEST 152 STREET",
+        "landmark": "P.S. / I.S. 210 - Twenty-first Century Academy for Community Leadership",
+        "bldgclass": "W1",
+        "yearbuilt": 2005,
+        "floors": 5,
+        "height_m": 31.35,
+        "width_m": 26.99,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 10
+      },
+      {
+        "id": "1088260",
+        "address": "1841 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "Q2",
+        "yearbuilt": "",
+        "floors": 1,
+        "height_m": 4.88,
+        "width_m": 5.97,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 2
+      },
+      {
+        "id": "1062221",
+        "address": "539 WEST 152 STREET",
+        "landmark": "",
+        "bldgclass": "N1",
+        "yearbuilt": 1926,
+        "floors": 4,
+        "height_m": 22.56,
+        "width_m": 19.66,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "1087018",
+        "address": "1921 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1959,
+        "floors": 1,
+        "height_m": 4.67,
+        "width_m": 6.19,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 2
+      },
+      {
+        "id": "1088133",
+        "address": "454 WEST 155 STREET",
+        "landmark": "",
+        "bldgclass": "P2",
+        "yearbuilt": 1925,
+        "floors": 5,
+        "height_m": 21.03,
+        "width_m": 16.67,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 5
+      },
+      {
+        "id": "1061613",
+        "address": "455 WEST 152 STREET",
+        "landmark": "Wilson Major Morris Community Center",
+        "bldgclass": "P5",
+        "yearbuilt": 1970,
+        "floors": 2,
+        "height_m": 9.81,
+        "width_m": 15.3,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      }
+    ],
+    "church_civic": [
+      {
+        "id": "1084180",
+        "address": "550 WEST 155 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1914,
+        "floors": 3,
+        "height_m": 35.17,
+        "width_m": 36.98,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 12
+      },
+      {
+        "id": "1062244",
+        "address": "526 WEST 153 STREET",
+        "landmark": "Holy Fathers Russian Orthodox Church",
+        "bldgclass": "M1",
+        "yearbuilt": 1962,
+        "floors": 3,
+        "height_m": 10.6,
+        "width_m": 7.52,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "1075506",
+        "address": "1854 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1872,
+        "floors": 4,
+        "height_m": 18.18,
+        "width_m": 15.02,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 19
+      },
+      {
+        "id": "1062233",
+        "address": "1868 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1926,
+        "floors": 3,
+        "height_m": 12.29,
+        "width_m": 6.06,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 4
+      },
+      {
+        "id": "1062236",
+        "address": "506 WEST 153 STREET",
+        "landmark": "",
+        "bldgclass": "M3",
+        "yearbuilt": 1926,
+        "floors": 3,
+        "height_m": 12.16,
+        "width_m": 8.03,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 4,
+        "street_edges": 8
+      },
+      {
+        "id": "1062234",
+        "address": "1870 AMSTERDAM AVENUE",
+        "landmark": "Saint Luke Church",
+        "bldgclass": "M1",
+        "yearbuilt": 1900,
+        "floors": 6,
+        "height_m": 20.42,
+        "width_m": 16.92,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 5
+      },
+      {
+        "id": "1062235",
+        "address": "504 WEST 153 STREET",
+        "landmark": "Saint Catherine of Genoa Catholic Church",
+        "bldgclass": "M1",
+        "yearbuilt": 1899,
+        "floors": 4,
+        "height_m": 12.82,
+        "width_m": 15.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 6,
+        "street_edges": 8
+      },
+      {
+        "id": "1061541",
+        "address": "1801 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1930,
+        "floors": 3,
+        "height_m": 20.15,
+        "width_m": 30.27,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 10
+      },
+      {
+        "id": "1081823",
+        "address": "451 WEST 149 STREET",
+        "landmark": "Church of the Crucifixion",
+        "bldgclass": "M1",
+        "yearbuilt": 1967,
+        "floors": 3,
+        "height_m": 12.77,
+        "width_m": 29.92,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "1081824",
+        "address": "451 WEST 149 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1967,
+        "floors": 3,
+        "height_m": 7.17,
+        "width_m": 6.47,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "1061691",
+        "address": "411 WEST 154 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1884,
+        "floors": 3,
+        "height_m": 14.06,
+        "width_m": 6.63,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "1061576",
+        "address": "419 WEST 150 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1980,
+        "floors": 2,
+        "height_m": 7.47,
+        "width_m": 7.77,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "1061680",
+        "address": "1889 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1967,
+        "floors": 2,
+        "height_m": 6.07,
+        "width_m": 15.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 5
+      },
+      {
+        "id": "1062487",
+        "address": "922 ST NICHOLAS AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1910,
+        "floors": 4,
+        "height_m": 12.94,
+        "width_m": 11.96,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 7,
+        "street_edges": 5
+      },
+      {
+        "id": "1088630",
+        "address": "450 WEST 150 STREET",
+        "landmark": "",
+        "bldgclass": "M4",
+        "yearbuilt": 2010,
+        "floors": 4,
+        "height_m": 18.63,
+        "width_m": 11.31,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "1061707",
+        "address": "876 ST NICHOLAS AVENUE",
+        "landmark": "",
+        "bldgclass": "M9",
+        "yearbuilt": 1974,
+        "floors": 2,
+        "height_m": 10.61,
+        "width_m": 12.49,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "1061601",
+        "address": "454 WEST 152 STREET",
+        "landmark": "Saint John's Baptist Church",
+        "bldgclass": "C6",
+        "yearbuilt": 1906,
+        "floors": 5,
+        "height_m": 18.18,
+        "width_m": 15.13,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      },
+      {
+        "id": "1061599",
+        "address": "448 WEST 152 STREET",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1887,
+        "floors": 2,
+        "height_m": 13.74,
+        "width_m": 15.43,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      }
+    ],
+    "modern_infill": [
+      {
+        "id": "1090330",
+        "address": "542 WEST 153 STREET",
+        "landmark": "Perch Harlem",
+        "bldgclass": "D1",
+        "yearbuilt": 2015,
+        "floors": 7,
+        "height_m": 23.16,
+        "width_m": 16.7,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "1061578",
+        "address": "415 WEST 150 STREET",
+        "landmark": "",
+        "bldgclass": "D7",
+        "yearbuilt": 2007,
+        "floors": 7,
+        "height_m": 26.56,
+        "width_m": 15.42,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "1061573",
+        "address": "461 WEST 150 STREET",
+        "landmark": "",
+        "bldgclass": "R4",
+        "yearbuilt": 2011,
+        "floors": 6,
+        "height_m": 19.51,
+        "width_m": 7.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "1090196",
+        "address": "847 ST. NICHOLAS AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2017,
+        "floors": 7,
+        "height_m": 20.42,
+        "width_m": 22.99,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "1089726",
+        "address": "400 WEST 155 STREET",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2014,
+        "floors": 12,
+        "height_m": 40.54,
+        "width_m": 35.78,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 9,
+        "street_edges": 2
+      },
+      {
+        "id": "1000000",
+        "address": "461 CONVENT AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2021,
+        "floors": 8,
+        "height_m": 19.81,
+        "width_m": 13.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "1061643",
+        "address": "1871 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2025,
+        "floors": 7,
+        "height_m": 24.38,
+        "width_m": 11.82,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 2
+      },
+      {
+        "id": "1091967",
+        "address": "1867 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2025,
+        "floors": 7,
+        "height_m": 23.77,
+        "width_m": 29.69,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 5
+      }
+    ],
+    "postwar_apartment": [
+      {
+        "id": "1062106",
+        "address": "506 WEST 150 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 1950,
+        "floors": 6,
+        "height_m": 21.26,
+        "width_m": 15.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 7,
+        "street_edges": 11
+      },
+      {
+        "id": "1079791",
+        "address": "1821 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1984,
+        "floors": 7,
+        "height_m": 28.04,
+        "width_m": 59.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 25
+      },
+      {
+        "id": "1061542",
+        "address": "441 CONVENT AVENUE",
+        "landmark": "",
+        "bldgclass": "R4",
+        "yearbuilt": 1951,
+        "floors": 6,
+        "height_m": 19.54,
+        "width_m": 28.78,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 26
+      },
+      {
+        "id": "1061681",
+        "address": "1901 AMSTERDAM AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1961,
+        "floors": 20,
+        "height_m": 64.58,
+        "width_m": 18.07,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 17
+      },
+      {
+        "id": "1077383",
+        "address": "458 WEST 155 STREET",
+        "landmark": "Prince Hall Plaza",
+        "bldgclass": "D3",
+        "yearbuilt": 1988,
+        "floors": 12,
+        "height_m": 33.26,
+        "width_m": 14.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 10,
+        "street_edges": 12
+      }
+    ],
+    "nycha_tower": [],
+    "industrial_auto": [
+      {
+        "id": "1061571",
+        "address": "465 WEST 150 STREET",
+        "landmark": "Extra Space Storage",
+        "bldgclass": "E7",
+        "yearbuilt": 1910,
+        "floors": 7,
+        "height_m": 29.14,
+        "width_m": 23.29,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 9
+      }
+    ]
+  },
+  "top_10_tallest": [
+    {
+      "address": "1901 AMSTERDAM AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 64.58,
+      "floors": 20,
+      "yearbuilt": 1961,
+      "ownership": "owned"
+    },
+    {
+      "address": "1930 AMSTERDAM AVENUE",
+      "archetype": "tenement_bodega",
+      "height_m": 42.23,
+      "floors": 15,
+      "yearbuilt": 1900,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "400 WEST 155 STREET",
+      "archetype": "modern_infill",
+      "height_m": 40.54,
+      "floors": 12,
+      "yearbuilt": 2014,
+      "ownership": "owned"
+    },
+    {
+      "address": "550 WEST 155 STREET",
+      "archetype": "church_civic",
+      "height_m": 35.17,
+      "floors": 3,
+      "yearbuilt": 1914,
+      "ownership": "neighbor_overlap"
+    },
+    {
+      "address": "458 WEST 155 STREET",
+      "archetype": "postwar_apartment",
+      "height_m": 33.26,
+      "floors": 12,
+      "yearbuilt": 1988,
+      "ownership": "owned"
+    },
+    {
+      "address": "501 WEST 152 STREET",
+      "archetype": "school_civic",
+      "height_m": 31.35,
+      "floors": 5,
+      "yearbuilt": 2005,
+      "ownership": "owned"
+    },
+    {
+      "address": "465 WEST 150 STREET",
+      "archetype": "industrial_auto",
+      "height_m": 29.14,
+      "floors": 7,
+      "yearbuilt": 1910,
+      "ownership": "owned"
+    },
+    {
+      "address": "1821 AMSTERDAM AVENUE",
+      "archetype": "postwar_apartment",
+      "height_m": 28.04,
+      "floors": 7,
+      "yearbuilt": 1984,
+      "ownership": "owned"
+    },
+    {
+      "address": "502 WEST 151 STREET",
+      "archetype": "prewar_apartment",
+      "height_m": 26.68,
+      "floors": 6,
+      "yearbuilt": 1920,
+      "ownership": "owned"
+    },
+    {
+      "address": "415 WEST 150 STREET",
+      "archetype": "modern_infill",
+      "height_m": 26.56,
+      "floors": 7,
+      "yearbuilt": 2007,
+      "ownership": "owned"
+    }
+  ],
+  "user_qa_notes": []
+}
