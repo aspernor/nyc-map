@@ -39,6 +39,8 @@ def run_qa_request(
     screenshot: str | None = None,
     stream_xyz: list[float] | None = None,
     check_models: list[str] | None = None,
+    check_resources: list[str] | None = None,
+    check_txds: list[str] | None = None,
     settle_ms: int = 1200,
     width: int = 1920,
     height: int = 1080,
@@ -68,6 +70,10 @@ def run_qa_request(
         payload["stream_xyz"] = stream_xyz
     if check_models:
         payload["check_models"] = check_models
+    if check_resources:
+        payload["check_resources"] = check_resources
+    if check_txds:
+        payload["check_txds"] = check_txds
 
     req_file = dest / "qa_cmd.json"
     res_file = dest / "qa_res.json"

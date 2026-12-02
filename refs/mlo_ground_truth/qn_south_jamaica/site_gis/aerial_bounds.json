@@ -1,0 +1,30 @@
+{
+  "slot_id": "qn_south_jamaica",
+  "origin_wgs84": {
+    "lat": 40.6977,
+    "lon": -73.796
+  },
+  "bbox_wgs84": [
+    -73.7987607,
+    40.6955928,
+    -73.7932393,
+    40.6998072
+  ],
+  "extent_m": {
+    "min_e": -233.0,
+    "min_n": -233.0,
+    "max_e": 233.0,
+    "max_n": 233.0,
+    "width_m": 466.0,
+    "height_m": 466.0
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

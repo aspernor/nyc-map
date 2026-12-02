@@ -79,10 +79,10 @@
     },
     "Ground_Concrete": {
       "sha256": {
-        "albedo": "128db5bc4dfce826f1c5229ef69f99b86eed1502db90eb14f358138b6dca06d7",
-        "normal": "b4255145ee61bcccb2c4c0dab5321c1901d901b2f00011498226f18234c2f879",
-        "orm": "d13b631621db16e5f7a5ba6a82a094f3ccd45f501602d4b70baf3c0cb49358df",
-        "specular": "1a7a219c8e72c58632a0343119ea5cf61052b6e214aee4d863817f72440c024f"
+        "albedo": "9368fcb07e011c0e8742333305f2abd771289e70a1e1e79224b51fac3fd424b6",
+        "normal": "2bff3f39380a46bfa2f9d904279a30d65fbab89357e6f2fa80f3ef81cb47e002",
+        "orm": "ffe36279db1486ca44e28e8bc26ae0aea2ef84acd275fce7d3e2fdfc6695068b",
+        "specular": "97b92eb93d48b0b34110da1cdc685bcbb5c9b51940d091e70dcc9f2e37781a3e"
       },
       "albedo": "Ground_Concrete_albedo.png",
       "normal": "Ground_Concrete_normal.png",
@@ -91,9 +91,9 @@
     },
     "Ground_Parking": {
       "sha256": {
-        "albedo": "f4d544e01e185d9f712bdd909273f19b8a3b961f5f738f1acded2268040cb980",
-        "normal": "98fa896489340d2d05ea4e9764b905732a973a34acf72506c795c5f1cf3d74d1",
-        "orm": "0d9edb722f551454d432061d3425ba46edfe1dc8e8bf50dcbab3bde06b094b44"
+        "albedo": "aa453dc32a984fe2f04ffc7985fdc60a56cf21f1fdc09d515e38f571c3c5055f",
+        "normal": "cb2f567886d600397de7b17b97d5f11c92068078714bfb1e839f351b0f2602a0",
+        "orm": "4bbe0e4b16e9531b2ae9f9420c099ca96e16c22fa977bc4dc6ba555627a7a105"
       },
       "albedo": "Ground_Parking_albedo.png",
       "normal": "Ground_Parking_normal.png",
@@ -111,9 +111,9 @@
     },
     "WaterSurface": {
       "sha256": {
-        "albedo": "ae0ef69e09b304ad9fa4cc8a60b6e903466f6c4dfdf8280fbb55d01bed52a72c",
-        "normal": "428716d4913f7a7cb501c0e0be9bc109a6517ef74531cd4c331fa94ec0631f50",
-        "orm": "5c4fb2d8f28ee17366bcfe3deb82a20c5e264fcda0b421ee7464a2f48e429882"
+        "albedo": "794dcd2e56d0a4f2e627d465f6a8d3f312a8dfd0d265f92b9f278051e6835c30",
+        "normal": "028a7449c87023738f61cba83f1dfb012c0841ce4a446d5ac792c4b4af14d34f",
+        "orm": "422f5d7d7c78fb4640fcadad76de620d8d490780f0e7cf5b3e53e8dbf330d936"
       },
       "albedo": "WaterSurface_albedo.png",
       "normal": "WaterSurface_normal.png",

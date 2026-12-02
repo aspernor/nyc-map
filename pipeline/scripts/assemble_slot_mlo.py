@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Blender 5.3 Real-Footprint Slot MLO Assembler (All 17 Wave 1 Slots).
+"""Headless Blender 5.3 Real-Footprint Slot MLO Assembler (All 18 Wave 1 Slots).
 
 Builds release-grade `builds/<slot>/<slot>_slot_final.blend` (and `_slot_base.blend`)
 directly from real NYC GIS footprints in `refs/mlo_ground_truth/<slot>/mlo_1to1_blueprint.json`
@@ -87,7 +87,8 @@ SLOT_MASONRY_STYLE: dict[str, tuple[str, str]] = {
     "bx_sevside_187": ("WallSurface_Brick_Plain", "WallSurface_BrownBrick_Plain"),
     "mn_sugar_hill": ("WallSurface_BrownBrick_Plain", "WallSurface_Brick_Plain"),
     "mn_grant": ("WallSurface_TanBrick_Plain", "WallSurface_Brick_Plain"),
-    "mn_wagner_taft": ("WallSurface_Brick_Plain", "WallSurface_TanBrick_Plain"),
+    "mn_wagner": ("WallSurface_Brick_Plain", "WallSurface_TanBrick_Plain"),
+    "mn_taft": ("WallSurface_TanBrick_Plain", "WallSurface_Brick_Plain"),
     "bk_brownsville": ("WallSurface_Brick_Plain", "WallSurface_Concrete_Plain"),
     "bk_canarsie": ("WallSurface_TanBrick_Plain", "WallSurface_Brick_Plain"),
     "bk_flatbush": ("WallSurface_BrownBrick_Plain", "WallSurface_Brick_Plain"),

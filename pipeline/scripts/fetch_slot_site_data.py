@@ -541,19 +541,32 @@ def _classify_clean_ip_poi(tags: dict[str, str], overture_cat: str = "") -> tupl
     plc = str(tags.get("place") or "").lower()
     oc = overture_cat.lower()
 
-    if leis in ("fitness_centre", "sports_centre") or any(k in oc for k in ("gym", "fitness", "health_club", "martial_arts")):
+    if leis in ("fitness_centre", "sports_centre") or any(k in oc for k in ("gym", "fitness", "health_club", "martial_arts", "yoga", "boxing", "sports_and_recreation")):
         return "gym", _CLEAN_IP_POI_LABELS["gym"]
-    if amen in ("restaurant", "fast_food", "cafe", "bar", "pub", "ice_cream") or any(k in oc for k in ("restaurant", "cafe", "bakery", "fast_food", "pizza", "diner", "bar")):
+    if amen in ("restaurant", "fast_food", "cafe", "bar", "pub", "ice_cream") or any(k in oc for k in ("restaurant", "cafe", "coffee", "bakery", "fast_food", "pizza", "diner", "bar", "eatery", "sandwich", "food_and_drink", "bistro")):
         return "restaurant", _CLEAN_IP_POI_LABELS["restaurant"]
-    if shop or amen in ("pharmacy", "bank") or any(k in oc for k in ("grocery", "convenience", "deli", "market", "retail", "store", "shop", "salon", "barber", "laundry", "pharmacy")):
+    if shop or amen in ("pharmacy", "bank") or any(k in oc for k in ("grocery", "convenience", "deli", "market", "retail", "store", "shop", "salon", "barber", "laundry", "pharmacy", "supermarket", "beauty", "hardware", "clothing", "liquor", "bank")):
         return "retail_bodega", _CLEAN_IP_POI_LABELS["retail_bodega"]
-    if amen in ("school", "community_centre", "library", "theatre", "arts_centre", "childcare") or any(k in oc for k in ("school", "community_center", "library")):
+    if amen in ("school", "community_centre", "library", "theatre", "arts_centre", "childcare") or any(k in oc for k in ("school", "preschool", "day_care", "community_center", "community_service", "library", "college", "university", "museum", "church", "place_of_worship")):
         return "civic_school", _CLEAN_IP_POI_LABELS["civic_school"]
     if amen == "security_booth" or tags.get("building") == "gatehouse":
         return "security", _CLEAN_IP_POI_LABELS["security"]
-    if plc == "square" or leis in ("park", "playground", "swimming_pool") or any(k in oc for k in ("plaza", "square")):
+    if plc == "square" or leis in ("park", "playground", "swimming_pool") or any(k in oc for k in ("plaza", "square", "park", "landmark")):
         return "plaza_venue", _CLEAN_IP_POI_LABELS["plaza_venue"]
     return None
+
+
+def _resolve_latest_overture_release() -> str:
+    """Resolve the active Overture Maps release string dynamically from STAC catalog.json."""
+    try:
+        raw = http_get_bytes("https://stac.overturemaps.org/catalog.json", timeout=12, retries=2)
+        cat = json.loads(raw.decode("utf-8"))
+        latest = str(cat.get("latest") or "").strip()
+        if latest:
+            return latest
+    except Exception:
+        pass
+    return "2026-11-18.0"
 
 
 def _query_overture_places_bbox(
@@ -565,51 +578,84 @@ def _query_overture_places_bbox(
     *,
     force: bool = False,
 ) -> tuple[list[dict[str, Any]], str]:
-    """Query Overture Maps Places (``overturemaps`` / DuckDB STAC) with clean offline/OSM fallback."""
+    """Query live Overture Maps Places via STAC + DuckDB (filters permanently_closed)."""
     if cache_path.is_file() and not force:
         try:
             doc = json.loads(cache_path.read_text(encoding="utf-8"))
-            return doc.get("places") or [], str(doc.get("source") or "overture_cached")
+            cached_src = str(doc.get("source") or "")
+            # Reuse cache ONLY if it came from a live Overture fetch (auto-upgrade stale osm_only_fallback!)
+            if cached_src and cached_src != "osm_only_fallback":
+                return doc.get("places") or [], cached_src
         except Exception:
             pass
 
     places: list[dict[str, Any]] = []
     source = "osm_only_fallback"
+    release = _resolve_latest_overture_release()
     try:
         import duckdb  # type: ignore
 
         con = duckdb.connect(":memory:")
         con.execute("INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+        parquet_glob = f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*"
+        # Support both 2026+ (`taxonomy.primary` + `basic_category`) and legacy (`categories.primary`) schemas
+        cols_desc = {
+            row[0]
+            for row in con.execute(
+                f"DESCRIBE SELECT * FROM read_parquet('{parquet_glob}', hive_partitioning=1) LIMIT 0"
+            ).fetchall()
+        }
+        if "taxonomy" in cols_desc:
+            cat_expr = 'COALESCE(taxonomy."primary", basic_category, \'\')'
+        elif "categories" in cols_desc:
+            cat_expr = 'COALESCE(categories."primary", \'\')'
+        else:
+            cat_expr = "''"
+        op_filter = (
+            "AND (operating_status IS NULL OR LOWER(operating_status) != 'permanently_closed')"
+            if "operating_status" in cols_desc
+            else ""
+        )
         q = f"""
-        SELECT id, categories.primary AS cat, ST_Y(geometry) AS lat, ST_X(geometry) AS lon
-        FROM read_parquet('s3://overturemaps-us-west-2/release/2025-02-19.0/theme=places/type=place/*', filename=true, hive_partitioning=1)
+        SELECT id, {cat_expr} AS cat, ST_Y(geometry) AS lat, ST_X(geometry) AS lon
+        FROM read_parquet('{parquet_glob}', filename=true, hive_partitioning=1)
         WHERE bbox.xmin <= {east:.6f} AND bbox.xmax >= {west:.6f}
           AND bbox.ymin <= {north:.6f} AND bbox.ymax >= {south:.6f}
-        LIMIT 250
+          {op_filter}
+        LIMIT 300
         """
         for pid, cat, lat, lon in con.execute(q).fetchall():
             if lat is not None and lon is not None:
                 places.append({"id": f"ov_{pid}", "overture_cat": str(cat or ""), "lat": float(lat), "lon": float(lon)})
-        source = "overture_duckdb"
+        source = f"overture_stac_duckdb:{release}"
     except Exception:
         try:
             from overturemaps import core as ov_core  # type: ignore
 
             tbl = ov_core.record_batch_reader("place", (west, south, east, north)).read_all()
-            cats = tbl.column("categories").to_pylist()
+            col_names = set(tbl.column_names)
             geoms = tbl.column("geometry").to_pylist()
             ids = tbl.column("id").to_pylist()
+            statuses = tbl.column("operating_status").to_pylist() if "operating_status" in col_names else [None] * len(ids)
+            if "taxonomy" in col_names:
+                cats = tbl.column("taxonomy").to_pylist()
+            elif "categories" in col_names:
+                cats = tbl.column("categories").to_pylist()
+            else:
+                cats = [None] * len(ids)
             from shapely import wkb
 
-            for pid, cobj, gbytes in zip(ids, cats, geoms):
+            for pid, cobj, st_val, gbytes in zip(ids, cats, statuses, geoms):
+                if st_val and str(st_val).lower() == "permanently_closed":
+                    continue
                 pt = wkb.loads(gbytes)
                 prim = str((cobj or {}).get("primary") or "") if isinstance(cobj, dict) else ""
                 places.append({"id": f"ov_{pid}", "overture_cat": prim, "lat": float(pt.y), "lon": float(pt.x)})
-            source = "overture_python_client"
+            source = f"overture_python_client:{release}"
         except Exception:
             source = "osm_only_fallback"
 
-    cache_path.write_text(json.dumps({"source": source, "places": places}, indent=2) + "\n", encoding="utf-8")
+    cache_path.write_text(json.dumps({"source": source, "release": release, "places": places}, indent=2) + "\n", encoding="utf-8")
     return places, source
 
 
@@ -635,7 +681,11 @@ def _snap_poi_to_building_wall(
         return None
 
     b = buildings[best_idx]
-    ring = b["ring"]
+    ring = list(b["ring"])
+    # Normalize ring to CCW so wall_edge_index matches extrude_detailed_nyc_building identically!
+    area2 = sum(ring[i][0] * ring[(i + 1) % len(ring)][1] - ring[(i + 1) % len(ring)][0] * ring[i][1] for i in range(len(ring)))
+    if area2 < 0.0:
+        ring.reverse()
     n = len(ring)
     best_edge = None
     best_score = 1e18
@@ -647,7 +697,7 @@ def _snap_poi_to_building_wall(
         dx, dy = b_pt[0] - a[0], b_pt[1] - a[1]
         ux, uy = dx / elen, dy / elen
         ox, oy = dy / elen, -dx / elen  # outward normal of CCW edge
-        # Project POI point onto wall edge (clamped 1.6 m from corners)
+        # Project POI point onto wall edge (clamped 1.8 m from corners)
         t_raw = ((pt.x - a[0]) * dx + (pt.y - a[1]) * dy) / (elen * elen)
         margin = min(0.35, 1.8 / elen)
         t = max(margin, min(1.0 - margin, t_raw))
@@ -655,20 +705,25 @@ def _snap_poi_to_building_wall(
         s_pt = Point(sx, sy)
         d_road = float(s_pt.distance(road_union)) if (road_union is not None and not road_union.is_empty) else 20.0
         d_poi = float(s_pt.distance(pt))
-        # Prefer edges facing a street while staying close to the POI coordinates
         score = d_poi + 0.55 * d_road
         if score < best_score:
             best_score = score
-            best_edge = (ei, sx, sy, ux, uy, ox, oy, elen)
+            best_edge = (ei, sx, sy, ux, uy, ox, oy, elen, t * elen)
 
     if best_edge is None:
         return None
-    ei, sx, sy, ux, uy, ox, oy, elen = best_edge
+    ei, sx, sy, ux, uy, ox, oy, elen, s_center = best_edge
+    bay_w = min(6.0, max(3.4, elen * 0.42))
+    bay_u0 = max(0.35, s_center - 0.5 * bay_w)
+    bay_u1 = min(elen - 0.35, s_center + 0.5 * bay_w)
     return {
         "building_id": b["id"],
         "in_slot": bool(b["in_slot"]),
         "wall_edge_index": int(ei),
         "wall_length_m": round(elen, 2),
+        "bay_u_start": round(bay_u0, 3),
+        "bay_u_end": round(bay_u1, 3),
+        "bay_width_m": round(max(2.4, bay_u1 - bay_u0), 3),
         "snap_xy_nu": [round(sx, 2), round(sy, 2)],
         "wall_dir_nu": [round(ux, 5), round(uy, 5)],
         "wall_out_normal_nu": [round(ox, 5), round(oy, 5)],
@@ -888,15 +943,34 @@ def detect_orthophoto_playground_pads(
     ):
         if not cells:
             continue
-        merged = unary_union(cells).buffer(0.6, join_style=2).buffer(-0.4, join_style=2)
+        # Round morphological closing + opening eliminates 2m grid-cell stair-stepping, thin slivers & jagged shards!
+        merged = (
+            unary_union(cells)
+            .buffer(2.2, join_style=1, quad_segs=8)
+            .buffer(-2.4, join_style=1, quad_segs=8)
+            .buffer(0.2, join_style=1, quad_segs=8)
+            .buffer(0)
+        )
+        if exclusion_union is not None and not merged.is_empty:
+            merged = merged.difference(exclusion_union.buffer(1.6)).buffer(0)
+        if not merged.is_empty:
+            # Second round opening AFTER subtracting fences/courts/buildings removes crescent slivers & spiky corners!
+            merged = (
+                merged.buffer(-2.2, join_style=1, quad_segs=8)
+                .buffer(2.2, join_style=1, quad_segs=8)
+                .buffer(0)
+            )
         parts = list(merged.geoms) if hasattr(merged, "geoms") else [merged]
         for p in parts:
             if p.geom_type != "Polygon" or not p.is_valid:
                 continue
-            if not (24.0 <= p.area <= 1800.0):
+            if not (55.0 <= p.area <= 1800.0):
                 continue
-            simp = p.simplify(0.8, preserve_topology=True)
-            if simp.geom_type != "Polygon" or simp.area < 20.0:
+            perim = float(p.length)
+            if perim <= 1e-3 or (4.0 * math.pi * float(p.area)) / (perim * perim) < 0.30:
+                continue
+            simp = p.simplify(0.75, preserve_topology=True)
+            if simp.geom_type != "Polygon" or simp.area < 50.0:
                 continue
             rgb = sample_polygon_median_rgb(simp, img_arr, min_e, min_n, width_m, height_m)
             detected.append({
@@ -997,9 +1071,11 @@ def _select_walkin_interior(
     slot_poly_nu: Polygon,
     curb_entry_nu: tuple[float, float],
     archetype: str,
+    hazard_geom: Any = None,
 ) -> dict[str, Any]:
-    """Generically choose the primary ground-accessible in-slot building & interior box."""
+    """Generically choose the primary ground-accessible in-slot building & strictly inscribed interior box."""
     ep = Point(curb_entry_nu[0], curb_entry_nu[1])
+    hazard_u = hazard_geom.buffer(1.2) if (hazard_geom is not None and not hazard_geom.is_empty) else Polygon()
     in_slot_ground = [
         b for b in buildings
         if b["in_slot"] and float(b.get("min_height_m", 0.0)) <= 1.0 and float(b.get("area_m2", 0.0)) >= 48.0
@@ -1007,24 +1083,119 @@ def _select_walkin_interior(
     if not in_slot_ground:
         in_slot_ground = [b for b in buildings if b["in_slot"]]
 
-    # Prefer substantial ground-accessible building closest to curb_entry_points[0]
-    chosen = None
-    best_score = 1e18
-    for b in in_slot_ground:
-        p = Polygon(b["ring"]).buffer(0)
-        if not p.is_valid or p.is_empty:
-            continue
-        d_ep = float(p.distance(ep))
-        area = float(p.area)
-        # Mildly favor larger footprints (>= 140 m^2) that can comfortably house 3 walk-in rooms
-        size_penalty = 0.0 if area >= 140.0 else (140.0 - area) * 0.45
-        score = d_ep + size_penalty
-        if score < best_score:
-            best_score = score
-            chosen = b
+    all_ground_polys: list[tuple[str, Polygon]] = []
+    for b in buildings:
+        if float(b.get("min_height_m", 0.0)) <= 1.0:
+            bp_g = Polygon(b["ring"]).buffer(0)
+            if bp_g.is_valid and not bp_g.is_empty:
+                all_ground_polys.append((str(b["id"]), bp_g))
 
+    def _fit_edge_interior(
+        bpoly: Polygon,
+        other_u: Any,
+        a: tuple[float, float],
+        b_pt: tuple[float, float],
+        ox: float,
+        oy: float,
+        elen: float,
+    ) -> tuple[float, float] | None:
+        """Find largest (room_w, room_d) strictly inscribed inside bpoly.buffer(-0.18) with clear exterior apron."""
+        ux, uy = (b_pt[0] - a[0]) / elen, (b_pt[1] - a[1]) / elen
+        vx, vy = -ox, -oy
+        mx, my = 0.5 * (a[0] + b_pt[0]), 0.5 * (a[1] + b_pt[1])
+        # Verify 3.0 m landing pad directly outside the entry door is strictly clear of rails/trenches/water/buildings
+        out_apron = Polygon([
+            (mx - ux * 1.4 + ox * 0.25, my - uy * 1.4 + oy * 0.25),
+            (mx + ux * 1.4 + ox * 0.25, my + uy * 1.4 + oy * 0.25),
+            (mx + ux * 1.4 + ox * 3.0, my + uy * 1.4 + oy * 3.0),
+            (mx - ux * 1.4 + ox * 3.0, my - uy * 1.4 + oy * 3.0),
+        ])
+        if not hazard_u.is_empty and out_apron.intersects(hazard_u):
+            return None
+        if not other_u.is_empty and out_apron.intersects(other_u):
+            return None
+
+        # Strictly inset building shell (-0.20 m) so exterior brick walls NEVER bleed into R1/R2/R3!
+        b_in = bpoly.buffer(-0.20)
+        if b_in.is_empty:
+            return None
+        w_cap = min(elen - 0.8, 15.0 if archetype != "brownstone_walkup" else 7.8)
+        cand_ws = [round(x, 2) for x in (w_cap, w_cap - 0.8, w_cap - 1.6, 6.8, 6.2, 5.6, 5.2) if 5.0 <= x <= w_cap + 0.01]
+        cand_ds = (14.0, 12.0, 10.5, 9.0, 8.0, 7.2, 6.5, 6.0, 5.6)
+        best_area = 0.0
+        best_pair: tuple[float, float] | None = None
+        for tw in cand_ws:
+            hw = 0.5 * tw
+            for td in cand_ds:
+                if tw * td <= best_area:
+                    continue
+                rect = Polygon([
+                    (mx - ux * hw + vx * 0.22, my - uy * hw + vy * 0.22),
+                    (mx + ux * hw + vx * 0.22, my + uy * hw + vy * 0.22),
+                    (mx + ux * hw + vx * td, my + uy * hw + vy * td),
+                    (mx - ux * hw + vx * td, my - uy * hw + vy * td),
+                ])
+                if b_in.contains(rect) and (other_u.is_empty or not rect.intersects(other_u)):
+                    best_area = tw * td
+                    best_pair = (tw, td)
+        return best_pair
+
+    # Evaluate every in-slot ground building & exterior edge; pick best strictly-inscribed unobstructed entry!
+    best_overall: tuple[float, dict[str, Any], tuple[Any, Any, tuple[float, float], float], float, float] | None = None
+    for b in in_slot_ground:
+        bpoly = Polygon(b["ring"]).buffer(0)
+        if not bpoly.is_valid or bpoly.is_empty:
+            continue
+        bid = str(b["id"])
+        others = [p for oid, p in all_ground_polys if oid != bid and p.distance(bpoly) < 20.0]
+        other_u = unary_union(others).buffer(0) if others else Polygon()
+        coords = list(bpoly.exterior.coords)
+        if not bpoly.exterior.is_ccw:
+            coords.reverse()
+        d_bldg = float(bpoly.distance(ep))
+        size_pen = 0.0 if float(bpoly.area) >= 140.0 else (140.0 - float(bpoly.area)) * 0.45
+        for i in range(len(coords) - 1):
+            a, b_pt = coords[i], coords[i + 1]
+            elen = math.hypot(b_pt[0] - a[0], b_pt[1] - a[1])
+            if elen < 5.4:
+                continue
+            dx, dy = b_pt[0] - a[0], b_pt[1] - a[1]
+            ox, oy = dy / elen, -dx / elen
+            mid = Point(0.5 * (a[0] + b_pt[0]), 0.5 * (a[1] + b_pt[1]))
+            out_pt = Point(mid.x + ox * 1.5, mid.y + oy * 1.5)
+            if not slot_poly_nu.contains(out_pt):
+                continue
+            fitted = _fit_edge_interior(bpoly, other_u, a, b_pt, ox, oy, elen)
+            if fitted is None:
+                continue
+            rw_f, rd_f = fitted
+            score = d_bldg + size_pen + float(mid.distance(ep)) * 0.35 - min(elen, 24.0) * 0.25 - min(rw_f * rd_f, 120.0) * 0.08
+            if best_overall is None or score < best_overall[0]:
+                best_overall = (score, b, (a, b_pt, (ox, oy), elen), rw_f, rd_f)
+
+    if best_overall is not None:
+        _, chosen, (a, b_pt, (ox, oy), elen), room_w, room_d = best_overall
+        ux, uy = (b_pt[0] - a[0]) / elen, (b_pt[1] - a[1]) / elen
+        vx, vy = -ox, -oy
+        mx, my = 0.5 * (a[0] + b_pt[0]), 0.5 * (a[1] + b_pt[1])
+        c_x = mx + vx * (0.5 * room_d)
+        c_y = my + vy * (0.5 * room_d)
+        return {
+            "walkin_building_id": chosen["id"],
+            "center_nu": [round(c_x, 3), round(c_y, 3)],
+            "u_axis_nu": [round(ux, 6), round(uy, 6)],
+            "v_axis_nu": [round(vx, 6), round(vy, 6)],
+            "width_m": round(room_w, 3),
+            "depth_m": round(room_d, 3),
+            "door_edge_center_nu": [round(mx, 3), round(my, 3)],
+            "door_out_normal_nu": [round(ox, 6), round(oy, 6)],
+            "door_edge_pts_nu": [[round(a[0], 3), round(a[1], 3)], [round(b_pt[0], 3), round(b_pt[1], 3)]],
+            "archetype": archetype,
+        }
+
+    # Graceful fallback if no strictly-inscribed edge matched (e.g., synthetic/tiny parcel)
+    chosen = min(in_slot_ground, key=lambda b: float(Polygon(b["ring"]).buffer(0).distance(ep))) if in_slot_ground else None
     if chosen is None:
-        # Fallback to centered parcel interior if a slot has zero surveyed buildings
         cx, cy = float(slot_poly_nu.centroid.x), float(slot_poly_nu.centroid.y)
         return {
             "walkin_building_id": None,
@@ -1037,72 +1208,34 @@ def _select_walkin_interior(
             "door_out_normal_nu": [0.0, -1.0],
             "archetype": archetype,
         }
-
     bpoly = Polygon(chosen["ring"]).buffer(0)
-    # Find the longest exterior wall edge facing curb_entry_points[0]
+    bid_fb = str(chosen["id"])
+    others_fb = [p for oid, p in all_ground_polys if oid != bid_fb and p.distance(bpoly) < 20.0]
+    other_fb_u = unary_union(others_fb).buffer(0) if others_fb else Polygon()
     coords = list(bpoly.exterior.coords)
     if not bpoly.exterior.is_ccw:
         coords.reverse()
-    best_edge = None
-    best_edge_score = 1e18
-    for i in range(len(coords) - 1):
-        a, b_pt = coords[i], coords[i + 1]
-        elen = math.hypot(b_pt[0] - a[0], b_pt[1] - a[1])
-        if elen < 5.5:
-            continue
-        mid = Point(0.5 * (a[0] + b_pt[0]), 0.5 * (a[1] + b_pt[1]))
-        # Outward normal for CCW edge a->b is (+dy, -dx)
-        dx, dy = b_pt[0] - a[0], b_pt[1] - a[1]
-        ox, oy = dy / elen, -dx / elen
-        # Check that a point 1.5 m outside this edge is actually outside the building (unobstructed!)
-        out_pt = Point(mid.x + ox * 1.5, mid.y + oy * 1.5)
-        if not slot_poly_nu.contains(out_pt):
-            continue
-        d_to_ep = float(mid.distance(ep))
-        score = d_to_ep - min(elen, 24.0) * 0.25
-        if score < best_edge_score:
-            best_edge_score = score
-            best_edge = (a, b_pt, (ox, oy), elen)
-
-    if best_edge is None:
-        # Pick longest edge overall
-        i_max = max(range(len(coords) - 1), key=lambda i: math.hypot(coords[i + 1][0] - coords[i][0], coords[i + 1][1] - coords[i][1]))
-        a, b_pt = coords[i_max], coords[i_max + 1]
-        elen = math.hypot(b_pt[0] - a[0], b_pt[1] - a[1]) or 8.0
-        dx, dy = b_pt[0] - a[0], b_pt[1] - a[1]
-        best_edge = (a, b_pt, (dy / elen, -dx / elen), elen)
-
-    a, b_pt, (ox, oy), elen = best_edge
-    # Local building interior frame: +U along edge a->b, +V inward = (-ox, -oy)
-    ux, uy = (b_pt[0] - a[0]) / elen, (b_pt[1] - a[1]) / elen
+    # Even in fallback, strictly prefer edges whose outward 2.5m apron is clear of rails/trenches/water/buildings!
+    def _fb_edge_key(i: int) -> tuple[int, float]:
+        a0, b0 = coords[i], coords[i + 1]
+        el = math.hypot(b0[0] - a0[0], b0[1] - a0[1]) or 1.0
+        ox0, oy0 = (b0[1] - a0[1]) / el, -(b0[0] - a0[0]) / el
+        m0 = Point(0.5 * (a0[0] + b0[0]) + ox0 * 2.0, 0.5 * (a0[1] + b0[1]) + oy0 * 2.0)
+        bad = int((not hazard_u.is_empty and m0.intersects(hazard_u)) or (not other_fb_u.is_empty and m0.intersects(other_fb_u)))
+        return (-bad, el)
+    i_max = max(range(len(coords) - 1), key=_fb_edge_key)
+    a, b_pt = coords[i_max], coords[i_max + 1]
+    elen = math.hypot(b_pt[0] - a[0], b_pt[1] - a[1]) or 8.0
+    dx, dy = b_pt[0] - a[0], b_pt[1] - a[1]
+    ox, oy = dy / elen, -dx / elen
+    ux, uy = dx / elen, dy / elen
     vx, vy = -ox, -oy
     mx, my = 0.5 * (a[0] + b_pt[0]), 0.5 * (a[1] + b_pt[1])
-
-    # Probe available inward depth inside `bpoly` along +V from edge midpoint
-    max_depth = 6.0
-    for test_d in (16.0, 14.0, 12.0, 10.0, 8.5, 7.0, 6.0):
-        test_w = min(elen - 1.2, 16.0 if archetype != "brownstone_walkup" else 8.0)
-        if test_w < 5.0:
-            test_w = max(4.8, elen - 0.6)
-        hw = 0.5 * test_w
-        rect = Polygon([
-            (mx - ux * hw + vx * 0.25, my - uy * hw + vy * 0.25),
-            (mx + ux * hw + vx * 0.25, my + uy * hw + vy * 0.25),
-            (mx + ux * hw + vx * test_d, my + uy * hw + vy * test_d),
-            (mx - ux * hw + vx * test_d, my - uy * hw + vy * test_d),
-        ])
-        if bpoly.buffer(0.2).contains(rect):
-            max_depth = test_d
-            break
-
-    room_w = min(max(5.4, elen - 1.0), 15.0 if archetype != "brownstone_walkup" else 7.6)
-    room_d = max(6.0, min(max_depth, 14.0))
-    # Anchor interior flush on the chosen exterior wall edge so PORTAL_01_to_00 sits cleanly on wall!
-    c_x = mx + vx * (0.5 * room_d)
-    c_y = my + vy * (0.5 * room_d)
+    room_w = min(max(4.8, elen - 1.0), 12.0 if archetype != "brownstone_walkup" else 6.0)
+    room_d = 5.6
     return {
         "walkin_building_id": chosen["id"],
-        "center_nu": [round(c_x, 3), round(c_y, 3)],
+        "center_nu": [round(mx + vx * (0.5 * room_d), 3), round(my + vy * (0.5 * room_d), 3)],
         "u_axis_nu": [round(ux, 6), round(uy, 6)],
         "v_axis_nu": [round(vx, 6), round(vy, 6)],
         "width_m": round(room_w, 3),
@@ -1469,7 +1602,7 @@ def harvest_and_build_planimetrics(
                 (mcx, mcy), (lux, luy), (sux, suy), obb_l, obb_w = _obb_axes(sub_p)
                 if sub_code == "360020":
                     m_kind = "flush_crosshatch"
-                elif sub_code == "360080" or (obb_w < 1.5 and obb_l >= 5.5):
+                elif obb_w <= 1.65 and obb_l >= 6.0:
                     m_kind = "jersey_barrier"
                 else:
                     m_kind = "raised_island"
@@ -1597,10 +1730,11 @@ def harvest_and_build_planimetrics(
                     "bike_racks": bike_racks,
                 })
 
-    # 6. NYC DOT Bus-Only Lanes (ycrg-ses3 + OSM bus:lanes fallback)
+    # 6. NYC DOT Bus-Only Lanes (ycrg-ses3 + OSM bus:lanes fallback, linemerged BEFORE offset -> zero jogs/doubles!)
     bus_lanes_out: list[dict[str, Any]] = []
     bus_stops_out: list[dict[str, Any]] = []
     bus_raw_geoms: list[tuple[LineString, str, str]] = []
+    dot_bus_lines: list[LineString] = []
     for feat in raw_layers["bus_lanes"].get("features") or []:
         props = feat.get("properties") or {}
         g = _geojson_geom_to_nu(feat.get("geometry") or {}, origin_lat, origin_lon)
@@ -1612,7 +1746,9 @@ def harvest_and_build_planimetrics(
         for seg in _iter_lines(gc):
             if seg.length >= 6.0:
                 bus_raw_geoms.append((seg, ltype, bdir))
-    # Supplement with OSM bus:lanes* / lanes:bus* tags (supports both forward +1 and backward -1 sides!)
+                dot_bus_lines.append(seg)
+    dot_bus_u = unary_union([ln.buffer(10.0, cap_style=2) for ln in dot_bus_lines]).buffer(0) if dot_bus_lines else Polygon()
+    # Supplement with OSM bus:lanes* / lanes:bus* tags ONLY where not already covered by official NYC DOT bus lanes!
     for rd in filtered_roads:
         bl_any = str(rd.get("bus_lanes") or "")
         bl_fwd = str(rd.get("bus_lanes_forward") or "")
@@ -1621,40 +1757,54 @@ def harvest_and_build_planimetrics(
         has_bwd = any(tok in bl_bwd for tok in ("1", "2", "yes", "designated", "lane"))
         if has_fwd or has_bwd:
             ln = LineString(rd["pts"])
-            if ln.length >= 6.0:
-                if has_fwd:
-                    bus_raw_geoms.append((ln, "Curbside", "fwd_1"))
-                if has_bwd:
-                    bus_raw_geoms.append((ln, "Curbside", "bwd_-1"))
+            if not dot_bus_u.is_empty:
+                ln = ln.difference(dot_bus_u)
+            for seg in _iter_lines(ln):
+                if seg.length >= 6.0:
+                    if has_fwd:
+                        bus_raw_geoms.append((seg, "Curbside", "fwd_1"))
+                    if has_bwd:
+                        bus_raw_geoms.append((seg, "Curbside", "bwd_-1"))
 
-    for idx_b, (seg, ltype, bdir) in enumerate(bus_raw_geoms):
+    # Group & linemerge collinear bus segments BEFORE curb offset so consecutive blocks stay smoothly aligned!
+    bus_groups: dict[tuple[bool, float, str], list[LineString]] = {}
+    for seg, ltype, bdir in bus_raw_geoms:
         is_offset = "offset" in ltype.lower()
-        curb_inset = 4.05 if is_offset else 1.75
         pref_side = -1.0 if bdir == "bwd_-1" else 1.0
-        shifted, (rx, ry) = _offset_line_inside_roadbed(seg, rb_union, curb_inset, preferred_side=pref_side)
-        # Clip cleanly at crosswalks / intersections (continuous through public roadbeds across slot edges!)
-        clean_b = shifted.difference(inter_buf) if not inter_buf.is_empty else shifted
-        if not rb_union.is_empty:
-            clean_b = clean_b.intersection(rb_union.buffer(-0.2))
-        for part in _iter_lines(clean_b):
-            if part.length < 6.0:
+        bus_groups.setdefault((is_offset, pref_side, bdir), []).append(seg)
+
+    idx_b = 0
+    for (is_offset, pref_side, bdir), grp_lns in bus_groups.items():
+        merged_grp = linemerge(grp_lns) if len(grp_lns) > 1 else grp_lns[0]
+        curb_inset = 4.05 if is_offset else 1.75
+        for mseg in _iter_lines(merged_grp):
+            if mseg.length < 6.0:
                 continue
-            bus_lanes_out.append({
-                "id": f"bus_{idx_b}_{len(bus_lanes_out)}",
-                "lane_type": "offset" if is_offset else "curbside",
-                "direction": bdir,
-                "width_m": 3.25,
-                "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in part.coords],
-            })
-            # Place Clean-IP bus-stop shelter socket on nearest sidewalk (~1 per 110 m, max 12 per slot)
-            if not sw_union.is_empty and len(bus_stops_out) < 12:
-                mid = part.interpolate(0.5, normalized=True)
-                p_sw = nearest_points(mid, sw_union)[1]
-                if mid.distance(p_sw) <= 8.5 and all(math.hypot(p_sw.x - bs["xy"][0], p_sw.y - bs["xy"][1]) > 75.0 for bs in bus_stops_out):
-                    a_p, b_p = part.coords[0], part.coords[-1]
-                    dl = math.hypot(b_p[0] - a_p[0], b_p[1] - a_p[1]) or 1.0
-                    bus_stops_out.append({
-                        "xy": [round(float(p_sw.x), 2), round(float(p_sw.y), 2)],
+            idx_b += 1
+            shifted, (rx, ry) = _offset_line_inside_roadbed(mseg, rb_union, curb_inset, preferred_side=pref_side)
+            # Clip cleanly at crosswalks / intersections (continuous through public roadbeds across slot edges!)
+            clean_b = shifted.difference(inter_buf) if not inter_buf.is_empty else shifted
+            if not rb_union.is_empty:
+                clean_b = clean_b.intersection(rb_union.buffer(-0.2))
+            for part in _iter_lines(clean_b):
+                if part.length < 6.0:
+                    continue
+                bus_lanes_out.append({
+                    "id": f"bus_{idx_b}_{len(bus_lanes_out)}",
+                    "lane_type": "offset" if is_offset else "curbside",
+                    "direction": bdir,
+                    "width_m": 3.15,
+                    "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in part.coords],
+                })
+                # Place Clean-IP bus-stop shelter socket on nearest sidewalk (~1 per 110 m, max 12 per slot)
+                if not sw_union.is_empty and len(bus_stops_out) < 12:
+                    mid = part.interpolate(0.5, normalized=True)
+                    p_sw = nearest_points(mid, sw_union)[1]
+                    if mid.distance(p_sw) <= 8.5 and all(math.hypot(p_sw.x - bs["xy"][0], p_sw.y - bs["xy"][1]) > 75.0 for bs in bus_stops_out):
+                        a_p, b_p = part.coords[0], part.coords[-1]
+                        dl = math.hypot(b_p[0] - a_p[0], b_p[1] - a_p[1]) or 1.0
+                        bus_stops_out.append({
+                            "xy": [round(float(p_sw.x), 2), round(float(p_sw.y), 2)],
                         "dir": [round((b_p[0] - a_p[0]) / dl, 4), round((b_p[1] - a_p[1]) / dl, 4)],
                     })
 
@@ -1718,7 +1868,20 @@ def harvest_and_build_planimetrics(
                 if ln.length >= 8.0:
                     bike_raw.append((ln, fclass, 1))
 
-    for idx_bk, (seg, fclass, lcnt) in enumerate(bike_raw):
+    # Merge consecutive block-by-block bike-route segments BEFORE offsetting inside the roadbed
+    # so every avenue bike lane gets ONE uniform curb inset -> ZERO intersection step/notch!
+    from shapely.ops import linemerge as _bk_raw_linemerge
+    bk_grouped: dict[tuple[str, int], list[LineString]] = {}
+    for seg, fclass, lcnt in bike_raw:
+        bk_grouped.setdefault((fclass, lcnt), []).append(seg)
+    merged_bike_raw: list[tuple[LineString, str, int]] = []
+    for (fclass, lcnt), segs_g in bk_grouped.items():
+        mg = _bk_raw_linemerge(segs_g) if len(segs_g) > 1 else segs_g[0]
+        for mseg in _iter_lines(mg):
+            if mseg.length >= 6.0:
+                merged_bike_raw.append((mseg, fclass, lcnt))
+
+    for idx_bk, (seg, fclass, lcnt) in enumerate(merged_bike_raw):
         bike_w = 2.35 if (fclass == "I" and lcnt >= 2) else (1.85 if fclass == "I" else 1.55)
         # Keep Class I protected lanes hugging curb (-1 side opposite bus lane when possible)
         shifted, (rx, ry) = _offset_line_inside_roadbed(seg, rb_union, 0.5 * bike_w + 0.35, preferred_side=-1.0)
@@ -2023,6 +2186,7 @@ def _detect_road_parking_orientation(rd: dict[str, Any]) -> str:
 def compile_constrained_site_layers(
     *,
     sid: str,
+    archetype: str = "highrise_tower",
     origin_lat: float,
     origin_lon: float,
     slice_box: Polygon,
@@ -2040,6 +2204,7 @@ def compile_constrained_site_layers(
     walkin_interior: dict[str, Any],
     dead_end_entry_point_nu: list[float] | None,
     dead_end_entry_dir_nu: list[float] | None,
+    retaining_collars: list[dict[str, Any]] | None = None,
     ways: list[dict[str, Any]],
     site_gis_dir: Path,
 ) -> dict[str, Any]:
@@ -2085,8 +2250,12 @@ def compile_constrained_site_layers(
             pool_polys.append(rp)
         elif kind == "pitch":
             obb = rec.get("obb_corners")
-            pp = Polygon(obb).buffer(0) if (isinstance(obb, list) and len(obb) == 4) else rp
-            pitch_polys.append(pp)
+            if isinstance(obb, list) and len(obb) == 4:
+                obb_p = Polygon(obb).buffer(0)
+                if obb_p.within(slice_box.buffer(0.10)):
+                    pitch_polys.append(obb_p)
+            elif rp.within(slice_box.buffer(0.10)):
+                pitch_polys.append(rp)
         elif kind == "playground":
             # Elevated podium playgrounds (z_base > 0.5) live on podium roofs, NOT Layer 0 ground!
             if z_base <= 0.5:
@@ -2141,17 +2310,48 @@ def compile_constrained_site_layers(
         for rd in filtered_roads:
             if rd["highway"] in VEHICULAR_HIGHWAYS and not rd.get("depressed") and not rd.get("bridge") and len(rd["pts"]) >= 2:
                 raw_rb_polys.append(LineString(rd["pts"]).buffer(0.5 * float(rd.get("width_m") or 9.0), cap_style=2, join_style=2))
-    # Subtract sunken trenches & railways so Layer -1 corridors stay open!
+    # Transitively propagate `depressed=True` across connected/parallel expressway lanes & ramps
+    # so untagged OSM carriageways never hang at z=0 like a diving board over a -5.2m trench!
+    _expressway_hw = {"motorway", "motorway_link", "trunk", "trunk_link"}
+    for _p in range(4):
+        _dep_lns = [LineString(r["pts"]) for r in filtered_roads if r.get("depressed") and len(r.get("pts") or []) >= 2]
+        if not _dep_lns:
+            break
+        _dep_corr = unary_union([ln.buffer(15.0, cap_style=1) for ln in _dep_lns]).buffer(0)
+        _chg = False
+        for r in filtered_roads:
+            if r.get("depressed") or r.get("bridge") or int(r.get("layer") or 0) > 0:
+                continue
+            if str(r.get("highway") or "") in _expressway_hw and len(r.get("pts") or []) >= 2:
+                if LineString(r["pts"]).intersects(_dep_corr):
+                    r["depressed"] = True
+                    _chg = True
+        if not _chg:
+            break
+
+    # Subtract sunken trenches & closed rail corridors so Layer -1 corridors stay cleanly open!
     trench_carve_polys: list[Any] = []
     for rd in filtered_roads:
         if rd.get("depressed") and len(rd["pts"]) >= 2:
-            trench_carve_polys.append(LineString(rd["pts"]).buffer(0.5 * float(rd.get("width_m") or 12.0) + 0.50, cap_style=2, join_style=2))
+            trench_carve_polys.append(LineString(rd["pts"]).buffer(0.5 * float(rd.get("width_m") or 12.0) + 0.55, cap_style=2, join_style=2))
+    rail_carve_polys: list[Any] = []
     for rw in railways:
+        rlayer = int(rw.get("layer") or 0)
+        if rw.get("bridge") or rw.get("tunnel") or rlayer >= 1 or rlayer <= -2:
+            continue
         if rw.get("pts") and len(rw["pts"]) >= 2:
-            trench_carve_polys.append(LineString(rw["pts"]).buffer(2.5, cap_style=2, join_style=2))
-    trench_carve_u = unary_union(trench_carve_polys).buffer(0) if trench_carve_polys else Polygon()
-    if not trench_carve_u.is_empty:
-        trench_carve_u = trench_carve_u.buffer(2.0, join_style=2).buffer(-2.0, join_style=2).intersection(slice_box).buffer(0)
+            rail_carve_polys.append(LineString(rw["pts"]).buffer(4.2, cap_style=2, join_style=2))
+    rail_carve_u = (
+        unary_union(rail_carve_polys).buffer(3.2, join_style=2).buffer(-2.2, join_style=2).intersection(slice_box).buffer(0)
+        if rail_carve_polys
+        else Polygon()
+    )
+    trench_only_u = (
+        unary_union(trench_carve_polys).buffer(2.2, join_style=2).buffer(-2.2, join_style=2).intersection(slice_box).buffer(0)
+        if trench_carve_polys
+        else Polygon()
+    )
+    trench_carve_u = unary_union([g for g in (trench_only_u, rail_carve_u) if not g.is_empty]).buffer(0) if (not trench_only_u.is_empty or not rail_carve_u.is_empty) else Polygon()
 
     roadbeds_raw_u = unary_union(raw_rb_polys).buffer(0) if raw_rb_polys else Polygon()
     if not roadbeds_raw_u.is_empty and not trench_carve_u.is_empty:
@@ -2164,7 +2364,12 @@ def compile_constrained_site_layers(
         if hw in ("footway", "path", "pedestrian", "steps", "track") and not rd.get("bridge") and not rd.get("depressed") and len(rd["pts"]) >= 2:
             fw = max(2.2, min(4.2, float(rd.get("width_m") or 2.8)))
             footpath_bufs.append(LineString(rd["pts"]).buffer(0.5 * fw, cap_style=1, join_style=1))
+    # Park footpaths ONLY inside grassy parks/lawns — NEVER carve a sunken z=0.06m trench through z=0.15m sidewalks!
     park_footpaths_u = unary_union(footpath_bufs).buffer(0).intersection(land_1to1_nu).buffer(0) if footpath_bufs else Polygon()
+    if not park_footpaths_u.is_empty and not grass_raw_u.is_empty:
+        park_footpaths_u = park_footpaths_u.intersection(grass_raw_u).buffer(0)
+    else:
+        park_footpaths_u = Polygon()
     if not park_footpaths_u.is_empty and not trench_carve_u.is_empty:
         park_footpaths_u = park_footpaths_u.difference(trench_carve_u).buffer(0)
 
@@ -2180,16 +2385,28 @@ def compile_constrained_site_layers(
         except Exception:
             pass
     sw_planim_u = unary_union(raw_sw_polys).buffer(0) if raw_sw_polys else Polygon()
-    # Paved urban block apron covers non-park land (buildings & courts subtract out via priority stack)
+    # On multi-building residential superblocks, unpaved interior open ground becomes landscaped campus lawn!
+    # Use ONLY real surveyed OSM/NYC park & lawn polygons uniformly across in-slot & surround
+    # (NEVER stamp an artificial square slot_poly_nu grass stencil over urban blocks!)
     urban_apron_u = land_1to1_nu.difference(grass_raw_u).difference(trench_carve_u).buffer(0)
     sidewalks_raw_u = unary_union([g for g in (sw_planim_u, urban_apron_u) if not g.is_empty]).buffer(0)
     if not sidewalks_raw_u.is_empty and not trench_carve_u.is_empty:
         sidewalks_raw_u = sidewalks_raw_u.difference(trench_carve_u).buffer(0)
 
-    # 2. Run strict 10-tier mutually exclusive Layer 0 planar partition!
+    # Compute bridge footprints upfront so bridge abutments also subtract from playgrounds!
+    bridge_abut_bufs = [
+        LineString(rd["pts"]).buffer(0.5 * float(rd.get("width_m") or 10.0) + 1.4, cap_style=2)
+        for rd in filtered_roads
+        if (bool(rd.get("bridge")) or int(rd.get("layer") or 0) > 0) and len(rd.get("pts") or []) >= 2
+    ]
+    bridge_abut_u = unary_union(bridge_abut_bufs).buffer(0) if bridge_abut_bufs else Polygon()
+
+    # 2. Run strict 10-tier mutually exclusive Layer 0 planar partition (with Zero-Void Land Closure!)
+    #    Inset building footprints by -0.14 m so sidewalks tuck cleanly under every masonry wall base (ZERO alley sky slits!).
+    bldg_part_geom = ground_bldgs_u.buffer(-0.14).buffer(0) if not ground_bldgs_u.is_empty else Polygon()
     part_res = compute_planar_ground_partition(
         {
-            "buildings": ground_bldgs_u,
+            "buildings": bldg_part_geom,
             "raised_medians": raised_medians_u,
             "pitches_and_pools": pitches_and_pools_u,
             "playgrounds": playgrounds_raw_u,
@@ -2199,10 +2416,18 @@ def compile_constrained_site_layers(
             "sidewalks": sidewalks_raw_u,
             "grass_parks": grass_raw_u.difference(trench_carve_u).buffer(0),
             "water": water_geom,
+            "bridge_abutments": bridge_abut_u,
+            "void_exclusions": trench_carve_u,
+            "fill_uncovered_land": True,
         },
         slice_box,
     )
     pg = part_res["geometries"]
+
+    def _unified_tris(geom: Any, max_edge_m: float = 6.0) -> list[list[list[float]]]:
+        if geom is None or geom.is_empty:
+            return []
+        return densify_and_triangulate_polygon(geom, max_edge_m=max_edge_m)
 
     def _split_in_out_tris(geom: Any, max_edge_m: float = 6.0) -> dict[str, list[list[list[float]]]]:
         if geom is None or geom.is_empty:
@@ -2214,18 +2439,18 @@ def compile_constrained_site_layers(
             "out_slot": densify_and_triangulate_polygon(g_out, max_edge_m=max_edge_m) if not g_out.is_empty else [],
         }
 
-    # Build color-preserved partitioned playground pads (strictly inside pg["playgrounds"]!)
+    # Build color-preserved partitioned playground pads (strictly inside smoothed pg["playgrounds"], >= 12 m^2!)
     partitioned_playgrounds: list[dict[str, Any]] = []
     pg_play = pg["playgrounds"]
     if not pg_play.is_empty:
         assigned_play = Polygon()
         for raw_p, mat_hint, _zb, _in_s in playground_raw_items:
             sub = raw_p.intersection(pg_play).difference(assigned_play).buffer(0)
-            if sub.is_empty or sub.area < 1.0:
+            if sub.is_empty or sub.area < 12.0:
                 continue
             assigned_play = assigned_play.union(sub).buffer(0)
             for sp in _iter_polygons(sub):
-                if sp.area < 1.0:
+                if sp.area < 12.0:
                     continue
                 partitioned_playgrounds.append({
                     "material": mat_hint,
@@ -2236,18 +2461,8 @@ def compile_constrained_site_layers(
                     "ring": [[round(float(x), 3), round(float(y), 3)] for x, y in list(sp.exterior.coords)[:-1]],
                 })
 
-    # Also keep elevated rooftop podium playgrounds (z_base > 0.5) cleanly separate from Layer 0!
+    # Zero playgrounds on roofs: exclude elevated playgrounds that sit on building roofs!
     elevated_playgrounds: list[dict[str, Any]] = []
-    for rec in parks_and_rec:
-        if rec.get("kind") == "playground" and float(rec.get("z_base") or 0.0) > 0.5:
-            rp = Polygon(rec["ring"]).buffer(0)
-            if not rp.is_empty:
-                elevated_playgrounds.append({
-                    "material": str(rec.get("material_hint") or "Surface_Playground_Red"),
-                    "in_slot": bool(rec.get("in_slot")),
-                    "z_base": float(rec.get("z_base") or 0.0),
-                    "tris": densify_and_triangulate_polygon(rp, max_edge_m=6.0),
-                })
 
     # Partitioned pitches & pools (strictly inside pg["pitches_and_pools"])
     partitioned_pools: list[dict[str, Any]] = []
@@ -2261,71 +2476,165 @@ def compile_constrained_site_layers(
                     "tris": densify_and_triangulate_polygon(sp, max_edge_m=6.0),
                 })
 
-    partitioned_pitches: list[dict[str, Any]] = []
+    # Deduplicate overlapping OSM sports pitches & keep every pitch OBB strictly inside slice_box (zero sky overhang!)
+    pitch_candidates: list[tuple[float, dict[str, Any], Polygon, list[list[float]]]] = []
     for rec in parks_and_rec:
         if rec.get("kind") != "pitch":
             continue
         obb = rec.get("obb_corners")
         if isinstance(obb, list) and len(obb) == 4:
-            pp = Polygon(obb).buffer(0).intersection(pg["pitches_and_pools"]).difference(pools_u).buffer(0)
-            if not pp.is_empty and pp.area >= 15.0:
-                partitioned_pitches.append({
-                    "in_slot": bool(slot_poly_nu.contains(pp.representative_point())),
-                    "material": str(rec.get("material_hint") or "Surface_Court_Asphalt"),
-                    "obb_corners": obb,
-                    "area_m2": round(float(pp.area), 2),
-                })
-
-    # 3. Unioned Layer -1 (sunken trenches) & Layer +1 (overpass bridges) + deduplicated crosswalks (>= 10 m)
-    elev_decks = compute_unioned_elevation_decks(
-        filtered_roads, railways, pg["roadbeds"], pg["raised_medians"], slice_box
-    )
-
-    # 4. Clip painted bike_lanes, bus_lanes & flush crosshatch strictly to Roadbed minus Raised Medians (+0.15m)!
-    paint_surface = pg["roadbeds"].difference(pg["raised_medians"].buffer(0.15)).buffer(0) if not pg["roadbeds"].is_empty else Polygon()
-
-    clean_bus_lanes: list[dict[str, Any]] = []
-    for bl in planimetrics_doc.get("bus_lanes") or []:
-        pts = bl.get("pts") or []
-        if len(pts) < 2:
+            obb_poly = Polygon(obb).buffer(0)
+            pp = obb_poly.intersection(pg["pitches_and_pools"]).difference(pools_u).intersection(slice_box).buffer(0)
+            if pp.is_empty or pp.area < 15.0:
+                continue
+            final_obb = obb
+            if not obb_poly.within(slice_box.buffer(0.10)):
+                # Only keep boundary-clipped pitches when >= 65% intact AND re-fitted OBB stays inside slice_box
+                if pp.area < 60.0 or pp.area < 0.65 * max(1.0, obb_poly.area):
+                    continue
+                pp_main = max(_iter_polygons(pp), key=lambda g: g.area, default=Polygon())
+                if pp_main.is_empty:
+                    continue
+                refit_obb = _compute_pitch_obb_corners(pp_main)
+                if len(refit_obb) != 4 or not Polygon(refit_obb).buffer(0).within(slice_box.buffer(0.10)):
+                    continue
+                final_obb = refit_obb
+            pitch_candidates.append((float(pp.area), rec, pp, final_obb))
+    pitch_candidates.sort(key=lambda t: t[0])
+    partitioned_pitches: list[dict[str, Any]] = []
+    seen_pitches_u = Polygon()
+    for p_area, rec, pp, final_obb in pitch_candidates:
+        if not seen_pitches_u.is_empty and pp.intersection(seen_pitches_u).area > 0.02 * min(p_area, seen_pitches_u.area):
             continue
-        ln = LineString(pts).intersection(paint_surface) if not paint_surface.is_empty else LineString(pts)
-        for seg in _iter_lines(ln):
-            if seg.length >= 4.0:
-                clean_bus_lanes.append({**bl, "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in seg.coords]})
+        seen_pitches_u = seen_pitches_u.union(pp).buffer(0)
+        partitioned_pitches.append({
+            "in_slot": bool(slot_poly_nu.contains(pp.representative_point())),
+            "material": str(rec.get("material_hint") or "Surface_Court_Asphalt"),
+            "obb_corners": final_obb,
+            "area_m2": round(p_area, 2),
+        })
+    # Return any un-rendered pitch/pool remainder (e.g., rejected parent athletic-field polygons!) straight back to grass -> ZERO sky cutouts!
+    if not pg["pitches_and_pools"].is_empty:
+        rendered_pp_u = unary_union([
+            g for g in (
+                pools_u if not pools_u.is_empty else None,
+                seen_pitches_u if not seen_pitches_u.is_empty else None,
+            ) if g is not None and not g.is_empty
+        ]).buffer(0)
+        rem_pp = pg["pitches_and_pools"].difference(rendered_pp_u).buffer(0) if not rendered_pp_u.is_empty else pg["pitches_and_pools"]
+        if not rem_pp.is_empty:
+            pg["grass_parks"] = unary_union([g for g in (pg["grass_parks"], rem_pp) if g is not None and not g.is_empty]).buffer(0)
+            pg["pitches_and_pools"] = rendered_pp_u
+            if isinstance(part_res.get("areas_m2"), dict):
+                part_res["areas_m2"]["grass_parks"] = round(float(pg["grass_parks"].area), 2)
+                part_res["areas_m2"]["pitches_and_pools"] = round(float(pg["pitches_and_pools"].area), 2)
 
-    clean_bike_lanes: list[dict[str, Any]] = []
-    bike_lane_bufs: list[Any] = []
+    # 3. Continuous Merged Bike Lanes & Bus Lanes FIRST (clipped strictly to Roadbed minus Raised Medians +0.20m)
+    paint_surface = pg["roadbeds"].difference(pg["raised_medians"].buffer(0.20)).buffer(0) if not pg["roadbeds"].is_empty else Polygon()
+
+    # Group bike segments by facility_class with uniform standardized width -> ZERO width-pinch jogs at intersections!
+    bk_groups: dict[tuple[str, float], list[LineString]] = {}
+    bk_divs: list[tuple[LineString, list[list[float]]]] = []
     for bk in planimetrics_doc.get("bike_lanes") or []:
         pts = bk.get("pts") or []
         if len(pts) < 2:
             continue
-        kw = float(bk.get("width_m") or 1.8)
         fcl = str(bk.get("facility_class") or "II")
-        # Keep bike paths inside roadbeds (or park_footpaths for off-street Class I greenways) minus raised medians!
-        valid_bk_surf = paint_surface.union(pg["park_footpaths"]).difference(pg["raised_medians"].buffer(0.15)).buffer(0) if fcl == "I" else paint_surface
-        ln = LineString(pts).intersection(valid_bk_surf) if not valid_bk_surf.is_empty else LineString(pts)
-        div_pts = bk.get("divider_pts") or []
-        clean_div_pts: list[list[float]] = []
-        if len(div_pts) >= 2 and not paint_surface.is_empty:
-            dln = LineString(div_pts).intersection(paint_surface)
-            dparts = _iter_lines(dln)
-            if dparts:
-                best_d = max(dparts, key=lambda g: g.length)
-                if best_d.length >= 3.0:
-                    clean_div_pts = [[round(float(x), 3), round(float(y), 3)] for x, y in best_d.coords]
-        for seg in _iter_lines(ln):
-            if seg.length >= 4.0:
+        kw = 2.00 if fcl == "I" else 1.80
+        bk_groups.setdefault((fcl, kw), []).append(LineString(pts))
+        if fcl == "I" and len(bk.get("divider_pts") or []) >= 2:
+            bk_divs.append((LineString(bk["divider_pts"]), bk.get("delineators") or []))
+
+    clean_bike_lanes: list[dict[str, Any]] = []
+    bike_lane_bufs: list[Any] = []
+    for (fcl, kw), raw_lines in bk_groups.items():
+        merged_bk = linemerge(raw_lines) if len(raw_lines) > 1 else raw_lines[0]
+        valid_bk_surf = (
+            paint_surface.union(pg["park_footpaths"]).difference(pg["raised_medians"].buffer(0.20)).buffer(0)
+            if fcl == "I"
+            else paint_surface
+        )
+        for mseg in _iter_lines(merged_bk):
+            clipped = mseg.intersection(valid_bk_surf) if not valid_bk_surf.is_empty else mseg
+            for seg in _iter_lines(clipped):
+                if seg.length < 4.0:
+                    continue
+                # Deduplicate overlapping bike strips
+                seg_buf = seg.buffer(0.5 * kw, cap_style=2)
+                if any(seg_buf.intersection(prev).area > 0.35 * seg_buf.area for prev in bike_lane_bufs):
+                    continue
                 bike_lane_bufs.append(seg.buffer(0.5 * kw + 0.15, cap_style=2))
+                div_pts_out: list[list[float]] = []
+                delins_out: list[list[float]] = []
+                if fcl == "I":
+                    for dln, dels in bk_divs:
+                        if dln.distance(seg) < 3.5:
+                            dc = dln.intersection(paint_surface) if not paint_surface.is_empty else dln
+                            dparts = _iter_lines(dc)
+                            if dparts:
+                                best_d = max(dparts, key=lambda g: g.length)
+                                if best_d.length >= 3.0:
+                                    div_pts_out = [[round(float(x), 3), round(float(y), 3)] for x, y in best_d.coords]
+                                    delins_out = [p for p in dels if best_d.distance(Point(p)) <= 1.2]
+                                    break
                 clean_bike_lanes.append({
-                    **bk,
+                    "facility_class": fcl,
+                    "width_m": kw,
                     "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in seg.coords],
-                    "divider_pts": clean_div_pts,
+                    "divider_pts": div_pts_out,
+                    "delineators": delins_out,
                 })
+    bike_lanes_raw_u = unary_union(bike_lane_bufs).buffer(0) if bike_lane_bufs else Polygon()
+    bike_lanes_u = bike_lanes_raw_u
+    # Pre-build smooth unioned bike-lane ribbon (merge collinear polylines + morphological closing eliminates 0.3m jogs!)
+    bk_smooth = Polygon()
+    if clean_bike_lanes:
+        from shapely.ops import linemerge as _linemerge
+        raw_bk_lines = [
+            LineString(bk["pts"])
+            for bk in clean_bike_lanes
+            if len(bk.get("pts") or []) >= 2
+        ]
+        avg_bk_w = sum(float(bk["width_m"]) for bk in clean_bike_lanes) / max(1, len(clean_bike_lanes))
+        merged_bk_lns = _linemerge(raw_bk_lines) if raw_bk_lines else LineString()
+        raw_bk_polys = [
+            ln.simplify(0.8, preserve_topology=True).buffer(0.5 * avg_bk_w, cap_style=2, join_style=1)
+            for ln in _iter_lines(merged_bk_lns)
+            if ln.length >= 6.0
+        ]
+        if raw_bk_polys:
+            bk_cand = (
+                unary_union(raw_bk_polys)
+                .buffer(0.65, join_style=1, quad_segs=6)
+                .buffer(-0.65, join_style=1, quad_segs=6)
+                .intersection(paint_surface.union(pg["park_footpaths"]).buffer(0) if not paint_surface.is_empty else slice_box)
+                .difference(pg["raised_medians"].buffer(0.22) if not pg["raised_medians"].is_empty else Polygon())
+                .buffer(0)
+            )
+            # Drop isolated tiny slanted stubs (area < 14 m^2 or inscribed width < 0.7 m)
+            kept_bk = [
+                bp.simplify(0.25, preserve_topology=True)
+                for bp in _iter_polygons(bk_cand)
+                if bp.area >= 14.0 and not bp.buffer(-0.35).is_empty
+            ]
+            bk_smooth = unary_union(kept_bk).buffer(0) if kept_bk else Polygon()
+            if not bk_smooth.is_empty:
+                bike_lanes_u = bk_smooth.buffer(0.15, join_style=2).buffer(0)
+
+    # 4. Unioned Layer -1/+1 Decks, Intersection-Only Crosswalks (subtracting Medians & Bike Lanes!) & Trimmed Centerlines
+    elev_decks = compute_unioned_elevation_decks(
+        filtered_roads,
+        railways,
+        pg["roadbeds"],
+        pg["raised_medians"],
+        slice_box,
+        bike_lanes_geom=bike_lanes_u,
+        buildings_geom=ground_bldgs_u,
+    )
 
     clean_flush_medians: list[dict[str, Any]] = []
     for mp in flush_med_polys:
-        sub = mp.intersection(paint_surface).buffer(0) if not paint_surface.is_empty else mp
+        sub = mp.intersection(paint_surface).difference(bike_lanes_u).buffer(0) if not paint_surface.is_empty else mp
         for sp in _iter_polygons(sub):
             if sp.area >= 1.5:
                 clean_flush_medians.append({
@@ -2333,121 +2642,165 @@ def compile_constrained_site_layers(
                     "ring": [[round(float(x), 3), round(float(y), 3)] for x, y in list(sp.exterior.coords)[:-1]],
                 })
 
-    # 5. Oriented Curbside Parking (parallel | diagonal 45° | perpendicular 90°) & OBB Aisle Parking Lots
-    veh_road_orients: list[tuple[LineString, str]] = [
-        (LineString(rd["pts"]), _detect_road_parking_orientation(rd))
-        for rd in filtered_roads
-        if rd["highway"] in VEHICULAR_HIGHWAYS and len(rd["pts"]) >= 2
-    ]
+    # 5. Crosswalk exclusion envelope (used for bike/bus-lane clean pauses & hydrant clearance >= 3 m)
+    cw_paint_excl = unary_union([
+        make_oriented_rect(cw["center_nu"][0], cw["center_nu"][1], 2.1, max(8.0, 0.85 * cw["width_m"]), cw["dir_nu"][0], cw["dir_nu"][1])
+        for cw in elev_decks["crosswalks"]
+    ]).buffer(0) if elev_decks["crosswalks"] else Polygon()
     oriented_curb_parking: list[dict[str, Any]] = []
-    for ps in planimetrics_doc.get("curbside_parking") or []:
-        pts_p = ps.get("pts") or []
-        if len(pts_p) < 2:
+
+    # Clip bus lanes cleanly outside crosswalks AND green bike lanes (ZERO red-over-green or red-over-zebra overlap!)
+    bus_excl = unary_union([
+        g for g in (cw_paint_excl.buffer(0.20) if not cw_paint_excl.is_empty else None, bike_lanes_u.buffer(0.25) if not bike_lanes_u.is_empty else None)
+        if g is not None and not g.is_empty
+    ]).buffer(0)
+    clean_bus_lanes: list[dict[str, Any]] = []
+    bus_lane_bufs: list[Any] = []
+    for bl in planimetrics_doc.get("bus_lanes") or []:
+        pts = bl.get("pts") or []
+        if len(pts) < 2:
             continue
-        sp_ln = LineString(pts_p)
-        if not paint_surface.is_empty:
-            sp_ln = sp_ln.intersection(paint_surface)
-        for seg in _iter_lines(sp_ln):
+        bw = float(bl.get("width_m") or 3.15)
+        ln = LineString(pts).intersection(paint_surface) if not paint_surface.is_empty else LineString(pts)
+        if not bus_excl.is_empty:
+            ln = ln.difference(bus_excl)
+        for seg in _iter_lines(ln):
             if seg.length < 5.0:
                 continue
-            mid = seg.interpolate(0.5, normalized=True)
-            orient = "parallel"
-            if veh_road_orients:
-                orient = min(veh_road_orients, key=lambda pair: pair[0].distance(mid))[1]
-            c0, c1 = seg.coords[0], seg.coords[-1]
-            sl = math.hypot(c1[0] - c0[0], c1[1] - c0[1]) or 1.0
-            ux, uy = (c1[0] - c0[0]) / sl, (c1[1] - c0[1]) / sl
-            nx, ny = -uy, ux
-            # Point normal toward nearest curb (out of roadbed)
-            if not pg["roadbeds"].is_empty and pg["roadbeds"].contains(Point(mid.x + nx * 2.5, mid.y + ny * 2.5)):
-                nx, ny = -nx, -ny
-            ticks: list[list[list[float]]] = []
-            if orient == "diagonal":
-                # 45° echelon stalls (2.6 m pitch along curb)
-                dx_a, dy_a = 0.7071 * (ux + nx), 0.7071 * (uy + ny)
-                n_st = min(18, int(seg.length // 2.6))
-                for ti in range(1, n_st + 1):
-                    tp = seg.interpolate(ti * 2.6)
-                    ticks.append([[round(tp.x, 2), round(tp.y, 2)], [round(tp.x + dx_a * 2.4, 2), round(tp.y + dy_a * 2.4, 2)]])
-            elif orient == "perpendicular":
-                # 90° stalls (2.5 m wide x 2.4 m visible curb tick)
-                n_st = min(18, int(seg.length // 2.5))
-                for ti in range(1, n_st + 1):
-                    tp = seg.interpolate(ti * 2.5)
-                    ticks.append([[round(tp.x, 2), round(tp.y, 2)], [round(tp.x + nx * 2.3, 2), round(tp.y + ny * 2.3, 2)]])
-            else:
-                # Standard parallel NYC bays (6.0 m pitch T-ticks)
-                n_st = min(14, int(seg.length // 6.0))
-                for ti in range(1, n_st + 1):
-                    tp = seg.interpolate(ti * 6.0)
-                    ticks.append([[round(tp.x - nx * 0.15, 2), round(tp.y - ny * 0.15, 2)], [round(tp.x + nx * 0.55, 2), round(tp.y + ny * 0.55, 2)]])
-            oriented_curb_parking.append({
-                "orientation": orient,
-                "pts": [[round(float(x), 2), round(float(y), 2)] for x, y in seg.coords],
-                "ticks": ticks,
-            })
+            seg_buf = seg.buffer(0.5 * bw + 0.15, cap_style=2)
+            # Deduplicate overlapping parallel bus ribbons -> ONE clean red lane with 2 outer white stripes!
+            if any(seg_buf.intersection(prev).area > 0.20 * min(seg_buf.area, prev.area) for prev in bus_lane_bufs):
+                continue
+            bus_lane_bufs.append(seg_buf)
+            clean_bus_lanes.append({**bl, "width_m": bw, "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in seg.coords]})
 
-    # Off-street Parking Lots: OBB central 6.5 m drive aisle flanked by 90° or 45° stalls (or explicit OSM spaces)
+    # Real shoreline-only waterfront seawall & esplanade railing segments (NEVER across inland streets or bridges!)
+    waterfront_seawall_segs: list[list[list[float]]] = []
+    if not pg["water"].is_empty:
+        sw_excl = unary_union([
+            g for g in (
+                slice_box.boundary.buffer(0.55),
+                pg["roadbeds"].buffer(1.4),
+                elev_decks["bridge_deck_geom"].buffer(1.2),
+            )
+            if g is not None and not g.is_empty
+        ]).buffer(0)
+        raw_sw = pg["water"].boundary.difference(sw_excl)
+        for sw_seg in _iter_lines(raw_sw):
+            sc = list(sw_seg.coords)
+            for sk in range(len(sc) - 1):
+                if math.hypot(sc[sk + 1][0] - sc[sk][0], sc[sk + 1][1] - sc[sk][1]) >= 2.0:
+                    waterfront_seawall_segs.append([[round(float(sc[sk][0]), 3), round(float(sc[sk][1]), 3)], [round(float(sc[sk + 1][0]), 3), round(float(sc[sk + 1][1]), 3)]])
+
+    # Finalize smooth bike-lane mesh + clean outward borders (cleanly paused at zebra crosswalks -> ZERO crossing!)
+    bike_lane_surface_tris: list[list[list[float]]] = []
+    bike_lane_border_segs: list[list[list[float]]] = []
+    if not bk_smooth.is_empty:
+        bk_final = bk_smooth.difference(cw_paint_excl.buffer(0.20)).buffer(0) if not cw_paint_excl.is_empty else bk_smooth
+        kept_bk_f = [bp for bp in _iter_polygons(bk_final) if bp.area >= 10.0 and not bp.buffer(-0.32).is_empty]
+        bk_final = unary_union(kept_bk_f).buffer(0) if kept_bk_f else Polygon()
+        if not bk_final.is_empty:
+            bike_lane_surface_tris = densify_and_triangulate_polygon(bk_final, max_edge_m=6.0)
+            from shapely.geometry.polygon import orient as _orient_poly
+            for bp in _iter_polygons(bk_final):
+                bp_ccw = _orient_poly(bp, sign=1.0)
+                rc = list(bp_ccw.exterior.coords)
+                for rk in range(len(rc) - 1):
+                    p0, p1 = rc[rk], rc[rk + 1]
+                    if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 2.6:
+                        continue
+                    if not cw_paint_excl.is_empty and Point(0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1])).distance(cw_paint_excl) < 0.45:
+                        continue
+                    bike_lane_border_segs.append([[round(float(p0[0]), 3), round(float(p0[1]), 3)], [round(float(p1[0]), 3), round(float(p1[1]), 3)]])
+
+    # 5B. Accessible Single-Pass Off-Street Parking Lots
+    #     Exclude private backyards/alleys (area < 220 m^2, inscribed width < 11.5 m, or > 12 m from roadbed)
+    #     AND reclaim every rejected polygon back into `pg["sidewalks"]` so ZERO blue sky holes form!
     compiled_parking_lots: list[dict[str, Any]] = []
+    driveway_apron_geoms: list[Any] = []
+    reclaimed_to_sidewalk: list[Any] = []
     lots_part = lots_u.intersection(pg["plazas_and_parking_lots"]).buffer(0) if not lots_u.is_empty else Polygon()
     for sub_p in _iter_polygons(lots_part):
-        if sub_p.area < 35.0:
+        if sub_p.area < 220.0 or sub_p.buffer(-5.75).is_empty or (not pg["roadbeds"].is_empty and float(sub_p.distance(pg["roadbeds"])) > 12.0):
+            reclaimed_to_sidewalk.append(sub_p)
             continue
         (pcx, pcy), (lux, luy), (sux, suy), obb_l, obb_w = _obb_axes(sub_p)
+
+        # Find lot boundary point closest to nearest public roadbed for mandatory >= 6.5 m vehicular driveway gap!
+        driveway_gap_geom = Polygon()
+        driveway_apron_tris: list[list[list[float]]] = []
+        driveway_center: tuple[float, float] | None = None
+        if not pg["roadbeds"].is_empty:
+            pt_lot, pt_road = nearest_points(sub_p.boundary, pg["roadbeds"])
+            driveway_center = (float(pt_lot.x), float(pt_lot.y))
+            driveway_gap_geom = Point(driveway_center).buffer(3.8, quad_segs=8)  # >= 7.6 m clear opening!
+            apron_ln = LineString([pt_lot, pt_road])
+            if apron_ln.length <= 14.0:
+                apron_poly = apron_ln.buffer(3.4, cap_style=2).difference(pg["roadbeds"]).difference(sub_p).buffer(0)
+                if not apron_poly.is_empty:
+                    driveway_apron_geoms.append(apron_poly)
+                    driveway_apron_tris = densify_and_triangulate_polygon(apron_poly, max_edge_m=4.0)
+        else:
+            # Fallback opening along longest edge midpoint
+            ep0 = (pcx - sux * (0.5 * obb_w), pcy - suy * (0.5 * obb_w))
+            driveway_gap_geom = Point(ep0).buffer(3.8, quad_segs=8)
+
+        # Carve mandatory >= 6.5 m open driveway gap AND entry portal clearance cone from perimeter fence!
+        door_c_p = walkin_interior["door_edge_center_nu"]
+        door_ox_p, door_oy_p = walkin_interior["door_out_normal_nu"]
+        entry_clear_p = Point(door_c_p[0] + door_ox_p * 1.4, door_c_p[1] + door_oy_p * 1.4).buffer(3.2, quad_segs=8)
+        fence_segs: list[list[list[float]]] = []
+        open_boundary = sub_p.exterior.difference(driveway_gap_geom).difference(entry_clear_p)
+        for fseg in _iter_lines(open_boundary):
+            fcoords = list(fseg.coords)
+            for fk in range(len(fcoords) - 1):
+                if math.hypot(fcoords[fk + 1][0] - fcoords[fk][0], fcoords[fk + 1][1] - fcoords[fk][1]) >= 1.5:
+                    fence_segs.append([[round(fcoords[fk][0], 3), round(fcoords[fk][1], 3)], [round(fcoords[fk + 1][0], 3), round(fcoords[fk + 1][1], 3)]])
+
+        # Single-pass non-overlapping OBB aisle (6.5 m clear driving aisle) + perpendicular stalls strictly inside inset lot!
         stall_lines: list[list[list[float]]] = []
         wheel_stops: list[dict[str, Any]] = []
-        # Check if explicit OSM parking_spaces exist inside this lot
-        explicit_in_lot = [ps for ps in osm_parking_spaces if sub_p.contains(Polygon(ps["ring"]).representative_point())]
-        if explicit_in_lot:
-            for eps in explicit_in_lot:
-                er = eps["ring"]
-                for k in range(len(er)):
-                    stall_lines.append([er[k], er[(k + 1) % len(er)]])
-        else:
-            # OBB aisle solver: 6.5 m drive aisle flanked by 90° (obb_w >= 16.5) or 45° diagonal (11.5 <= obb_w < 16.5)
-            aisle_w = 6.5
-            is_diag = 11.0 <= obb_w < 16.5
-            stall_pitch = 2.65 if is_diag else 2.55
-            stall_depth = 4.6 if is_diag else 5.0
-            n_stalls = min(36, max(0, int((obb_l - 2.0) // stall_pitch)))
-            # Double-loaded rows around central 6.5 m aisle when width >= 16.5 m, else single-loaded
-            row_configs: list[tuple[float, float]] = []  # (outer_off, inward_dir_sgn)
-            if obb_w >= 16.5:
-                row_configs = [(-0.5 * obb_w + 0.5, 1.0), (0.5 * obb_w - 0.5, -1.0)]
-            elif obb_w >= 11.0:
-                row_configs = [(-0.5 * obb_w + 0.5, 1.0)]
-            else:
-                row_configs = [(-0.5 * obb_w + 0.4, 1.0)]
-            for edge_off, in_sgn in row_configs:
-                for si in range(n_stalls + 1):
-                    u_off = -0.5 * (n_stalls * stall_pitch) + si * stall_pitch
-                    p0 = (pcx + lux * u_off + sux * edge_off, pcy + luy * u_off + suy * edge_off)
-                    if is_diag:
-                        p1 = (
-                            p0[0] + (lux * 0.7071 + sux * in_sgn * 0.7071) * stall_depth,
-                            p0[1] + (luy * 0.7071 + suy * in_sgn * 0.7071) * stall_depth,
-                        )
-                    else:
-                        p1 = (p0[0] + sux * (in_sgn * stall_depth), p0[1] + suy * (in_sgn * stall_depth))
-                    seg = LineString([p0, p1]).intersection(sub_p.buffer(-0.35))
-                    if seg.geom_type == "LineString" and seg.length >= 2.5:
+        inset_lot = sub_p.buffer(-0.45).difference(driveway_gap_geom).buffer(0)
+        stall_pitch = 2.65
+        stall_depth = 5.0
+        n_stalls = min(34, max(0, int((obb_l - 2.4) // stall_pitch)))
+        row_configs: list[tuple[float, float]] = (
+            [(-0.5 * obb_w + 0.55, 1.0), (0.5 * obb_w - 0.55, -1.0)]
+            if obb_w >= 17.0
+            else [(-0.5 * obb_w + 0.55, 1.0)]
+        )
+        placed_stall_bufs: list[Any] = []
+        for edge_off, in_sgn in row_configs:
+            for si in range(n_stalls + 1):
+                u_off = -0.5 * (n_stalls * stall_pitch) + si * stall_pitch
+                p0 = (pcx + lux * u_off + sux * edge_off, pcy + luy * u_off + suy * edge_off)
+                p1 = (p0[0] + sux * (in_sgn * stall_depth), p0[1] + suy * (in_sgn * stall_depth))
+                seg = LineString([p0, p1]).intersection(inset_lot) if not inset_lot.is_empty else LineString()
+                if seg.geom_type == "LineString" and seg.length >= 2.8:
+                    s_buf = seg.buffer(0.18, cap_style=2)
+                    if not any(s_buf.intersects(pb) for pb in placed_stall_bufs):
+                        placed_stall_bufs.append(s_buf)
                         c0, c1 = seg.coords[0], seg.coords[-1]
                         stall_lines.append([[round(c0[0], 2), round(c0[1], 2)], [round(c1[0], 2), round(c1[1], 2)]])
-                    if si < n_stalls:
-                        wu = u_off + 0.5 * stall_pitch
-                        ws_off = edge_off + in_sgn * 0.85
-                        wp = Point(pcx + lux * wu + sux * ws_off, pcy + luy * wu + suy * ws_off)
-                        if sub_p.buffer(-0.4).contains(wp):
-                            wheel_stops.append({"xy": [round(wp.x, 2), round(wp.y, 2)], "dir": [round(lux, 4), round(luy, 4)]})
+                if si < n_stalls:
+                    wu = u_off + 0.5 * stall_pitch
+                    ws_off = edge_off + in_sgn * 0.85
+                    wp = Point(pcx + lux * wu + sux * ws_off, pcy + luy * wu + suy * ws_off)
+                    if not inset_lot.is_empty and inset_lot.contains(wp):
+                        wheel_stops.append({"xy": [round(wp.x, 2), round(wp.y, 2)], "dir": [round(lux, 4), round(luy, 4)]})
         compiled_parking_lots.append({
             "in_slot": bool(slot_poly_nu.contains(sub_p.representative_point())),
             "ring": [[round(float(x), 3), round(float(y), 3)] for x, y in list(sub_p.exterior.coords)[:-1]],
             "tris": densify_and_triangulate_polygon(sub_p, max_edge_m=6.0),
+            "fence_segments": fence_segs,
+            "driveway_apron_tris": driveway_apron_tris,
+            "driveway_center_nu": [round(driveway_center[0], 2), round(driveway_center[1], 2)] if driveway_center else None,
             "stall_lines": stall_lines[:160],
             "wheel_stops": wheel_stops[:100],
         })
+    driveways_u = unary_union(driveway_apron_geoms).buffer(0) if driveway_apron_geoms else Polygon()
 
-    # Partitioned Public Plazas
+    # Partitioned Public Plazas (reclaim any < 15 m^2 leftover slivers back into sidewalks!)
     compiled_plazas: list[dict[str, Any]] = []
     plazas_part = plazas_u.intersection(pg["plazas_and_parking_lots"]).difference(lots_part).buffer(0) if not plazas_u.is_empty else Polygon()
     for sub_p in _iter_polygons(plazas_part):
@@ -2457,6 +2810,19 @@ def compile_constrained_site_layers(
                 "ring": [[round(float(x), 3), round(float(y), 3)] for x, y in list(sub_p.exterior.coords)[:-1]],
                 "tris": densify_and_triangulate_polygon(sub_p, max_edge_m=6.0),
             })
+        else:
+            reclaimed_to_sidewalk.append(sub_p)
+
+    # Reclaim rejected parking lots & tiny plaza slivers cleanly back into sidewalks (and subtract from
+    # pg["plazas_and_parking_lots"] so Layer 0 partition stays 100% mutually exclusive with ZERO sky voids!)
+    if reclaimed_to_sidewalk:
+        rec_u = unary_union(reclaimed_to_sidewalk).buffer(0)
+        pg["plazas_and_parking_lots"] = pg["plazas_and_parking_lots"].difference(rec_u).buffer(0)
+        pg["sidewalks"] = pg["sidewalks"].union(rec_u).buffer(0) if not pg["sidewalks"].is_empty else rec_u
+    # Subtract grade-level bridges from Layer 0 roadbeds so zero double-layer asphalt sits under a grade bridge
+    gb_geom = elev_decks.get("grade_bridge_deck_geom")
+    if gb_geom is not None and not gb_geom.is_empty and not pg["roadbeds"].is_empty:
+        pg["roadbeds"] = pg["roadbeds"].difference(gb_geom).buffer(0)
 
     # 6. Clip way_barriers strictly outside drivable roadbeds, bridge decks & portal cones!
     door_c = walkin_interior["door_edge_center_nu"]
@@ -2496,7 +2862,7 @@ def compile_constrained_site_layers(
                     "pts": [[round(float(x), 3), round(float(y), 3)] for x, y in seg.coords],
                 })
 
-    # Annotate node_barriers with has_guardhouse (from OSM gatehouse/security_booth or dead_end_entry_island)
+    # Annotate & deduplicate node_barriers (prevent twin lift_gates spawning overlapping guardhouses on open roadbeds!)
     gh_pts = [
         (nb["xy_nu"][0], nb["xy_nu"][1])
         for nb in (site_barriers_doc.get("node_barriers") or [])
@@ -2505,28 +2871,41 @@ def compile_constrained_site_layers(
     if dead_end_entry_point_nu is not None:
         gh_pts.append((dead_end_entry_point_nu[0], dead_end_entry_point_nu[1]))
     clean_node_barriers: list[dict[str, Any]] = []
+    seen_veh_gates: list[tuple[float, float]] = []
     for nb in site_barriers_doc.get("node_barriers") or []:
         bx, by = nb["xy_nu"]
         if portal_cone.contains(Point(bx, by)):
             continue
-        has_gh = nb.get("barrier") in ("gatehouse", "security_booth") or any(math.hypot(bx - gx, by - gy) <= 24.0 for gx, gy in gh_pts)
+        btype = str(nb.get("barrier") or "gate")
+        if btype in ("lift_gate", "gatehouse", "security_booth"):
+            if any(math.hypot(bx - gx, by - gy) <= 18.0 for gx, gy in seen_veh_gates):
+                continue
+            seen_veh_gates.append((bx, by))
+        has_gh = btype in ("gatehouse", "security_booth") or any(math.hypot(bx - gx, by - gy) <= 24.0 for gx, gy in gh_pts)
         clean_node_barriers.append({**nb, "has_guardhouse": bool(has_gh)})
 
     # 7. Populate Unified 3D SpatialOccupancyRegistry (Phase A: Hard -> Phase B: Primary -> Phase C: Secondary)
     reg = SpatialOccupancyRegistry()
 
-    # Phase A: Hard Clearance Volumes
+    # Phase A: Hard Clearance Volumes (including swimming pools & water +1.5m buffer!)
     reg.reserve(pg["roadbeds"], 0.0, 4.8, "roadbed", item_id="hard_roadbeds")
     if not elev_decks["trench_deck_geom"].is_empty:
         reg.reserve(elev_decks["trench_deck_geom"], -5.2, -0.2, "roadbed", item_id="hard_trench_roads")
     if not elev_decks["bridge_deck_geom"].is_empty:
         reg.reserve(elev_decks["bridge_deck_geom"], 0.65, 5.4, "bridge_deck", item_id="hard_bridge_deck")
-    if bike_lane_bufs:
-        reg.reserve(unary_union(bike_lane_bufs).buffer(0), 0.0, 3.2, "bike_lane", item_id="hard_bike_lanes")
+    bike_lanes_reg_u = bike_lanes_u.union(bike_lanes_raw_u).buffer(0) if (not bike_lanes_u.is_empty or not bike_lanes_raw_u.is_empty) else Polygon()
+    if not bike_lanes_reg_u.is_empty:
+        reg.reserve(bike_lanes_reg_u, 0.0, 3.2, "bike_lane", item_id="hard_bike_lanes")
     for idx_cw, cw in enumerate(elev_decks["crosswalks"]):
         cw_g = make_oriented_rect(cw["center_nu"][0], cw["center_nu"][1], 1.4, 0.5 * cw["width_m"], cw["dir_nu"][0], cw["dir_nu"][1])
         reg.reserve(cw_g, 0.0, 3.5, "crosswalk", item_id=f"hard_cw_{idx_cw}")
+    if not driveways_u.is_empty:
+        reg.reserve(driveways_u, 0.0, 4.6, "roadbed", item_id="hard_driveways")
     reg.reserve(pg["pitches_and_pools"], 0.0, 6.0, "pitch_or_pool", item_id="hard_pitches_pools")
+    if not pools_u.is_empty:
+        reg.reserve(pools_u.buffer(1.5), -1.0, 12.0, "pool_water_excl", item_id="hard_pool_excl")
+    if not water_geom.is_empty:
+        reg.reserve(water_geom.buffer(1.5), -3.5, 12.0, "pool_water_excl", item_id="hard_water_excl")
     for b, bp in zip(buildings, bldg_polys):
         if bp.is_valid and not bp.is_empty:
             reg.reserve(bp, float(b.get("min_height_m") or 0.0), float(b.get("height_m") or 12.0), "building", item_id=f"bldg_{b['id']}")
@@ -2542,7 +2921,18 @@ def compile_constrained_site_layers(
         reg.reserve(wb_u, 0.0, 2.5, "wall_or_parapet", item_id="hard_way_barriers")
     reg.reserve(portal_cone, 0.0, 3.2, "portal_cone", item_id="hard_portal_cone")
 
-    # Phase B: Primary Street Infrastructure
+    # Helper: compute unit vector pointing from (px, py) directly toward nearest point on geom
+    def _dir_toward(px: float, py: float, target_geom: Any, fallback: tuple[float, float] = (1.0, 0.0)) -> tuple[float, float]:
+        if target_geom is None or target_geom.is_empty:
+            return fallback
+        _, np_t = nearest_points(Point(px, py), target_geom)
+        dx, dy = float(np_t.x - px), float(np_t.y - py)
+        dl = math.hypot(dx, dy)
+        if dl < 1e-4:
+            return fallback
+        return (dx / dl, dy / dl)
+
+    # Phase B: Primary Street Infrastructure (Strict Semantic Orientation & Curb Context!)
     placed_gantries: list[dict[str, Any]] = []
     for gc in elev_decks["trench_gantry_candidates"]:
         ok, g_rec = reg.try_place_gantry(
@@ -2550,7 +2940,7 @@ def compile_constrained_site_layers(
             gc["center_nu"][1],
             gc["dir_nu"][0],
             gc["dir_nu"][1],
-            gc["half_span_m"],
+            min(12.0, float(gc["half_span_m"])),
             gc["z_base"],
             retaining_walls_u,
             min_wall_clearance_m=3.0,
@@ -2558,86 +2948,135 @@ def compile_constrained_site_layers(
         if ok and g_rec is not None:
             placed_gantries.append(g_rec)
 
-    sw_valid_u = pg["sidewalks"].union(pg["plazas_and_parking_lots"]).buffer(0)
+    # Bus shelters: ONLY on pg["sidewalks"] within [0.8, 2.5] m of public drivable roadbed curb,
+    # with open front strictly facing the roadbed centerline (dot >= 0.90) & >= 1.8 m clear sidewalk passage!
     placed_bus_shelters: list[dict[str, Any]] = []
-    for bs in planimetrics_doc.get("bus_stops") or []:
-        bx, by = bs["xy"]
-        bux, buy = bs["dir"]
-        # Bus stops snap onto the outer curb line; offset inward into sidewalk so shelter never overhangs roadbed!
-        bnx, bny = -buy, bux
-        best_bx, best_by = bx, by
-        for off_m in (1.05, 1.35, 1.70):
-            found_in = False
-            for sgn in (1.0, -1.0):
-                cx_t, cy_t = bx + bnx * (sgn * off_m), by + bny * (sgn * off_m)
-                cand_g = make_oriented_rect(cx_t, cy_t, 1.85, 0.72, bux, buy)
-                if not sw_valid_u.is_empty and sw_valid_u.contains(cand_g):
-                    best_bx, best_by = cx_t, cy_t
-                    found_in = True
+    if not pg["roadbeds"].is_empty and not pg["sidewalks"].is_empty:
+        for bs in planimetrics_doc.get("bus_stops") or []:
+            bx, by = bs["xy"]
+            bux, buy = bs["dir"]
+            if float(Point(bx, by).distance(pg["roadbeds"])) > 4.0:
+                continue
+            bnx, bny = -buy, bux
+            best_pos = None
+            for off_m in (1.15, 1.45, 1.80):
+                for sgn in (1.0, -1.0):
+                    cx_t, cy_t = bx + bnx * (sgn * off_m), by + bny * (sgn * off_m)
+                    pt_t = Point(cx_t, cy_t)
+                    d_rb = float(pt_t.distance(pg["roadbeds"]))
+                    if not (0.80 <= d_rb <= 2.50):
+                        continue
+                    # Enforce >= 1.8 m pedestrian clearance from buildings behind shelter
+                    if not ground_bldgs_u.is_empty and float(pt_t.distance(ground_bldgs_u)) < 2.15:
+                        continue
+                    cand_g = make_oriented_rect(cx_t, cy_t, 1.85, 0.72, bux, buy)
+                    if pg["sidewalks"].contains(cand_g):
+                        best_pos = (cx_t, cy_t)
+                        break
+                if best_pos is not None:
                     break
-            if found_in:
-                break
-        g_bs = make_oriented_rect(best_bx, best_by, 1.85, 0.72, bux, buy)
-        ok, placed_g, (dx, dy) = reg.try_place(
-            g_bs, 0.15, 2.85, "bus_shelter",
-            shift_axis_xy=(bux, buy), max_shift_m=6.0, allowed_surface=sw_valid_u,
-            meta={"xy": [round(best_bx, 2), round(best_by, 2)], "dir": [bux, buy]},
-        )
-        if ok and placed_g is not None:
-            placed_bus_shelters.append({
-                "xy": [round(best_bx + dx, 2), round(best_by + dy, 2)],
-                "dir": [bux, buy],
-                "in_slot": bool(slot_poly_nu.contains(Point(best_bx + dx, best_by + dy))),
-            })
+            if best_pos is None:
+                continue
+            sx_b, sy_b = best_pos
+            to_rx, to_ry = _dir_toward(sx_b, sy_b, pg["roadbeds"], fallback=(-buy, bux))
+            # Orient tangent (bux, buy) so left normal (-buy, bux) equals front-facing direction toward roadbed!
+            ux_bs, uy_bs = to_ry, -to_rx
+            g_bs = make_oriented_rect(sx_b, sy_b, 1.85, 0.72, ux_bs, uy_bs)
+            ok, placed_g, (dx, dy) = reg.try_place(
+                g_bs, 0.15, 2.85, "bus_shelter",
+                shift_axis_xy=(ux_bs, uy_bs), max_shift_m=5.0, allowed_surface=pg["sidewalks"],
+            )
+            if ok and placed_g is not None:
+                fx_b, fy_b = sx_b + dx, sy_b + dy
+                d_rb_f = float(Point(fx_b, fy_b).distance(pg["roadbeds"]))
+                if 0.80 <= d_rb_f <= 2.55:
+                    tr_x, tr_y = _dir_toward(fx_b, fy_b, pg["roadbeds"], fallback=(to_rx, to_ry))
+                    ux_f, uy_f = tr_y, -tr_x
+                    placed_bus_shelters.append({
+                        "xy": [round(fx_b, 2), round(fy_b, 2)],
+                        "dir": [round(ux_f, 5), round(uy_f, 5)],
+                        "front_dir": [round(tr_x, 5), round(tr_y, 5)],
+                        "in_slot": bool(slot_poly_nu.contains(Point(fx_b, fy_b))),
+                    })
 
+    # Streetlights: pole 0.5-1.0 m inside curb, luminaire arm extending strictly outward over roadbed (dot >= 0.85)!
     placed_lamps: list[dict[str, Any]] = []
     for slm in (planimetrics_doc.get("sidewalk_furniture") or {}).get("lamps") or []:
         lx, ly = slm["xy"]
         lux, luy = slm["dir"]
-        g_lm = Point(lx, ly).buffer(0.24, resolution=6)
+        pt_l = Point(lx, ly)
+        if not pg["roadbeds"].is_empty:
+            d_rb = float(pt_l.distance(pg["roadbeds"]))
+            if d_rb > 2.2:
+                continue
+            arm_x, arm_y = _dir_toward(lx, ly, pg["roadbeds"], fallback=(-luy, lux))
+            # Snap pole cleanly into [0.55..0.95 m] behind curb if too close (< 0.50 m)
+            if d_rb < 0.50:
+                lx -= arm_x * (0.65 - d_rb)
+                ly -= arm_y * (0.65 - d_rb)
+            # In add_prop_street_lamp, arm projects along (-uy, ux); set (lux, luy) = (arm_y, -arm_x) so (-luy, lux) == (arm_x, arm_y)!
+            lux, luy = arm_y, -arm_x
+        g_lm = Point(lx, ly).buffer(0.24, quad_segs=6)
         ok, _, (dx, dy) = reg.try_place(
             g_lm, 0.15, 7.0, "street_lamp",
             shift_axis_xy=(lux, luy), max_shift_m=4.0, allowed_surface=pg["sidewalks"],
         )
         if ok:
-            placed_lamps.append({"xy": [round(lx + dx, 2), round(ly + dy, 2)], "dir": [lux, luy]})
+            fx, fy = lx + dx, ly + dy
+            arm_x, arm_y = _dir_toward(fx, fy, pg["roadbeds"], fallback=(-luy, lux))
+            lux_f, luy_f = arm_y, -arm_x
+            placed_lamps.append({
+                "xy": [round(fx, 2), round(fy, 2)],
+                "dir": [round(lux_f, 5), round(luy_f, 5)],
+                "arm_dir": [round(arm_x, 5), round(arm_y, 5)],
+            })
 
-    placed_hydrants: list[list[float]] = []
+    # Hydrants: >= 3.0 m away from driveways & crosswalks, facing nearest curb/roadbed
+    hyd_excl_u = unary_union([
+        g for g in (driveways_u.buffer(3.0) if not driveways_u.is_empty else None, cw_paint_excl.buffer(2.5) if not cw_paint_excl.is_empty else None)
+        if g is not None and not g.is_empty
+    ]).buffer(0)
+    placed_hydrants: list[dict[str, Any]] = []
     for hxy in (planimetrics_doc.get("sidewalk_furniture") or {}).get("hydrants") or []:
         hx, hy = hxy
-        g_hy = Point(hx, hy).buffer(0.24, resolution=6)
+        if not hyd_excl_u.is_empty and hyd_excl_u.contains(Point(hx, hy)):
+            continue
+        g_hy = Point(hx, hy).buffer(0.24, quad_segs=6)
         ok, _, (dx, dy) = reg.try_place(g_hy, 0.15, 1.1, "fire_hydrant", allowed_surface=pg["sidewalks"])
         if ok:
-            placed_hydrants.append([round(hx + dx, 2), round(hy + dy, 2)])
+            fx, fy = hx + dx, hy + dy
+            curb_dx, curb_dy = _dir_toward(fx, fy, pg["roadbeds"], fallback=(1.0, 0.0))
+            placed_hydrants.append({"xy": [round(fx, 2), round(fy, 2)], "front_dir": [round(curb_dx, 5), round(curb_dy, 5)]})
 
-    placed_beacons: list[list[float]] = []
+    placed_beacons: list[dict[str, Any]] = []
     for med in planimetrics_doc.get("medians") or []:
         if med.get("kind") != "raised_island":
             continue
         for npx, npy in med.get("nose_pts") or []:
-            g_bc = Point(npx, npy).buffer(0.22, resolution=6)
+            g_bc = Point(npx, npy).buffer(0.22, quad_segs=6)
             ok, _, (dx, dy) = reg.try_place(g_bc, 0.15, 2.3, "keep_right_beacon", allowed_surface=pg["raised_medians"])
             if ok:
-                placed_beacons.append([round(npx + dx, 2), round(npy + dy, 2)])
+                fx, fy = npx + dx, npy + dy
+                f_dx, f_dy = _dir_toward(fx, fy, pg["roadbeds"], fallback=(1.0, 0.0))
+                placed_beacons.append({"xy": [round(fx, 2), round(fy, 2)], "front_dir": [round(f_dx, 5), round(f_dy, 5)]})
 
-    # Phase C: Secondary Props & Foliage (Trees strictly clear of narrow islands, poles, shelters, bike/road < 3.5 m!)
+    # Phase C: Secondary Props & Foliage
+    # Strictly clear of narrow islands (< 4m), pools (+1.5m), poles/beacons/shelters (>= 1.5m), facades (>= 0.5m) & >= 1.8m pedestrian clearance!
     placed_trees: list[dict[str, Any]] = []
-    # Sidewalk tree pits (on wide sidewalks >= 3.2 m)
-    wide_sw_u = pg["sidewalks"].buffer(-1.05) if not pg["sidewalks"].is_empty else Polygon()
+    wide_sw_u = pg["sidewalks"].buffer(-1.35).difference(ground_bldgs_u.buffer(2.35)).buffer(0) if not pg["sidewalks"].is_empty else Polygon()
     for idx_tp, tp in enumerate((planimetrics_doc.get("sidewalk_furniture") or {}).get("tree_pits") or []):
         tpx, tpy = tp["xy"]
         tpux, tpuy = tp["dir"]
         if not wide_sw_u.is_empty and not wide_sw_u.contains(Point(tpx, tpy)):
             continue
         ok, pos = reg.try_place_tree(
-            tpx, tpy, 0.155, trunk_r=0.35, crown_r=1.85, crown_z_min=3.55, crown_z_max=6.7,
+            tpx, tpy, 0.15, trunk_r=0.35, crown_r=1.85, crown_z_min=3.55, crown_z_max=6.7,
             allowed_surface=pg["sidewalks"], is_median_island=False,
             shift_axis_xy=(tpux, tpuy), max_shift_m=3.0,
         )
         if ok and pos is not None:
-            placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.155, "dir": [tpux, tpuy], "has_pit": True, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": idx_tp})
+            placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.15, "dir": [tpux, tpuy], "has_pit": True, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": idx_tp})
 
-    # Park turf trees (strictly inside pg["grass_parks"])
     for idx_gp, gp in enumerate(_iter_polygons(pg["grass_parks"])):
         area_p = float(gp.area)
         if area_p < 180.0:
@@ -2648,16 +3087,15 @@ def compile_constrained_site_layers(
             ang = ti * 2.39996 + idx_gp
             rad = min(28.0, math.sqrt(area_p) * 0.28) * math.sqrt((ti + 0.5) / n_trees)
             tx, ty = rc.x + math.cos(ang) * rad, rc.y + math.sin(ang) * rad
-            if not gp.buffer(-1.5).contains(Point(tx, ty)):
+            if not gp.buffer(-1.8).contains(Point(tx, ty)):
                 continue
             ok, pos = reg.try_place_tree(
                 tx, ty, 0.04, trunk_r=0.38, crown_r=2.1, crown_z_min=3.55, crown_z_max=7.2,
                 allowed_surface=gp, is_median_island=False,
             )
             if ok and pos is not None:
-                placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.04, "dir": [1.0, 0.0], "has_pit": False, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": idx_gp * 31 + ti})
+                placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.04, "dir": [round(math.cos(ang), 4), round(math.sin(ang), 4)], "has_pit": False, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": idx_gp * 31 + ti})
 
-    # Wide median trees (strictly forbidden on islands < 4.0 m wide via is_median_island=True!)
     for idx_m, mp in enumerate(_iter_polygons(pg["raised_medians"])):
         if mp.area < 45.0:
             continue
@@ -2669,7 +3107,7 @@ def compile_constrained_site_layers(
         if ok and pos is not None:
             placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.175, "dir": [1.0, 0.0], "has_pit": False, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": 900 + idx_m})
 
-    # Playground structures: strictly inside partitioned pg["playgrounds"] ONLY (ZERO on courts/pools!)
+    # Playground structures: strictly inside partitioned pg["playgrounds"] ONLY (ZERO on courts/pools/roofs!)
     placed_play_structs: list[dict[str, Any]] = []
     for p_item in partitioned_playgrounds:
         if p_item["area_m2"] < 55.0:
@@ -2684,7 +3122,8 @@ def compile_constrained_site_layers(
         if ok:
             placed_play_structs.append({"xy": [round(cx_p + dx, 2), round(cy_p + dy, 2)], "z_base": 0.06, "in_slot": p_item["in_slot"]})
 
-    # Plaza planters, benches, bike racks & curbside muni-meters (strictly registry-checked)
+    # Plaza planters, benches (facing adjacent path/park/water), bike racks & curbside muni-meters
+    bench_target_u = unary_union([g for g in (pg["park_footpaths"], pg["grass_parks"], pg["water"]) if g is not None and not g.is_empty]).buffer(0)
     placed_planters: list[list[float]] = []
     placed_benches: list[dict[str, Any]] = []
     placed_bike_racks: list[dict[str, Any]] = []
@@ -2694,10 +3133,19 @@ def compile_constrained_site_layers(
             if ok:
                 placed_planters.append([round(pxy[0] + dx, 2), round(pxy[1] + dy, 2)])
         for bn in pz.get("benches") or []:
-            g_bn = make_oriented_rect(bn["xy"][0], bn["xy"][1], 1.0, 0.35, bn["dir"][0], bn["dir"][1])
+            fx_b, fy_b = bn["xy"][0], bn["xy"][1]
+            tx_b, ty_b = _dir_toward(fx_b, fy_b, bench_target_u, fallback=(bn["dir"][1], -bn["dir"][0]))
+            bux_f, buy_f = ty_b, -tx_b
+            g_bn = make_oriented_rect(fx_b, fy_b, 1.0, 0.35, bux_f, buy_f)
             ok, _, (dx, dy) = reg.try_place(g_bn, 0.15, 1.1, "bench", allowed_surface=plazas_part)
             if ok:
-                placed_benches.append({"xy": [round(bn["xy"][0] + dx, 2), round(bn["xy"][1] + dy, 2)], "dir": bn["dir"], "z_base": 0.15, "in_slot": bool(slot_poly_nu.contains(Point(bn["xy"])))})
+                placed_benches.append({
+                    "xy": [round(fx_b + dx, 2), round(fy_b + dy, 2)],
+                    "dir": [round(bux_f, 5), round(buy_f, 5)],
+                    "front_dir": [round(tx_b, 5), round(ty_b, 5)],
+                    "z_base": 0.15,
+                    "in_slot": bool(slot_poly_nu.contains(Point(fx_b + dx, fy_b + dy))),
+                })
         for br in pz.get("bike_racks") or []:
             g_br = make_oriented_rect(br["xy"][0], br["xy"][1], 1.1, 0.45, br["dir"][0], br["dir"][1])
             ok, _, (dx, dy) = reg.try_place(g_br, 0.15, 1.0, "bike_rack", allowed_surface=plazas_part)
@@ -2706,18 +3154,174 @@ def compile_constrained_site_layers(
 
     placed_muni_meters: list[dict[str, Any]] = []
     for mm in planimetrics_doc.get("muni_meters") or []:
-        g_mm = Point(mm["xy"]).buffer(0.24, resolution=6)
+        g_mm = Point(mm["xy"]).buffer(0.24, quad_segs=6)
         ok, _, (dx, dy) = reg.try_place(g_mm, 0.15, 1.65, "muni_meter", allowed_surface=pg["sidewalks"])
         if ok:
             placed_muni_meters.append({"xy": [round(mm["xy"][0] + dx, 2), round(mm["xy"][1] + dy, 2)], "dir": mm["dir"]})
 
-    # Serialize Layer 0 partition geometries + triangles + unioned decks + registry placements
+    # 8. Clip bluff_neighbors retaining collars strictly outside active streets, sidewalks, crosswalks & buildings!
+    collar_excl_u = unary_union([
+        g for g in (
+            pg["roadbeds"].buffer(2.0),
+            pg["sidewalks"],
+            ground_bldgs_u.buffer(1.0),
+            cw_paint_excl,
+            elev_decks["bridge_deck_geom"],
+        )
+        if g is not None and not g.is_empty
+    ]).buffer(0)
+    compiled_retaining_collars: list[dict[str, Any]] = []
+    for collar in (retaining_collars or []):
+        e0 = collar["edge_xy"][0]
+        e1 = collar["edge_xy"][1]
+        cdir = collar["collar_direction_xy"]
+        ox, oy = cdir[0] * 3.5, cdir[1] * 3.5
+        wln = LineString([(e0[0] + ox, e0[1] + oy), (e1[0] + ox, e1[1] + oy)])
+        clipped_w = wln.difference(collar_excl_u) if not collar_excl_u.is_empty else wln
+        for seg in _iter_lines(clipped_w):
+            if seg.length >= 6.0:
+                c0, c1 = seg.coords[0], seg.coords[-1]
+                compiled_retaining_collars.append({
+                    **collar,
+                    "edge_xy": [[round(c0[0] - ox, 3), round(c0[1] - oy, 3)], [round(c1[0] - ox, 3), round(c1[1] - oy, 3)]],
+                })
+
+    # 9. Pre-Window Storefront Bay Reservation (zero storefronts stamped over residential windows!)
+    reserved_storefront_bays: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for poi in (site_pois_doc.get("pois") or []):
+        ws = poi.get("wall_snap")
+        if not isinstance(ws, dict) or not ws.get("building_id"):
+            continue
+        bid = str(ws["building_id"])
+        eidx = str(int(ws.get("wall_edge_index", 0)))
+        u0 = float(ws.get("bay_u_start", 0.0))
+        u1 = float(ws.get("bay_u_end", 0.0))
+        if u1 - u0 < 2.0:
+            continue
+        b_dict = reserved_storefront_bays.setdefault(bid, {})
+        edge_bays = b_dict.setdefault(eidx, [])
+        # Prevent overlapping storefront bays on the same wall edge (+0.8 m pier separation)
+        if any(not (u1 + 0.8 <= eb["u_start"] or u0 - 0.8 >= eb["u_end"]) for eb in edge_bays):
+            continue
+        edge_bays.append({
+            "poi_id": str(poi.get("id") or ""),
+            "category": str(poi.get("category") or "retail_bodega"),
+            "u_start": round(u0, 3),
+            "u_end": round(u1, 3),
+            "bay_width_m": round(u1 - u0, 3),
+            "snap_xy_nu": ws["snap_xy_nu"],
+            "wall_dir_nu": ws["wall_dir_nu"],
+            "wall_out_normal_nu": ws["wall_out_normal_nu"],
+            "in_slot": bool(ws.get("in_slot")),
+        })
+
+    # 10. Watertight Inset Rooftop Bulkheads, Cleared Rooftop Water Towers/HVAC & Skyscraper Box Occluders!
+    rooftop_assets: list[dict[str, Any]] = []
+    box_occluders: list[dict[str, Any]] = []
+    for b, bp in zip(buildings, bldg_polys):
+        if not bp.is_valid or bp.is_empty or bp.area < 12.0 or bp.buffer(-0.75).is_empty:
+            continue
+        z_bot = float(b.get("min_height_m") or 0.0)
+        z_top = float(b.get("height_m") or 12.0)
+        h_span = z_top - z_bot
+        (bcx, bcy), (lux, luy), (sux, suy), obb_l, obb_w = _obb_axes(bp)
+
+        # Skyscraper internal GTA V CBoxOccluder (height >= 18 m, width >= 12 m, inset >= 0.5 m inside solid core!)
+        if h_span >= 18.0 and obb_w >= 12.0 and obb_l >= 12.0:
+            occ_h = max(8.0, h_span - 2.0)
+            core_poly = bp.buffer(-0.55)
+            occ_spec = None
+            if not core_poly.is_empty:
+                occ_l = max(4.0, obb_l - 1.6)
+                occ_w = max(4.0, obb_w - 1.6)
+                occ_poly = make_oriented_rect(bcx, bcy, 0.5 * occ_l, 0.5 * occ_w, lux, luy)
+                if core_poly.covers(occ_poly):
+                    occ_spec = (bcx, bcy, occ_l, occ_w, math.degrees(math.atan2(luy, lux)))
+                else:
+                    # Concave / cruciform / L-shaped tower: fit largest axis-aligned core box inside largest core lobe
+                    c_lobe = max(_iter_polygons(core_poly), key=lambda p: p.area)
+                    rc = c_lobe.representative_point()
+                    for frac in (0.75, 0.60, 0.45, 0.32):
+                        hl = max(3.0, 0.5 * obb_l * frac)
+                        hw = max(3.0, 0.5 * obb_w * frac)
+                        cand_o = make_oriented_rect(rc.x, rc.y, hl, hw, lux, luy)
+                        if c_lobe.covers(cand_o):
+                            occ_spec = (rc.x, rc.y, 2.0 * hl, 2.0 * hw, math.degrees(math.atan2(luy, lux)))
+                            break
+                        # Also try square core box at pole of inaccessibility / representative point
+                        sq_r = max(3.0, min(hl, hw))
+                        cand_sq = make_oriented_rect(rc.x, rc.y, sq_r, sq_r, lux, luy)
+                        if c_lobe.covers(cand_sq):
+                            occ_spec = (rc.x, rc.y, 2.0 * sq_r, 2.0 * sq_r, math.degrees(math.atan2(luy, lux)))
+                            break
+            if occ_spec is not None:
+                ocx, ocy, ol, ow, oang = occ_spec
+                box_occluders.append({
+                    "building_id": str(b["id"]),
+                    "center_nu": [round(ocx, 3), round(ocy, 3), round(z_bot + 1.0 + 0.5 * occ_h, 3)],
+                    "size_m": [round(ol, 3), round(ow, 3), round(occ_h, 3)],
+                    "angle_deg": round(oang, 3),
+                })
+
+        # Watertight inset mechanical bulkheads & cleared rooftop water towers/HVAC (inset >= 2.5 m inside roof!)
+        if z_top >= 16.0 and bp.area >= 140.0:
+            roof_inset = bp.buffer(-2.5)
+            if roof_inset.is_empty:
+                continue
+            r_poly = max(_iter_polygons(roof_inset), key=lambda p: p.area)
+            if r_poly.area < 12.0:
+                continue
+            rc_pt = r_poly.representative_point()
+            bh_hw = min(3.4, max(1.6, math.sqrt(r_poly.area) * 0.22))
+            bh_hd = min(2.8, max(1.4, bh_hw * 0.80))
+            bh_h = 4.2 if z_top >= 45.0 else 3.1
+            bh_geom = make_oriented_rect(rc_pt.x, rc_pt.y, bh_hw, bh_hd, lux, luy)
+            if not r_poly.contains(bh_geom):
+                bh_hw, bh_hd = 1.4, 1.2
+                bh_geom = make_oriented_rect(rc_pt.x, rc_pt.y, bh_hw, bh_hd, lux, luy)
+            if r_poly.contains(bh_geom):
+                reg.reserve(bh_geom, z_top, z_top + bh_h, "rooftop_bulkhead", item_id=f"bh_{b['id']}")
+                wt_spec = None
+                if z_top >= 24.0:
+                    # Place water tower >= 1.5 m horizontally clear of bulkhead strictly inside roof_inset!
+                    wt_excl = bh_geom.buffer(1.6 + 1.55)
+                    for step_dir in ((lux, luy), (-lux, -luy), (sux, suy), (-sux, -suy)):
+                        wx = rc_pt.x + step_dir[0] * (bh_hw + 3.4)
+                        wy = rc_pt.y + step_dir[1] * (bh_hw + 3.4)
+                        wt_g = Point(wx, wy).buffer(1.55, quad_segs=8)
+                        if r_poly.contains(wt_g) and not wt_excl.intersects(wt_g):
+                            reg.reserve(wt_g, z_top, z_top + 7.5, "rooftop_water_tower", item_id=f"wt_{b['id']}")
+                            wt_spec = {"xy": [round(wx, 2), round(wy, 2)], "z_base": round(z_top + 0.02, 3)}
+                            break
+                rooftop_assets.append({
+                    "building_id": str(b["id"]),
+                    "in_slot": bool(b.get("in_slot")),
+                    "z_roof": round(z_top, 3),
+                    "bulkhead": {
+                        "xy": [round(rc_pt.x, 2), round(rc_pt.y, 2)],
+                        "dir": [round(lux, 5), round(luy, 5)],
+                        "half_u": round(bh_hw, 2),
+                        "half_v": round(bh_hd, 2),
+                        "height_m": round(bh_h, 2),
+                    },
+                    "water_tower": wt_spec,
+                })
+
+    # Serialize Unified Layer 0 + Partitioned Rings + Unioned Decks + Registry Placements + Rooftops/Occluders
     compiled_doc = {
-        "schema_version": 1,
+        "schema_version": 2,
         "slot_id": sid,
+        "archetype": archetype,
         "layer0_order": list(LAYER0_PRIORITY_ORDER),
         "layer0_areas_m2": part_res["areas_m2"],
         "layer0_partition_rings": {k: _geom_to_rings_list(pg[k]) for k in LAYER0_PRIORITY_ORDER},
+        "layer0_unified_tris": {
+            "roadbeds": _unified_tris(pg["roadbeds"]),
+            "park_footpaths": _unified_tris(pg["park_footpaths"]),
+            "sidewalks": _unified_tris(pg["sidewalks"]),
+            "grass_parks": _unified_tris(pg["grass_parks"]),
+            "water": _unified_tris(pg["water"]),
+        },
         "layer0_tris": {
             "roadbeds": _split_in_out_tris(pg["roadbeds"]),
             "park_footpaths": _split_in_out_tris(pg["park_footpaths"]),
@@ -2738,15 +3342,38 @@ def compile_constrained_site_layers(
         "curbside_parking": oriented_curb_parking,
         "bus_lanes": clean_bus_lanes,
         "bike_lanes": clean_bike_lanes,
+        "bike_lane_surface_tris": bike_lane_surface_tris,
+        "bike_lane_border_segs": bike_lane_border_segs,
+        "waterfront_seawall_segs": waterfront_seawall_segs,
+        "retaining_collars": compiled_retaining_collars,
+        "reserved_storefront_bays": reserved_storefront_bays,
+        "rooftop_assets": rooftop_assets,
+        "box_occluders": box_occluders,
         "elevation_decks": {
             "trench_deck_tris": elev_decks["trench_deck_tris"],
             "trench_retaining_walls": elev_decks["trench_retaining_walls"],
+            "trench_retaining_wall_ztops": elev_decks.get("trench_retaining_wall_ztops") or [],
             "trench_jersey_barriers": elev_decks["trench_jersey_barriers"],
+            "rail_ballast_tris": elev_decks["rail_ballast_tris"],
+            "rail_retaining_walls": elev_decks.get("rail_retaining_walls") or [],
+            "rail_retaining_wall_ztops": elev_decks.get("rail_retaining_wall_ztops") or [],
             "bridge_deck_tris": elev_decks["bridge_deck_tris"],
             "bridge_asphalt_tris": elev_decks["bridge_asphalt_tris"],
             "bridge_parapets": elev_decks["bridge_parapets"],
+            "grade_bridge_deck_tris": elev_decks["grade_bridge_deck_tris"],
+            "grade_bridge_asphalt_tris": elev_decks["grade_bridge_asphalt_tris"],
+            "grade_bridge_parapets": elev_decks["grade_bridge_parapets"],
+            "elevated_bridge_deck_tris": elev_decks["elevated_bridge_deck_tris"],
+            "elevated_bridge_asphalt_tris": elev_decks["elevated_bridge_asphalt_tris"],
+            "elevated_bridge_parapets": elev_decks["elevated_bridge_parapets"],
             "bridge_piers": elev_decks["bridge_piers"],
+            "elevated_rail_piers": elev_decks.get("elevated_rail_piers") or [],
+            "rail_underpass_portals": elev_decks["rail_underpass_portals"],
             "crosswalks": elev_decks["crosswalks"],
+            "trimmed_centerlines": elev_decks["trimmed_centerlines"],
+            "signalized_intersections": elev_decks["signalized_intersections"],
+            "manhole_covers": elev_decks["manhole_covers"],
+            "drain_grates": elev_decks["drain_grates"],
         },
         "barriers": {
             "node_barriers": clean_node_barriers,
@@ -3750,22 +4377,23 @@ def harvest_slot_site_data(
     }
     (site_gis_dir / "site_barriers.json").write_text(json.dumps(site_barriers_doc, indent=2) + "\n", encoding="utf-8")
 
-    # 11. Walk-in Hero Building & Collision-Free Streetscape QA Cameras
-    walkin_interior = _select_walkin_interior(buildings, slot_poly_nu, curb_entries_nu[0], archetype)
-    qa_street_cams_nu = _find_collision_free_street_cams(slot_poly_nu, curb_entries_nu, filtered_roads, bldg_polys, water_geom)
-
-    # 12. Pre-triangulated watertight N-vertex slot deck, carved surround land deck & water deck
-    #     Carve depressed highway trenches and surface rail corridors out of surround_land_nu so
-    #     recessed trenches & rail ballast render as true open 3D corridors!
-    slot_tris_nu = _triangulate_polygon(slot_poly_nu)
+    # 11. Precompute depressed trenches / sunken railways so walk-in entry door NEVER faces a trench, rail, or water!
     trench_polys: list[Any] = []
     for rd in filtered_roads:
         if rd.get("depressed") and len(rd["pts"]) >= 2:
             trench_polys.append(LineString(rd["pts"]).buffer(float(rd["width_m"]) * 0.52, cap_style=2))
     for rw in railways:
         if rw.get("pts") and len(rw["pts"]) >= 2:
-            trench_polys.append(LineString(rw["pts"]).buffer(2.5, cap_style=2))
+            trench_polys.append(LineString(rw["pts"]).buffer(4.5, cap_style=2))
     trench_union = unary_union(trench_polys).buffer(0) if trench_polys else Polygon()
+    entry_hazard_u = unary_union([g for g in (trench_union, water_geom) if g is not None and not g.is_empty]).buffer(0)
+
+    # Walk-in Hero Building & Collision-Free Streetscape QA Cameras
+    walkin_interior = _select_walkin_interior(buildings, slot_poly_nu, curb_entries_nu[0], archetype, hazard_geom=entry_hazard_u)
+    qa_street_cams_nu = _find_collision_free_street_cams(slot_poly_nu, curb_entries_nu, filtered_roads, bldg_polys, water_geom)
+
+    # 12. Pre-triangulated watertight N-vertex slot deck, carved surround land deck & water deck
+    slot_tris_nu = _triangulate_polygon(slot_poly_nu)
     surround_land_nu = slice_box.difference(slot_poly_nu).difference(water_geom).difference(trench_union).buffer(0)
     surround_tris_nu = _triangulate_polygon(surround_land_nu)
     water_tris_nu = _triangulate_polygon(water_geom)
@@ -3801,6 +4429,7 @@ def harvest_slot_site_data(
     # 14. Constraint-Enforced World Compilation (Layer 0 Planar Partition + Unioned Decks + 3D Registry)
     compiled_layers_doc = compile_constrained_site_layers(
         sid=sid,
+        archetype=archetype,
         origin_lat=origin_lat,
         origin_lon=origin_lon,
         slice_box=slice_box,
@@ -3818,6 +4447,7 @@ def harvest_slot_site_data(
         walkin_interior=walkin_interior,
         dead_end_entry_point_nu=dead_end_entry_point_nu,
         dead_end_entry_dir_nu=dead_end_entry_dir_nu,
+        retaining_collars=retaining_collars,
         ways=ways,
         site_gis_dir=site_gis_dir,
     )

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "slot_id": "bk_brownsville",
+  "node_barriers": [
+    {
+      "id": "osm_bn_6882131749",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -249.87,
+        -168.43
+      ],
+      "dir_nu": [
+        0.9854,
+        0.1705
+      ]
+    },
+    {
+      "id": "osm_bn_7130328342",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        267.15,
+        86.1
+      ],
+      "dir_nu": [
+        0.9833,
+        0.1819
+      ]
+    },
+    {
+      "id": "osm_bn_8979413535",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -218.82,
+        47.68
+      ],
+      "dir_nu": [
+        0.4803,
+        -0.8771
+      ]
+    },
+    {
+      "id": "osm_bn_8979413544",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -193.42,
+        52.77
+      ],
+      "dir_nu": [
+        -0.1723,
+        0.985
+      ]
+    },
+    {
+      "id": "osm_bn_10252338371",
+      "barrier": "bollard",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 0.95,
+      "width_m": 1.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        58.08,
+        98.83
+      ],
+      "dir_nu": [
+        0.1984,
+        -0.9801
+      ]
+    }
+  ],
+  "way_barriers": [],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        2.9,
+        -82.5
+      ],
+      "lat_lon": [
+        40.6645239,
+        -73.9060257
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "nyc_orthos_2024_z20_6in",
+        "bbox_wgs84": [
+          -73.9062921,
+          40.6643204,
+          -73.9057592,
+          40.6647274
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": []
+    }
+  ]
+}

@@ -198,40 +198,42 @@ function makeCurbEntries(poly, padZ) {
 // Authoritative real-GPS NYC housing slots (zero NJ turf slots; server-agnostic clean-IP labels)
 // Canonical MLO archetype IDs: highrise_tower, nycha_6story, cruciform_slab, brownstone_walkup, canarsie_detached
 const SLOT_DEFS = [
-  // === WAVE 1 LAUNCH SLOTS (17) ===
+  // === WAVE 1 LAUNCH SLOTS (18) ===
   // Bronx (6)
   { slot_id: 'bx_rpt', borough: 'bronx', wave: 1, archetype: 'highrise_tower', lat: 40.8548, lon: -73.9165, hw: 58, hh: 46, deg: 24, radius: 180 },
-  { slot_id: 'bx_highbridge', borough: 'bronx', wave: 1, archetype: 'nycha_6story', lat: 40.8376, lon: -73.9248, hw: 56, hh: 46, deg: 24, radius: 180 },
+  { slot_id: 'bx_highbridge', borough: 'bronx', wave: 1, archetype: 'nycha_6story', lat: 40.83730, lon: -73.92980, hw: 56, hh: 46, deg: 24, radius: 180 },
   { slot_id: 'bx_sevside_187', borough: 'bronx', wave: 1, archetype: 'brownstone_walkup', lat: 40.8568, lon: -73.8892, hw: 62, hh: 48, deg: 24, radius: 180 },
-  { slot_id: 'bx_courtlandt', borough: 'bronx', wave: 1, archetype: 'cruciform_slab', lat: 40.8212, lon: -73.9178, hw: 60, hh: 50, deg: 24, radius: 180 },
-  { slot_id: 'bx_mott_haven', borough: 'bronx', wave: 1, archetype: 'cruciform_slab', lat: 40.8094, lon: -73.9242, hw: 64, hh: 52, deg: 24, radius: 180 },
-  { slot_id: 'bx_monterey', borough: 'bronx', wave: 1, archetype: 'nycha_6story', lat: 40.8468, lon: -73.8938, hw: 58, hh: 46, deg: 24, radius: 180 },
+  { slot_id: 'bx_courtlandt', borough: 'bronx', wave: 1, archetype: 'cruciform_slab', lat: 40.82080, lon: -73.91900, hw: 60, hh: 50, deg: 24, radius: 180 },
+  { slot_id: 'bx_mott_haven', borough: 'bronx', wave: 1, archetype: 'cruciform_slab', lat: 40.81180, lon: -73.92250, hw: 64, hh: 52, deg: 24, radius: 180 },
+  { slot_id: 'bx_monterey', borough: 'bronx', wave: 1, archetype: 'nycha_6story', lat: 40.84680, lon: -73.89350, hw: 58, hh: 46, deg: 24, radius: 180 },
 
-  // Manhattan (4)
+  // Manhattan (5)
   { slot_id: 'mn_sugar_hill', borough: 'manhattan', wave: 1, archetype: 'brownstone_walkup', lat: 40.8268, lon: -73.9438, hw: 64, hh: 48, deg: 29, radius: 180 },
-  { slot_id: 'mn_polo_grounds', borough: 'manhattan', wave: 1, archetype: 'highrise_tower', lat: 40.8312, lon: -73.9372, hw: 58, hh: 48, deg: 29, radius: 180 },
+  { slot_id: 'mn_polo_grounds', borough: 'manhattan', wave: 1, archetype: 'highrise_tower', lat: 40.83170, lon: -73.93720, hw: 58, hh: 48, deg: 29, radius: 180 },
   { slot_id: 'mn_grant', borough: 'manhattan', wave: 1, archetype: 'cruciform_slab', lat: 40.8128, lon: -73.9562, hw: 62, hh: 50, deg: 29, radius: 180 },
-  { slot_id: 'mn_wagner_taft', borough: 'manhattan', wave: 1, archetype: 'cruciform_slab', lat: 40.7995, lon: -73.9378, hw: 66, hh: 50, deg: 29, radius: 180 },
+  { slot_id: 'mn_wagner', borough: 'manhattan', wave: 1, archetype: 'cruciform_slab', lat: 40.80026, lon: -73.93230, hw: 80, hh: 87.5, deg: 29, radius: 180 },
+  { slot_id: 'mn_taft', borough: 'manhattan', wave: 1, archetype: 'cruciform_slab', lat: 40.79850, lon: -73.94620, hw: 80, hh: 87.5, deg: 29, radius: 180 },
 
   // Brooklyn (5)
-  { slot_id: 'bk_brownsville', borough: 'brooklyn', wave: 1, archetype: 'cruciform_slab', lat: 40.6655, lon: -73.9068, hw: 64, hh: 52, deg: 2, radius: 180 },
+  { slot_id: 'bk_brownsville', borough: 'brooklyn', wave: 1, archetype: 'cruciform_slab', lat: 40.66527, lon: -73.90606, hw: 90, hh: 82.5, deg: 2, radius: 180 },
   { slot_id: 'bk_canarsie', borough: 'brooklyn', wave: 1, archetype: 'canarsie_detached', lat: 40.6442, lon: -73.9012, hw: 62, hh: 50, deg: 2, radius: 180 },
   { slot_id: 'bk_flatbush', borough: 'brooklyn', wave: 1, archetype: 'brownstone_walkup', lat: 40.6498, lon: -73.9562, hw: 62, hh: 48, deg: 2, radius: 180 },
-  { slot_id: 'bk_bedstuy_marcy', borough: 'brooklyn', wave: 1, archetype: 'nycha_6story', lat: 40.6975, lon: -73.9512, hw: 64, hh: 50, deg: 2, radius: 180 },
-  { slot_id: 'bk_east_ny_pink', borough: 'brooklyn', wave: 1, archetype: 'cruciform_slab', lat: 40.6672, lon: -73.8665, hw: 62, hh: 50, deg: 2, radius: 180 },
+  { slot_id: 'bk_bedstuy_marcy', borough: 'brooklyn', wave: 1, archetype: 'nycha_6story', lat: 40.69720, lon: -73.95160, hw: 64, hh: 50, deg: 2, radius: 180 },
+  { slot_id: 'bk_east_ny_pink', borough: 'brooklyn', wave: 1, archetype: 'cruciform_slab', lat: 40.66830, lon: -73.86700, hw: 62, hh: 50, deg: 2, radius: 180 },
 
   // Queens (2) — South Jamaica pulled inward onto compact ~1:7.5 Queens eastern edge
   { slot_id: 'qn_queensbridge', borough: 'queens', wave: 1, archetype: 'nycha_6story', lat: 40.7554, lon: -73.9462, hw: 66, hh: 50, deg: 12, radius: 180 },
   { slot_id: 'qn_south_jamaica', borough: 'queens', wave: 1, archetype: 'nycha_6story', lat: 40.7420, lon: -73.8960, hw: 60, hh: 48, deg: 12, radius: 180 },
 
-  // === WAVE 2 RESERVED SLOTS (15) ===
+  // === WAVE 2 RESERVED SLOTS (16) ===
   { slot_id: 'bx_gun_hill', borough: 'bronx', wave: 2, archetype: 'nycha_6story', lat: 40.8705, lon: -73.8685, hw: 56, hh: 46, deg: 24, radius: 180 },
   { slot_id: 'bx_edenwald', borough: 'bronx', wave: 2, archetype: 'cruciform_slab', lat: 40.8625, lon: -73.8545, hw: 60, hh: 48, deg: 24, radius: 180 },
   { slot_id: 'bx_forest', borough: 'bronx', wave: 2, archetype: 'cruciform_slab', lat: 40.8286, lon: -73.9065, hw: 58, hh: 46, deg: 24, radius: 180 },
   { slot_id: 'bx_st_marys', borough: 'bronx', wave: 2, archetype: 'cruciform_slab', lat: 40.8135, lon: -73.9112, hw: 58, hh: 46, deg: 24, radius: 180 },
   { slot_id: 'mn_st_nicholas', borough: 'manhattan', wave: 2, archetype: 'cruciform_slab', lat: 40.8124, lon: -73.9482, hw: 58, hh: 46, deg: 29, radius: 180 },
   { slot_id: 'mn_jefferson', borough: 'manhattan', wave: 2, archetype: 'cruciform_slab', lat: 40.7948, lon: -73.9362, hw: 58, hh: 46, deg: 29, radius: 180 },
-  { slot_id: 'mn_smith_baruch', borough: 'manhattan', wave: 2, archetype: 'cruciform_slab', lat: 40.7138, lon: -73.9895, hw: 60, hh: 46, deg: 29, radius: 180 },
+  { slot_id: 'mn_smith', borough: 'manhattan', wave: 2, archetype: 'cruciform_slab', lat: 40.71100, lon: -73.99900, hw: 77.5, hh: 67.5, deg: 29, radius: 180 },
+  { slot_id: 'mn_baruch', borough: 'manhattan', wave: 2, archetype: 'cruciform_slab', lat: 40.71750, lon: -73.97720, hw: 80, hh: 72.5, deg: 29, radius: 180 },
   { slot_id: 'bk_howard', borough: 'brooklyn', wave: 2, archetype: 'cruciform_slab', lat: 40.6725, lon: -73.9082, hw: 56, hh: 46, deg: 2, radius: 180 },
   { slot_id: 'bk_breukelen', borough: 'brooklyn', wave: 2, archetype: 'nycha_6story', lat: 40.6462, lon: -73.8925, hw: 58, hh: 46, deg: 2, radius: 180 },
   { slot_id: 'bk_red_hook', borough: 'brooklyn', wave: 2, archetype: 'nycha_6story', lat: 40.6742, lon: -74.0068, hw: 58, hh: 46, deg: 2, radius: 180 },
@@ -277,8 +279,8 @@ function main() {
     ['RPT east of Sugar Hill (east bank of Harlem River)', byId.bx_rpt[0] > byId.mn_sugar_hill[0]],
     ['Highbridge east of Polo Grounds (east bank of Harlem River)', byId.bx_highbridge[0] > byId.mn_polo_grounds[0]],
     ['Sev Side / 187th north of Highbridge', byId.bx_sevside_187[1] > byId.bx_highbridge[1]],
-    ['Grant north of Central Park & West of Wagner/Taft', byId.mn_grant[1] > centralPark[1] && byId.mn_grant[0] < byId.mn_wagner_taft[0]],
-    ['Wagner/Taft north of Central Park (East Harlem)', byId.mn_wagner_taft[1] > centralPark[1]],
+    ['Grant north of Central Park & West of Wagner/Taft', byId.mn_grant[1] > centralPark[1] && byId.mn_grant[0] < byId.mn_taft[0] && byId.mn_taft[0] < byId.mn_wagner[0]],
+    ['Wagner & Taft north of Central Park (East Harlem)', byId.mn_wagner[1] > centralPark[1] && byId.mn_taft[1] > centralPark[1]],
     ['Zero turf slots in New Jersey', slots.every((s) => s.borough !== 'new_jersey' && s.borough !== 'nj')],
   ];
   for (const [desc, ok] of checks) {

@@ -1778,8 +1778,10 @@ def compute_planar_ground_partition(
             return unary_union(valid).buffer(0) if valid else Polygon()
         return val.buffer(0) if not val.is_empty else Polygon()
 
-    # Pre-extract raw roadbeds so playgrounds also never intrude onto live streets
+    # Pre-extract raw roadbeds, buildings & bridge abutments so playgrounds NEVER sit on roofs, streets, or abutments!
     raw_roadbeds = _as_clean_poly(layers_input.get("roadbeds")).intersection(bounds_clean).buffer(0)
+    raw_buildings = _as_clean_poly(layers_input.get("buildings")).intersection(bounds_clean).buffer(0)
+    raw_abutments = _as_clean_poly(layers_input.get("bridge_abutments")).intersection(bounds_clean).buffer(0)
 
     for key in LAYER0_PRIORITY_ORDER:
         raw_g = _as_clean_poly(layers_input.get(key))
@@ -1789,21 +1791,63 @@ def compute_planar_ground_partition(
             continue
         cur = raw_g.intersection(bounds_clean).buffer(0)
         if not occupied.is_empty and not cur.is_empty:
-            # Give playgrounds a 2 cm seam clearance from higher-priority pitches/pools/buildings
-            # so JSON vertex rounding never introduces sub-centimeter boundary overlap.
-            sub_mask = occupied.buffer(0.02) if key == "playgrounds" else occupied
+            sub_mask = occupied.buffer(0.05) if key == "playgrounds" else occupied
             cur = cur.difference(sub_mask).buffer(0)
-        if key == "playgrounds" and not raw_roadbeds.is_empty and not cur.is_empty:
-            cur = cur.difference(raw_roadbeds.buffer(0.02)).buffer(0)
-        # Keep only polygonal area components >= 0.05 m^2
+        if key == "playgrounds" and not cur.is_empty:
+            # Subtract buildings (+1.0m), roadbeds (+0.6m), bridge abutments, smooth raster stairs, drop <30m^2 / skinny slivers
+            if not raw_buildings.is_empty:
+                cur = cur.difference(raw_buildings.buffer(1.00)).buffer(0)
+            if not raw_roadbeds.is_empty:
+                cur = cur.difference(raw_roadbeds.buffer(0.60)).buffer(0)
+            if not raw_abutments.is_empty:
+                cur = cur.difference(raw_abutments.buffer(0.80)).buffer(0)
+            if not cur.is_empty:
+                # Round morphological smoothing eliminates 2m ortho-raster pixel stair-stepping!
+                cur = (
+                    cur.buffer(2.0, join_style=1, quad_segs=6)
+                    .buffer(-2.4, join_style=1, quad_segs=6)
+                    .buffer(0.4, join_style=1, quad_segs=6)
+                    .simplify(0.6, preserve_topology=True)
+                    .buffer(0)
+                )
+                if not occupied.is_empty and not cur.is_empty:
+                    cur = cur.difference(occupied.buffer(0.35)).buffer(0)
+                if not raw_buildings.is_empty and not cur.is_empty:
+                    cur = cur.difference(raw_buildings.buffer(1.00)).buffer(0)
+                if not raw_roadbeds.is_empty and not cur.is_empty:
+                    cur = cur.difference(raw_roadbeds.buffer(0.60)).buffer(0)
+        # Keep polygonal components >= 30.0 m^2 (and width >= 3.2 m) for playgrounds, >= 0.05 m^2 for other layers
+        min_area_m2 = 30.0 if key == "playgrounds" else 0.05
         if not cur.is_empty:
             polys = [cur] if cur.geom_type == "Polygon" else [g for g in getattr(cur, "geoms", []) if g.geom_type == "Polygon"]
-            polys = [p for p in polys if p.area >= 0.05]
+            if key == "playgrounds":
+                polys = [p for p in polys if p.area >= min_area_m2 and not p.buffer(-1.6).is_empty]
+            else:
+                polys = [p for p in polys if p.area >= min_area_m2]
             cur = unary_union(polys).buffer(0) if polys else Polygon()
         partition[key] = cur
         areas_m2[key] = round(float(cur.area), 3) if not cur.is_empty else 0.0
         if not cur.is_empty:
             occupied = occupied.union(cur).buffer(0)
+
+    # Zero-Void Land Closure: absorb any uncovered non-water/non-trench land (private courtyards, alleys,
+    # sidewalk corner slivers) into `sidewalks` so ZERO sky holes can ever appear anywhere on land!
+    if bool(layers_input.get("fill_uncovered_land", False)):
+        raw_water = _as_clean_poly(layers_input.get("water")).intersection(bounds_clean).buffer(0)
+        raw_void_excl = _as_clean_poly(layers_input.get("void_exclusions")).intersection(bounds_clean).buffer(0)
+        uncovered = bounds_clean.difference(occupied).buffer(0)
+        if not raw_water.is_empty and not uncovered.is_empty:
+            uncovered = uncovered.difference(raw_water).buffer(0)
+        if not raw_void_excl.is_empty and not uncovered.is_empty:
+            uncovered = uncovered.difference(raw_void_excl).buffer(0)
+        if not uncovered.is_empty:
+            u_polys = [uncovered] if uncovered.geom_type == "Polygon" else [g for g in getattr(uncovered, "geoms", []) if g.geom_type == "Polygon"]
+            u_polys = [p for p in u_polys if p.area >= 0.05]
+            if u_polys:
+                u_fill = unary_union(u_polys).buffer(0)
+                partition["sidewalks"] = partition["sidewalks"].union(u_fill).buffer(0) if not partition["sidewalks"].is_empty else u_fill
+                areas_m2["sidewalks"] = round(float(partition["sidewalks"].area), 3)
+                occupied = occupied.union(u_fill).buffer(0)
 
     return {
         "order": list(LAYER0_PRIORITY_ORDER),
@@ -1819,15 +1863,13 @@ def compute_unioned_elevation_decks(
     ground_roadbed_geom: Any,
     raised_medians_geom: Any,
     clip_bounds: Any,
+    *,
+    bike_lanes_geom: Any = None,
+    buildings_geom: Any = None,
 ) -> dict[str, Any]:
-    """Compute unioned Layer -1 (sunken trench) & Layer +1 (bridge) decks with outer-boundary-only walls.
-
-    Never emits parapets or retaining walls per raw OSM segment; instead unions all
-    parallel/merging carriageways on each elevation layer first and emits retaining
-    walls / bridge parapets strictly along exposed outer boundaries that do NOT
-    cross any same-layer or merging drivable road centerline.
-    Also deduplicates crosswalks globally with >= 10.0 m corridor spacing.
-    """
+    """Compute unioned Layer -1 (sunken trench) & Layer +1 (bridge) decks with outer-boundary-only walls,
+    intersection-only curb-to-curb crosswalks (subtracting medians & bike lanes), trimmed centerlines,
+    clamped overhead gantries (<= 24 m span), rail underpass portals, and signalized intersections."""
     if Polygon is None or unary_union is None:
         raise RuntimeError("Shapely is required for compute_unioned_elevation_decks")
 
@@ -1847,6 +1889,8 @@ def compute_unioned_elevation_decks(
     bounds_edge_buf = bounds_clean.boundary.buffer(0.40)
     ground_rb = ground_roadbed_geom.buffer(0) if (ground_roadbed_geom is not None and not ground_roadbed_geom.is_empty) else Polygon()
     medians_u = raised_medians_geom.buffer(0) if (raised_medians_geom is not None and not raised_medians_geom.is_empty) else Polygon()
+    bike_u = bike_lanes_geom.buffer(0) if (bike_lanes_geom is not None and not bike_lanes_geom.is_empty) else Polygon()
+    bldgs_u = buildings_geom.buffer(0) if (buildings_geom is not None and not buildings_geom.is_empty) else Polygon()
 
     trench_road_lines: list[LineString] = []
     trench_bufs: list[Any] = []
@@ -1861,7 +1905,11 @@ def compute_unioned_elevation_decks(
         "residential", "unclassified", "living_street", "service",
         "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link",
     }
+    expressway_hw = {"motorway", "motorway_link", "trunk", "trunk_link"}
 
+    # Pre-collect road segments and transitively propagate `depressed=True` across connected/parallel
+    # expressway lanes & ramps so one untagged OSM carriage never hangs at z=0 over a -5.2m trench!
+    parsed_roads: list[dict[str, Any]] = []
     for rd in roads:
         pts = [(float(p[0]), float(p[1])) for p in (rd.get("pts") or [])]
         if len(pts) < 2:
@@ -1873,55 +1921,137 @@ def compute_unioned_elevation_decks(
         hw = str(rd.get("highway") or "residential")
         w_m = float(rd.get("width_m") or 9.0)
         is_bridge = bool(rd.get("bridge")) or int(rd.get("layer") or 0) > 0
-        is_depressed = bool(rd.get("depressed"))
-        if is_depressed:
+        is_depressed = bool(rd.get("depressed")) or int(rd.get("layer") or 0) < 0
+        parsed_roads.append({
+            "rd": rd,
+            "hw": hw,
+            "w_m": w_m,
+            "segs": segs,
+            "is_bridge": is_bridge,
+            "is_depressed": is_depressed,
+        })
+
+    # Iterative transitive propagation across expressways/ramps within 14 m of a depressed expressway
+    for _prop_pass in range(4):
+        dep_lines = [s for pr in parsed_roads if pr["is_depressed"] for s in pr["segs"]]
+        if not dep_lines:
+            break
+        dep_corridor = unary_union([s.buffer(15.0, cap_style=1) for s in dep_lines]).buffer(0)
+        changed = False
+        for pr in parsed_roads:
+            if pr["is_depressed"] or pr["is_bridge"] or pr["hw"] not in expressway_hw:
+                continue
+            if any(s.intersects(dep_corridor) for s in pr["segs"]):
+                pr["is_depressed"] = True
+                changed = True
+        if not changed:
+            break
+
+    def _drop_small_holes(geom: Any, min_hole_area: float = 320.0) -> Any:
+        if geom is None or geom.is_empty:
+            return Polygon()
+        polys = [geom] if geom.geom_type == "Polygon" else [g for g in getattr(geom, "geoms", []) if g.geom_type == "Polygon"]
+        cleaned: list[Polygon] = []
+        for p in polys:
+            kept_ints = [ring for ring in p.interiors if Polygon(ring).area >= min_hole_area]
+            cleaned.append(Polygon(p.exterior, kept_ints))
+        return unary_union(cleaned).buffer(0) if cleaned else Polygon()
+
+    def _exterior_boundaries(geom: Any) -> Any:
+        if geom is None or geom.is_empty:
+            return LineString()
+        polys = [geom] if geom.geom_type == "Polygon" else [g for g in getattr(geom, "geoms", []) if g.geom_type == "Polygon"]
+        rings = [LineString(p.exterior.coords) for p in polys if len(p.exterior.coords) >= 2]
+        return unary_union(rings) if rings else LineString()
+
+    bridge_veh_hw = veh_hw - {"service"}
+    bridge_candidates: list[dict[str, Any]] = []
+    for pr in parsed_roads:
+        hw, w_m, segs = pr["hw"], pr["w_m"], pr["segs"]
+        if pr["is_depressed"]:
             for seg in segs:
                 trench_road_lines.append(seg)
-                trench_bufs.append(seg.buffer(0.5 * w_m + 0.50, cap_style=2, join_style=2))
+                # cap_style=3 (square endcap) guarantees trench_deck_u.exterior stays >= 0.5*w_m clear of
+                # ramp endpoints so outer retaining walls NEVER get deleted or trigger wall-road crossings!
+                trench_bufs.append(seg.buffer(0.5 * w_m + 0.50, cap_style=3, join_style=2))
                 trench_lane_bufs.append(seg.buffer(0.42 * w_m, cap_style=2, join_style=2))
-        elif is_bridge:
-            for seg in segs:
-                bridge_road_lines.append(seg)
-                bridge_deck_bufs.append(seg.buffer(0.5 * w_m + 1.15, cap_style=2, join_style=2))
-                bridge_asphalt_bufs.append(seg.buffer(0.5 * w_m, cap_style=2, join_style=2))
+        elif pr["is_bridge"]:
+            bridge_candidates.append(pr)
         elif hw in veh_hw:
-            surface_veh_roads.append(rd)
+            surface_veh_roads.append(pr["rd"])
 
     rail_lines: list[LineString] = []
+    elevated_rail_lines: list[LineString] = []
     for rw in railways:
+        rlayer = int(rw.get("layer") or 0)
+        if rw.get("tunnel") or rlayer <= -2:
+            continue
         pts = [(float(p[0]), float(p[1])) for p in (rw.get("pts") or [])]
         if len(pts) >= 2:
+            is_elev_rw = bool(rw.get("bridge")) or rlayer >= 1
             for seg in _extract_lines(LineString(pts).intersection(bounds_clean)):
-                rail_lines.append(seg)
+                if is_elev_rw:
+                    elevated_rail_lines.append(seg)
+                else:
+                    rail_lines.append(seg)
     rail_u = unary_union(rail_lines) if rail_lines else None
+    rail_corridor_u = Polygon()
+    if rail_lines:
+        raw_rail_b = unary_union([s.buffer(4.2, cap_style=2, join_style=2) for s in rail_lines]).buffer(0)
+        # Morphological closing merges parallel tracks into ONE continuous solid ballast bed (ZERO sky void!)
+        rail_corridor_u = raw_rail_b.buffer(3.2, join_style=2).buffer(-2.2, join_style=2).intersection(bounds_clean).buffer(0)
+        # Auto-bridge any untagged surface vehicular street crossing a sunken surface rail corridor
+        for srd in surface_veh_roads:
+            spts = [(float(p[0]), float(p[1])) for p in (srd.get("pts") or [])]
+            if len(spts) < 2:
+                continue
+            sln = LineString(spts).intersection(rail_corridor_u.buffer(2.5))
+            sw_m = float(srd.get("width_m") or 9.0)
+            for cseg in _extract_lines(sln):
+                if cseg.length >= 2.0:
+                    bridge_road_lines.append(cseg)
+                    bridge_deck_bufs.append(cseg.buffer(0.5 * sw_m + 1.15, cap_style=2, join_style=2))
+                    bridge_asphalt_bufs.append(cseg.buffer(0.5 * sw_m, cap_style=2, join_style=2))
+
+    # Support columns for elevated NYC subway viaducts (placed strictly outside roadbeds & buildings!)
+    elevated_rail_piers: list[dict[str, Any]] = []
+    for erln in elevated_rail_lines:
+        if erln.length < 10.0:
+            continue
+        n_ep = max(1, int(erln.length // 20.0))
+        for epi in range(n_ep):
+            frac = (epi + 0.5) / n_ep
+            pm = erln.interpolate(frac, normalized=True)
+            pa = erln.interpolate(max(0.0, erln.length * frac - 2.0))
+            pb = erln.interpolate(min(erln.length, erln.length * frac + 2.0))
+            dl = math.hypot(pb.x - pa.x, pb.y - pa.y) or 1.0
+            ux_e, uy_e = (pb.x - pa.x) / dl, (pb.y - pa.y) / dl
+            nx_e, ny_e = -uy_e, ux_e
+            for sgn in (-2.75, 2.75):
+                px, py = pm.x + nx_e * sgn, pm.y + ny_e * sgn
+                pt = Point(px, py)
+                if not ground_rb.is_empty and ground_rb.buffer(1.25).contains(pt):
+                    continue
+                if not bldgs_u.is_empty and bldgs_u.buffer(0.85).contains(pt):
+                    continue
+                if all(math.hypot(px - op["xy"][0], py - op["xy"][1]) >= 5.0 for op in elevated_rail_piers):
+                    elevated_rail_piers.append({"xy": [round(px, 2), round(py, 2)], "dir": [round(ux_e, 4), round(uy_e, 4)]})
 
     # --- Layer -1: Unioned Depressed Highway Trench ---
-    # Small closing buffer (+1.5m then -1.5m) merges narrow median slivers between parallel highway lanes
-    # into one contiguous trench envelope so zero internal concrete mazes form!
+    # Closing buffer (+4.5m then -4.5m) + small-hole fill merges parallel highway lanes & ramps
+    # into ONE contiguous watertight trench basin (ZERO internal concrete walls or sky slits!).
     trench_deck_u = Polygon()
     trench_retaining_walls: list[list[list[float]]] = []
+    trench_retaining_wall_ztops: list[float] = []
     trench_jersey_barriers: list[list[list[float]]] = []
     trench_gantry_candidates: list[dict[str, Any]] = []
     if trench_bufs:
         raw_t = unary_union(trench_bufs).buffer(0)
-        trench_deck_u = raw_t.buffer(2.2, join_style=2).buffer(-2.2, join_style=2).intersection(bounds_clean).buffer(0)
+        trench_deck_u = _drop_small_holes(
+            raw_t.buffer(4.5, join_style=2).buffer(-4.5, join_style=2).intersection(bounds_clean).buffer(0),
+            min_hole_area=350.0,
+        )
         trench_center_u = unary_union(trench_road_lines)
-        trench_center_excl = trench_center_u.buffer(1.4)
-        # Exposed outer retaining wall boundary minus clip frame, surface road merges, and trench road ends
-        excl_tw = bounds_edge_buf.union(trench_center_excl)
-        if not ground_rb.is_empty:
-            excl_tw = excl_tw.union(ground_rb.buffer(0.9))
-        raw_tw = trench_deck_u.boundary.difference(excl_tw)
-        for seg in _extract_lines(raw_tw):
-            # Split long boundaries into clean segments and double-check zero crossings with trench centerlines
-            coords = list(seg.coords)
-            for k in range(len(coords) - 1):
-                s_ln = LineString([coords[k], coords[k + 1]])
-                if s_ln.length < 1.2:
-                    continue
-                if s_ln.intersects(trench_center_u.buffer(0.35)):
-                    continue
-                trench_retaining_walls.append([[round(coords[k][0], 3), round(coords[k][1], 3)], [round(coords[k + 1][0], 3), round(coords[k + 1][1], 3)]])
 
         # Clean medial Jersey barriers ONLY in non-drivable gaps inside trench_deck_u (never crossing any lane!)
         lanes_u = unary_union(trench_lane_bufs).buffer(0) if trench_lane_bufs else Polygon()
@@ -1962,12 +2092,18 @@ def compute_unioned_elevation_decks(
                 p_b = longest_t.interpolate(min(longest_t.length, longest_t.length * frac + 3.0))
                 dl = math.hypot(p_b.x - p_a.x, p_b.y - p_a.y) or 1.0
                 ux_t, uy_t = (p_b.x - p_a.x) / dl, (p_b.y - p_a.y) / dl
-                # Measure full trench half-width perpendicular to spine
+                # Measure full trench half-width perpendicular to spine, clamped strictly to <= 12.0 m (<= 24 m total span!)
                 nx_t, ny_t = -uy_t, ux_t
-                hs_est = 10.0
-                for d_pr in (6.0, 9.0, 12.0, 15.0, 18.0, 22.0):
+                hs_est = 7.5
+                for d_pr in (6.0, 8.0, 10.0, 11.5):
                     if trench_deck_u.contains(Point(p_m.x + nx_t * d_pr, p_m.y + ny_t * d_pr)) or trench_deck_u.contains(Point(p_m.x - nx_t * d_pr, p_m.y - ny_t * d_pr)):
-                        hs_est = d_pr + 1.0
+                        hs_est = min(12.0, d_pr + 0.5)
+                hs_est = min(12.0, max(5.5, hs_est))
+                # Reject gantry candidates whose footings/beam would come within 3.0 m of any building
+                if not bldgs_u.is_empty:
+                    g_span_ln = LineString([(p_m.x - nx_t * (hs_est + 3.0), p_m.y - ny_t * (hs_est + 3.0)), (p_m.x + nx_t * (hs_est + 3.0), p_m.y + ny_t * (hs_est + 3.0))])
+                    if g_span_ln.intersects(bldgs_u):
+                        continue
                 trench_gantry_candidates.append({
                     "center_nu": [round(p_m.x, 3), round(p_m.y, 3)],
                     "dir_nu": [round(ux_t, 5), round(uy_t, 5)],
@@ -1975,31 +2111,161 @@ def compute_unioned_elevation_decks(
                     "z_base": -5.2,
                 })
 
-    # --- Layer +1: Unioned Elevated Overpass Bridges ---
+    # Promote ONLY vehicular bridges (or footways actually spanning a trench/rail) into bridge_deck_bufs
+    # so random service/pedestrian paths tagged bridge=yes over ground cul-de-sacs never spawn concrete bridge walls!
+    drop_corridor_u = unary_union([g for g in (trench_deck_u, rail_corridor_u) if g is not None and not g.is_empty]).buffer(0)
+    for pr in bridge_candidates:
+        hw, w_m, segs = pr["hw"], pr["w_m"], pr["segs"]
+        is_veh_br = hw in bridge_veh_hw
+        for seg in segs:
+            if not is_veh_br and (drop_corridor_u.is_empty or not seg.intersects(drop_corridor_u.buffer(2.0))):
+                continue
+            bridge_road_lines.append(seg)
+            bridge_deck_bufs.append(seg.buffer(0.5 * w_m + 1.15, cap_style=2, join_style=2))
+            bridge_asphalt_bufs.append(seg.buffer(0.5 * w_m, cap_style=2, join_style=2))
+
+    # --- Layer +1: Unioned Overpass Bridges (Grade-Level over Trench/Rail vs Elevated over Ground Roads!) ---
     bridge_deck_u = Polygon()
     bridge_asphalt_u = Polygon()
+    grade_bridge_deck_u = Polygon()
+    grade_bridge_asphalt_u = Polygon()
+    elevated_bridge_deck_u = Polygon()
+    elevated_bridge_asphalt_u = Polygon()
     bridge_parapets: list[list[list[float]]] = []
+    grade_bridge_parapets: list[list[list[float]]] = []
+    elevated_bridge_parapets: list[list[list[float]]] = []
     bridge_piers: list[dict[str, Any]] = []
     if bridge_deck_bufs:
-        bridge_deck_u = unary_union(bridge_deck_bufs).buffer(0).intersection(bounds_clean).buffer(0)
-        bridge_asphalt_u = unary_union(bridge_asphalt_bufs).buffer(0).intersection(bounds_clean).buffer(0)
+        raw_bd = unary_union(bridge_deck_bufs).buffer(0)
+        raw_ba = unary_union(bridge_asphalt_bufs).buffer(0)
+        # Morphological closing + hole fill fuses parallel bridge lanes/sidewalks into ONE solid unified deck!
+        bridge_deck_u = _drop_small_holes(
+            raw_bd.buffer(3.5, join_style=2).buffer(-3.5, join_style=2).intersection(bounds_clean).buffer(0),
+            min_hole_area=350.0,
+        )
+        bridge_asphalt_u = _drop_small_holes(
+            raw_ba.buffer(2.5, join_style=2).buffer(-2.5, join_style=2).intersection(bridge_deck_u).buffer(0),
+            min_hole_area=250.0,
+        )
         bridge_center_u = unary_union(bridge_road_lines)
-        # Exposed outer bridge parapet boundaries ONLY — exclude approach road merges & bridge road centerlines!
+
+        # Classify each connected bridge polygon: if a Layer 0 ground vehicular road passes transversely
+        # THROUGH its interior (and it doesn't span a trench/rail), it's an elevated viaduct (z=5.45m);
+        # otherwise (spanning a depressed -5.2m trench or -1.6m railway), it's a grade-level overpass (z=0.06m)!
+        surf_lines = [
+            LineString([(float(p[0]), float(p[1])) for p in (r.get("pts") or [])])
+            for r in surface_veh_roads
+            if len(r.get("pts") or []) >= 2
+        ]
+        b_polys = [bridge_deck_u] if bridge_deck_u.geom_type == "Polygon" else [g for g in getattr(bridge_deck_u, "geoms", []) if g.geom_type == "Polygon"]
+        grade_parts: list[Any] = []
+        elev_parts: list[Any] = []
+        for bp in b_polys:
+            bp_core = bp.buffer(-2.0)
+            crosses_ground_road = False
+            if not bp_core.is_empty:
+                spans_trench_or_rail = (
+                    (not trench_deck_u.is_empty and bp.intersects(trench_deck_u))
+                    or (not rail_corridor_u.is_empty and bp.intersects(rail_corridor_u))
+                )
+                if not spans_trench_or_rail:
+                    for sln in surf_lines:
+                        ov = sln.intersection(bp_core)
+                        if not ov.is_empty and ov.length >= 4.0:
+                            crosses_ground_road = True
+                            break
+            if crosses_ground_road:
+                elev_parts.append(bp)
+            else:
+                grade_parts.append(bp)
+        grade_bridge_deck_u = unary_union(grade_parts).buffer(0) if grade_parts else Polygon()
+        elevated_bridge_deck_u = unary_union(elev_parts).buffer(0) if elev_parts else Polygon()
+        grade_bridge_asphalt_u = bridge_asphalt_u.intersection(grade_bridge_deck_u).buffer(0) if not grade_bridge_deck_u.is_empty else Polygon()
+        elevated_bridge_asphalt_u = bridge_asphalt_u.intersection(elevated_bridge_deck_u).buffer(0) if not elevated_bridge_deck_u.is_empty else Polygon()
+
+        # Exposed OUTER bridge parapet boundaries ONLY (exterior rings — ZERO internal lane-divider walls!)
+        # For grade-level bridges, emit parapets ONLY where the deck actually overhangs a trench or railway drop-off!
         excl_bp = bounds_edge_buf.union(bridge_center_u.buffer(1.4))
         if not ground_rb.is_empty:
             excl_bp = excl_bp.union(ground_rb.buffer(1.2))
-        raw_bp = bridge_deck_u.boundary.difference(excl_bp)
-        for seg in _extract_lines(raw_bp):
-            coords = list(seg.coords)
-            for k in range(len(coords) - 1):
-                s_ln = LineString([coords[k], coords[k + 1]])
-                if s_ln.length < 1.2:
-                    continue
-                if s_ln.intersects(bridge_center_u.buffer(0.4)):
-                    continue
-                bridge_parapets.append([[round(coords[k][0], 3), round(coords[k][1], 3)], [round(coords[k + 1][0], 3), round(coords[k + 1][1], 3)]])
+        if not medians_u.is_empty:
+            excl_bp = excl_bp.union(medians_u.buffer(0.6))
+        drop_guard_zone = drop_corridor_u.buffer(3.5) if not drop_corridor_u.is_empty else Polygon()
+        for is_grade, b_geom, target_list in ((True, grade_bridge_deck_u, grade_bridge_parapets), (False, elevated_bridge_deck_u, elevated_bridge_parapets)):
+            if b_geom.is_empty:
+                continue
+            raw_bp = _exterior_boundaries(b_geom).difference(excl_bp)
+            if is_grade and not drop_guard_zone.is_empty:
+                raw_bp = raw_bp.intersection(drop_guard_zone)
+            for seg in _extract_lines(raw_bp):
+                coords = list(seg.coords)
+                for k in range(len(coords) - 1):
+                    s_ln = LineString([coords[k], coords[k + 1]])
+                    if s_ln.length < 1.5:
+                        continue
+                    if s_ln.intersects(bridge_center_u.buffer(0.4)):
+                        continue
+                    seg_out = [[round(coords[k][0], 3), round(coords[k][1], 3)], [round(coords[k + 1][0], 3), round(coords[k + 1][1], 3)]]
+                    target_list.append(seg_out)
+                    bridge_parapets.append(seg_out)
 
-        # Bridge support piers strictly clear of depressed trench carriageways & railway tracks
+    # --- Watertight Trench Retaining Walls (built AFTER grade_bridge_deck_u so walls sit flush under bridges!) ---
+    if not trench_deck_u.is_empty:
+        # Exclude ONLY outer world clip frame (NEVER nibble corners -> ZERO vertical sky slots!)
+        raw_tw = _exterior_boundaries(trench_deck_u).difference(bounds_edge_buf)
+        flush_over_u = grade_bridge_deck_u.buffer(0.55) if not grade_bridge_deck_u.is_empty else Polygon()
+        for seg in _extract_lines(raw_tw):
+            # Split cleanly into under-bridge (z_top=-0.04, flush under deck!) vs open-embankment (z_top=+0.15)
+            sub_pairs: list[tuple[Any, float]] = []
+            if not flush_over_u.is_empty:
+                under_part = seg.intersection(flush_over_u)
+                open_part = seg.difference(flush_over_u)
+                for s_u in _extract_lines(under_part):
+                    sub_pairs.append((s_u, -0.04))
+                for s_o in _extract_lines(open_part):
+                    sub_pairs.append((s_o, 0.15))
+            else:
+                sub_pairs.append((seg, 0.15))
+            for sub_s, z_top_w in sub_pairs:
+                coords = list(sub_s.coords)
+                for k in range(len(coords) - 1):
+                    s_ln = LineString([coords[k], coords[k + 1]])
+                    if s_ln.length < 0.25:
+                        continue
+                    # Never block depressed highway lanes inside the trench
+                    if s_ln.intersects(trench_center_u.buffer(0.35)):
+                        continue
+                    trench_retaining_walls.append([[round(coords[k][0], 3), round(coords[k][1], 3)], [round(coords[k + 1][0], 3), round(coords[k + 1][1], 3)]])
+                    trench_retaining_wall_ztops.append(z_top_w)
+
+    # --- Watertight Sunken Railway Retaining Walls (-1.65 m -> +0.05 m / -0.04 m under bridges) ---
+    # Seals the 1.62 m vertical drop between z=0 ground/buildings and -1.62 m railway ballast (ZERO sky strips!)
+    rail_retaining_walls: list[list[list[float]]] = []
+    rail_retaining_wall_ztops: list[float] = []
+    if not rail_corridor_u.is_empty:
+        raw_rw = _exterior_boundaries(rail_corridor_u).difference(bounds_edge_buf)
+        rail_flush_u = grade_bridge_deck_u.buffer(0.55) if not grade_bridge_deck_u.is_empty else Polygon()
+        for seg in _extract_lines(raw_rw):
+            sub_pairs_r: list[tuple[Any, float]] = []
+            if not rail_flush_u.is_empty:
+                for s_u in _extract_lines(seg.intersection(rail_flush_u)):
+                    sub_pairs_r.append((s_u, -0.04))
+                for s_o in _extract_lines(seg.difference(rail_flush_u)):
+                    sub_pairs_r.append((s_o, 0.05))
+            else:
+                sub_pairs_r.append((seg, 0.05))
+            for sub_s, z_top_r in sub_pairs_r:
+                coords = list(sub_s.coords)
+                for k in range(len(coords) - 1):
+                    s_ln = LineString([coords[k], coords[k + 1]])
+                    if s_ln.length < 0.25:
+                        continue
+                    rail_retaining_walls.append([[round(coords[k][0], 3), round(coords[k][1], 3)], [round(coords[k + 1][0], 3), round(coords[k + 1][1], 3)]])
+                    rail_retaining_wall_ztops.append(z_top_r)
+
+    if bridge_deck_bufs:
+
+        # Bridge support piers strictly clear of depressed trench carriageways, ground roads & railway tracks
         trench_excl_p = unary_union(trench_road_lines).buffer(4.5) if trench_road_lines else Polygon()
         rail_excl_p = rail_u.buffer(3.2) if rail_u is not None else Polygon()
         for seg in bridge_road_lines:
@@ -2021,73 +2287,304 @@ def compute_unioned_elevation_decks(
                         continue
                     if not trench_excl_p.is_empty and trench_excl_p.contains(pt):
                         continue
+                    if not ground_rb.is_empty and ground_rb.buffer(1.2).contains(pt):
+                        continue
                     if not rail_excl_p.is_empty and rail_excl_p.contains(pt):
                         continue
+                    is_elev = (not elevated_bridge_deck_u.is_empty) and elevated_bridge_deck_u.contains(pt)
                     if all(math.hypot(px - op["xy"][0], py - op["xy"][1]) >= 8.0 for op in bridge_piers):
-                        bridge_piers.append({"xy": [round(px, 2), round(py, 2)], "dir": [round(ux_b, 4), round(uy_b, 4)]})
+                        bridge_piers.append({"xy": [round(px, 2), round(py, 2)], "dir": [round(ux_b, 4), round(uy_b, 4)], "elevated": bool(is_elev)})
 
-    # --- Deduplicated Crosswalks (>= 10.0 m corridor spacing, clipped to Roadbed minus Medians) ---
-    crosswalks_out: list[dict[str, Any]] = []
-    cw_valid_surf = ground_rb.difference(medians_u.buffer(0.25)).buffer(0) if not ground_rb.is_empty else Polygon()
-    seen_cw_centers: list[tuple[float, float, float, float]] = []  # (x, y, ux, uy)
+    # --- Rail Underpass Portals (where railways pass under bridges / embankments) ---
+    rail_underpass_portals: list[dict[str, Any]] = []
+    if rail_lines and (not bridge_deck_u.is_empty or not ground_rb.is_empty):
+        over_u = unary_union([g for g in (bridge_deck_u, ground_rb) if g is not None and not g.is_empty]).buffer(0)
+        for rln in rail_lines:
+            ov_seg = rln.intersection(over_u)
+            for seg in _extract_lines(ov_seg):
+                if seg.length < 3.0:
+                    continue
+                c0, c1 = seg.coords[0], seg.coords[-1]
+                dl = math.hypot(c1[0] - c0[0], c1[1] - c0[1]) or 1.0
+                ux_r, uy_r = (c1[0] - c0[0]) / dl, (c1[1] - c0[1]) / dl
+                for px_r, py_r, sgn in ((c0[0], c0[1], 1.0), (c1[0], c1[1], -1.0)):
+                    if all(math.hypot(px_r - rp["center_nu"][0], py_r - rp["center_nu"][1]) >= 8.0 for rp in rail_underpass_portals):
+                        rail_underpass_portals.append({
+                            "center_nu": [round(px_r, 3), round(py_r, 3)],
+                            "dir_nu": [round(ux_r * sgn, 5), round(uy_r * sgn, 5)],
+                            "width_m": 5.8,
+                            "clear_height_m": 5.8,
+                            "z_base": -1.6,
+                        })
+
+    # --- Strict Intersection-Only Curb-to-Curb Crosswalks (>= 25 deg angle, subtracting medians & bike lanes!) ---
+    cw_allowed_hw = {"primary", "secondary", "tertiary", "residential", "unclassified"}
+    # Build surface street segment graph to identify TRUE >= 25° motor-vehicle intersections
+    seg_records: list[tuple[LineString, str, float, tuple[float, float], tuple[float, float], tuple[float, float]]] = []
     for rd in surface_veh_roads:
-        w_m = float(rd.get("width_m") or 9.0)
-        if w_m < 8.5:
+        hw = str(rd.get("highway") or "")
+        if hw not in cw_allowed_hw:
             continue
+        w_m = float(rd.get("width_m") or 9.0)
         pts = [(float(p[0]), float(p[1])) for p in (rd.get("pts") or [])]
         for i in range(len(pts) - 1):
-            ax, ay = pts[i]
-            bx, by = pts[i + 1]
-            dx, dy = bx - ax, by - ay
+            a, b = pts[i], pts[i + 1]
+            dx, dy = b[0] - a[0], b[1] - a[1]
             sl = math.hypot(dx, dy)
-            if sl < 16.0:
+            if sl < 4.0:
                 continue
-            ux, uy = dx / sl, dy / sl
+            seg_records.append((LineString([a, b]), hw, w_m, a, b, (dx / sl, dy / sl)))
+
+    # Cluster nearby segment endpoints & pairwise intersections into intersection nodes
+    node_buckets: list[dict[str, Any]] = []
+    def _add_arm(ix: float, iy: float, ux_out: float, uy_out: float, w_m: float, hw: str, arm_len: float) -> None:
+        for nb in node_buckets:
+            if math.hypot(ix - nb["x"], iy - nb["y"]) <= 4.5:
+                nb["arms"].append((ux_out, uy_out, w_m, hw, arm_len))
+                return
+        node_buckets.append({"x": ix, "y": iy, "arms": [(ux_out, uy_out, w_m, hw, arm_len)]})
+
+    for ln_s, hw, w_m, a, b, (ux, uy) in seg_records:
+        sl = float(ln_s.length)
+        _add_arm(a[0], a[1], ux, uy, w_m, hw, sl)
+        _add_arm(b[0], b[1], -ux, -uy, w_m, hw, sl)
+    for i in range(len(seg_records)):
+        ln_a, hw_a, w_a, a0, a1, (ux_a, uy_a) = seg_records[i]
+        for j in range(i + 1, len(seg_records)):
+            ln_b, hw_b, w_b, b0, b1, (ux_b, uy_b) = seg_records[j]
+            if abs(ux_a * ux_b + uy_a * uy_b) > 0.9063:  # < 25 deg parallel/collinear
+                continue
+            inter = ln_a.intersection(ln_b)
+            if inter.geom_type == "Point":
+                ix, iy = float(inter.x), float(inter.y)
+                for s_pt, e_pt, ux_s, uy_s, ws, hws in ((a0, a1, ux_a, uy_a, w_a, hw_a), (b0, b1, ux_b, uy_b, w_b, hw_b)):
+                    d0 = math.hypot(ix - s_pt[0], iy - s_pt[1])
+                    d1 = math.hypot(ix - e_pt[0], iy - e_pt[1])
+                    if d0 >= 5.0:
+                        _add_arm(ix, iy, -ux_s, -uy_s, ws, hws, d0)
+                    if d1 >= 5.0:
+                        _add_arm(ix, iy, ux_s, uy_s, ws, hws, d1)
+
+    # Filter to TRUE intersections (at least two arms meeting at >= 25 deg)
+    true_intersections: list[dict[str, Any]] = []
+    signalized_intersections: list[dict[str, Any]] = []
+    for nb in node_buckets:
+        arms = nb["arms"]
+        if len(arms) < 2:
+            continue
+        has_angle = False
+        distinct_dirs: list[tuple[float, float, float, str, float]] = []
+        for arm in arms:
+            if all(arm[0] * d[0] + arm[1] * d[1] < 0.93 for d in distinct_dirs):
+                distinct_dirs.append(arm)
+        for p_i in range(len(distinct_dirs)):
+            for p_j in range(p_i + 1, len(distinct_dirs)):
+                if abs(distinct_dirs[p_i][0] * distinct_dirs[p_j][0] + distinct_dirs[p_i][1] * distinct_dirs[p_j][1]) <= 0.9063:
+                    has_angle = True
+                    break
+            if has_angle:
+                break
+        if has_angle:
+            true_intersections.append({"x": nb["x"], "y": nb["y"], "arms": distinct_dirs})
+            if len(distinct_dirs) >= 4:
+                signalized_intersections.append({
+                    "center_nu": [round(nb["x"], 2), round(nb["y"], 2)],
+                    "arms": [[round(a[0], 4), round(a[1], 4)] for a in distinct_dirs[:4]],
+                })
+
+    # Build strict open-asphalt surface for crosswalk bars: roadbed MINUS medians(+0.35m) MINUS bike lanes(+0.20m) MINUS bridges!
+    cw_excl_parts = [g for g in (
+        medians_u.buffer(0.35) if not medians_u.is_empty else None,
+        bike_u.buffer(0.20) if not bike_u.is_empty else None,
+        bridge_deck_u.buffer(0.50) if not bridge_deck_u.is_empty else None,
+    ) if g is not None and not g.is_empty]
+    cw_excl_u = unary_union(cw_excl_parts).buffer(0) if cw_excl_parts else Polygon()
+    cw_valid_surf = ground_rb.buffer(-0.20).difference(cw_excl_u).buffer(0) if not ground_rb.is_empty else Polygon()
+
+    crosswalks_out: list[dict[str, Any]] = []
+    cw_boxes_for_cl: list[Any] = []
+    placed_cw_bar_zones: list[Any] = []
+    seen_cw_centers: list[tuple[float, float, float, float]] = []
+    for node in true_intersections:
+        ix, iy = node["x"], node["y"]
+        arms = node["arms"]
+        for a_idx, (ux, uy, w_m, _hw, arm_len) in enumerate(arms):
+            if arm_len < 11.0:
+                continue
+            # Set back along THIS leg by half the widest CROSS-STREET meeting this node (+2.4 m curb return),
+            # so side-street crosswalks step cleanly OUT of wide avenues to the real sidewalk corners!
+            cross_widths = [
+                ow for j_idx, (oux, ouy, ow, _, _) in enumerate(arms)
+                if j_idx != a_idx and abs(ux * oux + uy * ouy) <= 0.9063
+            ]
+            cross_w = max(cross_widths) if cross_widths else w_m
+            setback = max(5.6, min(15.5, 0.52 * cross_w + 2.4))
+            if setback + 2.0 > arm_len:
+                continue
+            cxw, cyw = ix + ux * setback, iy + uy * setback
+            # Global deduplication: >= 14.0 m along same corridor, >= 8.0 m across intersecting legs
+            too_close = False
+            for ox, oy, oux, ouy in seen_cw_centers:
+                dist = math.hypot(cxw - ox, cyw - oy)
+                dot = abs(ux * oux + uy * ouy)
+                if dist < 14.0 and dot > 0.72:
+                    too_close = True
+                    break
+                if dist < 8.0:
+                    too_close = True
+                    break
+            if too_close:
+                continue
+
+            # Cast curb-to-curb perpendicular transect across surveyed Planimetric roadbed!
             nx, ny = -uy, ux
-            for end_t in (4.2 / sl, 1.0 - 4.2 / sl):
-                cxw, cyw = ax + dx * end_t, ay + dy * end_t
-                # Enforce >= 10.0 m minimum spacing along the same road corridor!
-                too_close = False
-                for ox, oy, oux, ouy in seen_cw_centers:
-                    dist = math.hypot(cxw - ox, cyw - oy)
-                    dot = abs(ux * oux + uy * ouy)
-                    if dist < 10.0 and dot > 0.72:
-                        too_close = True
-                        break
-                    if dist < 5.5:
-                        too_close = True
-                        break
-                if too_close:
+            transect_half = max(16.0, w_m * 1.25)
+            transect = LineString([
+                (cxw - nx * transect_half, cyw - ny * transect_half),
+                (cxw + nx * transect_half, cyw + ny * transect_half),
+            ])
+            valid_spans = _extract_lines(transect.intersection(cw_valid_surf)) if not cw_valid_surf.is_empty else [
+                LineString([(cxw - nx * (0.45 * w_m), cyw - ny * (0.45 * w_m)), (cxw + nx * (0.45 * w_m), cyw + ny * (0.45 * w_m))])
+            ]
+            # Keep ONLY contiguous curb-to-curb bar runs (>= 4 bars / >= 4.2 m) with ZERO intersection against
+            # previously placed crosswalks (mathematically prevents X-crossing crosswalks & 2-3 bar stubs!)
+            bars: list[dict[str, Any]] = []
+            accepted_bar_geoms: list[Any] = []
+            max_span_reach = max(10.5, w_m * 1.1)
+            prev_cw_u = unary_union(placed_cw_bar_zones).buffer(0) if placed_cw_bar_zones else Polygon()
+            for sp in valid_spans:
+                if sp.distance(Point(cxw, cyw)) > max_span_reach or sp.length < 4.2:
                     continue
-                bars: list[dict[str, Any]] = []
-                n_bars = max(3, int(w_m // 1.45))
+                if not prev_cw_u.is_empty and sp.buffer(1.4).intersects(prev_cw_u):
+                    continue
+                n_bars = max(4, int(round(sp.length / 1.25)))
+                span_bars: list[dict[str, Any]] = []
+                span_rects: list[Any] = []
                 for bi in range(n_bars):
-                    off = (-0.5 + (bi + 0.5) / n_bars) * (w_m - 1.2)
-                    bx_c, by_c = cxw + nx * off, cyw + ny * off
-                    if not cw_valid_surf.is_empty and not cw_valid_surf.contains(Point(bx_c, by_c)):
+                    frac = (bi + 0.5) / n_bars
+                    bp = sp.interpolate(frac, normalized=True)
+                    b_rect = LineString([
+                        (bp.x - ux * 1.05, bp.y - uy * 1.05),
+                        (bp.x + ux * 1.05, bp.y + uy * 1.05),
+                    ]).buffer(0.28, cap_style=2)
+                    if not cw_valid_surf.is_empty and not cw_valid_surf.contains(b_rect):
                         continue
-                    bars.append({"xy": [round(bx_c, 3), round(by_c, 3)], "dir": [round(ux, 4), round(uy, 4)]})
-                if len(bars) >= 2:
-                    seen_cw_centers.append((cxw, cyw, ux, uy))
-                    crosswalks_out.append({
-                        "center_nu": [round(cxw, 3), round(cyw, 3)],
-                        "dir_nu": [round(ux, 4), round(uy, 4)],
-                        "width_m": round(w_m, 2),
-                        "bars": bars,
-                    })
+                    if not prev_cw_u.is_empty and b_rect.intersects(prev_cw_u):
+                        continue
+                    span_bars.append({"xy": [round(bp.x, 3), round(bp.y, 3)], "dir": [round(ux, 4), round(uy, 4)]})
+                    span_rects.append(b_rect)
+                # Drop any fragmented < 4-bar stub (no orphan 2-or-3-bar floating mini-patches!)
+                if len(span_bars) >= 4:
+                    bars.extend(span_bars)
+                    accepted_bar_geoms.extend(span_rects)
+            if len(bars) >= 4:
+                seen_cw_centers.append((cxw, cyw, ux, uy))
+                cw_actual_zone = unary_union(accepted_bar_geoms).buffer(1.6, join_style=2)
+                placed_cw_bar_zones.append(cw_actual_zone)
+                cw_boxes_for_cl.append(cw_actual_zone)
+                crosswalks_out.append({
+                    "center_nu": [round(cxw, 3), round(cyw, 3)],
+                    "dir_nu": [round(ux, 4), round(uy, 4)],
+                    "width_m": round(w_m, 2),
+                    "bars": bars,
+                })
+
+    # --- Trimmed Two-Way Double-Yellow Centerlines (NEVER overshoot intersections, crosswalks, curbs, or medians!) ---
+    cl_excl_list: list[Any] = [
+        Point(n["x"], n["y"]).buffer(max(9.0, 0.58 * max((a[2] for a in n["arms"]), default=9.0) + 4.5))
+        for n in true_intersections
+    ]
+    cl_excl_list.extend(cw_boxes_for_cl)
+    if not medians_u.is_empty:
+        cl_excl_list.append(medians_u.buffer(2.2))
+    if not bike_u.is_empty:
+        cl_excl_list.append(bike_u.buffer(0.45))
+    if not bridge_deck_u.is_empty:
+        cl_excl_list.append(bridge_deck_u.buffer(0.8))
+    cl_excl_u = unary_union(cl_excl_list).buffer(0) if cl_excl_list else Polygon()
+    rb_inset = ground_rb.buffer(-0.85) if not ground_rb.is_empty else Polygon()
+
+    # Merge consecutive OSM ways along the same avenue BEFORE trimming so ZERO 0.55 m junction gaps appear!
+    from shapely.ops import linemerge as _cl_linemerge
+    raw_cl_lines: list[LineString] = []
+    for rd in surface_veh_roads:
+        w_m = float(rd.get("width_m") or 9.0)
+        if w_m < 8.5 or bool(rd.get("oneway")):
+            continue
+        pts = [(float(p[0]), float(p[1])) for p in (rd.get("pts") or [])]
+        if len(pts) < 2:
+            continue
+        ln = LineString(pts).intersection(bounds_clean)
+        raw_cl_lines.extend(_extract_lines(ln))
+
+    merged_cl = _cl_linemerge(raw_cl_lines) if raw_cl_lines else LineString()
+    trimmed_centerlines: list[list[list[float]]] = []
+    seen_cl_geoms: list[Any] = []
+    for ln in _extract_lines(merged_cl):
+        if not rb_inset.is_empty:
+            ln = ln.intersection(rb_inset)
+        if not cl_excl_u.is_empty:
+            ln = ln.difference(cl_excl_u)
+        for seg in _extract_lines(ln):
+            if seg.length < 10.5:
+                continue
+            if any(seg.intersects(prev.buffer(0.45)) for prev in seen_cl_geoms):
+                seg = seg.difference(unary_union([p.buffer(0.55) for p in seen_cl_geoms]))
+                for sub_s in _extract_lines(seg):
+                    if sub_s.length >= 10.5:
+                        seen_cl_geoms.append(sub_s)
+                        trimmed_centerlines.append([[round(c[0], 3), round(c[1], 3)] for c in sub_s.coords])
+            else:
+                seen_cl_geoms.append(seg)
+                trimmed_centerlines.append([[round(c[0], 3), round(c[1], 3)] for c in seg.coords])
+
+    # --- Lived-In NYC Avenue Micro-Details (manhole covers & intersection storm-drain grates) ---
+    manhole_covers: list[list[float]] = []
+    drain_grates: list[dict[str, Any]] = []
+    for cl_pts in trimmed_centerlines[:40]:
+        cl_ln = LineString(cl_pts)
+        if cl_ln.length < 18.0:
+            continue
+        for d_m in range(10, int(cl_ln.length) - 6, 28):
+            mp = cl_ln.interpolate(d_m)
+            if len(manhole_covers) < 35:
+                manhole_covers.append([round(mp.x, 2), round(mp.y, 2)])
+    for cw in crosswalks_out[:24]:
+        if cw.get("bars"):
+            b0 = cw["bars"][0]
+            drain_grates.append({"xy": b0["xy"], "dir": b0["dir"]})
 
     return {
         "trench_deck_geom": trench_deck_u,
         "trench_deck_tris": densify_and_triangulate_polygon(trench_deck_u, max_edge_m=6.0) if not trench_deck_u.is_empty else [],
         "trench_retaining_walls": trench_retaining_walls,
+        "trench_retaining_wall_ztops": trench_retaining_wall_ztops,
         "trench_jersey_barriers": trench_jersey_barriers,
         "trench_gantry_candidates": trench_gantry_candidates,
+        "rail_corridor_geom": rail_corridor_u,
+        "rail_ballast_tris": densify_and_triangulate_polygon(rail_corridor_u, max_edge_m=6.0) if not rail_corridor_u.is_empty else [],
+        "rail_retaining_walls": rail_retaining_walls,
+        "rail_retaining_wall_ztops": rail_retaining_wall_ztops,
         "bridge_deck_geom": bridge_deck_u,
         "bridge_deck_tris": densify_and_triangulate_polygon(bridge_deck_u, max_edge_m=6.0) if not bridge_deck_u.is_empty else [],
         "bridge_asphalt_tris": densify_and_triangulate_polygon(bridge_asphalt_u, max_edge_m=6.0) if not bridge_asphalt_u.is_empty else [],
         "bridge_parapets": bridge_parapets,
+        "grade_bridge_deck_geom": grade_bridge_deck_u,
+        "grade_bridge_deck_tris": densify_and_triangulate_polygon(grade_bridge_deck_u, max_edge_m=6.0) if not grade_bridge_deck_u.is_empty else [],
+        "grade_bridge_asphalt_tris": densify_and_triangulate_polygon(grade_bridge_asphalt_u, max_edge_m=6.0) if not grade_bridge_asphalt_u.is_empty else [],
+        "grade_bridge_parapets": grade_bridge_parapets,
+        "elevated_bridge_deck_geom": elevated_bridge_deck_u,
+        "elevated_bridge_deck_tris": densify_and_triangulate_polygon(elevated_bridge_deck_u, max_edge_m=6.0) if not elevated_bridge_deck_u.is_empty else [],
+        "elevated_bridge_asphalt_tris": densify_and_triangulate_polygon(elevated_bridge_asphalt_u, max_edge_m=6.0) if not elevated_bridge_asphalt_u.is_empty else [],
+        "elevated_bridge_parapets": elevated_bridge_parapets,
         "bridge_piers": bridge_piers,
+        "elevated_rail_piers": elevated_rail_piers,
+        "rail_underpass_portals": rail_underpass_portals,
         "crosswalks": crosswalks_out,
+        "trimmed_centerlines": trimmed_centerlines,
+        "signalized_intersections": signalized_intersections,
+        "manhole_covers": manhole_covers,
+        "drain_grates": drain_grates,
     }
 
 

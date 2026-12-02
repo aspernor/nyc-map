@@ -563,19 +563,72 @@ def test_standalone_nyc_custom_props_and_geometry_linter_gate():
     prop_map = json.loads((repo_root / "targets" / "fivem_gtav" / "prop_map.json").read_text(encoding="utf-8"))
     compiled_names = set(prop_rep["props"].keys()) if isinstance(prop_rep["props"], dict) else {p["name"] for p in prop_rep["props"]}
     for skey, arch in prop_map["sockets"].items():
-        assert arch in compiled_names, f"Socket {skey} maps to uncompiled archetype {arch}"
+        # Layer 3 prop_map.json may reference either compiled Clean-IP `nyc_prop_*` archetypes
+        # or native GTA V vanilla archetypes (`prop_*`, `v_*`) per AGENTS.md Rule 1.3.
+        if arch.startswith("nyc_prop_"):
+            assert arch in compiled_names, f"Socket {skey} maps to uncompiled custom archetype {arch}"
+        else:
+            assert arch.startswith(("prop_", "v_")), f"Socket {skey} maps to unrecognized archetype {arch}"
 
-    # 2. Verify all 3 rebuilt slots pass all 6 Geometry Linter checks with 0 violations
+    # 2. Verify all 3 rebuilt slots pass all 10 Geometry Linter checks with 0 violations
     for sid in ("bx_rpt", "mn_sugar_hill", "mn_grant"):
         rep = lint_slot(sid)
         assert rep["all_passed"] is True, f"Geometry linter failed for {sid}: {rep}"
         assert rep["total_violations"] == 0
+        assert len(rep["checks"]) >= 10
         # Confirm interior rooms exceed 250-tri minimum and entry sightline >= 2.0 m
         ic = rep["checks"]["UNOBSTRUCTED_PORTALS_AND_MIN_INTERIOR_DETAIL"]
         assert ic["entry_sightline_m"] is not None and ic["entry_sightline_m"] >= 2.0
+        assert ic["primary_entry_width_m"] >= 2.4
         for rname, rtris in ic["room_tris"].items():
             if rname != "limbo":
                 assert rtris >= 250, f"{sid}/{rname} below 250 tris: {rtris}"
+
+
+def test_high_pop_shared_txd_lods_occluders_2dfx_and_zero_deep_audit_defects():
+    import fivefury as ff
+
+    repo_root = Path(__file__).resolve().parents[1]
+    shared_ytd = repo_root / "builds" / "fivem_wave1" / "[base]" / "nyc_shared_pbr" / "stream_enhanced" / "nyc_shared_pbr.ytd"
+    assert shared_ytd.is_file()
+    shared_parsed = ff.read_ytd(shared_ytd.read_bytes())
+    assert len(shared_parsed.textures) >= 50
+    assert shared_ytd.stat().st_size <= 14 * 1024 * 1024
+
+    for sid in ("bx_rpt", "mn_sugar_hill", "mn_grant"):
+        # 1. Zero defects across all 14 bmesh/BVHTree deep_audit.json categories
+        da_p = repo_root / "builds" / sid / "qa_renders" / "deep_inspect" / "deep_audit.json"
+        assert da_p.is_file()
+        da = json.loads(da_p.read_text(encoding="utf-8"))
+        for k, v in da["summary"].items():
+            assert v == 0, f"{sid} deep_audit non-zero {k}={v}"
+
+        # 2. Live Overture Maps STAC DuckDB places (no osm_only_fallback)
+        ov_p = repo_root / "refs" / "mlo_ground_truth" / sid / "site_gis" / "overture_places_cache.json"
+        ov = json.loads(ov_p.read_text(encoding="utf-8"))
+        assert str(ov.get("source") or "").startswith("overture_stac_duckdb:"), f"{sid} unexpected overture source: {ov.get('source')}"
+        assert len(ov.get("elements") or ov.get("places") or []) >= 20
+
+        # 3. High-pop FiveM resource: shared TXD < 10 KB per-slot YTD, gtxd.ymt, LOD<=25%, SLOD1<=5%, occluders, 2dfx
+        res_dir = repo_root / "builds" / "fivem_wave1" / "[slots]" / f"nyc_slot_{sid}_mlo"
+        se = res_dir / "stream_enhanced"
+        sb = json.loads((res_dir / "slot_build_report.json").read_text(encoding="utf-8"))
+        assert sb["budgets"]["ytd_bytes"] <= 10 * 1024
+        assert sb["budgets"]["max_ydr_bytes"] <= 8 * 1024 * 1024
+        assert sb["tight_streaming_radius_m"] <= 65.0
+        assert sb["box_occluder_count"] >= 3
+        assert sb["lights_2dfx_count"] >= 20
+        assert sb["exterior_lod_tris"] <= sb["exterior_hd_tris"] * 0.25 + 5
+        assert sb["exterior_slod1_tris"] <= sb["exterior_hd_tris"] * 0.05 + 5
+
+        gx = ff.read_gtxd((se / f"nyc_slot_{sid}_mlo_gtxd.ymt").read_bytes())
+        assert any(r.parent == "nyc_shared_pbr" for r in gx.relationships)
+        ym_occl = ff.read_ymap((se / f"nyc_slot_{sid}_mlo_occl.ymap").read_bytes())
+        assert len(ym_occl.box_occluders) == sb["box_occluder_count"]
+        ymf = ff.read_ymf((se / f"nyc_slot_{sid}_mlo_manifest.ymf").read_bytes())
+        ymf.manifest.validate().raise_for_errors()
+        assert len(ymf.manifest.hd_txd_bindings) >= 1
+
 
 
 

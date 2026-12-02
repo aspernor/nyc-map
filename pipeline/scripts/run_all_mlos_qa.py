@@ -65,7 +65,7 @@ def evaluate_slot_health(slot_id: str, label: str, report: dict, gis_only: bool)
 
     # Sanity check: slots named Houses / Projects / Towers should contain NYCHA or tall postwar slabs
     lbl_u = label.upper()
-    if any(k in lbl_u for k in ("HOUSES", "PROJECTS", "TOWERS", "GARDENS", "WAGNER", "GRANT", "MARCY")):
+    if any(k in lbl_u for k in ("HOUSES", "PROJECTS", "TOWERS", "GARDENS", "WAGNER", "TAFT", "GRANT", "MARCY")):
         if nycha_cnt == 0 and postwar_cnt == 0 and tall_top < 25.0:
             issues.append("NO_TOWERS_OR_NYCHA_DETECTED(check pin!)")
 

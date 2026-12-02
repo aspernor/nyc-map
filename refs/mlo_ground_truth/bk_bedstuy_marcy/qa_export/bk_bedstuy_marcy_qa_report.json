@@ -1,61 +1,61 @@
 {
   "schema_version": 3,
-  "generated_utc": "2026-12-01T09:54:07Z",
+  "generated_utc": "2026-12-02T04:27:32Z",
   "slot_id": "bk_bedstuy_marcy",
-  "label": "Brooklyn - Bed-Stuy & Marcy",
+  "label": "Brooklyn - Bed-Stuy & Marcy Houses",
   "global_grid": {
     "global_nyc_origin_wgs84": {
       "lat": 40.758,
       "lon": -73.9855
     },
     "slot_origin_wgs84": {
-      "lat": 40.6976,
-      "lon": -73.9502
+      "lat": 40.6972,
+      "lon": -73.9516
     },
     "slot_origin_global_xy_m": [
-      2976.566,
-      -6676.616
+      2858.515,
+      -6720.832
     ],
     "bounds_local_en_m": {
-      "min_e": -259.764,
-      "max_e": 259.764,
+      "min_e": -259.762,
+      "max_e": 259.763,
       "min_n": -260.0,
       "max_n": 260.0,
-      "width_m": 519.53,
+      "width_m": 519.52,
       "height_m": 520.0
     },
     "seam_stats": {
-      "owned_by_this_tile": 193,
-      "owned_by_neighbor_tile": 30,
-      "skyline_ring": 714
+      "owned_by_this_tile": 183,
+      "owned_by_neighbor_tile": 32,
+      "skyline_ring": 793
     },
     "elevation_stats_m": {
-      "min_abs_m": 3.05,
-      "max_abs_m": 10.36,
-      "relief_m": 7.31
+      "min_abs_m": 3.35,
+      "max_abs_m": 10.67,
+      "relief_m": 7.32
     }
   },
   "inventory": {
-    "core_buildings": 223,
-    "skyline_buildings": 714,
+    "core_buildings": 215,
+    "skyline_buildings": 793,
     "archetype_counts": {
-      "tenement_bodega": 22,
-      "modern_infill": 21,
-      "prewar_apartment": 35,
-      "church_civic": 1,
-      "outer_boro_house": 39,
-      "brownstone_rowhouse": 45,
       "nycha_tower": 28,
-      "industrial_auto": 18,
-      "school_civic": 4,
-      "postwar_apartment": 6,
-      "commercial_strip": 4
+      "industrial_auto": 28,
+      "tenement_bodega": 26,
+      "postwar_apartment": 2,
+      "modern_infill": 21,
+      "prewar_apartment": 21,
+      "school_civic": 8,
+      "brownstone_rowhouse": 51,
+      "commercial_strip": 13,
+      "church_civic": 1,
+      "outer_boro_house": 16
     },
-    "roads": 71,
+    "roads": 73,
     "roads_source": "nyc_cscl",
     "parks_and_courts": 0,
-    "trees": 164,
-    "hydrants": 61,
+    "trees": 155,
+    "hydrants": 57,
     "pois": 0,
     "has_aerial": true
   },
@@ -64,192 +64,172 @@
     "calibrated_cameras": 0,
     "capture_year_histogram": {},
     "owned_buildings_with_photos": 0,
-    "owned_buildings_blind_spot": 193
+    "owned_buildings_blind_spot": 183
   },
   "qa_progress": {
     "verified_1to1": 0,
     "needs_fix": 0,
-    "unverified": 223
+    "unverified": 215
   },
   "anomalies": {
     "time_travel_mismatches": [],
     "elevation_outliers": [],
     "storefronts_missing_street_edge": [
       {
-        "id": "3048510",
-        "address": "62 TOMPKINS AVENUE",
-        "archetype": "tenement_bodega"
-      },
-      {
-        "id": "3048494",
-        "address": "741 MYRTLE AVENUE",
-        "archetype": "tenement_bodega"
-      },
-      {
-        "id": "3061412",
-        "address": "254 WALLABOUT STREET",
-        "archetype": "tenement_bodega"
-      },
-      {
-        "id": "3061413",
-        "address": "254 WALLABOUT STREET",
-        "archetype": "tenement_bodega"
-      },
-      {
-        "id": "3422378",
-        "address": "242 WALLABOUT STREET",
+        "id": "3338618",
+        "address": "816 MYRTLE AVENUE",
         "archetype": "tenement_bodega"
       }
     ],
     "blind_spot_street_buildings": [
       {
-        "id": "3048513",
-        "address": "539 MARCY AVENUE",
+        "id": "3324236",
+        "address": "111 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3048314",
+        "address": "502 FLUSHING AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3324244",
+        "address": "111 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3325588",
+        "address": "21 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3325557",
+        "address": "21 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3048315",
+        "address": "38 NOSTRAND AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "3325590",
+        "address": "21 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3325580",
+        "address": "21 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3048313",
+        "address": "34 NOSTRAND AVENUE",
         "archetype": "tenement_bodega",
         "street_facing": true
       },
       {
-        "id": "3338592",
-        "address": "533 MARCY AVENUE",
+        "id": "3426233",
+        "address": "60 NOSTRAND AVENUE",
         "archetype": "tenement_bodega",
         "street_facing": true
       },
       {
-        "id": "3425836",
-        "address": "114 STOCKTON STREET",
-        "archetype": "modern_infill",
+        "id": "3048491",
+        "address": "130 NOSTRAND AVENUE",
+        "archetype": "school_civic",
         "street_facing": true
       },
       {
-        "id": "3399613",
-        "address": "108 MARTIN L KING PLACE",
-        "archetype": "modern_infill",
-        "street_facing": true
-      },
-      {
-        "id": "3048641",
-        "address": "874 MYRTLE AVENUE",
-        "archetype": "church_civic",
-        "street_facing": true
-      },
-      {
-        "id": "3048536",
-        "address": "883 MYRTLE AVENUE",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "3048515",
-        "address": "100 MARTIN L KING PLACE",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "3378419",
-        "address": "BIN 3378419",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "3335554",
-        "address": "707 PARK AVENUE",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3335657",
-        "address": "128 ELLERY STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3335561",
-        "address": "671 PARK AVENUE",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3426036",
-        "address": "859 MYRTLE AVENUE",
-        "archetype": "modern_infill",
-        "street_facing": true
-      },
-      {
-        "id": "3328769",
-        "address": "140 ELLERY STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3048640",
-        "address": "BIN 3048640",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "3335546",
-        "address": "134 ELLERY STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3328770",
-        "address": "142 ELLERY STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3399104",
-        "address": "105 STOCKTON STREET",
+        "id": "3048473",
+        "address": "113 WALWORTH STREET",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "3391847",
-        "address": "87 STOCKTON STREET",
+        "id": "3048483",
+        "address": "110 NOSTRAND AVENUE",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "3048477",
+        "address": "96 SANDFORD STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3048476",
+        "address": "95 WALWORTH STREET",
+        "archetype": "commercial_strip",
+        "street_facing": true
+      },
+      {
+        "id": "3048481",
+        "address": "73 WALWORTH STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3048480",
+        "address": "79 WALWORTH STREET",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "3048497",
+        "address": "117 SANDFORD STREET",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3324242",
+        "address": "111 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "3048470",
+        "address": "119 WALWORTH STREET",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "3378421",
-        "address": "MYRTLE AVENUE",
-        "archetype": "prewar_apartment",
+        "id": "3325589",
+        "address": "21 NOSTRAND AVENUE",
+        "archetype": "nycha_tower",
         "street_facing": true
       },
       {
-        "id": "3048361",
-        "address": "655 PARK AVENUE",
+        "id": "3048489",
+        "address": "122 NOSTRAND AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3379580",
+        "address": "138 NOSTRAND AVENUE",
+        "archetype": "industrial_auto",
+        "street_facing": true
+      },
+      {
+        "id": "3048472",
+        "address": "115 WALWORTH STREET",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "3048362",
-        "address": "499 MARCY AVENUE",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "3048379",
-        "address": "683 PARK AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "3328768",
-        "address": "138 ELLERY STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "3390077",
-        "address": "519 MARCY AVENUE",
-        "archetype": "modern_infill",
-        "street_facing": true
-      },
-      {
-        "id": "3395070",
-        "address": "103A STOCKTON STREET",
-        "archetype": "brownstone_rowhouse",
+        "id": "3394364",
+        "address": "114A WALWORTH STREET",
+        "archetype": "tenement_bodega",
         "street_facing": true
       }
     ]
@@ -272,6 +252,76 @@
         "street_edges": 4
       },
       {
+        "id": "3048477",
+        "address": "96 SANDFORD STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 5.1,
+        "width_m": 15.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3048481",
+        "address": "73 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.5,
+        "width_m": 15.45,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3048480",
+        "address": "79 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 5.2,
+        "width_m": 30.06,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3406777",
+        "address": "96 SANDFORD STREET",
+        "landmark": "",
+        "bldgclass": "W2",
+        "yearbuilt": 1931,
+        "floors": 3,
+        "height_m": 9.75,
+        "width_m": 17.78,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3048478",
+        "address": "89 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "W9",
+        "yearbuilt": 1977,
+        "floors": 2,
+        "height_m": 5.81,
+        "width_m": 15.17,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
         "id": "3379581",
         "address": "662 PARK AVENUE",
         "landmark": "",
@@ -286,60 +336,158 @@
         "street_edges": 3
       },
       {
-        "id": "3048517",
-        "address": "120 MARTIN L KING PLACE",
+        "id": "3048462",
+        "address": "84 SANDFORD STREET",
         "landmark": "",
-        "bldgclass": "W1",
-        "yearbuilt": 1957,
-        "floors": 4,
-        "height_m": 15.58,
-        "width_m": 55.54,
+        "bldgclass": "W2",
+        "yearbuilt": 1922,
+        "floors": 6,
+        "height_m": 23.24,
+        "width_m": 22.69,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 10
-      },
-      {
-        "id": "3048508",
-        "address": "662 PARK AVENUE",
-        "landmark": "",
-        "bldgclass": "W1",
-        "yearbuilt": 1959,
-        "floors": 3,
-        "height_m": 11.7,
-        "width_m": 48.63,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 8
+        "street_edges": 5
       }
     ],
     "church_civic": [
       {
-        "id": "3048641",
-        "address": "874 MYRTLE AVENUE",
+        "id": "3048447",
+        "address": "104 WALWORTH STREET",
         "landmark": "",
         "bldgclass": "M1",
-        "yearbuilt": 1931,
-        "floors": 3,
-        "height_m": 8.54,
-        "width_m": 29.49,
+        "yearbuilt": 2019,
+        "floors": 4,
+        "height_m": 12.19,
+        "width_m": 8.53,
         "storefront": false,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 4
+        "street_edges": 3
       }
     ],
     "modern_infill": [
       {
-        "id": "3425836",
-        "address": "114 STOCKTON STREET",
+        "id": "3426207",
+        "address": "535 FLUSHING AVENUE",
         "landmark": "",
         "bldgclass": "RM",
-        "yearbuilt": 2018,
+        "yearbuilt": 2015,
         "floors": 6,
-        "height_m": 20.73,
-        "width_m": 18.31,
+        "height_m": 21.34,
+        "width_m": 13.86,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3428942",
+        "address": "122 SANDFORD STREET",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 2023,
+        "floors": 10,
+        "height_m": 32.92,
+        "width_m": 30.85,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3000000",
+        "address": "735 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "DB",
+        "yearbuilt": 2025,
+        "floors": 8,
+        "height_m": 28.96,
+        "width_m": 16.14,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "3414272",
+        "address": "543 MARCY AVENUE",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2017,
+        "floors": 4,
+        "height_m": 17.68,
+        "width_m": 7.81,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3426206",
+        "address": "527 FLUSHING AVENUE",
+        "landmark": "",
+        "bldgclass": "R1",
+        "yearbuilt": 2013,
+        "floors": 6,
+        "height_m": 21.34,
+        "width_m": 7.62,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3399618",
+        "address": "774 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2008,
+        "floors": 5,
+        "height_m": 15.24,
+        "width_m": 7.68,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3393745",
+        "address": "756 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2007,
+        "floors": 6,
+        "height_m": 26.21,
+        "width_m": 29.36,
+        "storefront": true,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3397682",
+        "address": "782 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "RM",
+        "yearbuilt": 2010,
+        "floors": 6,
+        "height_m": 18.29,
+        "width_m": 7.63,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
+        "id": "3427444",
+        "address": "778 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2023,
+        "floors": 9,
+        "height_m": 28.04,
+        "width_m": 19.74,
         "storefront": true,
         "ownership": "owned",
         "matched_photos": 0,
@@ -369,7 +517,7 @@
         "height_m": 24.46,
         "width_m": 32.4,
         "storefront": true,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 3
       },
@@ -383,7 +531,7 @@
         "height_m": 20.73,
         "width_m": 27.28,
         "storefront": true,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
         "street_edges": 3
       },
@@ -402,6 +550,34 @@
         "street_edges": 5
       },
       {
+        "id": "3399619",
+        "address": "808 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "D9",
+        "yearbuilt": 2008,
+        "floors": 6,
+        "height_m": 25.08,
+        "width_m": 15.29,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "3426652",
+        "address": "802 MYRTLE AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 2016,
+        "floors": 9,
+        "height_m": 30.18,
+        "width_m": 22.76,
+        "storefront": true,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 1
+      },
+      {
         "id": "3426460",
         "address": "104 MARTIN LUTHER KING PLACE",
         "landmark": "",
@@ -416,14 +592,14 @@
         "street_edges": 3
       },
       {
-        "id": "3426037",
-        "address": "871 MYRTLE AVENUE",
+        "id": "3425625",
+        "address": "812 MYRTLE AVENUE",
         "landmark": "",
-        "bldgclass": "D7",
-        "yearbuilt": 2019,
-        "floors": 8,
-        "height_m": 20.73,
-        "width_m": 20.52,
+        "bldgclass": "RM",
+        "yearbuilt": 2016,
+        "floors": 7,
+        "height_m": 25.6,
+        "width_m": 15.63,
         "storefront": true,
         "ownership": "owned",
         "matched_photos": 0,
@@ -458,6 +634,20 @@
         "street_edges": 4
       },
       {
+        "id": "3048602",
+        "address": "582 MARCY AVENUE",
+        "landmark": "",
+        "bldgclass": "R1",
+        "yearbuilt": 2007,
+        "floors": 4,
+        "height_m": 15.85,
+        "width_m": 10.55,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
         "id": "3421428",
         "address": "104 STOCKTON STREET",
         "landmark": "",
@@ -470,177 +660,9 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
-      },
-      {
-        "id": "3424432",
-        "address": "565 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "RM",
-        "yearbuilt": 2016,
-        "floors": 8,
-        "height_m": 28.96,
-        "width_m": 12.79,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 6
-      },
-      {
-        "id": "3061421",
-        "address": "591 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2004,
-        "floors": 7,
-        "height_m": 27.74,
-        "width_m": 7.8,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3390228",
-        "address": "563 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "D7",
-        "yearbuilt": 2004,
-        "floors": 8,
-        "height_m": 27.8,
-        "width_m": 13.28,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "3426257",
-        "address": "577 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "RM",
-        "yearbuilt": 2018,
-        "floors": 8,
-        "height_m": 25.91,
-        "width_m": 22.26,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3251719",
-        "address": "589 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2004,
-        "floors": 7,
-        "height_m": 23.77,
-        "width_m": 7.28,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3388752",
-        "address": "593 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "R4",
-        "yearbuilt": 2005,
-        "floors": 7,
-        "height_m": 24.69,
-        "width_m": 15.39,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3061407",
-        "address": "279 LEE AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2004,
-        "floors": 7,
-        "height_m": 22.56,
-        "width_m": 7.07,
-        "storefront": false,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 1
-      },
-      {
-        "id": "3251720",
-        "address": "587 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2004,
-        "floors": 7,
-        "height_m": 27.74,
-        "width_m": 7.46,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3061416",
-        "address": "446 MARCY AVENUE",
-        "landmark": "",
-        "bldgclass": "RM",
-        "yearbuilt": 2007,
-        "floors": 7,
-        "height_m": 28.37,
-        "width_m": 29.53,
-        "storefront": true,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 12
-      },
-      {
-        "id": "3421429",
-        "address": "134 STOCKTON STREET",
-        "landmark": "",
-        "bldgclass": "RM",
-        "yearbuilt": 2018,
-        "floors": 6,
-        "height_m": 20.73,
-        "width_m": 18.88,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3414272",
-        "address": "543 MARCY AVENUE",
-        "landmark": "",
-        "bldgclass": "C1",
-        "yearbuilt": 2017,
-        "floors": 4,
-        "height_m": 17.68,
-        "width_m": 7.81,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
       }
     ],
     "postwar_apartment": [
-      {
-        "id": "3348503",
-        "address": "543 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "R4",
-        "yearbuilt": 2001,
-        "floors": 7,
-        "height_m": 24.99,
-        "width_m": 11.84,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
       {
         "id": "3348502",
         "address": "547 FLUSHING AVENUE",
@@ -651,222 +673,26 @@
         "height_m": 24.99,
         "width_m": 11.62,
         "storefront": false,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
         "street_edges": 3
       },
       {
-        "id": "3348500",
-        "address": "555 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "R4",
-        "yearbuilt": 2003,
-        "floors": 7,
-        "height_m": 24.99,
-        "width_m": 12.02,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3061427",
-        "address": "559 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "R4",
-        "yearbuilt": 2002,
-        "floors": 8,
-        "height_m": 25.3,
-        "width_m": 10.52,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3345247",
-        "address": "248 WALLABOUT STREET",
+        "id": "3348503",
+        "address": "543 FLUSHING AVENUE",
         "landmark": "",
         "bldgclass": "R4",
         "yearbuilt": 2001,
-        "floors": 8,
+        "floors": 7,
         "height_m": 24.99,
-        "width_m": 20.76,
+        "width_m": 11.84,
         "storefront": false,
         "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 0
-      },
-      {
-        "id": "3348501",
-        "address": "551 FLUSHING AVENUE",
-        "landmark": "",
-        "bldgclass": "R4",
-        "yearbuilt": 2003,
-        "floors": 7,
-        "height_m": 24.99,
-        "width_m": 11.37,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
+        "street_edges": 4
       }
     ],
     "nycha_tower": [
-      {
-        "id": "3324240",
-        "address": "111 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1962,
-        "floors": 6,
-        "height_m": 19.96,
-        "width_m": 52.79,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 0
-      },
-      {
-        "id": "3325585",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 21.25,
-        "width_m": 24.55,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3324237",
-        "address": "111 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1962,
-        "floors": 6,
-        "height_m": 21.32,
-        "width_m": 49.09,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 18
-      },
-      {
-        "id": "3324242",
-        "address": "111 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1962,
-        "floors": 6,
-        "height_m": 17.06,
-        "width_m": 27.05,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 10
-      },
-      {
-        "id": "3325589",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 16.91,
-        "width_m": 24.75,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3325582",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 19.45,
-        "width_m": 48.89,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 25
-      },
-      {
-        "id": "3325581",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 20.23,
-        "width_m": 24.19,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 10
-      },
-      {
-        "id": "3325593",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 20.39,
-        "width_m": 24.41,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 0
-      },
-      {
-        "id": "3324243",
-        "address": "111 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1962,
-        "floors": 6,
-        "height_m": 20.04,
-        "width_m": 52.73,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 0
-      },
-      {
-        "id": "3325592",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 19.85,
-        "width_m": 49.35,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "3325591",
-        "address": "21 NOSTRAND AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1958,
-        "floors": 6,
-        "height_m": 16.57,
-        "width_m": 23.13,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 14
-      },
       {
         "id": "3324236",
         "address": "111 NOSTRAND AVENUE",
@@ -980,6 +806,118 @@
         "street_edges": 0
       },
       {
+        "id": "3324242",
+        "address": "111 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1962,
+        "floors": 6,
+        "height_m": 17.06,
+        "width_m": 27.05,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3325589",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 16.91,
+        "width_m": 24.75,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3325582",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 19.45,
+        "width_m": 48.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 23
+      },
+      {
+        "id": "3325581",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 20.23,
+        "width_m": 24.19,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 10
+      },
+      {
+        "id": "3325593",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 20.39,
+        "width_m": 24.41,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3324243",
+        "address": "111 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1962,
+        "floors": 6,
+        "height_m": 20.04,
+        "width_m": 52.73,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3325592",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 19.85,
+        "width_m": 49.35,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3325591",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 16.57,
+        "width_m": 23.13,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
         "id": "3325583",
         "address": "21 NOSTRAND AVENUE",
         "landmark": "",
@@ -991,7 +929,7 @@
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 21
+        "street_edges": 18
       },
       {
         "id": "3325586",
@@ -1104,46 +1042,60 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
+      },
+      {
+        "id": "3324240",
+        "address": "111 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1962,
+        "floors": 6,
+        "height_m": 19.96,
+        "width_m": 52.79,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3325585",
+        "address": "21 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D6",
+        "yearbuilt": 1958,
+        "floors": 6,
+        "height_m": 21.25,
+        "width_m": 24.55,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3324237",
+        "address": "111 NOSTRAND AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1962,
+        "floors": 6,
+        "height_m": 21.32,
+        "width_m": 49.09,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 18
       }
     ],
     "industrial_auto": [
       {
-        "id": "3338893",
-        "address": "475 MARCY AVENUE",
+        "id": "3048314",
+        "address": "502 FLUSHING AVENUE",
         "landmark": "",
         "bldgclass": "F5",
-        "yearbuilt": 1930,
-        "floors": 2,
-        "height_m": 5.49,
-        "width_m": 9.69,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "3329626",
-        "address": "475 MARCY AVENUE",
-        "landmark": "",
-        "bldgclass": "F5",
-        "yearbuilt": 1930,
-        "floors": 8,
-        "height_m": 35.94,
-        "width_m": 38.91,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 2
-      },
-      {
-        "id": "3421383",
-        "address": "475 MARCY AVENUE",
-        "landmark": "",
-        "bldgclass": "F5",
-        "yearbuilt": 1930,
-        "floors": 4,
-        "height_m": 12.5,
-        "width_m": 16.37,
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.4,
+        "width_m": 7.86,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
@@ -1161,7 +1113,7 @@
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 5
       },
       {
         "id": "3048489",
@@ -1192,6 +1144,20 @@
         "street_edges": 1
       },
       {
+        "id": "3048465",
+        "address": "102 SANDFORD STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 8.08,
+        "width_m": 23.29,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
         "id": "3048482",
         "address": "544 PARK AVENUE",
         "landmark": "",
@@ -1201,9 +1167,23 @@
         "height_m": 26.88,
         "width_m": 60.31,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 4
+        "street_edges": 9
+      },
+      {
+        "id": "3048464",
+        "address": "98 SANDFORD STREET",
+        "landmark": "",
+        "bldgclass": "F1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.97,
+        "width_m": 15.95,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
       },
       {
         "id": "3251356",
@@ -1215,9 +1195,9 @@
         "height_m": 7.17,
         "width_m": 29.61,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 3
+        "street_edges": 4
       },
       {
         "id": "3048498",
@@ -1231,7 +1211,7 @@
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 1
       },
       {
         "id": "3048502",
@@ -1243,9 +1223,9 @@
         "height_m": 5.25,
         "width_m": 7.46,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 4
       },
       {
         "id": "3048500",
@@ -1259,7 +1239,21 @@
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 4
+      },
+      {
+        "id": "3048450",
+        "address": "124 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 7.57,
+        "width_m": 7.25,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
       },
       {
         "id": "3048503",
@@ -1271,9 +1265,37 @@
         "height_m": 4.25,
         "width_m": 7.09,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 4
+      },
+      {
+        "id": "3048474",
+        "address": "109 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 8.46,
+        "width_m": 15.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3329614",
+        "address": "39 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1964,
+        "floors": 2,
+        "height_m": 6.45,
+        "width_m": 45.19,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
       },
       {
         "id": "3048501",
@@ -1285,23 +1307,37 @@
         "height_m": 4.78,
         "width_m": 7.34,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 0
+        "street_edges": 3
       },
       {
-        "id": "3338519",
-        "address": "475 MARCY AVENUE",
+        "id": "3430258",
+        "address": "103 WALWORTH STREET",
         "landmark": "",
-        "bldgclass": "F5",
-        "yearbuilt": 1930,
-        "floors": 8,
-        "height_m": 19.56,
-        "width_m": 30.47,
+        "bldgclass": "E1",
+        "yearbuilt": 1940,
+        "floors": 2,
+        "height_m": 8.23,
+        "width_m": 15.41,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 5
+        "street_edges": 3
+      },
+      {
+        "id": "3427249",
+        "address": "103 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1940,
+        "floors": 2,
+        "height_m": 8.23,
+        "width_m": 7.73,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
       },
       {
         "id": "3338520",
@@ -1318,20 +1354,6 @@
         "street_edges": 9
       },
       {
-        "id": "3329629",
-        "address": "475 MARCY AVENUE",
-        "landmark": "",
-        "bldgclass": "F5",
-        "yearbuilt": 1930,
-        "floors": 8,
-        "height_m": 16.15,
-        "width_m": 23.1,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
         "id": "3338503",
         "address": "475 MARCY AVENUE",
         "landmark": "",
@@ -1341,19 +1363,117 @@
         "height_m": 14.17,
         "width_m": 30.8,
         "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3048308",
+        "address": "63 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.1,
+        "width_m": 7.4,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3329619",
+        "address": "39 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1964,
+        "floors": 3,
+        "height_m": 8.44,
+        "width_m": 47.18,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "3329621",
+        "address": "39 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1964,
+        "floors": 1,
+        "height_m": 3.13,
+        "width_m": 11.74,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3048310",
+        "address": "502 FLUSHING AVENUE",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1931,
+        "floors": 3,
+        "height_m": 5.49,
+        "width_m": 39.13,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 8
+      },
+      {
+        "id": "3048305",
+        "address": "63 WALWORTH STREET",
+        "landmark": "",
+        "bldgclass": "E1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.27,
+        "width_m": 7.89,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
+        "id": "3338893",
+        "address": "475 MARCY AVENUE",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1930,
+        "floors": 2,
+        "height_m": 5.49,
+        "width_m": 9.69,
+        "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
       },
       {
-        "id": "3329628",
+        "id": "3329626",
         "address": "475 MARCY AVENUE",
         "landmark": "",
         "bldgclass": "F5",
         "yearbuilt": 1930,
         "floors": 8,
-        "height_m": 16.14,
-        "width_m": 7.55,
+        "height_m": 35.94,
+        "width_m": 38.91,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "3421383",
+        "address": "475 MARCY AVENUE",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1930,
+        "floors": 4,
+        "height_m": 12.5,
+        "width_m": 16.37,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
@@ -1368,7 +1488,7 @@
       "height_m": 35.94,
       "floors": 8,
       "yearbuilt": 1930,
-      "ownership": "owned"
+      "ownership": "neighbor_overlap"
     },
     {
       "address": "475 MARCY AVENUE",
@@ -1387,43 +1507,35 @@
       "ownership": "owned"
     },
     {
-      "address": "565 FLUSHING AVENUE",
+      "address": "122 SANDFORD STREET",
       "archetype": "modern_infill",
-      "height_m": 28.96,
-      "floors": 8,
+      "height_m": 32.92,
+      "floors": 10,
+      "yearbuilt": 2023,
+      "ownership": "owned"
+    },
+    {
+      "address": "802 MYRTLE AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 30.18,
+      "floors": 9,
       "yearbuilt": 2016,
       "ownership": "owned"
     },
     {
-      "address": "446 MARCY AVENUE",
+      "address": "735 MYRTLE AVENUE",
       "archetype": "modern_infill",
-      "height_m": 28.37,
-      "floors": 7,
-      "yearbuilt": 2007,
-      "ownership": "neighbor_overlap"
-    },
-    {
-      "address": "563 FLUSHING AVENUE",
-      "archetype": "modern_infill",
-      "height_m": 27.8,
+      "height_m": 28.96,
       "floors": 8,
-      "yearbuilt": 2004,
+      "yearbuilt": 2025,
       "ownership": "owned"
     },
     {
-      "address": "591 FLUSHING AVENUE",
+      "address": "778 MYRTLE AVENUE",
       "archetype": "modern_infill",
-      "height_m": 27.74,
-      "floors": 7,
-      "yearbuilt": 2004,
-      "ownership": "owned"
-    },
-    {
-      "address": "587 FLUSHING AVENUE",
-      "archetype": "modern_infill",
-      "height_m": 27.74,
-      "floors": 7,
-      "yearbuilt": 2004,
+      "height_m": 28.04,
+      "floors": 9,
+      "yearbuilt": 2023,
       "ownership": "owned"
     },
     {
@@ -1432,15 +1544,23 @@
       "height_m": 26.88,
       "floors": 5,
       "yearbuilt": 1959,
+      "ownership": "owned"
+    },
+    {
+      "address": "756 MYRTLE AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 26.21,
+      "floors": 6,
+      "yearbuilt": 2007,
       "ownership": "neighbor_overlap"
     },
     {
-      "address": "254 WALLABOUT STREET",
-      "archetype": "tenement_bodega",
-      "height_m": 25.91,
-      "floors": 6,
-      "yearbuilt": 1931,
-      "ownership": "neighbor_overlap"
+      "address": "812 MYRTLE AVENUE",
+      "archetype": "modern_infill",
+      "height_m": 25.6,
+      "floors": 7,
+      "yearbuilt": 2016,
+      "ownership": "owned"
     }
   ],
   "user_qa_notes": []

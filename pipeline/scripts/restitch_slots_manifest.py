@@ -1,13 +1,13 @@
-"""Deterministic 32-slot manifest restitcher & seam validator.
+"""Deterministic 34-slot manifest restitcher & seam validator (18 Wave 1 + 16 Wave 2).
 
 Reads ``config/slots_manifest.json``, ``pipeline/work/land_game_v6.geojson``,
 and (where available) ``refs/mlo_ground_truth/<slot_id>/mlo_1to1_blueprint.json``
 to enforce:
   1. Unique real-parcel sizing (superblocks vs. dense street-wall blocks; zero
      uniform box stamping; ``bx_rpt`` sized ~188 x 132 m along the Bronx Harlem
-     River waterfront).
-  2. >= 18.0 m minimum street-corridor clearance between all 32 Wave 1 + Wave 2
-     slots (496 pairs).
+     River waterfront; ``bk_brownsville`` widened to 180 x 165 m super-hub).
+  2. >= 18.0 m minimum street-corridor clearance between all 34 Wave 1 + Wave 2
+     slots (561 pairs).
   3. Waterfront shoreline snapping against ``land_game_v6.geojson`` for every
      slot within 80 m of the exterior coastline (>= 4.0 m esplanade/seawall
      collar, 0.0 m^2 outside landmass, ``waterfront: true`` +
@@ -18,26 +18,34 @@ to enforce:
      inside ``land_game_v6.geojson`` (with ``bx_rpt`` primary entry on the
      Richman Plaza east-side overpass landing).
 
-Also writes ``builds/slots_32_seam_audit.md`` and ``.json``.
+Also writes ``builds/slots_34_seam_audit.md`` and ``.json``.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
 from shapely.geometry import LineString, Point, Polygon, box, shape
 from shapely.ops import nearest_points, unary_union
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+from common import KX, KY, LAT0, LON0, SCALE  # noqa: E402
+from layout_v6 import compress_borough_xy  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = REPO_ROOT / "config" / "slots_manifest.json"
 DEFAULT_LAND = REPO_ROOT / "pipeline" / "work" / "land_game_v6.geojson"
 DEFAULT_REFS = REPO_ROOT / "refs" / "mlo_ground_truth"
-DEFAULT_AUDIT_MD = REPO_ROOT / "builds" / "slots_32_seam_audit.md"
-DEFAULT_AUDIT_JSON = REPO_ROOT / "builds" / "slots_32_seam_audit.json"
+DEFAULT_AUDIT_MD = REPO_ROOT / "builds" / "slots_34_seam_audit.md"
+DEFAULT_AUDIT_JSON = REPO_ROOT / "builds" / "slots_34_seam_audit.json"
 
+EXPECTED_SLOT_COUNT = 34
 MIN_SLOT_CLEARANCE_M = 18.0
 WATERFRONT_DETECT_M = 80.0
 MIN_ESPLANADE_M = 4.0
@@ -45,33 +53,71 @@ BLUFF_MAX_DIST_M = 220.0
 BLUFF_MIN_DZ_M = 3.0
 MAX_STREET_GRADE_PCT = 15.0
 
-# Canonical baseline (cx, cy, hdg_deg) anchors from the original 32-slot manifest so
-# re-running this script is 100% deterministic and idempotent.
+
+def project_wgs84_to_world(borough: str, lat: float, lon: float) -> tuple[float, float]:
+    """Project WGS84 (lat, lon) into compressed NYC game world (x, y) meters.
+
+    Manhattan & South/West Bronx stay strictly 1:4 without Brooklyn/Queens East River
+    compression; Brooklyn/Queens/Staten Island use ``compress_borough_xy``.
+    """
+    bx = (lon - LON0) * KX * SCALE
+    by = (lat - LAT0) * KY * SCALE
+    if borough in ("manhattan", "bronx"):
+        return round(bx, 1), round(by, 1)
+    wx, wy = compress_borough_xy(bx, by)
+    return round(wx, 1), round(wy, 1)
+
+
+# Canonical WGS84 origins for the 11 re-centered/split Wave 1 slots + 2 split Wave 2 slots
+# (qn_south_jamaica's 1:1 ground truth sits at 40.69770, -73.79600 while its world parcel stays
+# pulled inward onto the compact ~1:7.5 Queens landmass in land_game_v6.geojson).
+CANONICAL_WGS84_ORIGINS: dict[str, tuple[float, float]] = {
+    "mn_wagner": (40.80026, -73.93230),
+    "mn_taft": (40.79850, -73.94620),
+    "mn_smith": (40.71100, -73.99900),
+    "mn_baruch": (40.71750, -73.97720),
+    "bk_brownsville": (40.66527, -73.90606),
+    "qn_south_jamaica": (40.69770, -73.79600),
+    "bk_east_ny_pink": (40.66830, -73.86700),
+    "bx_courtlandt": (40.82080, -73.91900),
+    "bx_mott_haven": (40.81180, -73.92250),
+    "bx_highbridge": (40.83730, -73.92980),
+    "bx_monterey": (40.84680, -73.89350),
+    "bk_bedstuy_marcy": (40.69720, -73.95160),
+    "mn_polo_grounds": (40.83170, -73.93720),
+}
+
+# Canonical baseline (cx, cy, hdg_deg) anchors for all 34 slots so re-running
+# this script is 100% deterministic and idempotent.
 BASELINE_ANCHORS: dict[str, tuple[float, float, float]] = {
+    # Wave 1 (18)
     "bx_rpt": (1233.3, 2758.8, 24.00),
-    "bx_highbridge": (1058.3, 2283.4, 23.96),
+    "bx_highbridge": (*project_wgs84_to_world("bronx", *CANONICAL_WGS84_ORIGINS["bx_highbridge"]), 24.00),
     "bx_sevside_187": (1808.8, 2814.1, 24.02),
-    "bx_courtlandt": (1205.8, 1830.0, 24.00),
-    "bx_mott_haven": (1070.9, 1503.8, 23.96),
-    "bx_monterey": (1711.8, 2537.7, 23.96),
+    "bx_courtlandt": (*project_wgs84_to_world("bronx", *CANONICAL_WGS84_ORIGINS["bx_courtlandt"]), 24.00),
+    "bx_mott_haven": (*project_wgs84_to_world("bronx", *CANONICAL_WGS84_ORIGINS["bx_mott_haven"]), 24.00),
+    "bx_monterey": (*project_wgs84_to_world("bronx", *CANONICAL_WGS84_ORIGINS["bx_monterey"]), 24.00),
     "mn_sugar_hill": (657.7, 1984.8, 28.97),
-    "mn_polo_grounds": (796.9, 2106.4, 29.02),
+    "mn_polo_grounds": (*project_wgs84_to_world("manhattan", *CANONICAL_WGS84_ORIGINS["mn_polo_grounds"]), 29.00),
     "mn_grant": (396.3, 1597.8, 28.98),
-    "mn_wagner_taft": (784.2, 1230.1, 28.99),
-    "bk_brownsville": (885.2, -2199.4, 1.97),
+    "mn_wagner": (*project_wgs84_to_world("manhattan", *CANONICAL_WGS84_ORIGINS["mn_wagner"]), 29.00),
+    "mn_taft": (*project_wgs84_to_world("manhattan", *CANONICAL_WGS84_ORIGINS["mn_taft"]), 29.00),
+    "bk_brownsville": (*project_wgs84_to_world("brooklyn", *CANONICAL_WGS84_ORIGINS["bk_brownsville"]), 2.00),
     "bk_canarsie": (963.9, -2592.0, 1.99),
     "bk_flatbush": (190.9, -2488.8, 1.99),
-    "bk_bedstuy_marcy": (261.2, -1609.7, 2.02),
-    "bk_east_ny_pink": (1451.6, -2168.1, 1.99),
+    "bk_bedstuy_marcy": (*project_wgs84_to_world("brooklyn", *CANONICAL_WGS84_ORIGINS["bk_bedstuy_marcy"]), 2.00),
+    "bk_east_ny_pink": (*project_wgs84_to_world("brooklyn", *CANONICAL_WGS84_ORIGINS["bk_east_ny_pink"]), 2.00),
     "qn_queensbridge": (594.4, -79.3, 12.03),
     "qn_south_jamaica": (1158.9, -316.4, 11.98),
+    # Wave 2 (16)
     "bx_gun_hill": (2245.1, 3192.8, 24.02),
     "bx_edenwald": (2540.3, 2971.6, 23.98),
     "bx_forest": (1444.1, 2034.6, 24.00),
     "bx_st_marys": (1345.0, 1617.1, 24.00),
     "mn_st_nicholas": (565.0, 1586.8, 29.00),
     "mn_jefferson": (818.0, 1100.2, 28.97),
-    "mn_smith_baruch": (-298.5, -1140.5, 29.02),
+    "mn_smith": (*project_wgs84_to_world("manhattan", *CANONICAL_WGS84_ORIGINS["mn_smith"]), 29.00),
+    "mn_baruch": (*project_wgs84_to_world("manhattan", *CANONICAL_WGS84_ORIGINS["mn_baruch"]), 29.00),
     "bk_howard": (865.5, -2070.4, 2.00),
     "bk_breukelen": (1086.2, -2555.1, 1.98),
     "bk_red_hook": (-670.4, -2233.6, 2.03),
@@ -86,38 +132,40 @@ BASELINE_ANCHORS: dict[str, tuple[float, float, float]] = {
 # Superblocks receive generous real-campus dimensions; dense street-wall blocks
 # stay crisp single-block footprints (95-130 m x 75-100 m).
 PARCEL_SPECS: dict[str, dict[str, Any]] = {
-    # Wave 1
+    # Wave 1 (18)
     "bx_rpt":                   {"w": 188.0, "d": 132.0, "waterfront": True,  "esplanade_m": 5.6, "shift": (-30.0, 14.0),  "class": "waterfront_superblock"},
-    "bx_highbridge":            {"w": 138.0, "d": 102.0, "waterfront": False, "shift": (34.0, -14.0),                     "class": "inland_superblock"},
+    "bx_highbridge":            {"w": 138.0, "d": 102.0, "waterfront": False, "shift": (145.0, -10.0),                    "class": "inland_superblock"},
     "bx_sevside_187":           {"w": 114.0, "d":  83.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "dense_street_wall"},
     "bx_courtlandt":            {"w": 136.0, "d": 106.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
-    "bx_mott_haven":            {"w": 154.0, "d": 114.0, "waterfront": False, "shift": (20.0, 10.0),                      "class": "inland_superblock"},
+    "bx_mott_haven":            {"w": 154.0, "d": 114.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "bx_monterey":              {"w": 122.0, "d":  90.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "mn_sugar_hill":            {"w": 116.0, "d":  84.0, "waterfront": False, "shift": (-10.0, -8.0),                     "class": "dense_street_wall"},
-    "mn_polo_grounds":          {"w": 156.0, "d": 112.0, "waterfront": True,  "esplanade_m": 5.2, "shift": (0.0, 12.0),   "class": "waterfront_superblock"},
+    "mn_polo_grounds":          {"w": 156.0, "d": 112.0, "waterfront": True,  "esplanade_m": 5.2, "shift": (0.0, 0.0),    "class": "waterfront_superblock"},
     "mn_grant":                 {"w": 146.0, "d": 108.0, "waterfront": False, "shift": (-14.0, 4.0),                      "class": "inland_superblock"},
-    "mn_wagner_taft":           {"w": 150.0, "d": 114.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (85.0, 42.0),  "class": "waterfront_superblock"},
-    "bk_brownsville":           {"w": 144.0, "d": 106.0, "waterfront": False, "shift": (0.0, -10.0),                      "class": "inland_superblock"},
+    "mn_wagner":                {"w": 160.0, "d": 175.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (0.0, 0.0),    "class": "waterfront_superblock"},
+    "mn_taft":                  {"w": 160.0, "d": 175.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
+    "bk_brownsville":           {"w": 180.0, "d": 165.0, "waterfront": False, "shift": (0.0, -10.0),                      "class": "inland_superblock"},
     "bk_canarsie":              {"w": 106.0, "d":  80.0, "waterfront": False, "shift": (-14.0, -6.0),                     "class": "dense_street_wall"},
     "bk_flatbush":              {"w": 118.0, "d":  86.0, "waterfront": False, "shift": (0.0, -8.0),                       "class": "dense_street_wall"},
-    "bk_bedstuy_marcy":         {"w": 158.0, "d": 118.0, "waterfront": False, "shift": (10.0, -10.0),                     "class": "inland_superblock"},
+    "bk_bedstuy_marcy":         {"w": 158.0, "d": 118.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "bk_east_ny_pink":          {"w": 142.0, "d": 108.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
-    "qn_queensbridge":          {"w": 160.0, "d": 116.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-28.0, -28.0),"class": "waterfront_superblock"},
+    "qn_queensbridge":          {"w": 160.0, "d": 116.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-28.0, -28.0),  "class": "waterfront_superblock"},
     "qn_south_jamaica":         {"w": 134.0, "d":  98.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
-    # Wave 2
+    # Wave 2 (16)
     "bx_gun_hill":              {"w": 129.0, "d":  94.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "bx_edenwald":              {"w": 140.0, "d": 104.0, "waterfront": False, "shift": (-175.0, 12.0),                    "class": "inland_superblock"},
     "bx_forest":                {"w": 130.0, "d":  96.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "bx_st_marys":              {"w": 132.0, "d": 100.0, "waterfront": False, "shift": (0.0, 0.0),                        "class": "inland_superblock"},
     "mn_st_nicholas":           {"w": 126.0, "d":  95.0, "waterfront": False, "shift": (12.0, -4.0),                      "class": "inland_superblock"},
-    "mn_jefferson":             {"w": 128.0, "d":  96.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (18.0, -34.0), "class": "waterfront_superblock"},
-    "mn_smith_baruch":          {"w": 148.0, "d": 104.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (0.0, -25.0),  "class": "waterfront_superblock"},
+    "mn_jefferson":             {"w": 128.0, "d":  96.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (18.0, -34.0),   "class": "waterfront_superblock"},
+    "mn_smith":                 {"w": 155.0, "d": 135.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (0.0, 0.0),    "class": "waterfront_superblock"},
+    "mn_baruch":                {"w": 160.0, "d": 145.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (0.0, 0.0),    "class": "waterfront_superblock"},
     "bk_howard":                {"w": 124.0, "d":  92.0, "waterfront": False, "shift": (0.0, 10.0),                       "class": "inland_superblock"},
     "bk_breukelen":             {"w": 135.0, "d":  99.0, "waterfront": False, "shift": (22.0, 8.0),                       "class": "inland_superblock"},
-    "bk_red_hook":              {"w": 145.0, "d":  96.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-8.0, -22.0), "class": "waterfront_superblock"},
-    "bk_coney_island_surfside": {"w": 150.0, "d": 100.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (38.0, 18.0),  "class": "waterfront_superblock"},
-    "qn_ravenswood":            {"w": 139.0, "d": 101.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-42.0, 26.0), "class": "waterfront_superblock"},
-    "qn_astoria":               {"w": 143.0, "d": 103.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-22.0, 32.0), "class": "waterfront_superblock"},
+    "bk_red_hook":              {"w": 145.0, "d":  96.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-8.0, -22.0),   "class": "waterfront_superblock"},
+    "bk_coney_island_surfside": {"w": 150.0, "d": 100.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (38.0, 18.0),    "class": "waterfront_superblock"},
+    "qn_ravenswood":            {"w": 139.0, "d": 101.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-42.0, 26.0),   "class": "waterfront_superblock"},
+    "qn_astoria":               {"w": 143.0, "d": 103.0, "waterfront": True,  "esplanade_m": 5.5, "shift": (-22.0, 32.0),   "class": "waterfront_superblock"},
     "si_park_hill":             {"w": 125.0, "d":  91.0, "waterfront": False, "anchor": (-2266.0, -3198.0), "hdg": -82.0, "class": "inland_superblock"},
     "si_stapleton":             {"w": 137.0, "d":  97.0, "waterfront": True,  "esplanade_m": 5.5, "anchor": (-2118.0, -3155.0), "class": "waterfront_superblock"},
 }
@@ -401,12 +449,12 @@ def restitch_manifest(
     write: bool = True,
 ) -> dict[str, Any]:
     slots = json.loads(manifest_path.read_text(encoding="utf-8"))
-    if len(slots) != 32:
-        raise ValueError(f"Expected 32 slots in {manifest_path}, found {len(slots)}")
+    if len(slots) != EXPECTED_SLOT_COUNT:
+        raise ValueError(f"Expected {EXPECTED_SLOT_COUNT} slots in {manifest_path}, found {len(slots)}")
 
     land, major_parts, coast = load_land_geometry(land_path)
 
-    # 1. Build restitched parcel polygons for all 32 slots
+    # 1. Build restitched parcel polygons for all 34 slots
     geoms: dict[str, tuple[Polygon, list[list[float]], bool]] = {}
     wf_edges_map: dict[str, list[int]] = {}
     gt_stats_map: dict[str, dict[str, Any]] = {}
@@ -611,10 +659,10 @@ def restitch_manifest(
         audit_json_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
         md_lines = [
-            "# 32-Slot Manifest Seam, Shoreline & Bluff Audit",
+            f"# {EXPECTED_SLOT_COUNT}-Slot Manifest Seam, Shoreline & Bluff Audit",
             "",
             f"- **Total Slots:** `{summary['slot_count']}` (`{summary['wave1_count']}` Wave 1 + `{summary['wave2_count']}` Wave 2)",
-            f"- **Unique `(width x depth)` Parcel Sizes:** `{summary['unique_dimension_pairs']}/32`",
+            f"- **Unique `(width x depth)` Parcel Sizes:** `{summary['unique_dimension_pairs']}/{EXPECTED_SLOT_COUNT}`",
             f"- **Global Minimum Inter-Slot Clearance:** `{summary['global_min_clearance_m']:.2f} m` (gate `>= {MIN_SLOT_CLEARANCE_M:.1f} m`)",
             f"- **Waterfront Shoreline-Snapped Slots:** `{summary['waterfront_count']}` (`0.0 m²` outside `land_game_v6.geojson`)",
             f"- **Bluff Retaining-Collar Tagged Slots:** `{summary['bluff_tagged_count']}` (`<= {MAX_STREET_GRADE_PCT:.0f}%` direct grade)",
@@ -641,7 +689,7 @@ def restitch_manifest(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Restitch and validate all 32 slots in config/slots_manifest.json.")
+    parser = argparse.ArgumentParser(description="Restitch and validate all 34 slots in config/slots_manifest.json.")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--land", type=Path, default=DEFAULT_LAND)
     parser.add_argument("--refs-dir", type=Path, default=DEFAULT_REFS)
@@ -660,7 +708,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(
         f"[OK] Restitched {summary['slot_count']} slots | "
-        f"unique_sizes={summary['unique_dimension_pairs']}/32 | "
+        f"unique_sizes={summary['unique_dimension_pairs']}/{EXPECTED_SLOT_COUNT} | "
         f"min_clearance={summary['global_min_clearance_m']:.2f}m | "
         f"waterfront={summary['waterfront_count']} | "
         f"bluff_tagged={summary['bluff_tagged_count']} | "

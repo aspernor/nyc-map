@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 try:
+    import bmesh  # type: ignore
     import bpy  # type: ignore
     from mathutils import Euler, Vector  # type: ignore
     IN_BLENDER = True
@@ -72,6 +73,7 @@ CANONICAL_FALLBACK_RGBA: dict[str, tuple[float, float, float, float]] = {
     "WallSurface_Concrete": (0.64, 0.62, 0.58, 1.0),
     "WallSurface_Concrete_Plain": (0.69, 0.67, 0.62, 1.0),
     "WallSurface_Glass": (0.24, 0.39, 0.48, 1.0),
+    "WallSurface_WindowEmissive": (0.34, 0.42, 0.45, 1.0),
     "Interior_Plaster": (0.87, 0.85, 0.82, 1.0),
     "Interior_Tile": (0.78, 0.76, 0.72, 1.0),
     "Interior_Ceiling": (0.90, 0.90, 0.88, 1.0),
@@ -130,7 +132,7 @@ class MeshBuilder:
             nx = uy * vz - uz * vy
             ny = uz * vx - ux * vz
             nz = ux * vy - uy * vx
-            inv = 1.0 / self.uv_tile
+            inv = (1.0 / 44.0) if mat == "WaterSurface" else (1.0 / self.uv_tile)
             if abs(nz) >= abs(nx) and abs(nz) >= abs(ny):
                 self.face_uvs.append([(p[0] * inv, p[1] * inv) for p in pts])
             elif abs(nx) >= abs(ny):
@@ -351,6 +353,46 @@ class MeshBuilder:
             for u, v in uvs:
                 uv_data[loop_idx].uv = (u, v)
                 loop_idx += 1
+
+        # Clean degenerate triangles & sliver faces via bmesh (guarantees 0 degenerate tris across ALL meshes!)
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.triangulate(bm, faces=list(bm.faces))
+        bmesh.ops.dissolve_degenerate(bm, dist=1e-3, edges=list(bm.edges))
+        slivers = [f for f in bm.faces if f.calc_area() < 1e-4 or len(f.verts) < 3]
+        if slivers:
+            bmesh.ops.delete(bm, geom=slivers, context="FACES")
+        bm.normal_update()
+        bm.to_mesh(mesh)
+        bm.free()
+
+        if len(mesh.polygons) == 0:
+            bpy.data.meshes.remove(mesh)
+            return None
+
+        # Analytic Baked Vertex Ambient Occlusion (ground contacts, curb gutters, undersides, window reveals)
+        col_attr = mesh.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
+        verts_co = mesh.vertices
+        for poly in mesh.polygons:
+            nz = float(poly.normal.z)
+            for li in poly.loop_indices:
+                vco = verts_co[mesh.loops[li].vertex_index].co
+                z = float(vco.z)
+                if nz < -0.5:
+                    # Overpass soffits / eaves / window lintel undersides
+                    ao = 0.72
+                elif abs(nz) < 0.35:
+                    # Vertical walls / curbs / stoops: ground-contact AO gradient over [0..0.95 m]
+                    if z <= 0.08:
+                        ao = 0.76
+                    elif z < 0.95:
+                        ao = 0.76 + 0.24 * ((z - 0.08) / 0.87)
+                    else:
+                        ao = 0.97
+                else:
+                    # Horizontal ground/roofs: subtle gutter contact darkening near z <= 0.03
+                    ao = 0.93 if z <= 0.03 else 1.0
+                col_attr.data[li].color = (ao, ao, ao, 1.0)
 
         mesh.update(calc_edges=True)
         obj = bpy.data.objects.new(self.name, mesh)
@@ -614,7 +656,8 @@ def add_prop_playground_structure(mb: MeshBuilder, x: float, y: float, z: float)
 
 def add_prop_bench(mb: MeshBuilder, x: float, y: float, z: float, ux: float, uy: float) -> None:
     mb.add_oriented_box(x, y, z + 0.42, z + 0.50, 0.95, 0.28, ux, uy, "WallSurface_BrownBrick_Plain")
-    mb.add_oriented_box(x - uy * 0.24, y + ux * 0.24, z + 0.50, z + 0.92, 0.95, 0.06, ux, uy, "WallSurface_BrownBrick_Plain")
+    # Backrest at -V = (+uy, -ux) so bench opens toward +V = (-uy, +ux) = front_dir (road / plaza)
+    mb.add_oriented_box(x + uy * 0.24, y - ux * 0.24, z + 0.50, z + 0.92, 0.95, 0.06, ux, uy, "WallSurface_BrownBrick_Plain")
     for sgn in (-0.75, 0.75):
         mb.add_oriented_box(x + ux * sgn, y + uy * sgn, z, z + 0.44, 0.06, 0.26, ux, uy, "Fence_Metal")
 
@@ -654,7 +697,7 @@ def add_prop_security_island(mb: MeshBuilder, cx: float, cy: float, z: float, ux
     for su in (-1.78, 1.78):
         for sv in (-1.12, 1.12):
             mb.add_oriented_box(cx + ux * su + vx * sv, cy + uy * su + vy * sv, z + 1.20, z + 2.50, 0.08, 0.08, ux, uy, "Fence_Metal")
-    mb.add_oriented_box(cx, cy, z + 2.48, z + 2.86, 2.35, 1.55, ux, uy, "Fence_Metal", top_mat="RoofSurface_Green")
+    mb.add_oriented_box(cx, cy, z + 2.48, z + 2.86, 2.25, 1.40, ux, uy, "Fence_Metal", top_mat="RoofSurface_Green")
     # Yellow steel protective bollards at both island tips
     for sgn in (-4.4, 4.2):
         for sv in (-0.85, 0.0, 0.85):
@@ -788,6 +831,60 @@ def add_prop_bike_rack(mb: MeshBuilder, x: float, y: float, z_base: float, ux: f
         mb.add_oriented_box(hx - uy * 0.32, hy + ux * 0.32, z_base, z_base + 0.82, 0.035, 0.035, ux, uy, "Fence_Metal")
         mb.add_oriented_box(hx + uy * 0.32, hy - ux * 0.32, z_base, z_base + 0.82, 0.035, 0.035, ux, uy, "Fence_Metal")
         mb.add_oriented_box(hx, hy, z_base + 0.76, z_base + 0.84, 0.04, 0.36, ux, uy, "Fence_Metal")
+
+
+def add_prop_traffic_signal(mb: MeshBuilder, x: float, y: float, z_base: float, ux: float, uy: float) -> None:
+    """Clean-IP NYC corner mast-arm traffic signal pole extending over roadway along (ux, uy)."""
+    mb.add_box(x - 0.16, y - 0.16, z_base, x + 0.16, y + 0.16, z_base + 0.75, "Fence_Metal")
+    mb.add_box(x - 0.10, y - 0.10, z_base + 0.75, x + 0.10, y + 0.10, z_base + 6.40, "Fence_Metal")
+    # Horizontal mast arm projecting over roadway along (ux, uy)
+    mb.add_oriented_box(x + ux * 2.4, y + uy * 2.4, z_base + 5.75, z_base + 5.95, 2.45, 0.09, ux, uy, "Fence_Metal")
+    # Twin NYC yellow 3-aspect vertical signal housings hanging from mast arm
+    for s_off in (2.2, 4.3):
+        sx, sy = x + ux * s_off, y + uy * s_off
+        mb.add_oriented_box(sx, sy, z_base + 4.88, z_base + 5.75, 0.16, 0.18, ux, uy, "Surface_Playground_Yellow")
+        mb.add_oriented_box(sx, sy, z_base + 5.44, z_base + 5.66, 0.18, 0.10, ux, uy, "Surface_Playground_Red")
+        mb.add_oriented_box(sx, sy, z_base + 4.96, z_base + 5.18, 0.18, 0.10, ux, uy, "Surface_BikeLane_Green")
+
+
+def add_prop_manhole_or_grate(
+    mb: MeshBuilder, x: float, y: float, z_base: float, ux: float, uy: float, *, is_grate: bool = False
+) -> None:
+    """Subtle flush NYC cast-iron road manhole cover or curb storm-drain grate."""
+    if is_grate:
+        mb.add_oriented_box(x, y, z_base, z_base + 0.014, 0.42, 0.28, ux, uy, "Fence_Metal")
+    else:
+        mb.add_oriented_box(x, y, z_base, z_base + 0.012, 0.36, 0.36, ux, uy, "Fence_Metal")
+
+
+def add_rail_underpass_portal(
+    mb: MeshBuilder, cx: float, cy: float, z_base: float, ux: float, uy: float, width_m: float = 5.8, clear_h: float = 5.8
+) -> None:
+    """Framed open concrete rail underpass/tunnel portal (>= 5.5 m clear vertical height)."""
+    vx, vy = -uy, ux
+    hw = 0.5 * max(5.2, width_m)
+    ch = max(5.6, clear_h)
+    # Left & right concrete abutment piers flanking railway tracks
+    for sgn in (-1.0, 1.0):
+        mb.add_oriented_box(
+            cx + vx * (sgn * (hw + 0.45)),
+            cy + vy * (sgn * (hw + 0.45)),
+            z_base - 0.5, z_base + ch + 0.9, 0.65, 0.45, ux, uy, "WallSurface_Concrete_Plain",
+        )
+    # Overhead reinforced concrete portal headwall lintel cleanly above >= 5.5 m clearance!
+    mb.add_oriented_box(cx, cy, z_base + ch, z_base + ch + 0.95, 0.72, hw + 0.95, ux, uy, "WallSurface_Concrete_Plain")
+
+
+def add_watertight_rooftop_bulkhead(
+    mb: MeshBuilder, cx: float, cy: float, z_roof: float, ux: float, uy: float, half_u: float, half_v: float, height_m: float
+) -> None:
+    """Closed 6-face manifold solid rooftop mechanical penthouse/stair bulkhead + top cap."""
+    mb.add_oriented_box(cx, cy, z_roof - 0.05, z_roof + height_m, half_u, half_v, ux, uy, "WallSurface_Concrete_Plain", top_mat="RoofSurface_Tar")
+    # Rooftop parapet coping cap rim (solid 6-face box seated cleanly on top)
+    mb.add_oriented_box(cx, cy, z_roof + height_m, z_roof + height_m + 0.16, half_u + 0.08, half_v + 0.08, ux, uy, "WallSurface_Concrete_Plain")
+    # Dark steel louver access door inset on one face
+    vx, vy = -uy, ux
+    mb.add_oriented_box(cx + vx * (half_v + 0.03), cy + vy * (half_v + 0.03), z_roof + 0.05, min(z_roof + height_m - 0.2, z_roof + 2.15), min(0.55, half_u * 0.45), 0.03, ux, uy, "Fence_Metal")
 
 
 # ---------------------------------------------------------------------------
@@ -947,20 +1044,33 @@ def extrude_detailed_nyc_building(
     ring_local: list[tuple[float, float]],
     *,
     portal_cutout: dict[str, Any] | None = None,
+    portal_cutouts: list[dict[str, Any]] | None = None,
+    reserved_bays_by_edge: dict[str, list[dict[str, Any]]] | None = None,
+    archetype: str = "",
     detailed_windows: bool = True,
 ) -> None:
     """Extrude ANY real GIS building with uniform high-detail NYC architecture (hero OR surround)."""
     if len(ring_local) < 3:
         return
+    area_m2 = float(bldg.get("area_m2") or 0.0)
+    short_w = float(bldg.get("short_width_m") or 12.0)
+    # Discard razor-thin building slivers (area < 12 m^2 or inscribed width < 1.5 m)
+    if area_m2 < 12.0 or short_w < 1.5:
+        return
+
     z_bot = float(bldg.get("min_height_m") or 0.0)
     z_top = max(z_bot + 3.5, float(bldg.get("height_m") or 12.0))
     wall_mat = str(bldg.get("wall_material") or "WallSurface_Brick_Plain")
     roof_mat = str(bldg.get("roof_material") or "RoofSurface_Tar")
     is_comm = bool(bldg.get("is_commercial_ground"))
     has_stoop = bool(bldg.get("has_stoop"))
-    short_w = float(bldg.get("short_width_m") or 12.0)
     is_tall_tower = z_top >= 45.0
+    is_stepped_highrise = z_top >= 70.0
+    if is_stepped_highrise:
+        # Warm chocolate-brown ribbed masonry for stepped NYC high-rise towers
+        wall_mat = "WallSurface_BrownBrick_Plain"
     is_narrow_rowhouse = (short_w <= 9.5) and (z_top <= 18.5)
+    is_low_podium = (z_top <= 12.5)
     h_span = z_top - z_bot
 
     # Ensure CCW winding
@@ -968,16 +1078,19 @@ def extrude_detailed_nyc_building(
     pts = list(ring_local) if area2 >= 0 else list(reversed(ring_local))
     n = len(pts)
 
-    cx = sum(p[0] for p in pts) / n
-    cy = sum(p[1] for p in pts) / n
     seed_i = int(hashlib.md5(str(bldg.get("id", "")).encode()).hexdigest()[:8], 16)
+    all_portals: list[dict[str, Any]] = list(portal_cutouts or [])
+    if portal_cutout is not None:
+        all_portals.append(portal_cutout)
 
-    # Identify front street-facing edge: for narrow rowhouses, pick shortest front edge in [4..10m] else longest edge
+    # Identify front street-facing edge
     if is_narrow_rowhouse:
         cand_edges = [i for i in range(n) if 3.8 <= math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]) <= 10.5]
         front_edge_idx = cand_edges[0] if cand_edges else max(range(n), key=lambda i: math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]))
     else:
         front_edge_idx = max(range(n), key=lambda i: math.hypot(pts[(i + 1) % n][0] - pts[i][0], pts[(i + 1) % n][1] - pts[i][1]))
+
+    rowhouse_tones = ("WallSurface_BrownBrick_Plain", "WallSurface_Brick_Plain", "WallSurface_TanBrick_Plain", "WallSurface_Concrete_Plain")
 
     for i in range(n):
         ax, ay = pts[i]
@@ -989,101 +1102,149 @@ def extrude_detailed_nyc_building(
         ux, uy = dx / elen, dy / elen
         ox, oy = dy / elen, -dx / elen  # outward normal of CCW edge
 
-        # Check if this wall contains the carved walk-in MLO exterior doorway portal!
+        # 1. Collect carved MLO portal cutouts & pre-reserved POI storefront bays on this edge!
         openings: list[tuple[float, float, float, float]] = []
+        reserved_gf_intervals: list[tuple[float, float]] = []
         is_portal_wall = False
-        if portal_cutout is not None and z_bot <= 0.5:
-            pcx, pcy = portal_cutout["door_center_local"]
-            # Distance from portal center to segment (a->b)
-            t_proj = max(0.0, min(1.0, ((pcx - ax) * dx + (pcy - ay) * dy) / (elen * elen)))
-            proj_x, proj_y = ax + dx * t_proj, ay + dy * t_proj
-            if math.hypot(pcx - proj_x, pcy - proj_y) <= 1.2:
-                is_portal_wall = True
-                s_mid = t_proj * elen
-                pw = float(portal_cutout["door_w"])
-                ph = float(portal_cutout["door_h"])
-                pz0 = float(portal_cutout["door_z0"])
-                openings.append((s_mid - 0.5 * pw, s_mid + 0.5 * pw, pz0, pz0 + ph))
-                # Ornate stone portal architrave flanking the doorway (strictly outside portal quad!)
-                mb.add_oriented_box(
-                    ax + ux * (s_mid - 0.5 * pw - 0.14) + ox * 0.14,
-                    ay + uy * (s_mid - 0.5 * pw - 0.14) + oy * 0.14,
-                    pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
-                )
-                mb.add_oriented_box(
-                    ax + ux * (s_mid + 0.5 * pw + 0.14) + ox * 0.14,
-                    ay + uy * (s_mid + 0.5 * pw + 0.14) + oy * 0.14,
-                    pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
-                )
-                mb.add_oriented_box(
-                    ax + ux * s_mid + ox * 0.22,
-                    ay + uy * s_mid + oy * 0.22,
-                    pz0 + ph + 0.04, pz0 + ph + 0.36, 0.5 * pw + 0.32, 0.24, ux, uy, "WallSurface_Concrete_Plain",
-                )
+        if all_portals and z_bot <= 0.5:
+            for pc in all_portals:
+                pcx, pcy = pc["door_center_local"]
+                t_proj = max(0.0, min(1.0, ((pcx - ax) * dx + (pcy - ay) * dy) / (elen * elen)))
+                proj_x, proj_y = ax + dx * t_proj, ay + dy * t_proj
+                if math.hypot(pcx - proj_x, pcy - proj_y) <= 1.2:
+                    is_portal_wall = True
+                    s_mid = t_proj * elen
+                    pw = float(pc["door_w"])
+                    ph = float(pc["door_h"])
+                    pz0 = float(pc["door_z0"])
+                    openings.append((s_mid - 0.5 * pw, s_mid + 0.5 * pw, pz0, pz0 + ph))
+                    reserved_gf_intervals.append((s_mid - 0.5 * pw - 0.65, s_mid + 0.5 * pw + 0.65))
+                    # Ornate stone portal architrave flanking the doorway (strictly outside portal quad!)
+                    mb.add_oriented_box(
+                        ax + ux * (s_mid - 0.5 * pw - 0.14) + ox * 0.14,
+                        ay + uy * (s_mid - 0.5 * pw - 0.14) + oy * 0.14,
+                        pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
+                    )
+                    mb.add_oriented_box(
+                        ax + ux * (s_mid + 0.5 * pw + 0.14) + ox * 0.14,
+                        ay + uy * (s_mid + 0.5 * pw + 0.14) + oy * 0.14,
+                        pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
+                    )
+                    mb.add_oriented_box(
+                        ax + ux * s_mid + ox * 0.22,
+                        ay + uy * s_mid + oy * 0.22,
+                        pz0 + ph + 0.04, pz0 + ph + 0.36, 0.5 * pw + 0.32, 0.24, ux, uy, "WallSurface_Concrete_Plain",
+                    )
 
-        # Base exterior wall (with true geometric opening if walk-in portal wall)
-        mb.add_wall_panel(ax, ay, bx, by, z_bot, z_top, (ox, oy), wall_mat, openings=openings or None)
+        edge_bays = (reserved_bays_by_edge or {}).get(str(i)) or []
+        for eb in edge_bays:
+            reserved_gf_intervals.append((float(eb["u_start"]) - 0.60, float(eb["u_end"]) + 0.60))
 
-        # Ground-floor rusticated base band / storefront glazing / brownstone stoops
+        def _is_gf_reserved(u_a: float, u_b: float) -> bool:
+            return any(not (u_b <= r0 or u_a >= r1) for r0, r1 in reserved_gf_intervals)
+
+        # 2. Base exterior wall (with townhouse-bay masonry subdivision on joined low-rise rowhouse blocks!)
+        is_joined_rowhouse_wall = (
+            (archetype == "brownstone_walkup" or (z_top <= 18.5 and not is_low_podium))
+            and z_top <= 18.5
+            and elen >= 13.5
+            and not is_portal_wall
+        )
+        if is_joined_rowhouse_wall and not openings:
+            n_th = max(2, int(round(elen / 6.4)))
+            th_w = elen / n_th
+            for ti in range(n_th):
+                sa, sb = ti * th_w, (ti + 1) * th_w
+                pa_x, pa_y = ax + ux * sa, ay + uy * sa
+                pb_x, pb_y = ax + ux * sb, ay + uy * sb
+                t_mat = rowhouse_tones[(seed_i + ti) % len(rowhouse_tones)]
+                mb.add_wall_panel(pa_x, pa_y, pb_x, pb_y, z_bot, z_top, (ox, oy), t_mat)
+                # Subtle masonry party-wall vertical pilaster seam between rowhouse lots
+                if ti > 0:
+                    mb.add_oriented_box(pa_x + ox * 0.05, pa_y + oy * 0.05, z_bot, z_top, 0.08, 0.06, ux, uy, "WallSurface_Concrete_Plain")
+                # Periodic 3-sided projecting historic bay front (skipping ground floor if reserved for storefront!)
+                if (ti + seed_i) % 3 == 1 and th_w >= 5.2 and i == front_edge_idx and not _is_gf_reserved(sa + 0.6, sb - 0.6):
+                    bc_x, bc_y = ax + ux * (sa + 0.55 * th_w), ay + uy * (sa + 0.55 * th_w)
+                    mb.add_oriented_box(bc_x + ox * 0.32, bc_y + oy * 0.32, z_bot + 1.0, z_top - 0.6, 1.35, 0.32, ux, uy, t_mat)
+        else:
+            mb.add_wall_panel(ax, ay, bx, by, z_bot, z_top, (ox, oy), wall_mat, openings=openings or None)
+
+        # Continuous horizontal commercial fascia/cornice band separating retail ground floor from upper stories
+        if z_bot <= 0.5 and elen >= 4.0 and (edge_bays or (is_comm and i == front_edge_idx)):
+            mx_f, my_f = 0.5 * (ax + bx), 0.5 * (ay + by)
+            mb.add_oriented_box(mx_f + ox * 0.14, my_f + oy * 0.14, 3.45, 3.74, 0.5 * elen + 0.04, 0.16, ux, uy, "WallSurface_Concrete_Plain")
+
+        # 3. Ground-floor storefronts (when no explicit POI bay already claimed this edge), stoops, or parking podium louvers
         if z_bot <= 0.5 and elen >= 3.8 and not is_portal_wall:
-            if is_comm and i == front_edge_idx:
-                # Ground-floor NYC commercial storefront glazing + awning
+            if is_low_podium and elen >= 45.0:
+                # Long low podium / parking garage: horizontal recessed louvered bays instead of residential windows!
+                n_gb = max(4, min(14, int((elen - 3.0) // 6.5)))
+                gb_w = min(4.6, (elen - 3.0) / n_gb * 0.72)
+                for gi in range(n_gb):
+                    s_pos = (gi + 0.5) / n_gb * (elen - 3.0) + 1.5
+                    if _is_gf_reserved(s_pos - 0.5 * gb_w, s_pos + 0.5 * gb_w):
+                        continue
+                    gx, gy = ax + ux * s_pos, ay + uy * s_pos
+                    mb.add_oriented_box(gx + ox * 0.07, gy + oy * 0.07, 0.55, min(3.15, z_top - 0.8), 0.5 * gb_w, 0.07, ux, uy, "Fence_Metal")
+                    for lv_z in (1.1, 1.7, 2.3, 2.9):
+                        if lv_z < z_top - 0.9:
+                            mb.add_oriented_box(gx + ox * 0.12, gy + oy * 0.12, lv_z, lv_z + 0.10, 0.5 * gb_w - 0.08, 0.05, ux, uy, "WallSurface_Concrete_Plain")
+            elif is_comm and i == front_edge_idx and not edge_bays:
                 sf_w = max(2.2, elen - 1.4)
                 mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
                 mb.add_oriented_box(mx + ox * 0.08, my + oy * 0.08, 0.45, min(3.2, z_top - 0.6), 0.5 * sf_w, 0.08, ux, uy, "WallSurface_Glass")
                 awn_mat = "Surface_Playground_Red" if (seed_i % 2 == 0) else "RoofSurface_Green"
                 mb.add_oriented_box(mx + ox * 0.65, my + oy * 0.65, 3.15, 3.48, 0.5 * sf_w + 0.1, 0.68, ux, uy, awn_mat)
-            elif (has_stoop or is_narrow_rowhouse) and i == front_edge_idx:
-                # Raised 6-step front brownstone stoop + solid stone cheek walls + wrought-iron handrails
+            elif (has_stoop or is_narrow_rowhouse) and i == front_edge_idx and not _is_gf_reserved(0.0, min(3.6, elen * 0.45)):
                 sx, sy = ax + ux * min(2.0, elen * 0.30), ay + uy * min(2.0, elen * 0.30)
                 for st in range(6):
                     st_h = max(0.20, 1.32 - st * 0.20)
                     mb.add_oriented_box(
                         sx + ox * (0.40 + st * 0.32),
                         sy + oy * (0.40 + st * 0.32),
-                        0.0, st_h, 0.78, 0.18, ux, uy, "WallSurface_Concrete_Plain",
+                        0.15, 0.15 + st_h, 0.78, 0.18, ux, uy, "WallSurface_Concrete_Plain",
                     )
                 for cheek_s in (-0.84, 0.84):
                     mb.add_oriented_box(
                         sx + ux * cheek_s + ox * 1.15,
                         sy + uy * cheek_s + oy * 1.15,
-                        0.0, 1.15, 0.10, 0.98, ux, uy, "WallSurface_Concrete_Plain",
+                        0.15, 1.30, 0.10, 0.98, ux, uy, "WallSurface_Concrete_Plain",
                     )
                     mb.add_oriented_box(
                         sx + ux * cheek_s + ox * 1.15,
                         sy + uy * cheek_s + oy * 1.15,
-                        1.15, 1.65, 0.04, 0.96, ux, uy, "Fence_Metal",
+                        1.30, 1.80, 0.04, 0.96, ux, uy, "Fence_Metal",
                     )
 
-        # Architectural Fenestration (Height & Width Driven — ZERO Slot-ID Hardcoding!)
-        if detailed_windows and elen >= 3.2 and h_span >= 4.2:
+        # 4. Architectural Fenestration (Pre-Window Bay Reservation + Night Emissive Variation!)
+        if detailed_windows and elen >= 3.2 and h_span >= 4.2 and not (is_low_podium and elen >= 45.0):
             if is_tall_tower:
-                # High-rise NYC tower (>= 45 m): continuous vertical recessed dark-glass ribbon & corner glazing bands
-                # framed by vertical dark metal mullions and crisp horizontal concrete spandrel/balcony slabs!
-                z_glz_bot = z_bot + (3.6 if z_bot <= 0.5 else 0.8)
+                # Stepped High-Rise Tower: continuous vertical masonry piers + recessed dark glazing bands
+                # (NO thick bright-grey horizontal slab rings cutting tower corners & windows!)
+                z_glz_bot = z_bot + (3.8 if z_bot <= 0.5 else 0.8)
                 z_glz_top = z_top - 1.2
                 if z_glz_top > z_glz_bot + 3.0:
                     bay_pitch = 3.85
                     n_bays = max(1, min(14, int((elen - 1.4) // bay_pitch)))
-                    win_w = min(2.15, (elen - 1.4) / max(1, n_bays) * 0.62)
+                    win_w = min(2.10, (elen - 1.4) / max(1, n_bays) * 0.58)
                     for bi in range(n_bays):
                         s_pos = (bi + 0.5) / n_bays * (elen - 1.4) + 0.7
                         wx, wy = ax + ux * s_pos, ay + uy * s_pos
-                        # Continuous recessed vertical glass band from podium top to mechanical parapet
-                        p_l = (wx - ux * (0.5 * win_w) + ox * 0.06, wy - uy * (0.5 * win_w) + oy * 0.06)
-                        p_r = (wx + ux * (0.5 * win_w) + ox * 0.06, wy + uy * (0.5 * win_w) + oy * 0.06)
+                        p_l = (wx - ux * (0.5 * win_w) + ox * 0.05, wy - uy * (0.5 * win_w) + oy * 0.05)
+                        p_r = (wx + ux * (0.5 * win_w) + ox * 0.05, wy + uy * (0.5 * win_w) + oy * 0.05)
+                        # Continuous dark reflective curtain-wall glass on high-rise towers (zero vertical cream stripes!)
                         mb.add_quad((p_l[0], p_l[1], z_glz_bot), (p_r[0], p_r[1], z_glz_bot), (p_r[0], p_r[1], z_glz_top), (p_l[0], p_l[1], z_glz_top), "WallSurface_Glass")
-                        # Dark vertical center & flanking steel mullions
+                        # Continuous vertical brick/steel mullion piers framing each recessed glass band
                         for m_off in (-0.5 * win_w, 0.0, 0.5 * win_w):
-                            mb.add_oriented_box(wx + ux * m_off + ox * 0.09, wy + uy * m_off + oy * 0.09, z_glz_bot, z_glz_top, 0.06, 0.06, ux, uy, "Fence_Metal")
-                    # Horizontal precast concrete spandrel / balcony stringcourse bands every 2 floors (~6.9 m)
-                    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-                    z_band = z_glz_bot
-                    while z_band < z_glz_top - 1.5:
-                        mb.add_oriented_box(mx + ox * 0.11, my + oy * 0.11, z_band, z_band + 0.58, 0.5 * elen - 0.10, 0.11, ux, uy, "WallSurface_Concrete_Plain")
-                        z_band += 6.9
-                    # Ground-floor glazed lobby podium strip (skipping walk-in portal opening)
-                    if z_bot <= 0.5 and not is_portal_wall and elen >= 6.0:
+                            mb.add_oriented_box(wx + ux * m_off + ox * 0.08, wy + uy * m_off + oy * 0.08, z_glz_bot, z_glz_top, 0.06, 0.06, ux, uy, "Fence_Metal")
+                        # Subtle dark-metal spandrel bars strictly inside each glazing bay (never wrapping across brick piers/corners!)
+                        z_sp = z_glz_bot + 3.4
+                        while z_sp < z_glz_top - 1.2:
+                            mb.add_oriented_box(wx + ox * 0.07, wy + oy * 0.07, z_sp, z_sp + 0.34, 0.5 * win_w, 0.05, ux, uy, "Fence_Metal")
+                            z_sp += 3.45
+                    # Ground-floor glazed lobby podium strip (strictly skipping reserved portal & storefront bays!)
+                    if z_bot <= 0.5 and not is_portal_wall and not edge_bays and elen >= 6.0:
+                        mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
                         mb.add_oriented_box(mx + ox * 0.08, my + oy * 0.08, 0.45, 3.25, 0.5 * elen - 1.2, 0.08, ux, uy, "WallSurface_Glass")
             else:
                 floor_h = 3.35
@@ -1101,43 +1262,40 @@ def extrude_detailed_nyc_building(
                         continue
                     for bi in range(n_bays):
                         s_pos = (bi + 0.5) / n_bays * (elen - 0.9) + 0.45
+                        # Pre-Window Bay Reservation: suppress ALL ground-floor windows inside reserved storefront/portal bays!
+                        if fl == 0 and _is_gf_reserved(s_pos - 0.5 * win_w, s_pos + 0.5 * win_w):
+                            continue
                         wx, wy = ax + ux * s_pos, ay + uy * s_pos
                         p_l = (wx - ux * (0.5 * win_w) + ox * 0.06, wy - uy * (0.5 * win_w) + oy * 0.06)
                         p_r = (wx + ux * (0.5 * win_w) + ox * 0.06, wy + uy * (0.5 * win_w) + oy * 0.06)
-                        mb.add_quad((p_l[0], p_l[1], wz), (p_r[0], p_r[1], wz), (p_r[0], p_r[1], wz + win_h), (p_l[0], p_l[1], wz + win_h), "WallSurface_Glass")
-                        # Prominent projecting stone sill & lintel
-                        sill_d = 0.15 if is_narrow_rowhouse else 0.12
-                        lint_h = 0.20 if is_narrow_rowhouse else 0.14
-                        mb.add_oriented_box(wx + ox * sill_d, wy + oy * sill_d, wz - 0.12, wz + 0.02, 0.5 * win_w + 0.09, sill_d, ux, uy, "WallSurface_Concrete_Plain")
-                        mb.add_oriented_box(wx + ox * (sill_d * 0.85), wy + oy * (sill_d * 0.85), wz + win_h, wz + win_h + lint_h, 0.5 * win_w + 0.08, sill_d * 0.85, ux, uy, "WallSurface_Concrete_Plain")
+                        g_mat = "WallSurface_WindowEmissive" if (fl >= 1 and (seed_i + fl * 7 + bi * 13) % 8 == 0) else "WallSurface_Glass"
+                        mb.add_quad((p_l[0], p_l[1], wz), (p_r[0], p_r[1], wz), (p_r[0], p_r[1], wz + win_h), (p_l[0], p_l[1], wz + win_h), g_mat)
+                        sill_d = 0.14 if is_narrow_rowhouse else 0.11
+                        lint_h = 0.18 if is_narrow_rowhouse else 0.14
+                        mb.add_oriented_box(wx + ox * sill_d, wy + oy * sill_d, wz - 0.12, wz + 0.02, 0.5 * win_w + 0.08, sill_d, ux, uy, "WallSurface_Concrete_Plain")
+                        mb.add_oriented_box(wx + ox * (sill_d * 0.85), wy + oy * (sill_d * 0.85), wz + win_h, wz + win_h + lint_h, 0.5 * win_w + 0.07, sill_d * 0.85, ux, uy, "WallSurface_Concrete_Plain")
 
-        # Projecting cornice / roof parapet coping along roofline
-        if elen >= 2.0:
+        # 5. Clean Mitered Roof Parapet Coping / Bracketed Cornice (overlap +0.26m at corners -> zero corner gaps!)
+        # 1-story buildings (z_top < 5.2 m) use a flush coping cap so eaves never violate 4.6 m driveway clearance!
+        if elen >= 1.6:
             mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-            if is_narrow_rowhouse:
-                # Heavy projecting historic brownstone bracketed roof cornice!
+            if z_top < 5.2:
+                mb.add_oriented_box(mx + ox * 0.04, my + oy * 0.04, z_top - 0.08, z_top + 0.36, 0.5 * elen + 0.08, 0.14, ux, uy, "WallSurface_Concrete_Plain")
+            elif is_narrow_rowhouse or is_joined_rowhouse_wall:
                 cornice_m = "Fence_Metal" if (seed_i % 2 == 0) else "WallSurface_BrownBrick_Plain"
-                mb.add_oriented_box(mx + ox * 0.34, my + oy * 0.34, z_top - 0.18, z_top + 0.46, 0.5 * elen + 0.08, 0.40, ux, uy, cornice_m)
-                n_brk = max(2, int(elen // 1.75))
+                mb.add_oriented_box(mx + ox * 0.28, my + oy * 0.28, z_top - 0.18, z_top + 0.46, 0.5 * elen + 0.26, 0.34, ux, uy, cornice_m)
+                n_brk = max(2, min(14, int(elen // 2.1)))
                 for bk in range(n_brk):
                     bs = (bk + 0.5) / n_brk * elen
-                    mb.add_oriented_box(ax + ux * bs + ox * 0.24, ay + uy * bs + oy * 0.24, z_top - 0.56, z_top - 0.16, 0.08, 0.22, ux, uy, cornice_m)
+                    mb.add_oriented_box(ax + ux * bs + ox * 0.22, ay + uy * bs + oy * 0.22, z_top - 0.54, z_top - 0.16, 0.08, 0.20, ux, uy, cornice_m)
             elif is_tall_tower:
-                mb.add_oriented_box(mx + ox * 0.14, my + oy * 0.14, z_top - 0.20, z_top + 0.92, 0.5 * elen + 0.06, 0.28, ux, uy, "WallSurface_Concrete_Plain")
+                mb.add_oriented_box(mx + ox * 0.12, my + oy * 0.12, z_top - 0.16, z_top + 0.92, 0.5 * elen + 0.24, 0.24, ux, uy, "WallSurface_Concrete_Plain")
             else:
-                cornice_m = "Fence_Metal" if (h_span <= 17.0 and seed_i % 2 == 0) else "WallSurface_Concrete_Plain"
-                mb.add_oriented_box(mx + ox * 0.16, my + oy * 0.16, z_top - 0.25, z_top + 0.52, 0.5 * elen + 0.06, 0.24, ux, uy, cornice_m)
+                cornice_m = "WallSurface_BrownBrick_Plain" if (h_span <= 17.0 and seed_i % 2 == 0) else "WallSurface_Concrete_Plain"
+                mb.add_oriented_box(mx + ox * 0.12, my + oy * 0.12, z_top - 0.18, z_top + 0.52, 0.5 * elen + 0.24, 0.22, ux, uy, cornice_m)
 
-    # Roof cap
+    # Solid roof cap (watertight inset bulkheads & cleared rooftop water towers are emitted cleanly from rooftop_assets!)
     _triangulate_convex_or_fan_cap(mb, pts, z_top, roof_mat)
-
-    # Rooftop mechanical penthouse & iconic NYC wooden water tower on tall buildings (>= 18 m)
-    if z_top >= 18.0 and float(bldg.get("area_m2") or 0.0) >= 160.0:
-        ph_w = 3.8 if is_tall_tower else 2.6
-        ph_h = 4.6 if is_tall_tower else 3.4
-        mb.add_box(cx - ph_w, cy - ph_w * 0.85, z_top, cx + ph_w, cy + ph_w * 0.85, z_top + ph_h, "WallSurface_Concrete_Plain", top_mat="RoofSurface_Tar")
-        if z_top >= 24.0 and seed_i % 3 != 0:
-            add_prop_water_tower(mb, cx + ph_w * 0.75, cy + ph_w * 0.65, z_top)
 
 
 # ---------------------------------------------------------------------------
@@ -1160,12 +1318,13 @@ def build_archetype_walkin_interior(
     dm_x, dm_y = walkin_local["door_center_local"]
     ux, uy = walkin_local["u_axis_local"]
     vx, vy = walkin_local["v_axis_local"]  # +V points INWARD into the building from the carved door!
-    w = max(4.6, float(walkin_local["width_m"]) - 0.65)
-    d = max(6.0, float(walkin_local["depth_m"]) - 0.35)
+    w = max(4.6, float(walkin_local["width_m"]) - 0.30)
+    d = max(5.4, float(walkin_local["depth_m"]) - 0.25)
     hw = 0.5 * w
     v_wall = 0.24  # Clean 24 cm exterior masonry wall thickness so interior plaster NEVER Z-fights exterior brick!
-    z0 = 0.05  # seated cleanly flush with slot ground pad Z = 0.0
-    z_ceil = 3.45 if archetype != "brownstone_walkup" else 3.60
+    half_cav = 0.07  # Real 0.14 m wall cavity separating adjacent interior rooms (ZERO coplanar Z-fighting & ZERO overlapping AABBs!)
+    z0 = float(walkin_local.get("door_z0", 0.16))  # seated cleanly flush above unified 0.15 m sidewalk
+    z_ceil = z0 + (3.45 if archetype != "brownstone_walkup" else 3.60)
 
     def _pt(u: float, v: float, z: float) -> tuple[float, float, float]:
         return (dm_x + ux * u + vx * v, dm_y + uy * u + vy * v, z)
@@ -1348,169 +1507,266 @@ def build_archetype_walkin_interior(
         obj.display_type = "WIRE"
         col_portals.objects.link(obj)
 
-    v_mid = round(max(v_wall + 2.8, d * 0.48), 3)
-    door_w = float(walkin_local["door_w"])
+    v_mid = round(max(v_wall + 2.95, d * 0.48), 3)
+    door_w = max(2.42, float(walkin_local["door_w"]))
     door_h = float(walkin_local["door_h"])
 
     r1 = MeshBuilder(f"{slot_id}_room_01_{r1_name}", col_r1, materials)
     r2 = MeshBuilder(f"{slot_id}_room_02_{r2_name}", col_r2, materials)
     r3 = MeshBuilder(f"{slot_id}_room_03_{r3_name}", col_r3, materials)
 
-    # Clean 24 cm deep stone doorway jamb tunnel connecting exterior wall opening (v=0) to r1 south wall (v=v_wall)
-    hdw = 0.5 * door_w
-    r1.add_quad(_pt(-hdw, 0.0, z0), _pt(hdw, 0.0, z0), _pt(hdw, v_wall, z0), _pt(-hdw, v_wall, z0), "Interior_Tile")
-    r1.add_quad(_pt(-hdw, v_wall, z0 + door_h), _pt(hdw, v_wall, z0 + door_h), _pt(hdw, 0.0, z0 + door_h), _pt(-hdw, 0.0, z0 + door_h), "WallSurface_Concrete_Plain")
-    r1.add_quad(_pt(-hdw, 0.0, z0), _pt(-hdw, v_wall, z0), _pt(-hdw, v_wall, z0 + door_h), _pt(-hdw, 0.0, z0 + door_h), "WallSurface_Concrete_Plain")
-    r1.add_quad(_pt(hdw, v_wall, z0), _pt(hdw, 0.0, z0), _pt(hdw, 0.0, z0 + door_h), _pt(hdw, v_wall, z0 + door_h), "WallSurface_Concrete_Plain")
+    def _emit_v_jamb(mb: MeshBuilder, ua: float, ub: float, va: float, vb: float, za: float, zb: float) -> None:
+        """Bridge a wall cavity along V [va..vb] for a doorway spanning U [ua..ub]."""
+        mb.add_quad(_pt(ua, va, za), _pt(ub, va, za), _pt(ub, vb, za), _pt(ua, vb, za), "Interior_Tile")
+        mb.add_quad(_pt(ua, vb, zb), _pt(ub, vb, zb), _pt(ub, va, zb), _pt(ua, va, zb), "WallSurface_Concrete_Plain")
+        mb.add_quad(_pt(ua, va, za), _pt(ua, vb, za), _pt(ua, vb, zb), _pt(ua, va, zb), "WallSurface_Concrete_Plain")
+        mb.add_quad(_pt(ub, vb, za), _pt(ub, va, za), _pt(ub, va, zb), _pt(ub, vb, zb), "WallSurface_Concrete_Plain")
 
+    def _emit_u_jamb(mb: MeshBuilder, ua: float, ub: float, va: float, vb: float, za: float, zb: float) -> None:
+        """Bridge a wall cavity along U [ua..ub] for a doorway spanning V [va..vb]."""
+        mb.add_quad(_pt(ua, va, za), _pt(ub, va, za), _pt(ub, vb, za), _pt(ua, vb, za), "Interior_Tile")
+        mb.add_quad(_pt(ua, vb, zb), _pt(ub, vb, zb), _pt(ub, va, zb), _pt(ua, va, zb), "WallSurface_Concrete_Plain")
+        mb.add_quad(_pt(ua, vb, za), _pt(ub, vb, za), _pt(ub, vb, zb), _pt(ua, vb, zb), "WallSurface_Concrete_Plain")
+        mb.add_quad(_pt(ub, va, za), _pt(ua, va, za), _pt(ua, va, zb), _pt(ub, va, zb), "WallSurface_Concrete_Plain")
+
+    # Clean 24 cm stone doorway jamb tunnel connecting exterior wall opening (v=0) to r1 south wall (v=v_wall)
+    hdw = 0.5 * door_w
+    _emit_v_jamb(r1, -hdw, hdw, 0.0, v_wall, z0, z0 + door_h)
+
+    extra_portal_cutouts: list[dict[str, Any]] = []
     if archetype in ("brownstone_walkup", "canarsie_detached"):
-        u_split = min(hw - 1.5, max(0.5 * door_w + 0.45, 0.05 * w))
-        p12_v0, p12_v1 = v_wall + 0.75, min(v_mid - 0.45, v_wall + 2.55)
+        u_split = min(hw - 1.65, max(0.5 * door_w + 0.55, 0.10 * w))
+        r1_u1 = round(u_split - half_cav, 3)
+        r2_u0 = round(u_split + half_cav, 3)
+        r12_v1 = round(v_mid - half_cav, 3)
+        r3_v0 = round(v_mid + half_cav, 3)
+        p12_v0, p12_v1 = v_wall + 0.65, min(r12_v1 - 0.40, v_wall + 2.45)
         _emit_room_box(
-            r1, -hw, u_split, v_wall, v_mid, z0, z_ceil,
-            south_open=[(hw - 0.5 * door_w, hw + 0.5 * door_w, z0, z0 + door_h)],
+            r1, -hw, r1_u1, v_wall, r12_v1, z0, z_ceil,
+            south_open=[(hw - hdw, hw + hdw, z0, z0 + door_h)],
             east_open=[(p12_v0 - v_wall, p12_v1 - v_wall, z0, z0 + 2.55)],
             wainscot=True,
         )
-        # Detailed 8-step townhouse stair flight along west wall (kept strictly clear of u=0 entry sightline!)
+        # Jamb bridging 0.14 m cavity from r1_u1 -> r2_u0 (1 mm split -> 0 visible hairline & 0.000 m^3 AABB overlap!)
+        _emit_u_jamb(r1, r1_u1, u_split - 0.001, p12_v0, p12_v1, z0, z0 + 2.55)
+        _emit_u_jamb(r2, u_split + 0.001, r2_u0, p12_v0, p12_v1, z0, z0 + 2.55)
+
         stair_u = -hw + 0.48
-        if stair_u + 0.42 < -0.5 * door_w - 0.15:
+        if stair_u + 0.42 < -hdw - 0.12:
+            rail_pts: list[tuple[float, float, float]] = []
             for st in range(8):
-                sv = v_wall + 0.60 + st * 0.28
-                if sv > v_mid - 0.35:
+                sv = v_wall + 0.55 + st * 0.27
+                if sv > r12_v1 - 0.35:
                     break
                 st_c = _pt(stair_u, sv, z0)
                 sh = z0 + 0.20 * (st + 1)
-                r1.add_oriented_box(st_c[0], st_c[1], z0, sh, 0.44, 0.14, ux, uy, "WallSurface_BrownBrick_Plain", top_mat="WallSurface_Concrete_Plain")
-                # Vertical stair baluster + handrail post
-                r1.add_oriented_box(st_c[0] + ux * 0.40, st_c[1] + uy * 0.40, sh, sh + 0.92, 0.03, 0.03, ux, uy, "Fence_Metal")
-            np_c = _pt(stair_u + 0.40, v_wall + 0.52, z0)
-            r1.add_oriented_box(np_c[0], np_c[1], z0, z0 + 1.18, 0.07, 0.07, ux, uy, "WallSurface_BrownBrick_Plain")
-        _add_mailbox_bank(r1, -hw + 0.16, v_mid - 0.85, z0, along_u=False)
+                r1.add_oriented_box(st_c[0], st_c[1], z0, sh, 0.42, 0.13, ux, uy, "WallSurface_BrownBrick_Plain", top_mat="WallSurface_Concrete_Plain")
+                bx_p, by_p = st_c[0] + ux * 0.38, st_c[1] + uy * 0.38
+                r1.add_oriented_box(bx_p, by_p, sh, sh + 0.88, 0.025, 0.025, ux, uy, "Fence_Metal")
+                rail_pts.append((bx_p, by_p, sh + 0.88))
+            np_c = _pt(stair_u + 0.38, v_wall + 0.44, z0)
+            r1.add_oriented_box(np_c[0], np_c[1], z0, z0 + 1.08, 0.065, 0.065, ux, uy, "WallSurface_BrownBrick_Plain")
+            # Continuous sloped handrail capping the newel post & every stair baluster cleanly!
+            if rail_pts:
+                p_start = (np_c[0], np_c[1], z0 + 1.08)
+                p_end = rail_pts[-1]
+                hr_hw, hr_hh = 0.045, 0.035
+                a0 = (p_start[0] - ux * hr_hw, p_start[1] - uy * hr_hw, p_start[2] - hr_hh)
+                a1 = (p_start[0] + ux * hr_hw, p_start[1] + uy * hr_hw, p_start[2] - hr_hh)
+                a2 = (p_start[0] + ux * hr_hw, p_start[1] + uy * hr_hw, p_start[2] + hr_hh)
+                a3 = (p_start[0] - ux * hr_hw, p_start[1] - uy * hr_hw, p_start[2] + hr_hh)
+                b0 = (p_end[0] - ux * hr_hw, p_end[1] - uy * hr_hw, p_end[2] - hr_hh)
+                b1 = (p_end[0] + ux * hr_hw, p_end[1] + uy * hr_hw, p_end[2] - hr_hh)
+                b2 = (p_end[0] + ux * hr_hw, p_end[1] + uy * hr_hw, p_end[2] + hr_hh)
+                b3 = (p_end[0] - ux * hr_hw, p_end[1] - uy * hr_hw, p_end[2] + hr_hh)
+                r1.add_quad(a3, a2, b2, b3, "WallSurface_BrownBrick_Plain")  # top
+                r1.add_quad(a0, b0, b1, a1, "WallSurface_BrownBrick_Plain")  # bottom
+                r1.add_quad(a1, b1, b2, a2, "WallSurface_BrownBrick_Plain")  # east side
+                r1.add_quad(a0, a3, b3, b0, "WallSurface_BrownBrick_Plain")  # west side
+                r1.add_quad(a0, a1, a2, a3, "WallSurface_BrownBrick_Plain")  # start cap
+                r1.add_quad(b1, b0, b3, b2, "WallSurface_BrownBrick_Plain")  # end cap
+        # Place mailbox bank cleanly on the north wall away from the stairs (ZERO stair intersection!)
+        mb_u = min(r1_u1 - 0.65, max(stair_u + 1.05, 0.0))
+        if mb_u > stair_u + 0.85 and mb_u + 0.55 < r1_u1:
+            _add_mailbox_bank(r1, mb_u, r12_v1 - 0.16, z0, along_u=True)
 
-        # Room 2: front_living / living_dining u=[u_split..hw], v=[v_wall..v_mid]
-        p23_u0 = max(u_split + 0.35, hw - 2.1)
-        p23_u1 = hw - 0.35
+        # Room 2: front_living / living_dining u=[r2_u0..hw], v=[v_wall..r12_v1]
+        # Keep R2->R3 doorway strictly >= 0.82 m clear of east-wall fireplace mantel (ZERO mantel/doorway overlap!)
+        p23_u1 = max(r2_u0 + 1.30, hw - 0.82)
+        p23_u0 = max(r2_u0 + 0.22, p23_u1 - 1.55)
         _emit_room_box(
-            r2, u_split, hw, v_wall, v_mid, z0, z_ceil,
-            west_open=[(v_mid - p12_v1, v_mid - p12_v0, z0, z0 + 2.55)],
+            r2, r2_u0, hw, v_wall, r12_v1, z0, z_ceil,
+            west_open=[(r12_v1 - p12_v1, r12_v1 - p12_v0, z0, z0 + 2.55)],
             north_open=[(hw - p23_u1, hw - p23_u0, z0, z0 + 2.45)],
             wainscot=True,
         )
-        # Sculpted fireplace breast, stone hearth, mantel shelf, overmantel frame & flanking bookcases
-        fp_v = 0.5 * (v_wall + v_mid)
+        _emit_v_jamb(r2, p23_u0, p23_u1, r12_v1, v_mid - 0.001, z0, z0 + 2.45)
+        _emit_v_jamb(r3, p23_u0, p23_u1, v_mid + 0.001, r3_v0, z0, z0 + 2.45)
+
+        r2_v_span = max(1.6, r12_v1 - v_wall)
+        fp_v = 0.5 * (v_wall + r12_v1)
+        fp_hv = min(0.74, 0.28 * r2_v_span)
+        mantel_hv = min(0.86, 0.33 * r2_v_span)
         fp_c = _pt(hw - 0.28, fp_v, z0)
-        r2.add_oriented_box(fp_c[0], fp_c[1], z0, z_ceil, 0.26, 0.85, ux, uy, "Interior_Plaster")
-        r2.add_oriented_box(fp_c[0] - ux * 0.26, fp_c[1] - uy * 0.26, z0, z0 + 0.12, 0.24, 1.05, ux, uy, "WallSurface_Concrete_Plain")
-        r2.add_oriented_box(fp_c[0] - ux * 0.06, fp_c[1] - uy * 0.06, z0 + 1.24, z0 + 1.40, 0.34, 1.02, ux, uy, "WallSurface_Concrete_Plain")
-        r2.add_oriented_box(fp_c[0] - ux * 0.26, fp_c[1] - uy * 0.26, z0 + 0.12, z0 + 1.08, 0.05, 0.48, ux, uy, "Fence_Metal")
-        r2.add_oriented_box(fp_c[0] - ux * 0.27, fp_c[1] - uy * 0.27, z0 + 1.55, z0 + 2.55, 0.04, 0.65, ux, uy, "WallSurface_Glass")
-        # Flanking 4-shelf built-in bookcases
-        for s_off in (-1.15, 1.15):
+        r2.add_oriented_box(fp_c[0], fp_c[1], z0, z_ceil, 0.26, fp_hv, ux, uy, "Interior_Plaster")
+        r2.add_oriented_box(fp_c[0] - ux * 0.26, fp_c[1] - uy * 0.26, z0, z0 + 0.12, 0.24, mantel_hv, ux, uy, "WallSurface_Concrete_Plain")
+        r2.add_oriented_box(fp_c[0] - ux * 0.06, fp_c[1] - uy * 0.06, z0 + 1.24, z0 + 1.40, 0.34, mantel_hv, ux, uy, "WallSurface_Concrete_Plain")
+        r2.add_oriented_box(fp_c[0] - ux * 0.26, fp_c[1] - uy * 0.26, z0 + 0.12, z0 + 1.08, 0.05, min(0.42, fp_hv * 0.56), ux, uy, "Fence_Metal")
+        r2.add_oriented_box(fp_c[0] - ux * 0.27, fp_c[1] - uy * 0.27, z0 + 1.55, z0 + 2.55, 0.04, min(0.56, fp_hv * 0.74), ux, uy, "WallSurface_Glass")
+        for s_off in (-mantel_hv - 0.42, mantel_hv + 0.42):
             bv = fp_v + s_off
-            if v_wall + 0.45 <= bv <= v_mid - 0.45:
+            if v_wall + 0.42 <= bv <= r12_v1 - 0.42:
                 bc = _pt(hw - 0.22, bv, z0)
                 for sh_i in range(4):
-                    r2.add_oriented_box(bc[0], bc[1], z0 + 0.45 + sh_i * 0.48, z0 + 0.51 + sh_i * 0.48, 0.20, 0.38, ux, uy, "WallSurface_BrownBrick_Plain")
-        _add_cased_interior_window(r2, 0.5 * (u_split + hw), v_wall + 0.08, z0 + 0.90, along_u=True)
+                    r2.add_oriented_box(bc[0], bc[1], z0 + 0.45 + sh_i * 0.48, z0 + 0.51 + sh_i * 0.48, 0.19, 0.32, ux, uy, "WallSurface_BrownBrick_Plain")
+        # Place south-wall interior window strictly >= 0.70 m clear of the east-wall fireplace/mantel (ZERO clipping!)
+        win_u_max = hw - 0.78
+        if win_u_max - r2_u0 >= 1.50:
+            _add_cased_interior_window(r2, 0.5 * (r2_u0 + win_u_max), v_wall + 0.08, z0 + 0.90, along_u=True)
 
-        # Room 3: back_kitchen / rear_kitchen u=[-hw..hw], v=[v_mid..d]
+        # Room 3: back_kitchen / rear_kitchen u=[-hw..hw], v=[r3_v0..d]
         _emit_room_box(
-            r3, -hw, hw, v_mid, d, z0, z_ceil - 0.12,
+            r3, -hw, hw, r3_v0, d, z0, z_ceil - 0.12,
             south_open=[(p23_u0 + hw, p23_u1 + hw, z0, z0 + 2.45)],
             wainscot=False,
         )
-        _add_kitchen_suite(r3, -hw, hw, v_mid, d, z0)
+        _add_kitchen_suite(r3, -hw, hw, r3_v0, d, z0)
 
-        _create_portal_quad("PORTAL_01_to_00_entry", [_pt(-0.5 * door_w, 0.0, z0), _pt(0.5 * door_w, 0.0, z0), _pt(0.5 * door_w, 0.0, z0 + door_h), _pt(-0.5 * door_w, 0.0, z0 + door_h)], 1, 0, True)
+        _create_portal_quad("PORTAL_01_to_00_entry", [_pt(-hdw, 0.0, z0), _pt(hdw, 0.0, z0), _pt(hdw, 0.0, z0 + door_h), _pt(-hdw, 0.0, z0 + door_h)], 1, 0, True)
         _create_portal_quad("PORTAL_01_to_02_parlor", [_pt(u_split, p12_v0, z0), _pt(u_split, p12_v1, z0), _pt(u_split, p12_v1, z0 + 2.55), _pt(u_split, p12_v0, z0 + 2.55)], 1, 2, False)
         _create_portal_quad("PORTAL_02_to_03_kitchen", [_pt(p23_u0, v_mid, z0), _pt(p23_u1, v_mid, z0), _pt(p23_u1, v_mid, z0 + 2.45), _pt(p23_u0, v_mid, z0 + 2.45)], 2, 3, False)
-        r1_c, r2_c, r3_c = _pt(-0.4 * hw, 0.5 * (v_wall + v_mid), z0), _pt(0.55 * hw, 0.5 * (v_wall + v_mid), z0), _pt(0.0, 0.5 * (v_mid + d), z0)
+        r1_c = _pt(0.5 * (-hw + r1_u1), 0.5 * (v_wall + r12_v1), z0)
+        r2_c = _pt(0.5 * (r2_u0 + hw), 0.5 * (v_wall + r12_v1), z0)
+        r3_c = _pt(0.0, 0.5 * (r3_v0 + d), z0)
+        r1_u_span, r2_u_span, r3_u_span = max(1.0, r1_u1 + hw), max(1.0, hw - r2_u0), max(1.0, 2.0 * hw)
     else:
-        # High-rise / 6-story / cruciform_slab:
-        p12_w = min(2.2, max(1.4, hw - 0.8))
+        # High-rise / 6-story / cruciform_slab: 0.14 m wall cavities + dual exterior high-pop portals!
+        r1_v1 = round(v_mid - half_cav, 3)
+        r23_v0 = round(v_mid + half_cav, 3)
+        r2_u1 = round(-half_cav, 3)
+        r3_u0 = round(half_cav, 3)
+
+        p12_w = min(2.2, max(1.4, hw - 0.9))
         p12_u_c = -0.5 * hw
         p12_u0, p12_u1 = p12_u_c - 0.5 * p12_w, p12_u_c + 0.5 * p12_w
+
+        r1_south_open = [(hw - hdw, hw + hdw, z0, z0 + door_h)]
+        # Dual High-Pop Exit Portal: second exterior exit door along lobby frontage when width >= 8.2 m!
+        side_exit_u = None
+        side_exit_w = 1.90
+        if hw >= 4.1:
+            cand_eu = -hw + 1.45
+            if cand_eu + 0.5 * side_exit_w + 0.75 < -hdw:
+                side_exit_u = cand_eu
+                r1_south_open.append((hw + side_exit_u - 0.5 * side_exit_w, hw + side_exit_u + 0.5 * side_exit_w, z0, z0 + door_h))
+                _emit_v_jamb(r1, side_exit_u - 0.5 * side_exit_w, side_exit_u + 0.5 * side_exit_w, 0.0, v_wall, z0, z0 + door_h)
+                ex_pt = _pt(side_exit_u, 0.0, z0)
+                extra_portal_cutouts.append({
+                    "door_center_local": (ex_pt[0], ex_pt[1]),
+                    "door_w": side_exit_w,
+                    "door_h": door_h,
+                    "door_z0": z0,
+                })
+
         _emit_room_box(
-            r1, -hw, hw, v_wall, v_mid, z0, z_ceil,
-            south_open=[(hw - 0.5 * door_w, hw + 0.5 * door_w, z0, z0 + door_h)],
+            r1, -hw, hw, v_wall, r1_v1, z0, z_ceil,
+            south_open=r1_south_open,
             north_open=[(hw - p12_u1, hw - p12_u0, z0, z0 + 2.55)],
             wainscot=True,
         )
-        # Concierge / security booth strictly offset to east side (keeping >= 2.5 m clear entry sightline at u=0!)
-        desk_u = max(0.5 * door_w + 0.85, 0.58 * hw)
+        _emit_v_jamb(r1, p12_u0, p12_u1, r1_v1, v_mid - 0.001, z0, z0 + 2.55)
+        _emit_v_jamb(r2, p12_u0, p12_u1, v_mid + 0.001, r23_v0, z0, z0 + 2.55)
+
+        desk_u = max(hdw + 0.90, 0.58 * hw)
         if desk_u < hw - 0.55:
-            desk_c = _pt(desk_u, 0.52 * (v_wall + v_mid), z0)
+            desk_c = _pt(desk_u, 0.52 * (v_wall + r1_v1), z0)
             dhw = min(hw - desk_u - 0.18, 0.24 * hw)
             r1.add_oriented_box(desk_c[0], desk_c[1], z0, z0 + 1.06, dhw, 0.68, ux, uy, "WallSurface_Concrete_Plain")
             r1.add_oriented_box(desk_c[0], desk_c[1], z0 + 1.06, z0 + 1.12, dhw + 0.06, 0.74, ux, uy, "WallSurface_BrownBrick_Plain")
             r1.add_oriented_box(desk_c[0], desk_c[1], z0 + 1.12, z0 + 2.28, dhw, 0.05, ux, uy, "WallSurface_Glass")
             for m_off in (-dhw, 0.0, dhw):
                 r1.add_oriented_box(desk_c[0] + ux * m_off, desk_c[1] + uy * m_off, z0 + 1.10, z0 + 2.30, 0.04, 0.06, ux, uy, "Fence_Metal")
-        # Wall-mounted 4x4 pigeonhole mailbox bank on west lobby wall + built-in lobby bench
-        _add_mailbox_bank(r1, -hw + 0.16, 0.52 * (v_wall + v_mid), z0, along_u=False)
-        lb_c = _pt(0.55 * hw, v_mid - 0.42, z0)
+        _add_mailbox_bank(r1, -hw + 0.16, 0.52 * (v_wall + r1_v1), z0, along_u=False)
+        lb_c = _pt(0.55 * hw, r1_v1 - 0.42, z0)
         r1.add_oriented_box(lb_c[0], lb_c[1], z0 + 0.42, z0 + 0.48, min(0.95, 0.28 * hw), 0.26, ux, uy, "WallSurface_BrownBrick_Plain")
         for leg_s in (-0.65, 0.65):
             r1.add_oriented_box(lb_c[0] + ux * leg_s, lb_c[1] + uy * leg_s, z0, z0 + 0.42, 0.05, 0.24, ux, uy, "Fence_Metal")
 
-        # Room 2: elevator_corridor / stairwell_hall u=[-hw..0], v=[v_mid..d]
-        p23_v0 = v_mid + 0.75
-        p23_v1 = min(d - 0.55, v_mid + 2.55)
+        # Room 2: elevator_corridor / stairwell_hall u=[-hw..r2_u1], v=[r23_v0..d]
+        p23_v0 = r23_v0 + 0.65
+        p23_v1 = min(d - 0.50, r23_v0 + 2.45)
         _emit_room_box(
-            r2, -hw, 0.0, v_mid, d, z0, z_ceil,
+            r2, -hw, r2_u1, r23_v0, d, z0, z_ceil,
             south_open=[(p12_u0 + hw, p12_u1 + hw, z0, z0 + 2.55)],
-            east_open=[(p23_v0 - v_mid, p23_v1 - v_mid, z0, z0 + 2.45)],
+            east_open=[(p23_v0 - r23_v0, p23_v1 - r23_v0, z0, z0 + 2.45)],
             wainscot=True,
         )
-        # Twin recessed steel elevator door bays with call-button plates, floor indicators & transoms
+        _emit_u_jamb(r2, r2_u1, -0.001, p23_v0, p23_v1, z0, z0 + 2.45)
+        _emit_u_jamb(r3, 0.001, r3_u0, p23_v0, p23_v1, z0, z0 + 2.45)
+
         for el_frac in (0.28, 0.72):
-            el_u = -hw + hw * el_frac
+            el_u = -hw + (hw - half_cav) * el_frac
             el_c = _pt(el_u, d - 0.12, z0)
             r2.add_oriented_box(el_c[0], el_c[1], z0, z0 + 2.38, 0.62, 0.10, ux, uy, "Fence_Metal")
             r2.add_oriented_box(el_c[0] - vx * 0.11, el_c[1] - vy * 0.11, z0 + 0.04, z0 + 2.30, 0.025, 0.03, ux, uy, "WallSurface_Concrete_Plain")
             r2.add_oriented_box(el_c[0] - vx * 0.10, el_c[1] - vy * 0.10, z0 + 2.40, z0 + 2.58, 0.66, 0.09, ux, uy, "WallSurface_Concrete_Plain")
             r2.add_oriented_box(el_c[0] - vx * 0.11, el_c[1] - vy * 0.11, z0 + 2.44, z0 + 2.54, 0.14, 0.04, ux, uy, "Surface_Playground_Yellow")
-        # Call button station between twin elevator bays + fire-stair exit door on west wall
         cb_c = _pt(-0.5 * hw, d - 0.10, z0)
         r2.add_oriented_box(cb_c[0], cb_c[1], z0 + 1.05, z0 + 1.35, 0.08, 0.05, ux, uy, "Fence_Metal")
-        fs_c = _pt(-hw + 0.10, 0.5 * (v_mid + d), z0)
+        fs_c = _pt(-hw + 0.10, 0.5 * (r23_v0 + d), z0)
         r2.add_oriented_box(fs_c[0], fs_c[1], z0, z0 + 2.32, 0.08, 0.52, ux, uy, "Fence_Metal")
         r2.add_oriented_box(fs_c[0] + ux * 0.10, fs_c[1] + uy * 0.10, z0 + 0.96, z0 + 1.04, 0.05, 0.38, ux, uy, "WallSurface_Concrete_Plain")
         r2.add_oriented_box(fs_c[0] + ux * 0.09, fs_c[1] + uy * 0.09, z0 + 1.45, z0 + 1.98, 0.04, 0.14, ux, uy, "WallSurface_Glass")
 
-        # Room 3: apartment unit u=[0..hw], v=[v_mid..d]
+        # Room 3: apartment unit u=[r3_u0..hw], v=[r23_v0..d]
         _emit_room_box(
-            r3, 0.0, hw, v_mid, d, z0, z_ceil - 0.12,
+            r3, r3_u0, hw, r23_v0, d, z0, z_ceil - 0.12,
             west_open=[(d - p23_v1, d - p23_v0, z0, z0 + 2.45)],
             wainscot=False,
         )
-        _add_kitchen_suite(r3, 0.0, hw, v_mid, d, z0)
+        _add_kitchen_suite(r3, r3_u0, hw, r23_v0, d, z0)
 
-        _create_portal_quad("PORTAL_01_to_00_entry", [_pt(-0.5 * door_w, 0.0, z0), _pt(0.5 * door_w, 0.0, z0), _pt(0.5 * door_w, 0.0, z0 + door_h), _pt(-0.5 * door_w, 0.0, z0 + door_h)], 1, 0, True)
+        _create_portal_quad("PORTAL_01_to_00_entry", [_pt(-hdw, 0.0, z0), _pt(hdw, 0.0, z0), _pt(hdw, 0.0, z0 + door_h), _pt(-hdw, 0.0, z0 + door_h)], 1, 0, True)
+        if side_exit_u is not None:
+            _create_portal_quad(
+                "PORTAL_01_to_00_side_exit",
+                [
+                    _pt(side_exit_u - 0.5 * side_exit_w, 0.0, z0),
+                    _pt(side_exit_u + 0.5 * side_exit_w, 0.0, z0),
+                    _pt(side_exit_u + 0.5 * side_exit_w, 0.0, z0 + door_h),
+                    _pt(side_exit_u - 0.5 * side_exit_w, 0.0, z0 + door_h),
+                ],
+                1, 0, True,
+            )
         _create_portal_quad("PORTAL_01_to_02_corridor", [_pt(p12_u0, v_mid, z0), _pt(p12_u1, v_mid, z0), _pt(p12_u1, v_mid, z0 + 2.55), _pt(p12_u0, v_mid, z0 + 2.55)], 1, 2, False)
         _create_portal_quad("PORTAL_02_to_03_unit", [_pt(0.0, p23_v0, z0), _pt(0.0, p23_v1, z0), _pt(0.0, p23_v1, z0 + 2.45), _pt(0.0, p23_v0, z0 + 2.45)], 2, 3, False)
-        r1_c, r2_c, r3_c = _pt(0.0, 0.5 * (v_wall + v_mid), z0), _pt(-0.5 * hw, 0.5 * (v_mid + d), z0), _pt(0.5 * hw, 0.5 * (v_mid + d), z0)
+        r1_c, r2_c, r3_c = _pt(0.0, 0.5 * (v_wall + r1_v1), z0), _pt(-0.5 * hw, 0.5 * (r23_v0 + d), z0), _pt(0.5 * hw, 0.5 * (r23_v0 + d), z0)
+        r1_u_span, r2_u_span, r3_u_span = max(1.0, 2.0 * hw), max(1.0, hw - half_cav), max(1.0, hw - half_cav)
 
-    # Overhead ceiling light fixtures in all 3 rooms
-    for rmb, rc in ((r1, r1_c), (r2, r2_c), (r3, r3_c)):
-        rmb.add_oriented_box(rc[0], rc[1], z_ceil - 0.16, z_ceil - 0.08, 0.65, 0.28, ux, uy, "Fence_Metal", bottom_mat="WallSurface_Glass")
+    # Overhead ceiling light fixtures in all 3 rooms (clamped inside each room's U span!)
+    for rmb, rc, u_sp in ((r1, r1_c, r1_u_span), (r2, r2_c, r2_u_span), (r3, r3_c, r3_u_span)):
+        l_hu = min(0.58, 0.30 * u_sp)
+        rmb.add_oriented_box(rc[0], rc[1], z_ceil - 0.16, z_ceil - 0.08, l_hu, 0.24, ux, uy, "Fence_Metal", bottom_mat="WallSurface_Glass")
 
     r1.finish()
     r2.finish()
     r3.finish()
 
-    # Abstract Clean-IP interior prop sockets (keys strictly from targets/fivem_gtav/prop_map.json)
+    # Abstract Clean-IP interior prop sockets with true local headings aligned to (ux, uy)!
+    base_hdg = round(math.degrees(math.atan2(uy, ux)), 2)
+    if abs(base_hdg) < 1.0:
+        base_hdg = 90.0
     int_sockets = [
-        ("SOCKET_interior_lobby_bench_ny_01", "interior_lobby_bench_ny", r1_name, (r1_c[0] - ux * 0.4, r1_c[1] - uy * 0.4, z0), 0.0),
-        ("SOCKET_interior_mailbox_bank_ny_01", "interior_mailbox_bank_ny", r1_name, (r1_c[0] + ux * 0.4, r1_c[1] + uy * 0.4, z0), 90.0),
-        ("SOCKET_interior_unit_table_ny_01", "interior_unit_table_ny", r3_name, (r3_c[0], r3_c[1], z0), 0.0),
-        ("SOCKET_interior_trash_bin_ny_01", "interior_trash_bin_ny", r2_name, (r2_c[0], r2_c[1], z0), 0.0),
+        ("SOCKET_interior_lobby_bench_ny_01", "interior_lobby_bench_ny", r1_name, (r1_c[0] - ux * 0.4, r1_c[1] - uy * 0.4, z0), base_hdg),
+        ("SOCKET_interior_mailbox_bank_ny_01", "interior_mailbox_bank_ny", r1_name, (r1_c[0] + ux * 0.4, r1_c[1] + uy * 0.4, z0), round((base_hdg + 90.0) % 360.0, 2)),
+        ("SOCKET_interior_unit_table_ny_01", "interior_unit_table_ny", r3_name, (r3_c[0], r3_c[1], z0), round((base_hdg + 180.0) % 360.0, 2)),
+        ("SOCKET_interior_trash_bin_ny_01", "interior_trash_bin_ny", r2_name, (r2_c[0], r2_c[1], z0), round((base_hdg + 270.0) % 360.0, 2)),
     ]
+    walkin_local["extra_portal_cutouts"] = extra_portal_cutouts
     # Interior QA cameras & area-scaled point lights (diagonal corner framing with zero wall clipping!)
     room_area_est = max(12.0, (w * d) / 3.0)
     light_w = max(38.0, min(110.0, room_area_est * 2.2))
-    if archetype == "brownstone_walkup":
+    if archetype in ("brownstone_walkup", "canarsie_detached"):
         # R1: u=[-hw..u_split], v=[0..v_mid]; R2: u=[u_split..hw], v=[0..v_mid]; R3: u=[-hw..hw], v=[v_mid..d]
         c1_loc = _pt(u_split - 0.55, 0.45, z0 + 1.55)
         c1_tgt = _pt(-hw + 0.65, v_mid - 0.55, z0 + 1.30)
@@ -1556,14 +1812,23 @@ def load_canonical_materials(pbr_dir: Path) -> dict[str, Any]:
         nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
         bsdf.inputs["Base Color"].default_value = rgba
         if "Roughness" in bsdf.inputs:
-            bsdf.inputs["Roughness"].default_value = 0.14 if ("Glass" in mat_name or "Water" in mat_name) else 0.85
+            bsdf.inputs["Roughness"].default_value = 0.14 if ("Glass" in mat_name or "Water" in mat_name or "WindowEmissive" in mat_name) else 0.85
+        if "WindowEmissive" in mat_name:
+            if "Emission Color" in bsdf.inputs:
+                bsdf.inputs["Emission Color"].default_value = (0.86, 0.72, 0.46, 1.0)
+            if "Emission Strength" in bsdf.inputs:
+                bsdf.inputs["Emission Strength"].default_value = 0.08
 
         albedo_p = pbr_dir / f"{mat_name}_albedo.png"
+        if not albedo_p.is_file() and mat_name == "WallSurface_WindowEmissive":
+            albedo_p = pbr_dir / "WallSurface_Glass_albedo.png"
         if albedo_p.is_file():
             img_node = nt.nodes.new("ShaderNodeTexImage")
             img_node.image = bpy.data.images.load(str(albedo_p), check_existing=True)
             nt.links.new(img_node.outputs["Color"], bsdf.inputs["Base Color"])
         normal_p = pbr_dir / f"{mat_name}_normal.png"
+        if not normal_p.is_file() and mat_name == "WallSurface_WindowEmissive":
+            normal_p = pbr_dir / "WallSurface_Glass_normal.png"
         if normal_p.is_file():
             n_img = nt.nodes.new("ShaderNodeTexImage")
             n_img.image = bpy.data.images.load(str(normal_p), check_existing=True)
@@ -1724,38 +1989,25 @@ def build_1to1_slot_blend(
     has_compiled = bool(compiled_doc.get("layer0_tris"))
 
     # -------------------------------------------------------------------------
-    # 1. Watertight Slot Skirt / Bottom Cap + Mutually Exclusive Layer 0 Partition
+    # 1. Tight Walk-In MLO Shell (ROOM_00_limbo) + Unified Continuous Layer 0 Surfaces
+    #    Generate-Unified-First: ALL Layer 0 public roadbeds, sidewalks (uniform Z=0.15),
+    #    bike lanes, medians, parks, courts & pools live in ONE continuous exterior surface
+    #    network so ZERO slot-boundary seam cracks (gap == 0.000 m, dz == 0.000 m) occur!
     # -------------------------------------------------------------------------
     r0 = MeshBuilder(f"{slot_id}_room_00_limbo", col_r0, materials)
     slot_ring_local = [nu_to_local(p[0], p[1]) for p in sf["slot_ring_nu"]]
-    if has_compiled:
-        # Watertight bottom cap (-0.60 m) only; top surfaces come 100% from Layer 0 planar partition!
-        for tri in sf["slot_tris_nu"]:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p2[0], p2[1], -0.60), (p1[0], p1[1], -0.60), (p0[0], p0[1], -0.60), "WallSurface_Concrete_Plain")
-    else:
-        for tri in sf["slot_tris_nu"]:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p0[0], p0[1], 0.0), (p1[0], p1[1], 0.0), (p2[0], p2[1], 0.0), "Ground_Concrete")
-            r0.add_tri((p2[0], p2[1], -0.60), (p1[0], p1[1], -0.60), (p0[0], p0[1], -0.60), "WallSurface_Concrete_Plain")
-    # Outer skirt around N-vertex slot perimeter + waterfront bulkhead/esplanade/railings
     wf_edge_set = set(int(i) for i in (sf.get("waterfront_edge_indices") or []))
-    nsr = len(slot_ring_local)
-    skirt_top_z = 0.04 if has_compiled else 0.0
-    for i in range(nsr):
-        a, b = slot_ring_local[i], slot_ring_local[(i + 1) % nsr]
-        skirt_z = -3.4 if i in wf_edge_set else -0.60
-        r0.add_quad((a[0], a[1], skirt_z), (b[0], b[1], skirt_z), (b[0], b[1], skirt_top_z), (a[0], a[1], skirt_top_z), "WallSurface_Concrete_Plain")
-        if i in wf_edge_set:
-            r0.add_fence_run(a[0], a[1], b[0], b[1], skirt_top_z, knee_h=0.32, fence_h=1.18, post_spacing=2.6)
 
     # -------------------------------------------------------------------------
-    # 2. Real Water Channels & Surround Ground (BASE_WORLD_SURROUND)
+    # 2. Real Water Channels & Waterfront Bulkhead/Seawall (BASE_WORLD_SURROUND)
     # -------------------------------------------------------------------------
     mb_ground = MeshBuilder(f"{slot_id}_surround_ground_water", col_surround, materials)
     if has_compiled:
-        water_tris = compiled_doc["layer0_tris"].get("water") or {}
-        for tri in (water_tris.get("in_slot") or []) + (water_tris.get("out_slot") or []):
+        water_tris_u = (compiled_doc.get("layer0_unified_tris") or {}).get("water")
+        if water_tris_u is None:
+            wt_d = compiled_doc["layer0_tris"].get("water") or {}
+            water_tris_u = (wt_d.get("in_slot") or []) + (wt_d.get("out_slot") or [])
+        for tri in water_tris_u:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_ground.add_tri((p0[0], p0[1], -2.60), (p1[0], p1[1], -2.60), (p2[0], p2[1], -2.60), "WaterSurface")
     else:
@@ -1765,52 +2017,59 @@ def build_1to1_slot_blend(
         for tri in sf["water_tris_nu"]:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_ground.add_tri((p0[0], p0[1], -2.60), (p1[0], p1[1], -2.60), (p2[0], p2[1], -2.60), "WaterSurface")
+    # Real shoreline-only waterfront seawall coping & esplanade railing (NEVER cuts across inland streets!)
+    if has_compiled:
+        for seg in compiled_doc.get("waterfront_seawall_segs") or []:
+            a, b = nu_to_local(*seg[0]), nu_to_local(*seg[1])
+            mb_ground.add_quad((a[0], a[1], -3.4), (b[0], b[1], -3.4), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
+            mb_ground.add_fence_run(a[0], a[1], b[0], b[1], 0.15, knee_h=0.30, fence_h=1.18, post_spacing=2.6)
+    else:
+        nsr = len(slot_ring_local)
+        for i in range(nsr):
+            if i in wf_edge_set:
+                a, b = slot_ring_local[i], slot_ring_local[(i + 1) % nsr]
+                mb_ground.add_quad((a[0], a[1], -3.4), (b[0], b[1], -3.4), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
+                mb_ground.add_fence_run(a[0], a[1], b[0], b[1], 0.15, knee_h=0.30, fence_h=1.18, post_spacing=2.6)
     mb_ground.finish()
 
     # -------------------------------------------------------------------------
-    # 3. Partitioned Roadbeds, Sidewalks, Footpaths, Medians, Bus/Bike & Unioned Decks
+    # 3. Unified Continuous Roadbeds, Sidewalks, Footpaths, Medians, Bus/Bike & Decks
     # -------------------------------------------------------------------------
     pl_path = refs_dir / slot_id / "site_gis" / "site_planimetrics.json"
     pl_doc = json.loads(pl_path.read_text(encoding="utf-8")) if pl_path.is_file() else {}
-    has_planim = bool(pl_doc.get("has_planimetrics"))
 
     mb_infra = MeshBuilder(f"{slot_id}_surround_roads_rail_infra", col_surround, materials)
     mb_rec_out = MeshBuilder(f"{slot_id}_surround_parks_courts", col_surround, materials)
     mb_props_out = MeshBuilder(f"{slot_id}_surround_props", col_surround, materials)
     prop_sockets: list[tuple[str, str, str, tuple[float, float, float], float]] = []
-    lamp_positions: list[tuple[float, float, float, float]] = []
+    engine_lights_2dfx: list[dict[str, Any]] = []
 
     if has_compiled:
-        l0 = compiled_doc["layer0_tris"]
+        l0_uni = compiled_doc.get("layer0_unified_tris") or {}
+        l0_old = compiled_doc.get("layer0_tris") or {}
 
-        # 3A. Partitioned Layer 0 Roadbeds (Z = 0.00), Park Footpaths (Z = 0.06), Sidewalks & Grass Turf
-        for tri in l0.get("roadbeds", {}).get("out_slot") or []:
+        def _get_uni(key: str) -> list[Any]:
+            if key in l0_uni:
+                return l0_uni[key] or []
+            d = l0_old.get(key) or {}
+            return (d.get("in_slot") or []) + (d.get("out_slot") or [])
+
+        # 3A. ONE Unified Continuous Layer 0 Planar Partition (uniform Z across entire 450m x 450m slice!)
+        for tri in _get_uni("roadbeds"):
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_infra.add_tri((p0[0], p0[1], 0.00), (p1[0], p1[1], 0.00), (p2[0], p2[1], 0.00), "Ground_Asphalt")
-        for tri in l0.get("roadbeds", {}).get("in_slot") or []:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p0[0], p0[1], 0.00), (p1[0], p1[1], 0.00), (p2[0], p2[1], 0.00), "Ground_Asphalt")
 
-        for tri in l0.get("park_footpaths", {}).get("out_slot") or []:
+        for tri in _get_uni("park_footpaths"):
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_infra.add_tri((p0[0], p0[1], 0.06), (p1[0], p1[1], 0.06), (p2[0], p2[1], 0.06), "Ground_Concrete")
-        for tri in l0.get("park_footpaths", {}).get("in_slot") or []:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p0[0], p0[1], 0.05), (p1[0], p1[1], 0.05), (p2[0], p2[1], 0.05), "Ground_Concrete")
 
-        for tri in l0.get("sidewalks", {}).get("out_slot") or []:
+        for tri in _get_uni("sidewalks"):
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_infra.add_tri((p0[0], p0[1], 0.15), (p1[0], p1[1], 0.15), (p2[0], p2[1], 0.15), "Ground_Concrete")
-        for tri in l0.get("sidewalks", {}).get("in_slot") or []:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p0[0], p0[1], 0.04), (p1[0], p1[1], 0.04), (p2[0], p2[1], 0.04), "Ground_Concrete")
 
-        for tri in l0.get("grass_parks", {}).get("out_slot") or []:
+        for tri in _get_uni("grass_parks"):
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_rec_out.add_tri((p0[0], p0[1], 0.04), (p1[0], p1[1], 0.04), (p2[0], p2[1], 0.04), "Ground_Grass")
-        for tri in l0.get("grass_parks", {}).get("in_slot") or []:
-            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            r0.add_tri((p0[0], p0[1], 0.04), (p1[0], p1[1], 0.04), (p2[0], p2[1], 0.04), "Ground_Grass")
 
         # 3B. Curbs & Dropped ADA Tactile Ramps
         for ce in compiled_doc.get("curb_edges") or []:
@@ -1833,7 +2092,7 @@ def build_1to1_slot_blend(
             mb_infra.add_oriented_box(cx_r + nx_r * 0.45, cy_r + ny_r * 0.45, 0.02, 0.11, rw, 0.45, ux_r, uy_r, "Ground_Concrete")
             mb_infra.add_oriented_box(cx_r + nx_r * 0.25, cy_r + ny_r * 0.25, 0.11, 0.155, rw * 0.85, 0.22, ux_r, uy_r, "Surface_Playground_Yellow")
 
-        # 3C. Raised Islands, Jersey Barriers & Roadbed-Clipped Flush Crosshatch Medians
+        # 3C. Continuous Raised Islands, Jersey Barriers & Roadbed-Clipped Flush Crosshatch Medians
         for med in compiled_doc.get("medians") or []:
             mkind = str(med.get("kind") or "raised_island")
             m_tris = med.get("tris") or []
@@ -1846,14 +2105,17 @@ def build_1to1_slot_blend(
                 if len(sp) >= 2:
                     add_prop_jersey_barrier_segment(mb_infra, sp[0][0], sp[0][1], sp[1][0], sp[1][1], 0.01)
             else:
+                med_w = float(med.get("width_m") or 2.0)
                 for tri in m_tris:
                     p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
                     mb_infra.add_tri((p0[0], p0[1], 0.15), (p1[0], p1[1], 0.15), (p2[0], p2[1], 0.15), "Ground_Concrete")
-                for i in range(len(m_ring)):
-                    a, b = m_ring[i], m_ring[(i + 1) % len(m_ring)]
-                    sl = math.hypot(b[0] - a[0], b[1] - a[1])
-                    if sl >= 0.4:
-                        mb_infra.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.0, 0.160, 0.5 * sl + 0.04, 0.10, (b[0] - a[0]) / sl, (b[1] - a[1]) / sl, "WallSurface_Concrete_Plain")
+                # Skip overlapping twin curb strips on ultra-narrow (< 1.25 m) medians so zero Z-fighting occurs!
+                if med_w >= 1.25:
+                    for i in range(len(m_ring)):
+                        a, b = m_ring[i], m_ring[(i + 1) % len(m_ring)]
+                        sl = math.hypot(b[0] - a[0], b[1] - a[1])
+                        if sl >= 0.4:
+                            mb_infra.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.0, 0.160, 0.5 * sl + 0.04, 0.10, (b[0] - a[0]) / sl, (b[1] - a[1]) / sl, "WallSurface_Concrete_Plain")
                 infill_mat = med.get("infill_mat")
                 if infill_mat and med.get("infill_tris"):
                     for tri in med["infill_tris"]:
@@ -1871,36 +2133,36 @@ def build_1to1_slot_blend(
                 if sl >= 0.5:
                     mb_infra.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.015, 0.025, 0.5 * sl, 0.06, (b[0] - a[0]) / sl, (b[1] - a[1]) / sl, "Road_Markings")
 
-        # 3D. Partitioned Off-Street Parking Lots (OBB 6.5 m drive aisles, 90°/45°/explicit stalls)
+        # 3D. Accessible Single-Pass Off-Street Parking Lots (mandatory >= 6.5 m driveway gap + flush apron!)
         for plot in compiled_doc.get("parking_lots") or []:
-            t_mb = r0 if bool(plot.get("in_slot")) else mb_infra
             for tri in plot.get("tris") or []:
                 p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                t_mb.add_tri((p0[0], p0[1], 0.040), (p1[0], p1[1], 0.040), (p2[0], p2[1], 0.040), "Ground_Parking")
+                mb_infra.add_tri((p0[0], p0[1], 0.040), (p1[0], p1[1], 0.040), (p2[0], p2[1], 0.040), "Ground_Parking")
+            for tri in plot.get("driveway_apron_tris") or []:
+                p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+                mb_infra.add_tri((p0[0], p0[1], 0.022), (p1[0], p1[1], 0.022), (p2[0], p2[1], 0.022), "Ground_Concrete")
             for seg in plot.get("stall_lines") or []:
                 a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[1])
                 sl = math.hypot(b_l[0] - a_l[0], b_l[1] - a_l[1])
                 if sl >= 0.5:
-                    t_mb.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), 0.042, 0.056, 0.5 * sl, 0.055, (b_l[0] - a_l[0]) / sl, (b_l[1] - a_l[1]) / sl, "Road_Markings")
+                    mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), 0.042, 0.056, 0.5 * sl, 0.055, (b_l[0] - a_l[0]) / sl, (b_l[1] - a_l[1]) / sl, "Road_Markings")
             for ws in plot.get("wheel_stops") or []:
                 wx, wy = nu_to_local(*ws["xy"])
                 wux, wuy = dir_nu_to_local(*ws["dir"])
-                t_mb.add_oriented_box(wx, wy, 0.04, 0.17, 0.85, 0.10, wux, wuy, "WallSurface_Concrete_Plain")
-            p_ring = [nu_to_local(p[0], p[1]) for p in (plot.get("ring") or [])]
-            for i in range(len(p_ring)):
-                a, b = p_ring[i], p_ring[(i + 1) % len(p_ring)]
-                if math.hypot(b[0] - a[0], b[1] - a[1]) >= 2.0:
-                    t_mb.add_fence_run(a[0], a[1], b[0], b[1], 0.04, knee_h=0.10, fence_h=1.25, post_spacing=3.8)
+                mb_infra.add_oriented_box(wx, wy, 0.04, 0.17, 0.85, 0.10, wux, wuy, "WallSurface_Concrete_Plain")
+            # Emit ONLY open-driveway fence_segments (ZERO 100%-sealed parking lot fence loops!)
+            for fseg in plot.get("fence_segments") or []:
+                a_f, b_f = nu_to_local(*fseg[0]), nu_to_local(*fseg[1])
+                if math.hypot(b_f[0] - a_f[0], b_f[1] - a_f[1]) >= 1.5:
+                    mb_infra.add_fence_run(a_f[0], a_f[1], b_f[0], b_f[1], 0.04, knee_h=0.10, fence_h=1.25, post_spacing=3.8)
 
-        # 3E. Partitioned NYC DOT Public Plazas (props placed in Section 6 from SpatialOccupancyRegistry!)
+        # 3E. Partitioned NYC DOT Public Plazas (uniform Z = 0.155)
         for pz in compiled_doc.get("public_plazas") or []:
-            t_mb = r0 if bool(pz.get("in_slot")) else mb_infra
-            z_pz = 0.05 if bool(pz.get("in_slot")) else 0.155
             for tri in pz.get("tris") or []:
                 p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                t_mb.add_tri((p0[0], p0[1], z_pz), (p1[0], p1[1], z_pz), (p2[0], p2[1], z_pz), "Ground_Concrete")
+                mb_infra.add_tri((p0[0], p0[1], 0.155), (p1[0], p1[1], 0.155), (p2[0], p2[1], 0.155), "Ground_Concrete")
 
-        # 3F. Oriented Curbside Parking Lines (parallel / diagonal 45° / perpendicular 90°)
+        # 3F. Oriented Curbside Parking Lines (strictly clear of bike lanes & crosswalks!)
         for ps in compiled_doc.get("curbside_parking") or []:
             pts_p = [nu_to_local(p[0], p[1]) for p in (ps.get("pts") or [])]
             if len(pts_p) >= 2:
@@ -1927,96 +2189,186 @@ def build_1to1_slot_blend(
                     nx, ny = -uy, ux
                     mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
                     for sgn in (-1.0, 1.0):
-                        mb_infra.add_oriented_box(mx + nx * (sgn * (0.5 * bw + 0.06)), my + ny * (sgn * (0.5 * bw + 0.06)), 0.012, 0.022, 0.5 * sl, 0.06, ux, uy, "Road_Markings")
+                        mb_infra.add_oriented_box(mx + nx * (sgn * (0.5 * bw + 0.09)), my + ny * (sgn * (0.5 * bw + 0.09)), 0.012, 0.022, 0.5 * sl, 0.05, ux, uy, "Road_Markings")
 
-        # 3H. Median-Clipped NYC DOT Bike Lanes (Surface_BikeLane_Green at Z = 0.019) + Class I Dividers
-        for bk in compiled_doc.get("bike_lanes") or []:
-            pts_k = [nu_to_local(p[0], p[1]) for p in (bk.get("pts") or [])]
-            kw = float(bk.get("width_m") or 1.8)
-            fcl = str(bk.get("facility_class") or "II")
-            if len(pts_k) >= 2:
-                mb_infra.add_ribbon(pts_k, kw, 0.019, "Surface_BikeLane_Green")
-                for i in range(len(pts_k) - 1):
-                    ax, ay = pts_k[i]
-                    bx, by = pts_k[i + 1]
-                    sl = math.hypot(bx - ax, by - ay)
-                    if sl < 0.5:
-                        continue
-                    ux, uy = (bx - ax) / sl, (by - ay) / sl
-                    nx, ny = -uy, ux
-                    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-                    for sgn in (-1.0, 1.0):
-                        mb_infra.add_oriented_box(mx + nx * (sgn * (0.5 * kw + 0.05)), my + ny * (sgn * (0.5 * kw + 0.05)), 0.014, 0.024, 0.5 * sl, 0.05, ux, uy, "Road_Markings")
-            if fcl == "I":
-                div_pts = [nu_to_local(p[0], p[1]) for p in (bk.get("divider_pts") or [])]
-                if len(div_pts) >= 2:
-                    mb_infra.add_ribbon(div_pts, 0.90, 0.021, "Surface_Crosshatch_Buffer")
-                    for i in range(len(div_pts) - 1):
-                        ax, ay = div_pts[i]
-                        bx, by = div_pts[i + 1]
+        # 3H. Smooth Unioned NYC DOT Bike Lanes (ZERO 0.3m intersection jogs or overlapping ribbons!) + Class I Dividers
+        bk_surf_tris = compiled_doc.get("bike_lane_surface_tris") or []
+        bk_border_segs = compiled_doc.get("bike_lane_border_segs") or []
+        if bk_surf_tris:
+            for tri in bk_surf_tris:
+                p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+                mb_infra.add_tri((p0[0], p0[1], 0.019), (p1[0], p1[1], 0.019), (p2[0], p2[1], 0.019), "Surface_BikeLane_Green")
+            for bseg in bk_border_segs:
+                a_b, b_b = nu_to_local(*bseg[0]), nu_to_local(*bseg[1])
+                sl = math.hypot(b_b[0] - a_b[0], b_b[1] - a_b[1])
+                if sl >= 2.2:
+                    ux_b, uy_b = (b_b[0] - a_b[0]) / sl, (b_b[1] - a_b[1]) / sl
+                    # Outward right-hand normal (+0.10 m) -> strictly outside green bike surface (0 overlap!)
+                    nx_b, ny_b = uy_b, -ux_b
+                    mx_b, my_b = 0.5 * (a_b[0] + b_b[0]) + nx_b * 0.10, 0.5 * (a_b[1] + b_b[1]) + ny_b * 0.10
+                    mb_infra.add_oriented_box(mx_b, my_b, 0.014, 0.023, 0.5 * sl - 0.08, 0.042, ux_b, uy_b, "Road_Markings")
+            for bk in compiled_doc.get("bike_lanes") or []:
+                if str(bk.get("facility_class") or "II") == "I":
+                    div_pts = [nu_to_local(p[0], p[1]) for p in (bk.get("divider_pts") or [])]
+                    if len(div_pts) >= 2:
+                        mb_infra.add_ribbon(div_pts, 0.90, 0.021, "Surface_Crosshatch_Buffer")
+                        for i in range(len(div_pts) - 1):
+                            ax, ay = div_pts[i]
+                            bx, by = div_pts[i + 1]
+                            sl = math.hypot(bx - ax, by - ay)
+                            if sl >= 2.0:
+                                ux, uy = (bx - ax) / sl, (by - ay) / sl
+                                mb_infra.add_oriented_box(0.5 * (ax + bx), 0.5 * (ay + by), 0.015, 0.155, 0.5 * sl - 0.3, 0.14, ux, uy, "WallSurface_Concrete_Plain")
+                    for dl_nu in bk.get("delineators") or []:
+                        dx_p, dy_p = nu_to_local(*dl_nu)
+                        add_prop_delineator_post(mb_infra, dx_p, dy_p, 0.021)
+        else:
+            for bk in compiled_doc.get("bike_lanes") or []:
+                pts_k = [nu_to_local(p[0], p[1]) for p in (bk.get("pts") or [])]
+                kw = float(bk.get("width_m") or 1.8)
+                fcl = str(bk.get("facility_class") or "II")
+                if len(pts_k) >= 2:
+                    mb_infra.add_ribbon(pts_k, kw, 0.019, "Surface_BikeLane_Green")
+                    for i in range(len(pts_k) - 1):
+                        ax, ay = pts_k[i]
+                        bx, by = pts_k[i + 1]
                         sl = math.hypot(bx - ax, by - ay)
-                        if sl >= 2.0:
-                            ux, uy = (bx - ax) / sl, (by - ay) / sl
-                            mb_infra.add_oriented_box(0.5 * (ax + bx), 0.5 * (ay + by), 0.015, 0.155, 0.5 * sl - 0.3, 0.14, ux, uy, "WallSurface_Concrete_Plain")
-                for dl_nu in bk.get("delineators") or []:
-                    dx_p, dy_p = nu_to_local(*dl_nu)
-                    add_prop_delineator_post(mb_infra, dx_p, dy_p, 0.021)
+                        if sl < 0.5:
+                            continue
+                        ux, uy = (bx - ax) / sl, (by - ay) / sl
+                        nx, ny = -uy, ux
+                        mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+                        for sgn in (-1.0, 1.0):
+                            mb_infra.add_oriented_box(mx + nx * (sgn * (0.5 * kw + 0.12)), my + ny * (sgn * (0.5 * kw + 0.12)), 0.014, 0.024, 0.5 * sl - 0.10, 0.045, ux, uy, "Road_Markings")
 
-        # 3I. Unioned Layer -1 Sunken Highway Trenches & Layer +1 Elevated Bridges
-        #     (Walls & parapets emitted ONLY along exposed outer boundaries — ZERO road-crossing walls!)
+        # 3I. Unioned Layer -1 Sunken Highway Trenches, Layer +1 Overpass Bridges & Rail Underpasses
         decks = compiled_doc.get("elevation_decks") or {}
         for tri in decks.get("trench_deck_tris") or []:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_infra.add_tri((p0[0], p0[1], -5.20), (p1[0], p1[1], -5.20), (p2[0], p2[1], -5.20), "Ground_Asphalt")
-        for seg in decks.get("trench_retaining_walls") or []:
+        tw_list = decks.get("trench_retaining_walls") or []
+        tw_ztops = decks.get("trench_retaining_wall_ztops") or []
+        for tw_i, seg in enumerate(tw_list):
             a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[1])
             dx, dy = b_l[0] - a_l[0], b_l[1] - a_l[1]
             sl = math.hypot(dx, dy)
-            if sl >= 0.4:
-                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), -5.20, 0.15, 0.5 * sl + 0.12, 0.24, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
+            if sl >= 0.20:
+                z_tw_top = float(tw_ztops[tw_i]) if tw_i < len(tw_ztops) else 0.15
+                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), -5.20, z_tw_top, 0.5 * sl + 0.26, 0.24, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
         for jb_pts in decks.get("trench_jersey_barriers") or []:
             pts_j = [nu_to_local(p[0], p[1]) for p in jb_pts]
             for i in range(len(pts_j) - 1):
                 add_prop_jersey_barrier_segment(mb_infra, pts_j[i][0], pts_j[i][1], pts_j[i + 1][0], pts_j[i + 1][1], -5.20)
 
-        for tri in decks.get("bridge_deck_tris") or []:
+        # Continuous solid depressed rail corridor ballast bed + watertight retaining walls (ZERO sky strips!)
+        for tri in decks.get("rail_ballast_tris") or []:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            mb_infra.add_tri((p0[0], p0[1], 0.61), (p1[0], p1[1], 0.61), (p2[0], p2[1], 0.61), "Ground_Concrete")
-            mb_infra.add_tri((p2[0], p2[1], 0.00), (p1[0], p1[1], 0.00), (p0[0], p0[1], 0.00), "WallSurface_Concrete_Plain")
-        for tri in decks.get("bridge_asphalt_tris") or []:
+            mb_infra.add_tri((p0[0], p0[1], -1.62), (p1[0], p1[1], -1.62), (p2[0], p2[1], -1.62), "Surface_Rail_Ballast")
+        rw_list = decks.get("rail_retaining_walls") or []
+        rw_ztops = decks.get("rail_retaining_wall_ztops") or []
+        for rw_i, seg in enumerate(rw_list):
+            a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[1])
+            dx, dy = b_l[0] - a_l[0], b_l[1] - a_l[1]
+            sl = math.hypot(dx, dy)
+            if sl >= 0.20:
+                z_rw_top = float(rw_ztops[rw_i]) if rw_i < len(rw_ztops) else 0.05
+                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), -1.65, z_rw_top, 0.5 * sl + 0.26, 0.22, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
+
+        # Grade-level overpasses spanning depressed trenches / railways (flush with z=0 approach streets, 4.75m clear above -5.2m trench!)
+        grade_deck_tris = decks.get("grade_bridge_deck_tris")
+        elev_deck_tris = decks.get("elevated_bridge_deck_tris")
+        if grade_deck_tris is None and elev_deck_tris is None:
+            grade_deck_tris = decks.get("bridge_deck_tris") or []
+            grade_asph_tris = decks.get("bridge_asphalt_tris") or []
+            grade_parapets = decks.get("bridge_parapets") or []
+            elev_deck_tris, elev_asph_tris, elev_parapets = [], [], []
+        else:
+            grade_deck_tris = grade_deck_tris or []
+            grade_asph_tris = decks.get("grade_bridge_asphalt_tris") or []
+            grade_parapets = decks.get("grade_bridge_parapets") or []
+            elev_deck_tris = elev_deck_tris or []
+            elev_asph_tris = decks.get("elevated_bridge_asphalt_tris") or []
+            elev_parapets = decks.get("elevated_bridge_parapets") or []
+
+        for tri in grade_deck_tris:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            mb_infra.add_tri((p0[0], p0[1], 0.67), (p1[0], p1[1], 0.67), (p2[0], p2[1], 0.67), "Ground_Asphalt")
-        for seg in decks.get("bridge_parapets") or []:
+            mb_infra.add_tri((p0[0], p0[1], 0.05), (p1[0], p1[1], 0.05), (p2[0], p2[1], 0.05), "Ground_Concrete")
+            mb_infra.add_tri((p2[0], p2[1], -0.45), (p1[0], p1[1], -0.45), (p0[0], p0[1], -0.45), "WallSurface_Concrete_Plain")
+        for tri in grade_asph_tris:
+            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+            mb_infra.add_tri((p0[0], p0[1], 0.07), (p1[0], p1[1], 0.07), (p2[0], p2[1], 0.07), "Ground_Asphalt")
+        for seg in grade_parapets:
             a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[1])
             dx, dy = b_l[0] - a_l[0], b_l[1] - a_l[1]
             sl = math.hypot(dx, dy)
             if sl >= 0.4:
-                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), 0.00, 1.65, 0.5 * sl + 0.08, 0.16, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
+                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), -0.45, 1.18, 0.5 * sl + 0.08, 0.16, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
+
+        # Elevated viaducts crossing OVER Layer 0 ground streets (>= 4.95 m vertical clearance above z=0!)
+        for tri in elev_deck_tris:
+            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+            mb_infra.add_tri((p0[0], p0[1], 5.45), (p1[0], p1[1], 5.45), (p2[0], p2[1], 5.45), "Ground_Concrete")
+            mb_infra.add_tri((p2[0], p2[1], 4.95), (p1[0], p1[1], 4.95), (p0[0], p0[1], 4.95), "WallSurface_Concrete_Plain")
+        for tri in elev_asph_tris:
+            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+            mb_infra.add_tri((p0[0], p0[1], 5.51), (p1[0], p1[1], 5.51), (p2[0], p2[1], 5.51), "Ground_Asphalt")
+        for seg in elev_parapets:
+            a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[1])
+            dx, dy = b_l[0] - a_l[0], b_l[1] - a_l[1]
+            sl = math.hypot(dx, dy)
+            if sl >= 0.4:
+                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), 4.95, 6.55, 0.5 * sl + 0.08, 0.16, dx / sl, dy / sl, "WallSurface_Concrete_Plain")
+
         for pier in decks.get("bridge_piers") or []:
             px, py = nu_to_local(*pier["xy"])
             pux, puy = dir_nu_to_local(*pier["dir"])
-            mb_infra.add_oriented_box(px, py, -5.4, 0.05, 0.55, 0.55, pux, puy, "WallSurface_Concrete_Plain")
+            z_pier_top = 5.00 if pier.get("elevated") else -0.40
+            mb_infra.add_oriented_box(px, py, -5.4, z_pier_top, 0.55, 0.55, pux, puy, "WallSurface_Concrete_Plain")
+        for rup in decks.get("rail_underpass_portals") or []:
+            rx, ry = nu_to_local(*rup["center_nu"])
+            rux, ruy = dir_nu_to_local(*rup["dir_nu"])
+            add_rail_underpass_portal(mb_infra, rx, ry, float(rup.get("z_base") or -1.6), rux, ruy, float(rup.get("width_m") or 5.8), float(rup.get("clear_height_m") or 5.8))
 
-        # 3J. Deduplicated Surface Crosswalks (>= 10 m corridor spacing) & Two-Way Yellow Centerlines
+        # 3J. Strict Intersection-Only Curb-to-Curb Crosswalks (using pre-clipped cw["bars"] -> ZERO bike/median overlap!)
         for cw in decks.get("crosswalks") or []:
-            cxw, cyw = nu_to_local(*cw["center_nu"])
-            ux, uy = dir_nu_to_local(*cw["dir_nu"])
-            nx, ny = -uy, ux
-            w_cw = float(cw.get("width_m") or 9.0)
-            n_bars = max(3, int(w_cw // 1.4))
-            for bi in range(n_bars):
-                off = (-0.5 + (bi + 0.5) / n_bars) * max(2.0, w_cw - 1.2)
-                mb_infra.add_oriented_box(cxw + nx * off, cyw + ny * off, 0.012, 0.024, 1.10, 0.26, ux, uy, "Road_Markings")
+            for bar in cw.get("bars") or []:
+                bx_c, by_c = nu_to_local(*bar["xy"])
+                bux, buy = dir_nu_to_local(*bar["dir"])
+                mb_infra.add_oriented_box(bx_c, by_c, 0.012, 0.024, 1.05, 0.25, bux, buy, "Road_Markings")
 
-        for rd in sf["roads"]:
-            hw = str(rd.get("highway") or "residential")
-            w_m = float(rd.get("width_m") or 9.0)
-            is_bridge = bool(rd.get("bridge")) or int(rd.get("layer") or 0) > 0
-            is_depressed = bool(rd.get("depressed"))
-            if hw in VEHICULAR_HIGHWAYS and not is_bridge and not is_depressed and w_m >= 8.5 and not bool(rd.get("oneway")):
-                pts_l = [nu_to_local(p[0], p[1]) for p in rd["pts"]]
-                if len(pts_l) >= 2:
-                    mb_infra.add_ribbon(pts_l, 0.22, 0.017, "Surface_Playground_Yellow")
+        # Authentic NYC Double-Yellow Centerlines (clipped at intersection boxes, crosswalks, curbs & medians!)
+        for cl_pts in decks.get("trimmed_centerlines") or []:
+            pts_raw = [nu_to_local(p[0], p[1]) for p in cl_pts]
+            if len(pts_raw) >= 2:
+                # Merge sub-12cm micro-vertices cleanly in pure Python (no shapely in Blender) -> ZERO gaps!
+                pts_l = [pts_raw[0]]
+                for pt in pts_raw[1:-1]:
+                    if math.hypot(pt[0] - pts_l[-1][0], pt[1] - pts_l[-1][1]) >= 0.12:
+                        pts_l.append(pt)
+                pts_l.append(pts_raw[-1])
+                for i in range(len(pts_l) - 1):
+                    ax_c, ay_c = pts_l[i]
+                    bx_c, by_c = pts_l[i + 1]
+                    sl = math.hypot(bx_c - ax_c, by_c - ay_c)
+                    if sl < 0.05:
+                        continue
+                    ux_c, uy_c = (bx_c - ax_c) / sl, (by_c - ay_c) / sl
+                    nx_c, ny_c = -uy_c, ux_c
+                    mx_c, my_c = 0.5 * (ax_c + bx_c), 0.5 * (ay_c + by_c)
+                    for off_s in (-0.11, 0.11):
+                        mb_infra.add_oriented_box(
+                            mx_c + nx_c * off_s, my_c + ny_c * off_s,
+                            0.012, 0.022, 0.5 * sl + 0.08, 0.048, ux_c, uy_c, "Surface_Playground_Yellow",
+                        )
+
+        # Lived-In NYC Avenue Micro-Details: road manhole covers & curb storm-drain grates
+        for mh in decks.get("manhole_covers") or []:
+            mx_h, my_h = nu_to_local(*mh)
+            add_prop_manhole_or_grate(mb_infra, mx_h, my_h, 0.002, 1.0, 0.0, is_grate=False)
+        for dg in decks.get("drain_grates") or []:
+            dx_g, dy_g = nu_to_local(*dg["xy"])
+            dux, duy = dir_nu_to_local(*dg["dir"])
+            add_prop_manhole_or_grate(mb_infra, dx_g, dy_g, 0.002, dux, duy, is_grate=True)
 
     else:
         for rd in sf["roads"]:
@@ -2030,40 +2382,74 @@ def build_1to1_slot_blend(
             else:
                 mb_infra.add_ribbon(pts_l, max(2.2, min(4.0, w_m)), 0.07, "Ground_Concrete")
 
-    # Surface Railways (ballast, twin steel rails, right-of-way fences, commuter platforms)
+    # Railways: Surface/Cut commuter rail (-1.60 m) vs Elevated NYC Subway Steel Viaduct (+5.65 m, >= 5.05 m road clearance!)
     for rw in sf["railways"]:
+        rlayer = int(rw.get("layer") or 0)
+        if rw.get("tunnel") or rlayer <= -2:
+            continue
+        is_elev_rw = bool(rw.get("bridge")) or rlayer >= 1
         if rw["railway"] == "platform" and rw.get("ring"):
             p_ring = [nu_to_local(p[0], p[1]) for p in rw["ring"]]
-            _triangulate_convex_or_fan_cap(mb_infra, p_ring, 0.25, "Ground_Concrete")
+            z_pf = 5.85 if is_elev_rw else 0.25
+            _triangulate_convex_or_fan_cap(mb_infra, p_ring, z_pf, "Ground_Concrete")
             pcx = sum(p[0] for p in p_ring) / len(p_ring)
             pcy = sum(p[1] for p in p_ring) / len(p_ring)
             a, b = p_ring[0], p_ring[1]
             dx, dy = b[0] - a[0], b[1] - a[1]
             pl = math.hypot(dx, dy) or 1.0
             ux, uy = dx / pl, dy / pl
-            mb_infra.add_oriented_box(pcx, pcy, 3.2, 3.45, min(22.0, 0.45 * pl), 2.0, ux, uy, "Fence_Metal", top_mat="RoofSurface_Tar")
+            mb_infra.add_oriented_box(pcx, pcy, z_pf + 2.95, z_pf + 3.20, min(22.0, 0.45 * pl), 2.0, ux, uy, "Fence_Metal", top_mat="RoofSurface_Tar")
             for k in (-0.35, 0.0, 0.35):
-                mb_infra.add_oriented_box(pcx + ux * (k * pl), pcy + uy * (k * pl), 0.25, 3.2, 0.16, 0.16, ux, uy, "Fence_Metal")
+                mb_infra.add_oriented_box(pcx + ux * (k * pl), pcy + uy * (k * pl), z_pf, z_pf + 2.95, 0.16, 0.16, ux, uy, "Fence_Metal")
         elif rw.get("pts"):
             pts_l = [nu_to_local(p[0], p[1]) for p in rw["pts"]]
-            z_rw = -1.6
-            mb_infra.add_ribbon(pts_l, 4.8, z_rw, "Surface_Rail_Ballast", z_bot=z_rw - 0.5, side_mat="WallSurface_Concrete_Plain")
-            for i in range(len(pts_l) - 1):
-                ax, ay = pts_l[i]
-                bx, by = pts_l[i + 1]
-                dx, dy = bx - ax, by - ay
-                sl = math.hypot(dx, dy)
-                if sl < 0.5:
-                    continue
-                ux, uy = dx / sl, dy / sl
-                nx, ny = -uy, ux
-                mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
-                for rg in (-0.72, 0.72):
-                    mb_infra.add_oriented_box(mx + nx * rg, my + ny * rg, z_rw, z_rw + 0.18, 0.5 * sl, 0.06, ux, uy, "Fence_Metal")
-                mb_infra.add_fence_run(ax + nx * 2.5, ay + ny * 2.5, bx + nx * 2.5, by + ny * 2.5, z_rw, knee_h=0.15, fence_h=2.2, post_spacing=4.0)
+            if is_elev_rw:
+                # Authentic NYC Elevated Subway Viaduct (z_bot=5.05m > 4.6m clearance over Layer 0 streets!)
+                z_rw = 5.65
+                mb_infra.add_ribbon(pts_l, 5.2, z_rw, "Surface_Rail_Ballast", z_bot=5.05, side_mat="Fence_Metal")
+                for i in range(len(pts_l) - 1):
+                    ax, ay = pts_l[i]
+                    bx, by = pts_l[i + 1]
+                    dx, dy = bx - ax, by - ay
+                    sl = math.hypot(dx, dy)
+                    if sl < 0.5:
+                        continue
+                    ux, uy = dx / sl, dy / sl
+                    nx, ny = -uy, ux
+                    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+                    for rg in (-0.72, 0.72):
+                        mb_infra.add_oriented_box(mx + nx * rg, my + ny * rg, z_rw, z_rw + 0.18, 0.5 * sl, 0.06, ux, uy, "Fence_Metal")
+                    # Steel plate-girder side parapets along elevated viaduct edges
+                    for sg in (-2.55, 2.55):
+                        mb_infra.add_oriented_box(mx + nx * sg, my + ny * sg, 5.05, z_rw + 1.15, 0.5 * sl + 0.12, 0.14, ux, uy, "Fence_Metal")
+            else:
+                z_rw = -1.6
+                mb_infra.add_ribbon(pts_l, 4.8, z_rw, "Surface_Rail_Ballast", z_bot=z_rw - 0.5, side_mat="WallSurface_Concrete_Plain")
+                for i in range(len(pts_l) - 1):
+                    ax, ay = pts_l[i]
+                    bx, by = pts_l[i + 1]
+                    dx, dy = bx - ax, by - ay
+                    sl = math.hypot(dx, dy)
+                    if sl < 0.5:
+                        continue
+                    ux, uy = dx / sl, dy / sl
+                    nx, ny = -uy, ux
+                    mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
+                    for rg in (-0.72, 0.72):
+                        mb_infra.add_oriented_box(mx + nx * rg, my + ny * rg, z_rw, z_rw + 0.18, 0.5 * sl, 0.06, ux, uy, "Fence_Metal")
+                    mb_infra.add_fence_run(ax + nx * 2.5, ay + ny * 2.5, bx + nx * 2.5, by + ny * 2.5, z_rw, knee_h=0.15, fence_h=2.2, post_spacing=4.0)
 
-    # Automatic Bluff Retaining Collars (whenever bluff_neighbors is present on the slot!)
-    for collar in sf.get("retaining_collars") or []:
+    # Steel H-columns supporting elevated NYC subway viaducts (placed strictly outside roadbeds & buildings!)
+    if has_compiled:
+        for ep in (compiled_doc.get("elevation_decks") or {}).get("elevated_rail_piers") or []:
+            px, py = nu_to_local(*ep["xy"])
+            ux, uy = dir_nu_to_local(*ep["dir"])
+            mb_infra.add_oriented_box(px, py, 0.0, 5.10, 0.28, 0.28, ux, uy, "Fence_Metal")
+            mb_infra.add_oriented_box(px, py, 0.0, 0.75, 0.42, 0.42, ux, uy, "WallSurface_Concrete_Plain")
+
+    # Clipped Bluff Retaining Collars (ONLY on exposed unpaved grade transitions — ZERO road/building barricades!)
+    active_collars = compiled_doc.get("retaining_collars") if has_compiled else (sf.get("retaining_collars") or [])
+    for collar in active_collars or []:
         e0 = nu_to_local(*collar["edge_xy"][0])
         e1 = nu_to_local(*collar["edge_xy"][1])
         cdir = dir_nu_to_local(*collar["collar_direction_xy"])
@@ -2089,36 +2475,20 @@ def build_1to1_slot_blend(
     mb_infra.finish()
 
     # -------------------------------------------------------------------------
-    # 4. Partitioned Playgrounds, Basketball Courts & Pools (ZERO Overlap!)
+    # 4. Partitioned Playgrounds, Basketball Courts & Pools (Unified Exterior Network!)
     # -------------------------------------------------------------------------
     if has_compiled:
-        # 4A. Partitioned Layer 0 Playgrounds (strictly subtracted from pitches & pools!)
         for pg_item in compiled_doc.get("playgrounds") or []:
-            in_slot = bool(pg_item.get("in_slot"))
-            target_mb = r0 if in_slot else mb_rec_out
             mat = str(pg_item.get("material") or "Surface_Playground_Red")
             for tri in pg_item.get("tris") or []:
                 p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                target_mb.add_tri((p0[0], p0[1], 0.06), (p1[0], p1[1], 0.06), (p2[0], p2[1], 0.06), mat)
+                mb_rec_out.add_tri((p0[0], p0[1], 0.06), (p1[0], p1[1], 0.06), (p2[0], p2[1], 0.06), mat)
 
-        # 4B. Elevated Podium Rooftop Playgrounds (z_base > 0.5, cleanly above Layer 0!)
-        for ep in compiled_doc.get("elevated_playgrounds") or []:
-            in_slot = bool(ep.get("in_slot"))
-            target_mb = r0 if in_slot else mb_rec_out
-            z_ep = float(ep.get("z_base") or 0.0) + 0.06
-            mat = str(ep.get("material") or "Surface_Playground_Red")
-            for tri in ep.get("tris") or []:
-                p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                target_mb.add_tri((p0[0], p0[1], z_ep), (p1[0], p1[1], z_ep), (p2[0], p2[1], z_ep), mat)
-
-        # 4C. Partitioned Swimming Pools
         for pl_item in compiled_doc.get("pools") or []:
-            in_slot = bool(pl_item.get("in_slot"))
-            target_mb = r0 if in_slot else mb_rec_out
             zr = 0.08
             for tri in pl_item.get("tris") or []:
                 p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                target_mb.add_tri((p0[0], p0[1], zr), (p1[0], p1[1], zr), (p2[0], p2[1], zr), "Surface_Pool_Water")
+                mb_rec_out.add_tri((p0[0], p0[1], zr), (p1[0], p1[1], zr), (p2[0], p2[1], zr), "Surface_Pool_Water")
             ring_l = [nu_to_local(p[0], p[1]) for p in (pl_item.get("ring") or [])]
             for i in range(len(ring_l)):
                 a, b = ring_l[i], ring_l[(i + 1) % len(ring_l)]
@@ -2126,14 +2496,18 @@ def build_1to1_slot_blend(
                 sl = math.hypot(dx, dy)
                 if sl > 0.4:
                     ux, uy = dx / sl, dy / sl
-                    target_mb.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.0, zr + 0.14, 0.5 * sl, 0.45, ux, uy, "Ground_Concrete")
-                    target_mb.add_fence_run(a[0], a[1], b[0], b[1], zr + 0.14, knee_h=0.1, fence_h=1.6, post_spacing=3.5)
+                    mb_rec_out.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.0, zr + 0.14, 0.5 * sl, 0.45, ux, uy, "Ground_Concrete")
+                    # Leave a 3.2 m pool gate opening on edge 0 so pool fence is NEVER a 100%-sealed loop!
+                    if i == 0 and sl >= 4.0:
+                        mid_t0, mid_t1 = max(0.0, 0.5 - 1.6 / sl), min(1.0, 0.5 + 1.6 / sl)
+                        if mid_t0 * sl >= 1.2:
+                            mb_rec_out.add_fence_run(a[0], a[1], a[0] + dx * mid_t0, a[1] + dy * mid_t0, zr + 0.14, knee_h=0.1, fence_h=1.6, post_spacing=3.5)
+                        if (1.0 - mid_t1) * sl >= 1.2:
+                            mb_rec_out.add_fence_run(a[0] + dx * mid_t1, a[1] + dy * mid_t1, b[0], b[1], zr + 0.14, knee_h=0.1, fence_h=1.6, post_spacing=3.5)
+                    else:
+                        mb_rec_out.add_fence_run(a[0], a[1], b[0], b[1], zr + 0.14, knee_h=0.1, fence_h=1.6, post_spacing=3.5)
 
-        # 4D. Partitioned Basketball / Sport Pitches (OBB lines, opposing hoops, 3.4 m cages)
         for pitch in compiled_doc.get("pitches") or []:
-            in_slot = bool(pitch.get("in_slot"))
-            target_mb = r0 if in_slot else mb_rec_out
-            target_props = r0 if in_slot else mb_props_out
             mat = str(pitch.get("material_hint") or "Surface_Court_Asphalt")
             zr = float(pitch.get("z_base") or 0.0) + 0.07
             obb_nu = pitch.get("obb_corners")
@@ -2143,7 +2517,7 @@ def build_1to1_slot_blend(
                 if cross_obb < 0.0:
                     c0, c1, c2, c3 = c1, c0, c3, c2
                 obb_l = [c0, c1, c2, c3]
-                target_mb._add_face(
+                mb_rec_out._add_face(
                     [(c0[0], c0[1], zr), (c1[0], c1[1], zr), (c2[0], c2[1], zr), (c3[0], c3[1], zr)],
                     mat,
                     uvs=[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
@@ -2154,24 +2528,25 @@ def build_1to1_slot_blend(
                 l_short = math.hypot(c2[0] - c1[0], c2[1] - c1[1]) or 6.0
                 lux, luy = (c1[0] - c0[0]) / l_long, (c1[1] - c0[1]) / l_long
                 sux, suy = (c2[0] - c1[0]) / l_short, (c2[1] - c1[1]) / l_short
+                # Carve a 3.0 m walk-in player gate gap on edge 0 so basketball cages are accessible & NEVER 100%-sealed!
                 for i in range(4):
                     a, b = obb_l[i], obb_l[(i + 1) % 4]
-                    target_mb.add_fence_run(a[0], a[1], b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
+                    dx_f, dy_f = b[0] - a[0], b[1] - a[1]
+                    sl_f = math.hypot(dx_f, dy_f)
+                    if i == 0 and sl_f >= 5.0:
+                        t0_g, t1_g = max(0.0, 0.5 - 1.5 / sl_f), min(1.0, 0.5 + 1.5 / sl_f)
+                        mb_rec_out.add_fence_run(a[0], a[1], a[0] + dx_f * t0_g, a[1] + dy_f * t0_g, zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
+                        mb_rec_out.add_fence_run(a[0] + dx_f * t1_g, a[1] + dy_f * t1_g, b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
+                    else:
+                        mb_rec_out.add_fence_run(a[0], a[1], b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
                 hl_in = max(1.0, 0.5 * l_long - 0.55)
                 hs_in = max(1.0, 0.5 * l_short - 0.55)
                 z_ln = zr + 0.025
+                # Non-overlapping painted sidelines, baselines, center line & key lines
                 for sgn in (-1.0, 1.0):
-                    target_mb.add_oriented_box(ocx + sux * (sgn * hs_in), ocy + suy * (sgn * hs_in), zr, z_ln, hl_in, 0.07, lux, luy, "Road_Markings")
-                    target_mb.add_oriented_box(ocx + lux * (sgn * hl_in), ocy + luy * (sgn * hl_in), zr, z_ln, 0.07, hs_in, lux, luy, "Road_Markings")
-                target_mb.add_oriented_box(ocx, ocy, zr, z_ln, 0.07, hs_in, lux, luy, "Road_Markings")
-                cc_r = min(1.8, hs_in * 0.28)
-                for seg in range(8):
-                    a0 = 2.0 * math.pi * seg / 8.0
-                    a1 = 2.0 * math.pi * (seg + 1) / 8.0
-                    p_a = (ocx + math.cos(a0) * cc_r, ocy + math.sin(a0) * cc_r)
-                    p_b = (ocx + math.cos(a1) * cc_r, ocy + math.sin(a1) * cc_r)
-                    s_len = math.hypot(p_b[0] - p_a[0], p_b[1] - p_a[1]) or 0.1
-                    target_mb.add_oriented_box(0.5 * (p_a[0] + p_b[0]), 0.5 * (p_a[1] + p_b[1]), zr, z_ln, 0.5 * s_len, 0.06, (p_b[0] - p_a[0]) / s_len, (p_b[1] - p_a[1]) / s_len, "Road_Markings")
+                    mb_rec_out.add_oriented_box(ocx + sux * (sgn * hs_in), ocy + suy * (sgn * hs_in), zr, z_ln, hl_in - 0.10, 0.06, lux, luy, "Road_Markings")
+                    mb_rec_out.add_oriented_box(ocx + lux * (sgn * hl_in), ocy + luy * (sgn * hl_in), zr, z_ln, 0.06, hs_in - 0.10, lux, luy, "Road_Markings")
+                mb_rec_out.add_oriented_box(ocx, ocy, zr, z_ln, 0.06, hs_in - 0.12, lux, luy, "Road_Markings")
                 if l_long >= 13.0 and l_short >= 6.5:
                     key_len = min(4.6, hl_in * 0.40)
                     key_hw = min(1.85, hs_in * 0.34)
@@ -2179,33 +2554,32 @@ def build_1to1_slot_blend(
                         kx_mid = ocx + lux * (sgn * (hl_in - 0.5 * key_len))
                         ky_mid = ocy + luy * (sgn * (hl_in - 0.5 * key_len))
                         for ks in (-1.0, 1.0):
-                            target_mb.add_oriented_box(kx_mid + sux * (ks * key_hw), ky_mid + suy * (ks * key_hw), zr, z_ln, 0.5 * key_len, 0.06, lux, luy, "Road_Markings")
+                            mb_rec_out.add_oriented_box(kx_mid + sux * (ks * key_hw), ky_mid + suy * (ks * key_hw), zr, z_ln, 0.5 * key_len - 0.09, 0.055, lux, luy, "Road_Markings")
                         ft_x = ocx + lux * (sgn * (hl_in - key_len))
                         ft_y = ocy + luy * (sgn * (hl_in - key_len))
-                        target_mb.add_oriented_box(ft_x, ft_y, zr, z_ln, 0.06, key_hw, lux, luy, "Road_Markings")
+                        mb_rec_out.add_oriented_box(ft_x, ft_y, zr, z_ln, 0.055, key_hw - 0.09, lux, luy, "Road_Markings")
                     h_off = hl_in - 0.15
-                    add_prop_basketball_hoop(target_props, ocx - lux * h_off, ocy - luy * h_off, zr, lux, luy)
-                    add_prop_basketball_hoop(target_props, ocx + lux * h_off, ocy + luy * h_off, zr, -lux, -luy)
-                    if in_slot:
-                        prop_sockets.append((f"SOCKET_basketball_hoop_ny_{len(prop_sockets)}", "basketball_hoop_ny", "limbo", (ocx - lux * h_off, ocy - luy * h_off, zr), 0.0))
+                    add_prop_basketball_hoop(mb_props_out, ocx - lux * h_off, ocy - luy * h_off, zr, lux, luy)
+                    add_prop_basketball_hoop(mb_props_out, ocx + lux * h_off, ocy + luy * h_off, zr, -lux, -luy)
             else:
                 for tri in pitch.get("tris") or []:
                     p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-                    target_mb.add_tri((p0[0], p0[1], zr), (p1[0], p1[1], zr), (p2[0], p2[1], zr), mat)
+                    mb_rec_out.add_tri((p0[0], p0[1], zr), (p1[0], p1[1], zr), (p2[0], p2[1], zr), mat)
                 ring_l = [nu_to_local(p[0], p[1]) for p in (pitch.get("ring") or [])]
                 for i in range(len(ring_l)):
                     a, b = ring_l[i], ring_l[(i + 1) % len(ring_l)]
-                    target_mb.add_fence_run(a[0], a[1], b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
+                    if i != 0:
+                        mb_rec_out.add_fence_run(a[0], a[1], b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
 
     mb_rec_out.finish()
 
     # -------------------------------------------------------------------------
-    # 5. Walk-In Hero Interior & Uniform High-Detail Buildings (Hero + Surround)
+    # 5. Tight Walk-In Hero MLO Building (ROOM_00..03) + Exterior Chunked Buildings
     # -------------------------------------------------------------------------
     wi = sf["walkin_interior"]
     walkin_bldg_id = wi.get("walkin_building_id")
-    door_w = 1.9 if archetype != "brownstone_walkup" else 1.45
-    door_h = 2.55 if archetype != "brownstone_walkup" else 2.40
+    door_w = 2.50 if archetype not in ("brownstone_walkup", "canarsie_detached") else 2.45
+    door_h = 2.55 if archetype != "brownstone_walkup" else 2.45
     walkin_local = {
         "door_center_local": nu_to_local(*wi["door_edge_center_nu"]),
         "u_axis_local": dir_nu_to_local(*wi["u_axis_nu"]),
@@ -2214,8 +2588,20 @@ def build_1to1_slot_blend(
         "depth_m": float(wi["depth_m"]),
         "door_w": door_w,
         "door_h": door_h,
-        "door_z0": 0.05,
+        "door_z0": 0.16,
     }
+    # Store walk-in MLO rigid frame so export_slot_mlo.py aligns ROOM_01..03 100% axis-aligned (ZERO AABB overlap!)
+    dcx_l, dcy_l = walkin_local["door_center_local"]
+    wux_l, wuy_l = walkin_local["u_axis_local"]
+    mlo_yaw_local_rad = math.atan2(wuy_l, wux_l)
+    scene["nyc_mlo_origin_local_x"] = round(dcx_l, 4)
+    scene["nyc_mlo_origin_local_y"] = round(dcy_l, 4)
+    scene["nyc_mlo_yaw_local_rad"] = round(mlo_yaw_local_rad, 6)
+
+    # Compact solid stone entry doorstep directly outside PORTAL_01_to_00_entry (flush at z=0.155 m!)
+    apron_cx = dcx_l - walkin_local["v_axis_local"][0] * 0.42
+    apron_cy = dcy_l - walkin_local["v_axis_local"][1] * 0.42
+    r0.add_oriented_box(apron_cx, apron_cy, -0.15, 0.155, 0.5 * door_w + 0.45, 0.42, wux_l, wuy_l, "WallSurface_Concrete_Plain")
 
     int_sockets, int_cams, int_lights = build_archetype_walkin_interior(
         slot_id=slot_id,
@@ -2229,105 +2615,130 @@ def build_1to1_slot_blend(
     )
     prop_sockets.extend(int_sockets)
 
+    # Emit walk-in hero building strictly into ROOM_00_limbo (tight MLO envelope <= 65 m radius!),
+    # and ALL non-walk-in buildings into exterior chunked drawables (`mb_bldgs_out` in BASE_WORLD_SURROUND)!
+    reserved_bays_all = compiled_doc.get("reserved_storefront_bays") or {}
+    rooftop_by_bid = {str(ra["building_id"]): ra for ra in (compiled_doc.get("rooftop_assets") or [])}
     mb_bldgs_out = MeshBuilder(f"{slot_id}_surround_buildings", col_surround, materials)
+    hero_bldg_radius = 28.0
     for bldg in sf["buildings"]:
         ring_l = [nu_to_local(p[0], p[1]) for p in bldg["ring"]]
         if len(ring_l) < 3:
             continue
-        is_walkin = bldg["id"] == walkin_bldg_id
-        if bldg["in_slot"]:
-            extrude_detailed_nyc_building(
-                r0,
-                bldg,
-                ring_l,
-                portal_cutout=walkin_local if is_walkin else None,
-                detailed_windows=True,
+        bid_str = str(bldg["id"])
+        is_walkin = bid_str == str(walkin_bldg_id)
+        target_b = r0 if is_walkin else mb_bldgs_out
+        pc_list = [walkin_local, *(walkin_local.get("extra_portal_cutouts") or [])] if is_walkin else None
+        extrude_detailed_nyc_building(
+            target_b,
+            bldg,
+            ring_l,
+            portal_cutouts=pc_list,
+            reserved_bays_by_edge=reserved_bays_all.get(bid_str),
+            archetype=archetype,
+            detailed_windows=True,
+        )
+        # Emit closed 6-face watertight rooftop bulkhead & cleared water tower strictly from rooftop_assets!
+        ra = rooftop_by_bid.get(bid_str)
+        if ra is not None:
+            bh = ra["bulkhead"]
+            bhx, bhy = nu_to_local(*bh["xy"])
+            bhux, bhuy = dir_nu_to_local(*bh["dir"])
+            add_watertight_rooftop_bulkhead(
+                target_b, bhx, bhy, float(ra["z_roof"]), bhux, bhuy,
+                float(bh["half_u"]), float(bh["half_v"]), float(bh["height_m"]),
             )
-        else:
-            extrude_detailed_nyc_building(
-                mb_bldgs_out,
-                bldg,
-                ring_l,
-                portal_cutout=None,
-                detailed_windows=True,
-            )
+            wt = ra.get("water_tower")
+            if isinstance(wt, dict) and wt.get("xy"):
+                wtx, wty = nu_to_local(*wt["xy"])
+                add_prop_water_tower(target_b, wtx, wty, float(wt["z_base"]))
+        if is_walkin:
+            hero_bldg_radius = max(18.0, max(math.hypot(px - dcx_l, py - dcy_l) for px, py in ring_l))
+            # Architectural granite entry threshold sill flush with unified 0.15 m sidewalk
+            wvx_l, wvy_l = walkin_local["v_axis_local"]
+            r0.add_oriented_box(dcx_l - wvx_l * 0.45, dcy_l - wvy_l * 0.45, 0.00, 0.155, 0.5 * door_w + 0.35, 0.45, wux_l, wuy_l, "WallSurface_Concrete_Plain")
+
+    # Tight walk-in MLO streaming radius (strictly <= 65.0 m for high-pop 200-550 OneSync Infinity!)
+    tight_mlo_radius = round(min(65.0, max(35.0, hero_bldg_radius + 14.0)), 2)
+    scene["nyc_streaming_radius_m"] = tight_mlo_radius
     mb_bldgs_out.finish()
 
     # -------------------------------------------------------------------------
-    # 6. Registry-Validated Infrastructure, Organic Trees, POIs, Sub-Tagged Barriers & Sockets
+    # 6. Registry-Validated Infrastructure, Organic Trees, Pre-Reserved POIs, Barriers & Sockets
     # -------------------------------------------------------------------------
     if has_compiled:
         placed = compiled_doc.get("placed") or {}
-        # Overhead expressway gantries (footings strictly >= 3.0 m clear of retaining walls!)
         for gn in placed.get("gantries") or []:
             gx, gy = nu_to_local(*gn["center_nu"])
             gux, guy = dir_nu_to_local(*gn["dir_nu"])
-            add_prop_gantry(mb_props_out, gx, gy, float(gn.get("z_base") or -5.2), gux, guy, float(gn.get("half_span_m") or 8.0))
+            add_prop_gantry(mb_props_out, gx, gy, float(gn.get("z_base") or -5.2), gux, guy, min(12.0, float(gn.get("half_span_m") or 8.0)))
 
-        # Bus shelters (strictly inside sidewalks & clear of roadbeds/poles/trees)
         for bs in placed.get("bus_shelters") or []:
             bsx, bsy = nu_to_local(*bs["xy"])
             bsux, bsuy = dir_nu_to_local(*bs["dir"])
-            in_s = bool(bs.get("in_slot"))
-            t_mb = r0 if in_s else mb_props_out
-            z_bs = 0.04 if in_s else 0.15
-            add_prop_bus_shelter(t_mb, bsx, bsy, z_bs, bsux, bsuy)
-            if in_s:
-                prop_sockets.append((f"SOCKET_bus_shelter_ny_{len(prop_sockets)}", "bus_shelter_ny", "limbo", (bsx, bsy, z_bs), math.degrees(math.atan2(bsuy, bsux))))
+            add_prop_bus_shelter(mb_props_out, bsx, bsy, 0.15, bsux, bsuy)
 
-        # Street lamps, hydrants, keep-right beacons & muni-meters
         for slm in placed.get("lamps") or []:
             lx, ly = nu_to_local(*slm["xy"])
             lux, luy = dir_nu_to_local(*slm["dir"])
             add_prop_street_lamp(mb_props_out, lx, ly, 0.15, lux, luy)
-        for h_xy in placed.get("hydrants") or []:
-            hx, hy = nu_to_local(*h_xy)
+            # Record 2dfx warm streetlight emitter at luminaire head
+            arm_x, arm_y = -luy, lux
+            engine_lights_2dfx.append({
+                "kind": "streetlight",
+                "xyz": [round(lx + arm_x * 2.1, 2), round(ly + arm_y * 2.1, 2), 6.50],
+                "color": [255, 224, 178],
+                "intensity": 2.4,
+                "falloff": 18.0,
+            })
+
+        # Signalized >= 4-way intersection NYC traffic-signal poles
+        for sig in (compiled_doc.get("elevation_decks") or {}).get("signalized_intersections") or []:
+            scx, scy = nu_to_local(*sig["center_nu"])
+            arms = sig.get("arms") or []
+            if len(arms) >= 2:
+                a0x, a0y = dir_nu_to_local(*arms[0])
+                a1x, a1y = dir_nu_to_local(*arms[1])
+                # Place corner mast-arm signal pole on sidewalk quadrant facing intersection center
+                px_s, py_s = scx + (a0x + a1x) * 6.8, scy + (a0y + a1y) * 6.8
+                to_ix, to_iy = scx - px_s, scy - py_s
+                dl = math.hypot(to_ix, to_iy) or 1.0
+                add_prop_traffic_signal(mb_props_out, px_s, py_s, 0.15, to_ix / dl, to_iy / dl)
+
+        for hy_item in placed.get("hydrants") or []:
+            hxy = hy_item["xy"] if isinstance(hy_item, dict) else hy_item
+            hx, hy = nu_to_local(*hxy)
             add_prop_hydrant(mb_props_out, hx, hy, 0.15)
-        for b_xy in placed.get("beacons") or []:
-            bx_n, by_n = nu_to_local(*b_xy)
+        for bc_item in placed.get("beacons") or []:
+            bxy = bc_item["xy"] if isinstance(bc_item, dict) else bc_item
+            bx_n, by_n = nu_to_local(*bxy)
             add_prop_keep_right_beacon(mb_props_out, bx_n, by_n, 0.15)
         for mm in placed.get("muni_meters") or []:
             mmx, mmy = nu_to_local(*mm["xy"])
             mmux, mmuy = dir_nu_to_local(*mm["dir"])
             add_prop_muni_meter(mb_props_out, mmx, mmy, 0.15, mmux, mmuy)
 
-        # Organic low-poly NYC street & park trees (<= 180 tris each; ZERO narrow-island or pole/bike collisions!)
         for tr in placed.get("trees") or []:
             tx, ty = nu_to_local(*tr["xy"])
-            in_s = bool(tr.get("in_slot"))
-            t_mb = r0 if in_s else mb_props_out
             z_tr = float(tr.get("z_base") or 0.04)
-            if in_s and z_tr >= 0.14:
-                z_tr = 0.04
             tseed = int(tr.get("seed") or 0)
             if tr.get("has_pit"):
                 tux, tuy = dir_nu_to_local(*(tr.get("dir") or [1.0, 0.0]))
-                add_prop_tree_pit(t_mb, tx, ty, z_tr, tux, tuy, seed=tseed)
+                add_prop_tree_pit(mb_props_out, tx, ty, 0.15, tux, tuy, seed=tseed)
             else:
-                add_prop_tree(t_mb, tx, ty, z_tr, scale=1.02, seed=tseed)
-            if in_s:
-                skey_t = "tree_street_maple_ny" if tr.get("has_pit") else "tree_courtyard_oak_ny"
-                prop_sockets.append((f"SOCKET_{skey_t}_{len(prop_sockets)}", skey_t, "limbo", (tx, ty, z_tr), 0.0))
+                add_prop_tree(mb_props_out, tx, ty, z_tr, scale=1.02, seed=tseed)
 
-        # Playground structures (strictly inside partitioned playgrounds, ZERO on courts/pools!)
         for ps in placed.get("playground_structures") or []:
             px, py = nu_to_local(*ps["xy"])
-            t_mb = r0 if bool(ps.get("in_slot")) else mb_props_out
-            add_prop_playground_structure(t_mb, px, py, float(ps.get("z_base") or 0.06))
+            add_prop_playground_structure(mb_props_out, px, py, float(ps.get("z_base") or 0.06))
 
-        # Registry-validated plaza planters, benches & bike racks
         for pl_xy in placed.get("planters") or []:
             px, py = nu_to_local(*pl_xy)
             add_prop_planter(mb_props_out, px, py, 0.155)
         for bn in placed.get("benches") or []:
             bx_b, by_b = nu_to_local(*bn["xy"])
             bux, buy = dir_nu_to_local(*bn["dir"])
-            in_s = bool(bn.get("in_slot"))
-            t_mb = r0 if in_s else mb_props_out
-            z_bn = 0.05 if in_s else float(bn.get("z_base") or 0.155)
-            add_prop_bench(t_mb, bx_b, by_b, z_bn, bux, buy)
-            if in_s:
-                prop_sockets.append((f"SOCKET_bench_courtyard_ny_{len(prop_sockets)}", "bench_courtyard_ny", "limbo", (bx_b, by_b, z_bn), math.degrees(math.atan2(buy, bux))))
+            add_prop_bench(mb_props_out, bx_b, by_b, float(bn.get("z_base") or 0.155), bux, buy)
         for br in placed.get("bike_racks") or []:
             rx, ry = nu_to_local(*br["xy"])
             rux, ruy = dir_nu_to_local(*br["dir"])
@@ -2337,7 +2748,7 @@ def build_1to1_slot_blend(
             tx, ty = nu_to_local(t_nu[0], t_nu[1])
             add_prop_tree(mb_props_out, tx, ty, 0.06, scale=0.88, seed=idx_t)
 
-    # 6A. Data-Driven Clean-IP POI Storefront & Plaza Modules (from site_pois.json)
+    # 6A. Pre-Reserved Clean-IP POI Storefront Modules (ZERO storefronts stamped over residential windows!)
     pois_path = refs_dir / slot_id / "site_gis" / "site_pois.json"
     pois_data = json.loads(pois_path.read_text(encoding="utf-8")) if pois_path.is_file() else {}
     pois_list = list(pois_data.get("pois") or [])
@@ -2345,40 +2756,51 @@ def build_1to1_slot_blend(
     poi_harvested_by_cat: dict[str, int] = {}
     poi_skipped_portal = 0
     door_cx_l, door_cy_l = walkin_local["door_center_local"]
+    all_door_clearances = [
+        (float(pc["door_center_local"][0]), float(pc["door_center_local"][1]), float(pc.get("door_w") or 2.5))
+        for pc in [walkin_local, *(walkin_local.get("extra_portal_cutouts") or [])]
+    ]
     for poi in pois_list:
         cat = str(poi.get("category") or "plaza_venue")
         poi_harvested_by_cat[cat] = poi_harvested_by_cat.get(cat, 0) + 1
-        in_slot_p = bool(poi.get("in_slot"))
-        t_mb = r0 if in_slot_p else mb_props_out
-        ws = poi.get("wall_snap")
-        if isinstance(ws, dict) and ws.get("snap_xy_nu"):
-            sx, sy = nu_to_local(*ws["snap_xy_nu"])
-            if math.hypot(sx - door_cx_l, sy - door_cy_l) < 2.8:
-                poi_skipped_portal += 1
-                continue
-            wux, wuy = dir_nu_to_local(*ws["wall_dir_nu"])
-            wox, woy = dir_nu_to_local(*ws["wall_out_normal_nu"])
-            bay_w = min(6.2, max(3.4, float(ws.get("wall_length_m") or 6.0) * 0.45))
-            if cat == "restaurant":
-                add_poi_restaurant(t_mb, sx, sy, 0.05, wux, wuy, wox, woy, bay_w)
-            elif cat == "retail_bodega":
-                add_poi_retail_bodega(t_mb, sx, sy, 0.05, wux, wuy, wox, woy, bay_w)
-            elif cat == "gym":
-                add_poi_gym(t_mb, sx, sy, 0.05, wux, wuy, wox, woy, bay_w)
-            elif cat == "civic_school":
-                add_poi_civic_school(t_mb, sx, sy, 0.05, wux, wuy, wox, woy, bay_w)
-            else:
-                add_poi_plaza_venue(t_mb, sx + wox * 3.5, sy + woy * 3.5, 0.05, wux, wuy)
-            poi_rendered_by_cat[cat] = poi_rendered_by_cat.get(cat, 0) + 1
-        else:
-            px, py = nu_to_local(*poi["xy_nu"])
-            if math.hypot(px - door_cx_l, py - door_cy_l) < 3.5:
-                poi_skipped_portal += 1
-                continue
-            add_poi_plaza_venue(t_mb, px, py, 0.05, 1.0, 0.0)
-            poi_rendered_by_cat[cat] = poi_rendered_by_cat.get(cat, 0) + 1
 
-    # 6B. Sub-Tagged Security Guardhouses, Boom/Swing/Courtyard Gates & Clipped Fences
+    # Emit ONLY deduplicated pre-reserved storefront bays so ZERO storefronts overlap windows, portals, or each other!
+    for bid_s, edge_map in reserved_bays_all.items():
+        is_wk_b = bid_s == str(walkin_bldg_id)
+        t_mb = r0 if is_wk_b else mb_props_out
+        for _eidx, bays in edge_map.items():
+            for bay in bays:
+                cat = str(bay.get("category") or "retail_bodega")
+                sx, sy = nu_to_local(*bay["snap_xy_nu"])
+                bay_w = float(bay.get("bay_width_m") or 4.2)
+                if any(
+                    math.hypot(sx - dcx, sy - dcy) < max(3.6, 0.5 * bay_w + 0.5 * dw + 0.55)
+                    for dcx, dcy, dw in all_door_clearances
+                ):
+                    poi_skipped_portal += 1
+                    continue
+                wux, wuy = dir_nu_to_local(*bay["wall_dir_nu"])
+                wox, woy = dir_nu_to_local(*bay["wall_out_normal_nu"])
+                if cat == "restaurant":
+                    add_poi_restaurant(t_mb, sx, sy, 0.15, wux, wuy, wox, woy, bay_w)
+                elif cat == "retail_bodega":
+                    add_poi_retail_bodega(t_mb, sx, sy, 0.15, wux, wuy, wox, woy, bay_w)
+                elif cat == "gym":
+                    add_poi_gym(t_mb, sx, sy, 0.15, wux, wuy, wox, woy, bay_w)
+                elif cat == "civic_school":
+                    add_poi_civic_school(t_mb, sx, sy, 0.15, wux, wuy, wox, woy, bay_w)
+                else:
+                    add_poi_retail_bodega(t_mb, sx, sy, 0.15, wux, wuy, wox, woy, bay_w)
+                engine_lights_2dfx.append({
+                    "kind": "storefront_fascia",
+                    "xyz": [round(sx + wox * 0.45, 2), round(sy + woy * 0.45, 2), 3.40],
+                    "color": [255, 238, 205],
+                    "intensity": 1.6,
+                    "falloff": 9.5,
+                })
+                poi_rendered_by_cat[cat] = poi_rendered_by_cat.get(cat, 0) + 1
+
+    # 6B. Sub-Tagged Security Guardhouses (with raised curbed concrete islands!), Gates & Clipped Fences
     barriers_path = refs_dir / slot_id / "site_gis" / "site_barriers.json"
     barriers_data = json.loads(barriers_path.read_text(encoding="utf-8")) if barriers_path.is_file() else {}
     compiled_barriers = compiled_doc.get("barriers") if has_compiled else barriers_data
@@ -2388,21 +2810,18 @@ def build_1to1_slot_blend(
         btype = str(nb.get("barrier") or "gate")
         bx, by = nu_to_local(*nb["xy_nu"])
         bux, buy = dir_nu_to_local(*nb["dir_nu"])
-        in_s = bool(nb.get("in_slot"))
-        t_mb = r0 if in_s else mb_props_out
-        z_nb = 0.04 if in_s else 0.06
         add_gate_by_tag(
-            t_mb,
+            mb_props_out,
             bx,
             by,
-            z_nb,
+            0.02,
             bux,
             buy,
             barrier=btype,
             lift_gate_type=str(nb.get("lift_gate_type") or "single"),
             swing_gate_type=str(nb.get("swing_gate_type") or "double"),
             width_m=float(nb.get("width_m") or 3.2),
-            has_guardhouse=bool(nb.get("has_guardhouse")),
+            has_guardhouse=bool(nb.get("has_guardhouse")) or btype in ("gatehouse", "security_booth"),
         )
         if btype in ("lift_gate", "gatehouse", "security_booth"):
             lift_gate_positions.append((bx, by))
@@ -2413,24 +2832,20 @@ def build_1to1_slot_blend(
         ftype = str(wb.get("fence_type") or "")
         h_m = float(wb.get("height_m") or 1.85)
         wpts = [nu_to_local(p[0], p[1]) for p in (wb.get("pts") or [])]
-        in_s = bool(wb.get("in_slot"))
-        t_mb = r0 if in_s else mb_props_out
-        z_wb = 0.04 if in_s else 0.15
         for i in range(len(wpts) - 1):
             a, b = wpts[i], wpts[i + 1]
-            add_fence_by_tag(t_mb, a[0], a[1], b[0], b[1], z_wb, barrier=btype, fence_type=ftype, height_m=h_m)
+            add_fence_by_tag(mb_props_out, a[0], a[1], b[0], b[1], 0.15, barrier=btype, fence_type=ftype, height_m=h_m)
         barriers_rendered[f"way_{btype}"] = barriers_rendered.get(f"way_{btype}", 0) + 1
 
-    # Fallback dead-end security island ONLY when no real OSM lift_gate/gatehouse exists within 28 m
     dei = sf.get("dead_end_entry_island")
     if isinstance(dei, dict) and dei.get("center_nu"):
         icx, icy = nu_to_local(*dei["center_nu"])
         if not any(math.hypot(icx - gx, icy - gy) <= 28.0 for gx, gy in lift_gate_positions):
             iux, iuy = dir_nu_to_local(*dei["dir_nu"])
-            add_prop_security_island(r0, icx, icy, 0.04, iux, iuy)
+            add_prop_security_island(mb_props_out, icx, icy, 0.02, iux, iuy)
             barriers_rendered["dead_end_entry_island"] = barriers_rendered.get("dead_end_entry_island", 0) + 1
 
-    # Emit builds/<slot_id>/poi_qa_report.json auditing harvested vs. rendered POIs & barriers (0 trademarks!)
+    # Emit builds/<slot_id>/poi_qa_report.json & slot_engine_metadata.json (occluders + 2dfx lights + MLO frame)
     poi_report = {
         "slot_id": slot_id,
         "overture_source": str(pois_data.get("overture_source") or "none"),
@@ -2450,20 +2865,45 @@ def build_1to1_slot_blend(
     out_blend.parent.mkdir(parents=True, exist_ok=True)
     (out_blend.parent / "poi_qa_report.json").write_text(json.dumps(poi_report, indent=2) + "\n", encoding="utf-8")
 
-    # Land-facing curb street furniture & sockets inside slot
-    curb_entries_local = [nu_to_local(p[0], p[1]) for p in sf["curb_entries_nu"]]
-    for ci, (cex, cey) in enumerate(curb_entries_local[:2]):
-        _create_empty(f"CURB_ENTRY_{ci}", (cex, cey, 0.04), 0.0, col_guides)
-        add_prop_litter_basket(r0, cex + 1.8, cey + 0.5, 0.04)
-        prop_sockets.append((f"SOCKET_streetlight_single_ny_{ci}", "streetlight_single_ny", "limbo", (cex - 2.0, cey, 0.04), 0.0))
-        prop_sockets.append((f"SOCKET_trash_bin_street_ny_{ci}", "trash_bin_street_ny", "limbo", (cex + 1.8, cey + 0.5, 0.04), 0.0))
-    if curb_entries_local:
-        cex0, cey0 = curb_entries_local[0]
-        prop_sockets.append(("SOCKET_fire_hydrant_ny_01", "fire_hydrant_ny", "limbo", (cex0 + 4.0, cey0, 0.04), 0.0))
+    # Transform skyscraper box occluders from North-up meters into GTA world coordinates for occl.ymap!
+    world_box_occluders: list[dict[str, Any]] = []
+    for bo in compiled_doc.get("box_occluders") or []:
+        oc_e, oc_n, oc_z = bo["center_nu"]
+        world_box_occluders.append({
+            "building_id": bo["building_id"],
+            "world_xyz": [round(cx + oc_e, 3), round(cy + oc_n, 3), round(pad_z + oc_z, 3)],
+            "size_m": bo["size_m"],
+            "angle_deg": bo["angle_deg"],
+        })
+    engine_meta = {
+        "slot_id": slot_id,
+        "archetype": archetype,
+        "tight_mlo_streaming_radius_m": tight_mlo_radius,
+        "mlo_origin_local": [round(dcx_l, 4), round(dcy_l, 4), 0.0],
+        "mlo_yaw_local_rad": round(mlo_yaw_local_rad, 6),
+        "box_occluders": world_box_occluders,
+        "lights_2dfx": engine_lights_2dfx[:120],
+    }
+    (out_blend.parent / "slot_engine_metadata.json").write_text(json.dumps(engine_meta, indent=2) + "\n", encoding="utf-8")
 
-    # Emit abstract Clean-IP PROP_SOCKETS Empties
+    # Entry-adjacent curb sockets for the tight walk-in MLO (with true non-zero local headings!)
+    curb_entries_local = [nu_to_local(p[0], p[1]) for p in sf["curb_entries_nu"]]
+    entry_hdg = round(math.degrees(mlo_yaw_local_rad), 2)
+    if abs(entry_hdg) < 1.0:
+        entry_hdg = 90.0
+    wvx_l, wvy_l = walkin_local["v_axis_local"]
+    for ci, (cex, cey) in enumerate(curb_entries_local[:2]):
+        _create_empty(f"CURB_ENTRY_{ci}", (cex, cey, 0.15), entry_hdg, col_guides)
+    # Place dynamic breakable curb props cleanly flanking the hero building entry (never zero-heading!)
+    flank_l = (dcx_l - wux_l * (0.5 * door_w + 1.4) - wvx_l * 1.1, dcy_l - wuy_l * (0.5 * door_w + 1.4) - wvy_l * 1.1, 0.15)
+    flank_r = (dcx_l + wux_l * (0.5 * door_w + 1.4) - wvx_l * 1.1, dcy_l + wuy_l * (0.5 * door_w + 1.4) - wvy_l * 1.1, 0.15)
+    prop_sockets.append(("SOCKET_trash_bin_street_ny_0", "trash_bin_street_ny", "limbo", flank_r, entry_hdg))
+    prop_sockets.append(("SOCKET_streetlight_single_ny_0", "streetlight_single_ny", "limbo", flank_l, round((entry_hdg + 180.0) % 360.0, 2)))
+    prop_sockets.append(("SOCKET_fire_hydrant_ny_01", "fire_hydrant_ny", "limbo", (flank_r[0] + wux_l * 1.8, flank_r[1] + wuy_l * 1.8, 0.15), round((entry_hdg + 90.0) % 360.0, 2)))
+
+    # Emit abstract Clean-IP PROP_SOCKETS Empties with explicit heading_deg custom property
     for sname, skey, sroom, sloc, shdg in prop_sockets:
-        _create_empty(sname, sloc, shdg, col_sockets, {"socket": skey, "room": sroom})
+        _create_empty(sname, sloc, shdg, col_sockets, {"socket": skey, "room": sroom, "heading_deg": round(float(shdg), 2)})
 
     # Footprint guide wireframe in SLOT_GUIDES
     guide_mesh = bpy.data.meshes.new("SLOT_FOOTPRINT_GUIDE")
@@ -2555,7 +2995,7 @@ def build_1to1_slot_blend(
         persp_cams.append((cname, _create_camera(cname, cloc, ctgt, lens, col_qa)))
 
     # Dedicated close-up street cross-section QA camera (curbs, parking, medians, bus/bike lanes & side dividers!)
-    sd_spec = (compiled_doc.get("street_detail_cam_nu") if has_compiled else None) or (pl_doc.get("street_detail_cam_nu") if has_planim else None)
+    sd_spec = (compiled_doc.get("street_detail_cam_nu") if has_compiled else None) or (pl_doc.get("street_detail_cam_nu") if bool(pl_doc) else None)
     if isinstance(sd_spec, dict) and sd_spec.get("loc_nu") and sd_spec.get("target_nu"):
         sd_lx, sd_ly = nu_to_local(sd_spec["loc_nu"][0], sd_spec["loc_nu"][1])
         sd_tx, sd_ty = nu_to_local(sd_spec["target_nu"][0], sd_spec["target_nu"][1])

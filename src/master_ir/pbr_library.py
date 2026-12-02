@@ -336,10 +336,10 @@ def _mat_grass(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.nda
 
 
 def _mat_sidewalk_concrete(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
-    """NYC brushed concrete sidewalk & courtyard flagstones (2x2 flags per 4 m tile)."""
+    """NYC brushed concrete sidewalk & courtyard flagstones (subtle realistic control joints)."""
     y, x = _grid(size)
-    joint_x = (np.mod(x + 64, 256) < 4)
-    joint_y = (np.mod(y + 64, 256) < 4)
+    joint_x = (np.mod(x + 64, 256) < 2)
+    joint_y = (np.mod(y + 64, 256) < 2)
     joint = joint_x | joint_y
     grain = _pnoise(rng, size, 256)
     wear = _fbm(rng, size, 4, 4)
@@ -348,35 +348,34 @@ def _mat_sidewalk_concrete(p: dict, rng: np.random.Generator, size: int) -> dict
         np.floor(np.mod(y + 64, 512) / 256).astype(int) * 2
         + np.floor(np.mod(x + 64, 512) / 256).astype(int)
     ) % 4
-    slab_tint = np.array([0.97, 1.02, 1.00, 0.95])[slab_id][..., None]
-    albedo = base * slab_tint * (0.88 + 0.20 * grain[..., None]) * (0.88 + 0.22 * wear[..., None])
-    albedo = np.where(joint[..., None], albedo * 0.58, albedo)
-    height = np.where(joint, 0.08, 0.65 + 0.25 * grain + 0.10 * wear)
-    ao = np.where(joint, 0.55, 0.92 + 0.08 * grain)
-    rough = np.where(joint, 0.96, 0.84 + 0.08 * wear)
-    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 3.0)
+    slab_tint = np.array([0.985, 1.01, 1.00, 0.975])[slab_id][..., None]
+    albedo = base * slab_tint * (0.92 + 0.14 * grain[..., None]) * (0.92 + 0.14 * wear[..., None])
+    albedo = np.where(joint[..., None], albedo * 0.84, albedo)
+    height = np.where(joint, 0.25, 0.65 + 0.22 * grain + 0.10 * wear)
+    ao = np.where(joint, 0.78, 0.94 + 0.06 * grain)
+    rough = np.where(joint, 0.94, 0.84 + 0.08 * wear)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 2.0)
 
 
 def _mat_parking_lot(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
-    """Sealed NYC parking-lot asphalt with crisp painted stall divider lines."""
-    y, x = _grid(size)
+    """Clean weathered dark sealed NYC parking-lot asphalt (ZERO baked stall lines; 3D OBB stalls emitted in geometry)."""
     grain = _pnoise(rng, size, 256)
     mid = _fbm(rng, size, 6, 4)
-    wear = _fbm(rng, size, 4, 3)
-    base = _rgb(p.get("parking", (31, 33, 36)))[None, None, :]
-    stripe_col = _rgb(p.get("stripe", (228, 228, 222)))[None, None, :]
+    macro = _fbm(rng, size, 3, 3)
+    base = _rgb(p.get("parking", (34, 36, 39)))[None, None, :]
+    oil_patch = (_fbm(rng, size, 5, 4) > 0.70).astype(np.float64)
 
-    albedo = base * (0.84 + 0.30 * grain[..., None]) * (0.86 + 0.28 * mid[..., None])
-    # 2 m wide parking stalls (2 per 4 m UV tile), painted offset from y=0/511 for seamless wrap
-    stall_div = (np.mod(x + 128, 256) < 12) & (y >= 48) & (y < 464)
-    curb_bar = (y >= 48) & (y < 60)
-    paint = (stall_div | curb_bar) & (wear > 0.18)
-    paint_wear = np.clip(0.84 + 0.16 * grain, 0.0, 1.0)
-    albedo = np.where(paint[..., None], stripe_col * paint_wear[..., None], albedo)
-    height = 0.52 * grain + 0.28 * mid + np.where(paint, 0.08, 0.0)
+    albedo = (
+        base
+        * (0.86 + 0.26 * grain[..., None])
+        * (0.88 + 0.24 * mid[..., None])
+        * (0.92 + 0.16 * macro[..., None])
+    )
+    albedo = albedo * (1.0 - 0.14 * oil_patch[..., None])
+    height = 0.54 * grain + 0.30 * mid + 0.16 * macro - 0.06 * oil_patch
     ao = 0.86 + 0.14 * grain
-    rough = np.where(paint, 0.66 + 0.12 * grain, 0.87 + 0.08 * mid)
-    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 2.5)
+    rough = np.clip(0.88 - 0.12 * oil_patch + 0.08 * mid, 0.48, 0.98)
+    return _pack(albedo, height, ao, rough, np.zeros((size, size)), 2.2)
 
 
 def _mat_fence_metal(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
@@ -397,17 +396,22 @@ def _mat_fence_metal(p: dict, rng: np.random.Generator, size: int) -> dict[str, 
 
 
 def _mat_water(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:
-    """Subtle, seamless procedural river/harbour surface; no copied imagery."""
-    waves = _fbm(rng, size, 3, 5)
-    ripples = _fbm(rng, size, 18, 3)
-    sheen = np.clip(0.72 + 0.32 * waves + 0.10 * ripples, 0.0, 1.25)
+    """Silky, non-tiling multi-scale river/harbour water surface (zero grid/diamond repetition)."""
+    macro = _fbm(rng, size, 3, 5)
+    mid_chop = _fbm(rng, size, 7, 5)
+    fine_rip = _fbm(rng, size, 19, 4)
+    swell = 0.50 * macro + 0.35 * mid_chop + 0.15 * fine_rip
+    sheen = np.clip(0.88 + 0.16 * swell + 0.06 * fine_rip, 0.78, 1.12)
     base = _rgb(p["water"])[None, None, :]
-    albedo = base * sheen[..., None]
-    height = 0.40 * waves + 0.20 * ripples
-    ao = 0.88 + 0.12 * waves
-    rough = 0.10 + 0.16 * ripples
+    trough_tint = np.array([0.90, 0.95, 1.00])[None, None, :]
+    crest_tint = np.array([1.04, 1.06, 1.04])[None, None, :]
+    tint = trough_tint * (1.0 - swell[..., None]) + crest_tint * swell[..., None]
+    albedo = np.clip(base * tint * sheen[..., None], 0.0, 1.0)
+    height = 0.45 * macro + 0.35 * mid_chop + 0.20 * fine_rip
+    ao = np.clip(0.92 + 0.08 * swell, 0.84, 1.0)
+    rough = np.clip(0.08 + 0.10 * mid_chop + 0.06 * fine_rip, 0.06, 0.28)
     metal = np.zeros((size, size))
-    return _pack(albedo, height, ao, rough, metal, 1.4)
+    return _pack(albedo, height, ao, rough, metal, 0.9)
 
 
 def _mat_green_roof(p: dict, rng: np.random.Generator, size: int) -> dict[str, np.ndarray]:

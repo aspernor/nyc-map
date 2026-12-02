@@ -40,25 +40,26 @@ GLOBAL_NYC_ORIGIN_LON = -73.9855
 GLOBAL_METERS_PER_DEG_LON = 111320.0 * math.cos(math.radians(GLOBAL_NYC_ORIGIN_LAT))
 GLOBAL_METERS_PER_DEG_LAT = 110540.0
 
-# All 17 Wave 1 Launch MLO Slots: (display_name, center_lat, center_lon, default_radius_m)
+# All 18 Wave 1 Launch MLO Slots: (display_name, center_lat, center_lon, default_radius_m)
 WAVE1_MLO_SLOTS: Dict[str, Tuple[str, float, float, int]] = {
     "bx_rpt": ("Bronx - River Park Towers", 40.8515, -73.9225, 260),
-    "bx_highbridge": ("Bronx - Highbridge Gardens", 40.8364, -73.9284, 260),
+    "bx_highbridge": ("Bronx - Highbridge Gardens", 40.83730, -73.92980, 260),
     "bx_sevside_187": ("Bronx - Belmont / E 187th St", 40.8554, -73.8891, 240),
-    "bx_courtlandt": ("Bronx - Melrose / Courtlandt", 40.8199, -73.9178, 250),
-    "bx_mott_haven": ("Bronx - Mott Haven Houses", 40.8109, -73.9212, 260),
-    "bx_monterey": ("Bronx - Twin Parks / Monterey", 40.8503, -73.8925, 250),
+    "bx_courtlandt": ("Bronx - Melrose / Courtlandt", 40.82080, -73.91900, 250),
+    "bx_mott_haven": ("Bronx - Mott Haven Houses", 40.81180, -73.92250, 260),
+    "bx_monterey": ("Bronx - E 180th / Monterey Ave", 40.84680, -73.89350, 250),
     "mn_sugar_hill": ("Harlem - Sugar Hill", 40.8296, -73.9437, 250),
-    "mn_polo_grounds": ("Harlem - Polo Grounds Towers", 40.8306, -73.9369, 280),
+    "mn_polo_grounds": ("Harlem - Polo Grounds Towers", 40.83170, -73.93720, 280),
     "mn_grant": ("Harlem - General Grant Houses", 40.8139, -73.9565, 260),
-    "mn_wagner_taft": ("East Harlem - Wagner & Taft", 40.7995, -73.9360, 280),
-    "bk_brownsville": ("Brooklyn - Brownsville Projects", 40.6626, -73.9096, 260),
+    "mn_wagner": ("East Harlem - Robert F. Wagner Houses", 40.80026, -73.93230, 280),
+    "mn_taft": ("East Harlem - Senator Robert A. Taft Houses", 40.79850, -73.94620, 280),
+    "bk_brownsville": ("Brooklyn - Brownsville / Van Dyke / Tilden", 40.66527, -73.90606, 300),
     "bk_canarsie": ("Brooklyn - Canarsie Residential", 40.6402, -73.9016, 250),
     "bk_flatbush": ("Brooklyn - Flatbush / Church Ave", 40.6497, -73.9585, 250),
-    "bk_bedstuy_marcy": ("Brooklyn - Bed-Stuy & Marcy", 40.6976, -73.9502, 260),
-    "bk_east_ny_pink": ("Brooklyn - East NY / Pink Houses", 40.6682, -73.8632, 270),
+    "bk_bedstuy_marcy": ("Brooklyn - Bed-Stuy & Marcy Houses", 40.69720, -73.95160, 260),
+    "bk_east_ny_pink": ("Brooklyn - East NY / Pink Houses", 40.66830, -73.86700, 270),
     "qn_queensbridge": ("Queens - Queensbridge Houses", 40.7554, -73.9452, 290),
-    "qn_south_jamaica": ("Queens - South Jamaica (40 Projects)", 40.6946, -73.7908, 260),
+    "qn_south_jamaica": ("Queens - South Jamaica Houses I & II", 40.69770, -73.79600, 260),
 }
 
 
@@ -155,8 +156,8 @@ def http_get_json(url: str, headers: Optional[Dict[str, str]] = None, timeout: i
 # Source 1: NYC OTI Building Footprints (5zhs-2jue GeoJSON — Free, No Key)
 # ---------------------------------------------------------------------------
 
-def harvest_nyc_buildings(bbox: Tuple[float, float, float, float], out_path: Path) -> dict:
-    if out_path.exists():
+def harvest_nyc_buildings(bbox: Tuple[float, float, float, float], out_path: Path, force: bool = False) -> dict:
+    if out_path.exists() and not force:
         data = json.loads(out_path.read_text(encoding="utf-8"))
         print(f"  [1/5 NYC Footprints] cached ({len(data.get('features', []))} buildings)")
         return data
@@ -187,6 +188,7 @@ def harvest_nys_aerials(
     origin_lon: float,
     out_dir: Path,
     grid_n: int = 3,
+    force: bool = False,
 ) -> List[dict]:
     out_dir.mkdir(parents=True, exist_ok=True)
     west, south, east, north = bbox
@@ -194,7 +196,7 @@ def harvest_nys_aerials(
     cameras: List[dict] = []
 
     def fetch_ortho(w: float, s: float, e: float, n: float, px: int, dst: Path) -> bool:
-        if dst.exists() and dst.stat().st_size > 2048:
+        if not force and dst.exists() and dst.stat().st_size > 2048:
             return True
         params = urllib.parse.urlencode({
             "bbox": f"{w:.7f},{s:.7f},{e:.7f},{n:.7f}",
@@ -811,9 +813,10 @@ def harvest_slot(
     slot_dir.mkdir(parents=True, exist_ok=True)
     bbox = bbox_from_center(lat, lon, radius_m)
 
+    force_refresh = bool(getattr(args, "force", False))
     print(f"\n=== Harvesting 1:1 Ground Truth v3.1 (Open Stack): {slot_id} ({label}) | radius={radius_m}m ===")
-    buildings = harvest_nyc_buildings(bbox, slot_dir / "buildings.geojson")
-    aerial_cams = harvest_nys_aerials(bbox, lat, lon, slot_dir / "aerial", grid_n=args.aerial_grid)
+    buildings = harvest_nyc_buildings(bbox, slot_dir / "buildings.geojson", force=force_refresh)
+    aerial_cams = harvest_nys_aerials(bbox, lat, lon, slot_dir / "aerial", grid_n=args.aerial_grid, force=force_refresh)
     mly_cams = harvest_mapillary_exhaustive(
         bbox, lat, lon, args.mapillary_token, slot_dir / "street_mapillary",
         max_images=args.max_mapillary, spacing_m=args.spacing,
@@ -890,7 +893,8 @@ def harvest_slot(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Automated Open-Licensed NYC MLO Ground-Truth Harvester v3.1")
     parser.add_argument("--slot", default="", help="Single Wave 1 MLO slot_id (e.g., mn_sugar_hill, bx_rpt)")
-    parser.add_argument("--all-mlos", action="store_true", help="Harvest all 17 Wave 1 MLO slots")
+    parser.add_argument("--all-mlos", action="store_true", help="Harvest all 18 Wave 1 MLO slots")
+    parser.add_argument("--force", action="store_true", help="Force re-fetch of buildings.geojson and aerial orthos")
     parser.add_argument("--lat", type=float, default=None, help="Custom center latitude (if not using --slot)")
     parser.add_argument("--lon", type=float, default=None, help="Custom center longitude (if not using --slot)")
     parser.add_argument("--name", default="custom_mlo", help="Folder name for custom lat/lon harvest")

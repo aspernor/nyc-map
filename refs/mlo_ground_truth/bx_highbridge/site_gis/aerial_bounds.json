@@ -1,0 +1,30 @@
+{
+  "slot_id": "bx_highbridge",
+  "origin_wgs84": {
+    "lat": 40.8373,
+    "lon": -73.9298
+  },
+  "bbox_wgs84": [
+    -73.9325998,
+    40.8351675,
+    -73.9270002,
+    40.8394325
+  ],
+  "extent_m": {
+    "min_e": -235.8,
+    "min_n": -235.8,
+    "max_e": 235.8,
+    "max_n": 235.8,
+    "width_m": 471.6,
+    "height_m": 471.6
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

@@ -119,6 +119,23 @@ RegisterNetEvent('city_qa_remote:run', function(req)
             end
             telemetry.models = models
         end
+        if type(req.check_resources) == 'table' then
+            local resources = {}
+            for _, rname in ipairs(req.check_resources) do
+                resources[rname] = GetResourceState(rname)
+            end
+            telemetry.resources = resources
+        end
+        if type(req.check_txds) == 'table' then
+            local txds = {}
+            for _, tname in ipairs(req.check_txds) do
+                RequestStreamedTextureDict(tname, false)
+                local td = GetGameTimer() + 1500
+                while not HasStreamedTextureDictLoaded(tname) and GetGameTimer() < td do Wait(25) end
+                txds[tname] = HasStreamedTextureDictLoaded(tname) == 1 or HasStreamedTextureDictLoaded(tname) == true
+            end
+            telemetry.txds = txds
+        end
 
         if req.screenshot then
             pendingCapture[reqId] = false

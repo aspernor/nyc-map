@@ -34,24 +34,25 @@ except ImportError:
 
 # (category, display_name, lat, lon)
 NYC_ZONES: Dict[str, Tuple[str, str, float, float]] = {
-    # --- 17 Wave 1 MLO Slots ---
+    # --- 18 Wave 1 MLO Slots ---
     "bx_rpt": ("mlo", "Bronx - River Park Towers", 40.8558, -73.9209),
-    "bx_highbridge": ("mlo", "Bronx - Highbridge Gardens", 40.8407, -73.9277),
+    "bx_highbridge": ("mlo", "Bronx - Highbridge Gardens", 40.83730, -73.92980),
     "bx_sevside_187": ("mlo", "Bronx - Belmont / E 187th St", 40.8554, -73.8891),
-    "bx_courtlandt": ("mlo", "Bronx - Melrose / Courtlandt", 40.8199, -73.9178),
-    "bx_mott_haven": ("mlo", "Bronx - Mott Haven Houses", 40.8109, -73.9212),
-    "bx_monterey": ("mlo", "Bronx - Twin Parks / Monterey", 40.8477, -73.8935),
+    "bx_courtlandt": ("mlo", "Bronx - Melrose / Courtlandt", 40.82080, -73.91900),
+    "bx_mott_haven": ("mlo", "Bronx - Mott Haven Houses", 40.81180, -73.92250),
+    "bx_monterey": ("mlo", "Bronx - E 180th / Monterey Ave", 40.84680, -73.89350),
     "mn_sugar_hill": ("mlo", "Harlem - Sugar Hill", 40.8296, -73.9437),
-    "mn_polo_grounds": ("mlo", "Harlem - Polo Grounds Towers", 40.8306, -73.9369),
+    "mn_polo_grounds": ("mlo", "Harlem - Polo Grounds Towers", 40.83170, -73.93720),
     "mn_grant": ("mlo", "Harlem - General Grant Houses", 40.8139, -73.9565),
-    "mn_wagner_taft": ("mlo", "East Harlem - Wagner & Taft", 40.7995, -73.9360),
-    "bk_brownsville": ("mlo", "Brooklyn - Brownsville Projects", 40.6626, -73.9096),
+    "mn_wagner": ("mlo", "East Harlem - Robert F. Wagner Houses", 40.80026, -73.93230),
+    "mn_taft": ("mlo", "East Harlem - Senator Robert A. Taft Houses", 40.79850, -73.94620),
+    "bk_brownsville": ("mlo", "Brooklyn - Brownsville / Van Dyke / Tilden", 40.66527, -73.90606),
     "bk_canarsie": ("mlo", "Brooklyn - Canarsie Residential", 40.6402, -73.9016),
     "bk_flatbush": ("mlo", "Brooklyn - Flatbush / Church Ave", 40.6497, -73.9585),
-    "bk_bedstuy_marcy": ("mlo", "Brooklyn - Bed-Stuy & Marcy", 40.6976, -73.9502),
-    "bk_east_ny_pink": ("mlo", "Brooklyn - East NY / Pink Houses", 40.6682, -73.8632),
+    "bk_bedstuy_marcy": ("mlo", "Brooklyn - Bed-Stuy & Marcy Houses", 40.69720, -73.95160),
+    "bk_east_ny_pink": ("mlo", "Brooklyn - East NY / Pink Houses", 40.66830, -73.86700),
     "qn_queensbridge": ("mlo", "Queens - Queensbridge Houses", 40.7554, -73.9452),
-    "qn_south_jamaica": ("mlo", "Queens - South Jamaica (40 Projects)", 40.6946, -73.7908),
+    "qn_south_jamaica": ("mlo", "Queens - South Jamaica Houses I & II", 40.69770, -73.79600),
 
     # --- 15 Macro Corridors & Borough Zones (Full-Map Asset Coverage) ---
     "mn_times_square": ("macro", "Manhattan - Times Square / Midtown", 40.7580, -73.9855),

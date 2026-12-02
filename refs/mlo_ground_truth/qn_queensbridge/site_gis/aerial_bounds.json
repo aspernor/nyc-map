@@ -1,0 +1,30 @@
+{
+  "slot_id": "qn_queensbridge",
+  "origin_wgs84": {
+    "lat": 40.7554,
+    "lon": -73.9452
+  },
+  "bbox_wgs84": [
+    -73.9481552,
+    40.7531463,
+    -73.9422448,
+    40.7576537
+  ],
+  "extent_m": {
+    "min_e": -249.2,
+    "min_n": -249.2,
+    "max_e": 249.2,
+    "max_n": 249.2,
+    "width_m": 498.4,
+    "height_m": 498.4
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

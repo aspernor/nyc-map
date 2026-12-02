@@ -1,4 +1,1806 @@
 {
-  "source": "osm_only_fallback",
-  "places": []
+  "source": "overture_stac_duckdb:2026-11-18.0",
+  "release": "2026-11-18.0",
+  "places": [
+    {
+      "id": "ov_0828cd9e-042f-4900-bb12-54b04e3ad915",
+      "overture_cat": "",
+      "lat": 40.814331,
+      "lon": -73.953712
+    },
+    {
+      "id": "ov_b406b1ce-a347-4df2-82df-58811d021e50",
+      "overture_cat": "",
+      "lat": 40.814119,
+      "lon": -73.953756
+    },
+    {
+      "id": "ov_b5d6554c-fc6a-49d5-9adb-3bfc91e47140",
+      "overture_cat": "",
+      "lat": 40.813592,
+      "lon": -73.953678
+    },
+    {
+      "id": "ov_7bd0bafd-5d04-4c35-830c-20f685865475",
+      "overture_cat": "",
+      "lat": 40.813292,
+      "lon": -73.953712
+    },
+    {
+      "id": "ov_b81377dc-2548-4d38-a0f2-ff827c390bc4",
+      "overture_cat": "",
+      "lat": 40.813335,
+      "lon": -73.953712
+    },
+    {
+      "id": "ov_a5f9d73f-46d5-4939-82db-61ec6231cd80",
+      "overture_cat": "",
+      "lat": 40.81302599664623,
+      "lon": -73.95370048402201
+    },
+    {
+      "id": "ov_5b0923c6-b927-474a-b5af-f8b1a544f40e",
+      "overture_cat": "",
+      "lat": 40.812909,
+      "lon": -73.953746
+    },
+    {
+      "id": "ov_2de47c9c-4fc3-488a-bc03-8e3e8abfa381",
+      "overture_cat": "",
+      "lat": 40.812763,
+      "lon": -73.953711
+    },
+    {
+      "id": "ov_03735a70-e0b0-4fed-b244-6c2d00e6ca48",
+      "overture_cat": "",
+      "lat": 40.811731,
+      "lon": -73.95367
+    },
+    {
+      "id": "ov_e3507f69-522e-464f-84cd-aaa1ed81a5ff",
+      "overture_cat": "",
+      "lat": 40.811772,
+      "lon": -73.953743
+    },
+    {
+      "id": "ov_a3d35c54-fba5-4c25-aea7-3600b02c3d94",
+      "overture_cat": "",
+      "lat": 40.811962,
+      "lon": -73.953714
+    },
+    {
+      "id": "ov_ef8278b4-e887-4193-bea7-9f615c6b5917",
+      "overture_cat": "hair_salon",
+      "lat": 40.81220437,
+      "lon": -73.95368753
+    },
+    {
+      "id": "ov_5c35c65e-bf82-4763-8c80-b5bf680c0277",
+      "overture_cat": "hair_salon",
+      "lat": 40.81223669,
+      "lon": -73.95363917
+    },
+    {
+      "id": "ov_68cd6437-28ea-4ea9-b238-99ed662ce64f",
+      "overture_cat": "personal_or_beauty_service",
+      "lat": 40.812372108809186,
+      "lon": -73.95367030059535
+    },
+    {
+      "id": "ov_298a21f4-f083-4b8c-abb2-c01e749d2338",
+      "overture_cat": "",
+      "lat": 40.81221437705889,
+      "lon": -73.95371165040446
+    },
+    {
+      "id": "ov_12b2dfcd-91b0-4398-8670-3487c07a7a9a",
+      "overture_cat": "",
+      "lat": 40.812379,
+      "lon": -73.953778
+    },
+    {
+      "id": "ov_7d4683c0-76c0-4a7d-92f1-14d4755ca066",
+      "overture_cat": "",
+      "lat": 40.812432,
+      "lon": -73.953845
+    },
+    {
+      "id": "ov_362e77c6-2040-4fd3-938d-4b1d3d28a16d",
+      "overture_cat": "christian_place_of_worship",
+      "lat": 40.81258086865965,
+      "lon": -73.953940752911
+    },
+    {
+      "id": "ov_c61f7a7e-5071-4b1b-80e6-e12f5ad6e230",
+      "overture_cat": "carpet_cleaning",
+      "lat": 40.81267026,
+      "lon": -73.95405545
+    },
+    {
+      "id": "ov_1d659316-b6e3-407e-902c-043c2a73624c",
+      "overture_cat": "",
+      "lat": 40.812475,
+      "lon": -73.954045
+    },
+    {
+      "id": "ov_1e252040-fc97-470d-8d2d-7b5b8db67d4a",
+      "overture_cat": "",
+      "lat": 40.81237683266901,
+      "lon": -73.95402556294856
+    },
+    {
+      "id": "ov_c1be692c-6121-4317-b8b5-ba1c6bfd9d4b",
+      "overture_cat": "",
+      "lat": 40.812414,
+      "lon": -73.954072
+    },
+    {
+      "id": "ov_076515f0-df9f-4ebf-8fd9-d2fbdfec94c8",
+      "overture_cat": "",
+      "lat": 40.812134,
+      "lon": -73.953997
+    },
+    {
+      "id": "ov_fb3478f6-b5e8-4fec-8bf9-43cb223e1a60",
+      "overture_cat": "",
+      "lat": 40.812163839691365,
+      "lon": -73.95403638801572
+    },
+    {
+      "id": "ov_f1a166d5-4d3f-4539-8044-bd06c7f56cb6",
+      "overture_cat": "roman_catholic_place_of_worship",
+      "lat": 40.81179333,
+      "lon": -73.95403173
+    },
+    {
+      "id": "ov_ab3b0ec0-228c-4510-8b9d-600f8f14692a",
+      "overture_cat": "",
+      "lat": 40.811964,
+      "lon": -73.953937
+    },
+    {
+      "id": "ov_65d4aa93-ab14-4c4c-800a-6a9fb1ef44df",
+      "overture_cat": "",
+      "lat": 40.812005,
+      "lon": -73.953769
+    },
+    {
+      "id": "ov_c5f5f849-e35c-4645-ac28-20144bf3ce39",
+      "overture_cat": "coffee_shop",
+      "lat": 40.811805,
+      "lon": -73.954405
+    },
+    {
+      "id": "ov_eb645842-8a99-4046-841b-44f70617ddfa",
+      "overture_cat": "automotive_repair",
+      "lat": 40.811805,
+      "lon": -73.954405
+    },
+    {
+      "id": "ov_8b186016-5d11-440d-9df4-e32d6ca900ac",
+      "overture_cat": "food_bank",
+      "lat": 40.811851,
+      "lon": -73.954312
+    },
+    {
+      "id": "ov_019ecbd0-4d14-4d9a-83e2-ef715886284d",
+      "overture_cat": "",
+      "lat": 40.811897,
+      "lon": -73.954229
+    },
+    {
+      "id": "ov_02ed50ad-e16d-4ed0-b8ac-c04e7372d16f",
+      "overture_cat": "",
+      "lat": 40.811945,
+      "lon": -73.954242
+    },
+    {
+      "id": "ov_7fe179fa-fc0b-4bc1-8567-f22bf2e8f0e7",
+      "overture_cat": "roman_catholic_place_of_worship",
+      "lat": 40.81178,
+      "lon": -73.95421
+    },
+    {
+      "id": "ov_29b14388-7ba3-4487-a6e9-67f1dab76614",
+      "overture_cat": "",
+      "lat": 40.811847,
+      "lon": -73.954167
+    },
+    {
+      "id": "ov_5a4b5cd5-61e0-4839-92d1-76e6ba8a03bf",
+      "overture_cat": "",
+      "lat": 40.812092,
+      "lon": -73.954268
+    },
+    {
+      "id": "ov_8e933d82-78d9-49e2-88a6-dc452e6b7433",
+      "overture_cat": "pentecostal_place_of_worship",
+      "lat": 40.81242858,
+      "lon": -73.95413061
+    },
+    {
+      "id": "ov_a8ae8e63-bd87-40f2-8881-7085cfc55540",
+      "overture_cat": "",
+      "lat": 40.812575,
+      "lon": -73.954353
+    },
+    {
+      "id": "ov_7ceb07fb-1a6f-4d55-a0fa-e9a00ed7828a",
+      "overture_cat": "",
+      "lat": 40.812471,
+      "lon": -73.954319
+    },
+    {
+      "id": "ov_e24dd2af-56d9-4463-bb42-cd528087e99f",
+      "overture_cat": "",
+      "lat": 40.812382,
+      "lon": -73.954358
+    },
+    {
+      "id": "ov_389ceb24-2671-46cd-9e88-96eb91f4bfd2",
+      "overture_cat": "hotel",
+      "lat": 40.812407,
+      "lon": -73.954427
+    },
+    {
+      "id": "ov_d88dba71-162d-4a8d-8c74-6fa4a505c596",
+      "overture_cat": "towing_service",
+      "lat": 40.812206,
+      "lon": -73.954407
+    },
+    {
+      "id": "ov_5d5c02e2-2302-4858-b3bb-2f61199cff5a",
+      "overture_cat": "car_rental_service",
+      "lat": 40.8122738,
+      "lon": -73.9544402
+    },
+    {
+      "id": "ov_7b19832d-21e4-4565-a302-dccc276cae45",
+      "overture_cat": "",
+      "lat": 40.812732,
+      "lon": -73.954426
+    },
+    {
+      "id": "ov_3bf330b2-f681-461b-a9ed-c3356942a1e5",
+      "overture_cat": "charity_organization",
+      "lat": 40.813436,
+      "lon": -73.95431
+    },
+    {
+      "id": "ov_7699863b-a4fe-42c3-967e-6189efe02e77",
+      "overture_cat": "property_management",
+      "lat": 40.813436,
+      "lon": -73.95431
+    },
+    {
+      "id": "ov_d23b5d3f-de01-4dd4-835f-4a1b675ffc6e",
+      "overture_cat": "restaurant",
+      "lat": 40.813436,
+      "lon": -73.95431
+    },
+    {
+      "id": "ov_7735ea0d-44ed-4fa1-9409-b2ea3e240369",
+      "overture_cat": "architect",
+      "lat": 40.813436,
+      "lon": -73.95431
+    },
+    {
+      "id": "ov_34461bc6-b520-44e2-bbcd-a25ea8d2aee3",
+      "overture_cat": "charity_organization",
+      "lat": 40.813436,
+      "lon": -73.95431
+    },
+    {
+      "id": "ov_10377cbb-d3ad-45a9-8185-36a9867741c8",
+      "overture_cat": "media_agency",
+      "lat": 40.81329785,
+      "lon": -73.95430145
+    },
+    {
+      "id": "ov_2ce1aaef-4bd5-4ffe-b18a-2e79d4f1a3e1",
+      "overture_cat": "",
+      "lat": 40.813206,
+      "lon": -73.954229
+    },
+    {
+      "id": "ov_e6c0098c-cc9c-4f06-bec6-d0623934b70f",
+      "overture_cat": "biotechnology_company",
+      "lat": 40.81327693,
+      "lon": -73.95426613
+    },
+    {
+      "id": "ov_81c82e86-3873-439f-90e0-2751d426ef2f",
+      "overture_cat": "social_or_community_service",
+      "lat": 40.81328078,
+      "lon": -73.95427692
+    },
+    {
+      "id": "ov_76cb14da-3d29-4921-8912-1129c905c669",
+      "overture_cat": "electrician",
+      "lat": 40.813417,
+      "lon": -73.954254
+    },
+    {
+      "id": "ov_dd9ceff1-26f4-4201-9350-ddb2c1822446",
+      "overture_cat": "",
+      "lat": 40.81357,
+      "lon": -73.954191
+    },
+    {
+      "id": "ov_8270d3b5-1b61-48b2-8e0b-ec7f100f9242",
+      "overture_cat": "engineering_service",
+      "lat": 40.812761,
+      "lon": -73.954107
+    },
+    {
+      "id": "ov_3705b962-cb69-4e8f-a264-f425af1846c5",
+      "overture_cat": "",
+      "lat": 40.812755,
+      "lon": -73.954052
+    },
+    {
+      "id": "ov_84150696-0042-45a4-b779-a90980508b2f",
+      "overture_cat": "insurance_agency",
+      "lat": 40.8129698,
+      "lon": -73.9540519
+    },
+    {
+      "id": "ov_7bf4d913-51a4-426f-8bf7-965b45bb1b26",
+      "overture_cat": "",
+      "lat": 40.813091,
+      "lon": -73.953966
+    },
+    {
+      "id": "ov_353413ee-128d-4555-9a91-856d8bf637bf",
+      "overture_cat": "",
+      "lat": 40.81287,
+      "lon": -73.953931
+    },
+    {
+      "id": "ov_37a856cc-4b3e-491a-a4bd-b0866cb48602",
+      "overture_cat": "",
+      "lat": 40.812757,
+      "lon": -73.953779
+    },
+    {
+      "id": "ov_fa701bba-9aa3-48fa-a823-fc99b5134049",
+      "overture_cat": "electrician",
+      "lat": 40.81295,
+      "lon": -73.953781
+    },
+    {
+      "id": "ov_8e83c659-2b73-4b51-818d-c27dfdb7948d",
+      "overture_cat": "building_or_construction_service",
+      "lat": 40.8129016,
+      "lon": -73.9538844
+    },
+    {
+      "id": "ov_ee8688f2-c443-4e50-83a1-fa30e8927087",
+      "overture_cat": "interior_design",
+      "lat": 40.813246,
+      "lon": -73.953846
+    },
+    {
+      "id": "ov_ceb3705b-31df-42b9-9286-3bec7b94a01d",
+      "overture_cat": "software_development",
+      "lat": 40.813246,
+      "lon": -73.953846
+    },
+    {
+      "id": "ov_5e69ce10-9e48-4072-a292-49e5800a18eb",
+      "overture_cat": "",
+      "lat": 40.813146,
+      "lon": -73.953787
+    },
+    {
+      "id": "ov_0146283d-4613-4a50-923f-4e1c4d383536",
+      "overture_cat": "",
+      "lat": 40.813337,
+      "lon": -73.953772
+    },
+    {
+      "id": "ov_4fba929a-9534-48e6-867c-307f087c4f46",
+      "overture_cat": "financial_service",
+      "lat": 40.81344,
+      "lon": -73.953964
+    },
+    {
+      "id": "ov_7a5c7f56-b996-4bc5-a206-6e02bab46898",
+      "overture_cat": "",
+      "lat": 40.813245,
+      "lon": -73.954082
+    },
+    {
+      "id": "ov_c5e3d104-90bc-4200-9f59-be8b54faa439",
+      "overture_cat": "",
+      "lat": 40.813245,
+      "lon": -73.954082
+    },
+    {
+      "id": "ov_56b370a6-f749-4a51-8646-d80ce55bd0cd",
+      "overture_cat": "",
+      "lat": 40.813438,
+      "lon": -73.954068
+    },
+    {
+      "id": "ov_0afd6969-9042-4a7c-9054-f8d4ddc04d4f",
+      "overture_cat": "",
+      "lat": 40.813913,
+      "lon": -73.95401
+    },
+    {
+      "id": "ov_a2490d03-1945-416e-9ebb-049668ec13ae",
+      "overture_cat": "",
+      "lat": 40.814019,
+      "lon": -73.953967
+    },
+    {
+      "id": "ov_674cd91b-17d2-46d8-bd44-b074d811b9ab",
+      "overture_cat": "",
+      "lat": 40.813723,
+      "lon": -73.953982
+    },
+    {
+      "id": "ov_1487566d-f5af-492c-aa63-91a16263e163",
+      "overture_cat": "flowers_and_gifts_store",
+      "lat": 40.813643,
+      "lon": -73.953942
+    },
+    {
+      "id": "ov_11a0c683-e474-4ddb-ba98-461be825d9a4",
+      "overture_cat": "",
+      "lat": 40.814092,
+      "lon": -73.953822
+    },
+    {
+      "id": "ov_5b381391-bf90-4f1e-9f94-9ef100f54a1e",
+      "overture_cat": "",
+      "lat": 40.81417,
+      "lon": -73.953764
+    },
+    {
+      "id": "ov_7f6c6160-7df2-4183-ab40-e21a003576df",
+      "overture_cat": "",
+      "lat": 40.814284,
+      "lon": -73.953774
+    },
+    {
+      "id": "ov_9c26d103-b3ee-4222-9043-09ff0379e3e5",
+      "overture_cat": "",
+      "lat": 40.814306,
+      "lon": -73.953915
+    },
+    {
+      "id": "ov_734bf320-bc68-4608-9d7f-f7dfe4d63102",
+      "overture_cat": "",
+      "lat": 40.814445,
+      "lon": -73.953979
+    },
+    {
+      "id": "ov_9c5eb85d-97ef-48af-b9b0-c56917587ebd",
+      "overture_cat": "",
+      "lat": 40.814123,
+      "lon": -73.953962
+    },
+    {
+      "id": "ov_91ec4977-4d9f-463b-bf35-56fc38e7da92",
+      "overture_cat": "",
+      "lat": 40.814186,
+      "lon": -73.954054
+    },
+    {
+      "id": "ov_01862e29-fb3e-459c-bbb7-7ca7c9cf652d",
+      "overture_cat": "",
+      "lat": 40.814344,
+      "lon": -73.95424
+    },
+    {
+      "id": "ov_c1b5a434-2ef2-4d46-92c1-7ca23ee4d6bf",
+      "overture_cat": "game_publisher",
+      "lat": 40.81426,
+      "lon": -73.954283
+    },
+    {
+      "id": "ov_05ecc7f5-511c-41ca-8b20-661e97eca095",
+      "overture_cat": "",
+      "lat": 40.814294,
+      "lon": -73.954196
+    },
+    {
+      "id": "ov_ffd38193-9be9-42c5-90c4-a099163acea0",
+      "overture_cat": "",
+      "lat": 40.813844,
+      "lon": -73.954185
+    },
+    {
+      "id": "ov_ab812ac2-39bb-449b-aeee-461be3d3ba60",
+      "overture_cat": "advertising_agency",
+      "lat": 40.813862,
+      "lon": -73.954245
+    },
+    {
+      "id": "ov_e2454949-2100-450c-ba3e-a291ecb2b291",
+      "overture_cat": "",
+      "lat": 40.813785,
+      "lon": -73.954401
+    },
+    {
+      "id": "ov_9685353c-beb9-4bd0-ba10-1fc38f2aeb92",
+      "overture_cat": "",
+      "lat": 40.814611,
+      "lon": -73.954467
+    },
+    {
+      "id": "ov_1e4abc4e-8727-4b28-a2be-b135ea9ccfe6",
+      "overture_cat": "",
+      "lat": 40.81490529642898,
+      "lon": -73.95429262699247
+    },
+    {
+      "id": "ov_2341ae7e-ce8a-42d0-8d6e-c608758df87a",
+      "overture_cat": "",
+      "lat": 40.815025,
+      "lon": -73.954195
+    },
+    {
+      "id": "ov_79095de8-630c-4bca-8b4c-acb9eaa627e1",
+      "overture_cat": "",
+      "lat": 40.815337,
+      "lon": -73.954134
+    },
+    {
+      "id": "ov_444b5cc9-168a-4f27-8a5e-bf271f8b588d",
+      "overture_cat": "",
+      "lat": 40.815456,
+      "lon": -73.954221
+    },
+    {
+      "id": "ov_be26588a-b7c0-41cf-b357-6874a054e3ba",
+      "overture_cat": "baptist_place_of_worship",
+      "lat": 40.815467,
+      "lon": -73.954393
+    },
+    {
+      "id": "ov_9d3e9543-ef71-4f86-8ccb-1c41c7cfbafd",
+      "overture_cat": "",
+      "lat": 40.8157396,
+      "lon": -73.954328
+    },
+    {
+      "id": "ov_04c7b5db-7abf-483c-aabd-8825b6d10033",
+      "overture_cat": "real_estate_agent",
+      "lat": 40.81599924,
+      "lon": -73.95416299
+    },
+    {
+      "id": "ov_678512ab-64f1-4494-aa78-6f4ba25c62f4",
+      "overture_cat": "event_photography_service",
+      "lat": 40.816014,
+      "lon": -73.95414
+    },
+    {
+      "id": "ov_81abc163-a4f2-4c2b-97c8-02fbdc30ef74",
+      "overture_cat": "",
+      "lat": 40.815825,
+      "lon": -73.954221
+    },
+    {
+      "id": "ov_fe7477a3-1236-43d0-b1a6-aefcc743b396",
+      "overture_cat": "",
+      "lat": 40.815899,
+      "lon": -73.954107
+    },
+    {
+      "id": "ov_f3e141ec-ee4d-40c4-a932-d61d07bb764e",
+      "overture_cat": "music_and_dvd_store",
+      "lat": 40.81596,
+      "lon": -73.95409
+    },
+    {
+      "id": "ov_414eb8aa-a2ab-4147-aad5-bfa4da5a661b",
+      "overture_cat": "",
+      "lat": 40.815951,
+      "lon": -73.954082
+    },
+    {
+      "id": "ov_3c51f8ef-aa22-4cf4-9c64-0009a2af58e6",
+      "overture_cat": "contractor",
+      "lat": 40.815959,
+      "lon": -73.954092
+    },
+    {
+      "id": "ov_82594196-53c5-4d1e-8e96-e78b11f7faf5",
+      "overture_cat": "",
+      "lat": 40.816008,
+      "lon": -73.953829
+    },
+    {
+      "id": "ov_45419ff7-1f5b-40c2-bd87-9bec210af450",
+      "overture_cat": "",
+      "lat": 40.815873,
+      "lon": -73.953928
+    },
+    {
+      "id": "ov_cbc45b15-04f0-47d0-89f8-4b066ff81d0e",
+      "overture_cat": "",
+      "lat": 40.81542,
+      "lon": -73.954018
+    },
+    {
+      "id": "ov_37aba9ba-44f4-4a48-be67-0c7b01cbfcad",
+      "overture_cat": "",
+      "lat": 40.814593,
+      "lon": -73.954105
+    },
+    {
+      "id": "ov_c9d65143-7ede-4db2-8111-e7a7d799b022",
+      "overture_cat": "self_storage_facility",
+      "lat": 40.81482973,
+      "lon": -73.9538305
+    },
+    {
+      "id": "ov_2d6b9a1f-358c-424b-bc10-acb52e9f95c3",
+      "overture_cat": "",
+      "lat": 40.81468,
+      "lon": -73.95382
+    },
+    {
+      "id": "ov_078e4c90-941b-4379-aa19-3cac7f29c84d",
+      "overture_cat": "",
+      "lat": 40.814972,
+      "lon": -73.953706
+    },
+    {
+      "id": "ov_c4452879-7db8-469a-9229-3654d861fa11",
+      "overture_cat": "",
+      "lat": 40.815236,
+      "lon": -73.953717
+    },
+    {
+      "id": "ov_fbf6daec-d579-4eba-bb08-e46792ebe989",
+      "overture_cat": "movie_television_studio",
+      "lat": 40.81523,
+      "lon": -73.953651
+    },
+    {
+      "id": "ov_646b658b-31ef-4611-8afa-75d3ea7f597f",
+      "overture_cat": "",
+      "lat": 40.815108,
+      "lon": -73.953651
+    },
+    {
+      "id": "ov_4334e47c-3ad2-493d-95eb-656b4998142a",
+      "overture_cat": "",
+      "lat": 40.815942,
+      "lon": -73.953752
+    },
+    {
+      "id": "ov_3adcb66a-3e72-43f5-8be0-af9471557703",
+      "overture_cat": "",
+      "lat": 40.815977,
+      "lon": -73.953715
+    },
+    {
+      "id": "ov_3b4e6ebe-29ce-4bb8-bf67-7f0c577e7ef7",
+      "overture_cat": "beauty_salon",
+      "lat": 40.8158327,
+      "lon": -73.9573359
+    },
+    {
+      "id": "ov_5319a8bf-f136-4f49-8899-6a85311ea499",
+      "overture_cat": "social_or_community_service",
+      "lat": 40.81502,
+      "lon": -73.957328
+    },
+    {
+      "id": "ov_de136a56-a5cf-4688-b916-911cef6fbd79",
+      "overture_cat": "social_or_community_service",
+      "lat": 40.81502,
+      "lon": -73.957328
+    },
+    {
+      "id": "ov_678e5304-cb1e-4eb4-9f53-4daa5125052c",
+      "overture_cat": "barber",
+      "lat": 40.81479945635788,
+      "lon": -73.95756935495498
+    },
+    {
+      "id": "ov_c1fd2170-bbf2-4b78-b1dd-c6ec5348ced7",
+      "overture_cat": "counseling",
+      "lat": 40.81479945635788,
+      "lon": -73.95756935495498
+    },
+    {
+      "id": "ov_f64805c0-7c3f-4493-9e6c-c4d3de5207e7",
+      "overture_cat": "bank_or_credit_union",
+      "lat": 40.815012220132616,
+      "lon": -73.95759430975056
+    },
+    {
+      "id": "ov_51f75c3f-a793-45b3-8620-f73d01678cf3",
+      "overture_cat": "corporate_or_business_office",
+      "lat": 40.81545540255024,
+      "lon": -73.95750679813322
+    },
+    {
+      "id": "ov_0575f03d-5ea5-4c99-b370-f41551e2764c",
+      "overture_cat": "dental_clinic",
+      "lat": 40.815451,
+      "lon": -73.957646
+    },
+    {
+      "id": "ov_af473fd4-9936-47f9-b63b-4513f39aac30",
+      "overture_cat": "health_care",
+      "lat": 40.815451,
+      "lon": -73.957646
+    },
+    {
+      "id": "ov_b3d47347-16f3-4e5a-894c-a7ee59108bf9",
+      "overture_cat": "dental_clinic",
+      "lat": 40.815451,
+      "lon": -73.957646
+    },
+    {
+      "id": "ov_43c443d4-6958-414b-99b8-2dea39ffbabe",
+      "overture_cat": "health_care",
+      "lat": 40.815451,
+      "lon": -73.957646
+    },
+    {
+      "id": "ov_8517f6a0-5abd-4aae-b766-07702cf6b56e",
+      "overture_cat": "auto_parts_store",
+      "lat": 40.815396,
+      "lon": -73.957723
+    },
+    {
+      "id": "ov_424a6a93-55c5-4ad9-a596-9e17d215eff5",
+      "overture_cat": "outpatient_care_facility",
+      "lat": 40.81537602,
+      "lon": -73.95783175
+    },
+    {
+      "id": "ov_2d29e110-192e-4dc9-b518-af3eb2f9b210",
+      "overture_cat": "dental_clinic",
+      "lat": 40.81534787,
+      "lon": -73.95779552
+    },
+    {
+      "id": "ov_706ac00c-471d-4ece-aae0-c05d07ea8f19",
+      "overture_cat": "grocery_store",
+      "lat": 40.81465705,
+      "lon": -73.9577984
+    },
+    {
+      "id": "ov_9bfd6d44-a4cb-43b3-88e3-7079f3740c90",
+      "overture_cat": "car_stereo_store",
+      "lat": 40.81487,
+      "lon": -73.95801
+    },
+    {
+      "id": "ov_22aa4454-b94d-4fc6-9a1a-f95ac8ec88f4",
+      "overture_cat": "pharmacy",
+      "lat": 40.81501212,
+      "lon": -73.95790433
+    },
+    {
+      "id": "ov_853e42a6-cc9f-4d12-a7c1-1b26a1f19ec0",
+      "overture_cat": "liquor_store",
+      "lat": 40.81505354,
+      "lon": -73.95786535
+    },
+    {
+      "id": "ov_d7372f0e-cbc2-4223-ad21-5d03fa45b1e6",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.8151772,
+      "lon": -73.9578895
+    },
+    {
+      "id": "ov_6c28579b-1ae8-4dda-83ae-cfc0f73c262f",
+      "overture_cat": "atm",
+      "lat": 40.8151772,
+      "lon": -73.9578895
+    },
+    {
+      "id": "ov_c16b0bde-67ab-46c8-82a8-bc484fb06461",
+      "overture_cat": "fast_food_restaurant",
+      "lat": 40.815464,
+      "lon": -73.957885
+    },
+    {
+      "id": "ov_ed8b794b-ef0d-4731-8c2a-01b02e418b59",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.815652,
+      "lon": -73.95793
+    },
+    {
+      "id": "ov_07dd310c-4bd9-4130-abf6-c425fb54c01f",
+      "overture_cat": "bank_or_credit_union",
+      "lat": 40.81571809,
+      "lon": -73.95797528
+    },
+    {
+      "id": "ov_ec8babfe-54cf-451d-91aa-c2b5d0f0178e",
+      "overture_cat": "trusts",
+      "lat": 40.81582633,
+      "lon": -73.95792226
+    },
+    {
+      "id": "ov_2cf75e72-755d-4771-b970-40df18c8fbd3",
+      "overture_cat": "train_station",
+      "lat": 40.81548623212373,
+      "lon": -73.95789654310873
+    },
+    {
+      "id": "ov_0676a057-f4e6-4644-8f4c-d22fd453e3a8",
+      "overture_cat": "fast_food_restaurant",
+      "lat": 40.8155213,
+      "lon": -73.95781497
+    },
+    {
+      "id": "ov_b4d2d4dd-57d1-4942-a0a5-8c1ef68c4f4a",
+      "overture_cat": "drugstore",
+      "lat": 40.815562,
+      "lon": -73.957746
+    },
+    {
+      "id": "ov_20a71417-4483-4b56-a136-3785c8b1cf7c",
+      "overture_cat": "delicatessen",
+      "lat": 40.815562,
+      "lon": -73.957746
+    },
+    {
+      "id": "ov_b1aa2e31-aa51-442e-9d0b-0ecdc002dc22",
+      "overture_cat": "delicatessen",
+      "lat": 40.815982,
+      "lon": -73.957761
+    },
+    {
+      "id": "ov_5920e46b-974b-4c8c-b684-c9355e932b52",
+      "overture_cat": "chinese_restaurant",
+      "lat": 40.81593504638605,
+      "lon": -73.95774400900365
+    },
+    {
+      "id": "ov_bf15eb1c-86b8-4845-b110-f97596b40221",
+      "overture_cat": "driving_school",
+      "lat": 40.81596126907913,
+      "lon": -73.95810470904
+    },
+    {
+      "id": "ov_d6a813f6-53c8-41dd-92f0-ce8e78137846",
+      "overture_cat": "sandwich_shop",
+      "lat": 40.81531174,
+      "lon": -73.95815179
+    },
+    {
+      "id": "ov_95ddb277-eeaf-4bd5-b797-6ae42f2a5f0a",
+      "overture_cat": "chicken_wings_restaurant",
+      "lat": 40.8152539,
+      "lon": -73.9581495
+    },
+    {
+      "id": "ov_a8e86829-855f-46ed-b1cc-36c1f7614f98",
+      "overture_cat": "caribbean_restaurant",
+      "lat": 40.8152516,
+      "lon": -73.95812362
+    },
+    {
+      "id": "ov_a2686558-1333-4d76-82a7-208d045e4479",
+      "overture_cat": "employment_agency",
+      "lat": 40.8151492,
+      "lon": -73.9583601
+    },
+    {
+      "id": "ov_18c5d5b0-1eb5-44fd-b70e-b36cc74b6b13",
+      "overture_cat": "bank_or_credit_union",
+      "lat": 40.815315845,
+      "lon": -73.958213004
+    },
+    {
+      "id": "ov_9c69da89-76d1-44d3-9fae-771689457081",
+      "overture_cat": "convenience_store",
+      "lat": 40.815342,
+      "lon": -73.958229
+    },
+    {
+      "id": "ov_bb688579-1ae7-429f-a611-56d8adfbf47f",
+      "overture_cat": "travel_and_transportation",
+      "lat": 40.81545148243616,
+      "lon": -73.95837206921294
+    },
+    {
+      "id": "ov_3ffc4e41-c351-4c53-a321-1b6a722d750f",
+      "overture_cat": "b2b_advertising_and_marketing_service",
+      "lat": 40.81455,
+      "lon": -73.95837
+    },
+    {
+      "id": "ov_845ca67e-c849-48fc-a637-41fad169c20e",
+      "overture_cat": "tobacco_shop",
+      "lat": 40.81548189,
+      "lon": -73.95872161
+    },
+    {
+      "id": "ov_ed733d6f-0518-45da-b9d8-3c87980085da",
+      "overture_cat": "fast_food_restaurant",
+      "lat": 40.8157711,
+      "lon": -73.9585567
+    },
+    {
+      "id": "ov_b3cddfac-5609-43ff-8289-88f6d78ab8c0",
+      "overture_cat": "train_station",
+      "lat": 40.81553,
+      "lon": -73.95837
+    },
+    {
+      "id": "ov_a43ee28d-53f4-4365-ac2b-b68c42767941",
+      "overture_cat": "pizza_restaurant",
+      "lat": 40.814898,
+      "lon": -73.959343
+    },
+    {
+      "id": "ov_ec1e8297-6530-48e9-8f02-e1e2fe478d05",
+      "overture_cat": "restaurant",
+      "lat": 40.814896,
+      "lon": -73.959325
+    },
+    {
+      "id": "ov_bb1ecab6-39d9-4317-8896-2b54149cbd3b",
+      "overture_cat": "comfort_food_restaurant",
+      "lat": 40.81473554,
+      "lon": -73.95927638
+    },
+    {
+      "id": "ov_b0ca5885-12c1-4c80-bb8e-9127d4bb38fb",
+      "overture_cat": "cocktail_bar",
+      "lat": 40.81464423,
+      "lon": -73.95933579
+    },
+    {
+      "id": "ov_e1ead748-2a4a-4e42-8c72-fb9c2cba4e92",
+      "overture_cat": "bar",
+      "lat": 40.814609884207314,
+      "lon": -73.95914482672413
+    },
+    {
+      "id": "ov_1a52055b-5420-4c39-8a6e-572f2a55d395",
+      "overture_cat": "smoothie_juice_bar",
+      "lat": 40.81497815,
+      "lon": -73.95910613
+    },
+    {
+      "id": "ov_e05fe26d-4dd7-4e87-865a-074e808f293f",
+      "overture_cat": "luggage_storage",
+      "lat": 40.81498832,
+      "lon": -73.95920469
+    },
+    {
+      "id": "ov_e9ba99f7-8f4f-4393-a629-b70e12a1fec7",
+      "overture_cat": "pizza_restaurant",
+      "lat": 40.81480108,
+      "lon": -73.95920395
+    },
+    {
+      "id": "ov_3d9c2ff4-7a01-4aa0-8fab-8297725f25d7",
+      "overture_cat": "specialty_foods_store",
+      "lat": 40.8148612,
+      "lon": -73.9592575
+    },
+    {
+      "id": "ov_45932042-b866-44f9-9c4f-f31e644dd60d",
+      "overture_cat": "restaurant",
+      "lat": 40.8148612,
+      "lon": -73.9592575
+    },
+    {
+      "id": "ov_8696f8a3-53f7-4703-8a81-1e2f245adc00",
+      "overture_cat": "shipping_center",
+      "lat": 40.81521115,
+      "lon": -73.95921986
+    },
+    {
+      "id": "ov_cb7cd86c-8d49-4d3e-a9ba-8c8abc235836",
+      "overture_cat": "b2b_business_management_service",
+      "lat": 40.81512,
+      "lon": -73.9591865
+    },
+    {
+      "id": "ov_b18a7ae6-377f-4081-b771-157a1a6410ac",
+      "overture_cat": "pet_boarding",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_96003db5-8a45-4e40-8a2d-5bf1ac0862ce",
+      "overture_cat": "cleaning_service",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_d59fce11-7d74-42fa-8fed-212a4ccc9295",
+      "overture_cat": "beauty_product_supplier",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_7f9cf8aa-7f91-4e9e-8789-6f631746c2cd",
+      "overture_cat": "real_estate_service",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_56716682-3ece-43eb-98d2-192ae6b1c589",
+      "overture_cat": "web_designer",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_2e680728-3c29-490a-9abd-88dc4b2ec1ba",
+      "overture_cat": "b2b_food_products",
+      "lat": 40.8151423,
+      "lon": -73.9591928
+    },
+    {
+      "id": "ov_9f6736a4-5add-4ab7-8dee-cc2831223e24",
+      "overture_cat": "movie_television_studio",
+      "lat": 40.81513940229,
+      "lon": -73.959190368652
+    },
+    {
+      "id": "ov_559cd9ad-479b-415c-ab85-2053f899ee9a",
+      "overture_cat": "coffee_shop",
+      "lat": 40.81507114,
+      "lon": -73.95910769
+    },
+    {
+      "id": "ov_b0ca1d4a-16c1-461a-8f6e-2e186f1b6288",
+      "overture_cat": "hair_salon",
+      "lat": 40.81530126,
+      "lon": -73.95934289
+    },
+    {
+      "id": "ov_a5821270-8ae2-4c96-87f5-7cf1d9e40c42",
+      "overture_cat": "insurance_agency",
+      "lat": 40.815181,
+      "lon": -73.9592846
+    },
+    {
+      "id": "ov_12e854e6-fdf5-4e69-8c7d-35c8cdf73e6e",
+      "overture_cat": "plumbing",
+      "lat": 40.815026,
+      "lon": -73.959272
+    },
+    {
+      "id": "ov_92831b84-b619-4df2-b960-13f480b964d3",
+      "overture_cat": "chinese_restaurant",
+      "lat": 40.815026,
+      "lon": -73.959272
+    },
+    {
+      "id": "ov_7e2eb135-deaa-4626-a7f8-47e686f1afe8",
+      "overture_cat": "music_school",
+      "lat": 40.815529,
+      "lon": -73.959316
+    },
+    {
+      "id": "ov_b14e8a7d-0629-4e44-b08d-804ff85cb124",
+      "overture_cat": "tutoring_service",
+      "lat": 40.81554358,
+      "lon": -73.9592663
+    },
+    {
+      "id": "ov_2b6447a6-3351-40da-8bdf-6c23a0128d9d",
+      "overture_cat": "hospital",
+      "lat": 40.815944,
+      "lon": -73.95892
+    },
+    {
+      "id": "ov_07012cbf-d603-4d47-91bb-4037c5770301",
+      "overture_cat": "legal_service",
+      "lat": 40.815944,
+      "lon": -73.95892
+    },
+    {
+      "id": "ov_e87447f1-6d13-42be-8964-2b180ae2054b",
+      "overture_cat": "fast_food_restaurant",
+      "lat": 40.8158895,
+      "lon": -73.95873796
+    },
+    {
+      "id": "ov_4be2a706-0831-496f-b7f5-d7b5022188c7",
+      "overture_cat": "coffee_shop",
+      "lat": 40.81550711,
+      "lon": -73.958876
+    },
+    {
+      "id": "ov_60de9d12-b0d2-4665-b6f6-5dce2ca0ecef",
+      "overture_cat": "pharmacy",
+      "lat": 40.81533896,
+      "lon": -73.9588292
+    },
+    {
+      "id": "ov_d24f1e8a-3841-4758-8470-0903cac87643",
+      "overture_cat": "japanese_restaurant",
+      "lat": 40.81538395,
+      "lon": -73.95881781
+    },
+    {
+      "id": "ov_6edbc5fa-d97d-4e9d-a0f4-8040a6b4a883",
+      "overture_cat": "package_locker",
+      "lat": 40.813948,
+      "lon": -73.9589024
+    },
+    {
+      "id": "ov_c64a028a-73df-42f0-accb-34df6883788c",
+      "overture_cat": "community_and_government",
+      "lat": 40.8136746,
+      "lon": -73.9589405
+    },
+    {
+      "id": "ov_c384f1b5-b829-4a2d-ba88-921dfb70e3cb",
+      "overture_cat": "elementary_school",
+      "lat": 40.81310247,
+      "lon": -73.95878603
+    },
+    {
+      "id": "ov_35cfd56a-c42d-4a12-acb2-bba0ba1ce7ad",
+      "overture_cat": "social_or_community_service",
+      "lat": 40.81328548,
+      "lon": -73.95907043
+    },
+    {
+      "id": "ov_8f088d7f-bf84-4446-8674-eab53679172d",
+      "overture_cat": "theatrical_production",
+      "lat": 40.813232709060046,
+      "lon": -73.9592206478119
+    },
+    {
+      "id": "ov_96fc2e01-50cd-42b4-849b-27e21f57cfc3",
+      "overture_cat": "historic_site",
+      "lat": 40.81307768,
+      "lon": -73.95924268
+    },
+    {
+      "id": "ov_7fcfba4e-854c-4603-9252-95d345b383e2",
+      "overture_cat": "pan_asian_restaurant",
+      "lat": 40.8144951,
+      "lon": -73.959338
+    },
+    {
+      "id": "ov_601ebc66-0880-48ed-9243-1582e227b122",
+      "overture_cat": "tea_room",
+      "lat": 40.81261419,
+      "lon": -73.95816155
+    },
+    {
+      "id": "ov_d000f4c8-5d2e-445b-8cf3-7e797959362d",
+      "overture_cat": "historic_site",
+      "lat": 40.8124378,
+      "lon": -73.95836847
+    },
+    {
+      "id": "ov_2725dce0-f17c-447a-a871-4796d400426c",
+      "overture_cat": "interior_design",
+      "lat": 40.81252,
+      "lon": -73.9586999
+    },
+    {
+      "id": "ov_77362501-f9a4-40e7-852e-523ea2c2eb70",
+      "overture_cat": "video_film_production",
+      "lat": 40.812516,
+      "lon": -73.9586918
+    },
+    {
+      "id": "ov_dd2bcf46-814b-4c28-9a35-e2dd6e6b5107",
+      "overture_cat": "",
+      "lat": 40.8143851973365,
+      "lon": -73.95867028680091
+    },
+    {
+      "id": "ov_b2babb53-30a4-4a46-9ed0-4909a5152ae1",
+      "overture_cat": "package_locker",
+      "lat": 40.8135052,
+      "lon": -73.9580752
+    },
+    {
+      "id": "ov_40b608bb-6f19-470f-950b-ba716836bde3",
+      "overture_cat": "",
+      "lat": 40.8136818,
+      "lon": -73.9579786
+    },
+    {
+      "id": "ov_cc0d6b75-4590-44a7-bf5b-f7134b9e897c",
+      "overture_cat": "government_office",
+      "lat": 40.813786913493,
+      "lon": -73.957775608588
+    },
+    {
+      "id": "ov_36ebc52d-8904-49fc-8cbb-e57897e2ab06",
+      "overture_cat": "package_locker",
+      "lat": 40.8140721,
+      "lon": -73.9576302
+    },
+    {
+      "id": "ov_c7aa2f73-3046-4533-93b7-9408b7ed7544",
+      "overture_cat": "day_care_preschool",
+      "lat": 40.81417037,
+      "lon": -73.95752779
+    },
+    {
+      "id": "ov_b2372bc4-864e-4fe6-99a7-cd383a1c9983",
+      "overture_cat": "",
+      "lat": 40.8145083,
+      "lon": -73.9573205
+    },
+    {
+      "id": "ov_9d5c8778-c61b-45d1-afd6-141976e5cbbc",
+      "overture_cat": "grocery_store",
+      "lat": 40.81235295,
+      "lon": -73.95733218
+    },
+    {
+      "id": "ov_c684598f-7393-4bc3-a100-f5c76fcb4740",
+      "overture_cat": "key_and_locksmith",
+      "lat": 40.8123567,
+      "lon": -73.9573358
+    },
+    {
+      "id": "ov_346f2017-590b-4e38-af53-6bae9eff4d1b",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.8123567,
+      "lon": -73.9573358
+    },
+    {
+      "id": "ov_9226eefd-29ba-4ed5-95d8-c7c91cf46155",
+      "overture_cat": "health_care",
+      "lat": 40.8123583,
+      "lon": -73.9573275
+    },
+    {
+      "id": "ov_09184996-7c85-4750-9288-acb1a281902d",
+      "overture_cat": "internal_medicine",
+      "lat": 40.81205087,
+      "lon": -73.9573474
+    },
+    {
+      "id": "ov_a9d52f24-7329-42f9-a892-03aa3dc1c2b8",
+      "overture_cat": "bank",
+      "lat": 40.812129974365234,
+      "lon": -73.95741271972656
+    },
+    {
+      "id": "ov_a974a101-004a-4c6b-b419-bf0677b35c08",
+      "overture_cat": "bank_or_credit_union",
+      "lat": 40.812129,
+      "lon": -73.957449
+    },
+    {
+      "id": "ov_f4596b4e-e162-46a9-b7cc-fd6bfd1c0f49",
+      "overture_cat": "delicatessen",
+      "lat": 40.81177814,
+      "lon": -73.95756224
+    },
+    {
+      "id": "ov_3e2cb8ce-5d20-4c1f-beaa-5797e58617d4",
+      "overture_cat": "pharmacy",
+      "lat": 40.81179376,
+      "lon": -73.95756722
+    },
+    {
+      "id": "ov_ed1b1cc1-0f9f-4bf6-8713-a961057ad464",
+      "overture_cat": "pharmacy",
+      "lat": 40.8118,
+      "lon": -73.95764
+    },
+    {
+      "id": "ov_1f71ded2-e3ce-4e29-ac9b-19e26498e7a1",
+      "overture_cat": "discount_store",
+      "lat": 40.8118,
+      "lon": -73.95764
+    },
+    {
+      "id": "ov_3267a0a8-c765-4b12-b478-de1b3ecdb9b6",
+      "overture_cat": "discount_store",
+      "lat": 40.811796,
+      "lon": -73.957644
+    },
+    {
+      "id": "ov_3dd38c01-4014-4b4a-a829-38e0eb891480",
+      "overture_cat": "restaurant",
+      "lat": 40.811796,
+      "lon": -73.957644
+    },
+    {
+      "id": "ov_278402a7-6974-42ba-bb97-5f4c47e8da92",
+      "overture_cat": "restaurant",
+      "lat": 40.811796,
+      "lon": -73.957644
+    },
+    {
+      "id": "ov_fa4021ef-8304-4ab7-8718-5f8f4b1ee146",
+      "overture_cat": "retirement_home",
+      "lat": 40.812051,
+      "lon": -73.957594
+    },
+    {
+      "id": "ov_186cd98f-5532-42ee-b03b-5725a973765f",
+      "overture_cat": "pharmacy",
+      "lat": 40.81183313093457,
+      "lon": -73.95767308229789
+    },
+    {
+      "id": "ov_67f65b07-73e8-430a-baa7-c6cf52081a6c",
+      "overture_cat": "professional_service",
+      "lat": 40.81252129,
+      "lon": -73.95719281
+    },
+    {
+      "id": "ov_cf1f5f3f-ffb3-428e-b7ab-880f27047309",
+      "overture_cat": "financial_service",
+      "lat": 40.812522888183594,
+      "lon": -73.95720672607422
+    },
+    {
+      "id": "ov_b38eba29-47a3-4908-b24b-88bef9ac91e1",
+      "overture_cat": "taxi_service",
+      "lat": 40.8126493,
+      "lon": -73.9568025
+    },
+    {
+      "id": "ov_e7ff69dc-2960-4c7e-bca9-6325367ff93a",
+      "overture_cat": "package_locker",
+      "lat": 40.811979,
+      "lon": -73.956634
+    },
+    {
+      "id": "ov_b7525289-29cc-4d76-a6b1-834ba4aa9a6f",
+      "overture_cat": "",
+      "lat": 40.811996,
+      "lon": -73.956636
+    },
+    {
+      "id": "ov_078f680a-47a5-4ddb-9b8d-ae2ff84688a9",
+      "overture_cat": "lodging",
+      "lat": 40.812164243501826,
+      "lon": -73.95610799639243
+    },
+    {
+      "id": "ov_b57b73d9-44a5-42ea-846f-43c96952ca01",
+      "overture_cat": "basketball_court",
+      "lat": 40.81249,
+      "lon": -73.95628
+    },
+    {
+      "id": "ov_9d4f5388-69dd-40c5-9567-57869618d263",
+      "overture_cat": "package_locker",
+      "lat": 40.8125938,
+      "lon": -73.9563202
+    },
+    {
+      "id": "ov_77c9749b-adaa-45e3-a9a2-24a5eb777dfa",
+      "overture_cat": "child_care_and_day_care",
+      "lat": 40.8117839,
+      "lon": -73.9562824
+    },
+    {
+      "id": "ov_450152d3-8f9c-4d21-b80f-4a028ada347e",
+      "overture_cat": "grocery_store",
+      "lat": 40.8117839,
+      "lon": -73.9562824
+    },
+    {
+      "id": "ov_1edb45ad-fbc0-4959-b50e-271bd19b1655",
+      "overture_cat": "senior_citizen_service",
+      "lat": 40.8117979,
+      "lon": -73.9565719
+    },
+    {
+      "id": "ov_b13c8984-1bd9-4a79-80d6-260385de6f4c",
+      "overture_cat": "senior_citizen_service",
+      "lat": 40.81195871,
+      "lon": -73.95659276
+    },
+    {
+      "id": "ov_db81fbae-a686-4a8a-9beb-5c2711b929a2",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.8135,
+      "lon": -73.956282
+    },
+    {
+      "id": "ov_cd953490-f00a-4103-8a3a-9e205f057333",
+      "overture_cat": "sporting_goods_store",
+      "lat": 40.81311572304742,
+      "lon": -73.95626620583097
+    },
+    {
+      "id": "ov_b10ff289-5fd0-446d-91ba-160bb2cfedf6",
+      "overture_cat": "doctors_office",
+      "lat": 40.8133592,
+      "lon": -73.9560284
+    },
+    {
+      "id": "ov_9e8f69a3-85b7-4ce6-b1fa-b8e37ecda6e3",
+      "overture_cat": "optometry",
+      "lat": 40.81324672,
+      "lon": -73.95596713
+    },
+    {
+      "id": "ov_2b9b1016-f10f-49a1-a88b-f9be5e345bda",
+      "overture_cat": "laundry_service",
+      "lat": 40.81344532338656,
+      "lon": -73.95594217092959
+    },
+    {
+      "id": "ov_60455099-2466-4931-b226-c4ab64e6eda3",
+      "overture_cat": "tax_service",
+      "lat": 40.813465,
+      "lon": -73.955946
+    },
+    {
+      "id": "ov_2ebc4fa0-2996-44e3-a1f6-831f5584a30d",
+      "overture_cat": "coffee_shop",
+      "lat": 40.81368695,
+      "lon": -73.95620892
+    },
+    {
+      "id": "ov_0c1c6fc0-20cc-4fa6-96fa-e80e83d65a48",
+      "overture_cat": "latin_american_restaurant",
+      "lat": 40.81376113,
+      "lon": -73.95616205
+    },
+    {
+      "id": "ov_5797f783-c252-4c0d-9f05-ffd4df67a1f4",
+      "overture_cat": "mexican_restaurant",
+      "lat": 40.81387515,
+      "lon": -73.95615524
+    },
+    {
+      "id": "ov_6bdc184e-bd15-4039-abe0-cb4a058da292",
+      "overture_cat": "latin_american_restaurant",
+      "lat": 40.8140351779506,
+      "lon": -73.95609613543549
+    },
+    {
+      "id": "ov_90f73a0a-8295-426c-9b69-d76d1f3e5fe9",
+      "overture_cat": "ice_cream_shop",
+      "lat": 40.81367,
+      "lon": -73.9560571
+    },
+    {
+      "id": "ov_6a059774-2071-4584-9122-62138bfefacf",
+      "overture_cat": "web_designer",
+      "lat": 40.81364094,
+      "lon": -73.95592287
+    },
+    {
+      "id": "ov_0e24a0bd-2930-480d-922c-fa6cf94eee05",
+      "overture_cat": "pizza_restaurant",
+      "lat": 40.81401455,
+      "lon": -73.95591405
+    },
+    {
+      "id": "ov_ad7e07f4-f0f2-4caa-b980-c4135302b9a4",
+      "overture_cat": "fast_food_restaurant",
+      "lat": 40.81399996,
+      "lon": -73.9559354
+    },
+    {
+      "id": "ov_ecc84872-17d1-46be-b106-133e7e372b64",
+      "overture_cat": "delicatessen",
+      "lat": 40.8140493,
+      "lon": -73.9559898
+    },
+    {
+      "id": "ov_abbe72fa-4036-4ca8-8091-895aaa8cddf5",
+      "overture_cat": "thai_restaurant",
+      "lat": 40.81390311,
+      "lon": -73.95602131
+    },
+    {
+      "id": "ov_0560dd60-b527-4a5b-b830-1a21af39427b",
+      "overture_cat": "chicken_restaurant",
+      "lat": 40.8140505,
+      "lon": -73.9560385
+    },
+    {
+      "id": "ov_a06dad4d-b8d4-43d9-b621-a3ff3ba74cd5",
+      "overture_cat": "restaurant",
+      "lat": 40.8140505,
+      "lon": -73.9560385
+    },
+    {
+      "id": "ov_e293e6cf-d136-43ce-8315-192838713872",
+      "overture_cat": "history_museum",
+      "lat": 40.8142598547685,
+      "lon": -73.95601272786568
+    },
+    {
+      "id": "ov_9bf53780-ca70-49dd-b0c3-94cdd289cd03",
+      "overture_cat": "christian_place_of_worship",
+      "lat": 40.81423921,
+      "lon": -73.95598304
+    },
+    {
+      "id": "ov_542d1414-8778-48a2-8eb8-e062c5ea0cf1",
+      "overture_cat": "liquor_store",
+      "lat": 40.814157,
+      "lon": -73.9559116
+    },
+    {
+      "id": "ov_9488037d-9f40-4de9-9598-fd5f528505c8",
+      "overture_cat": "religious_organization",
+      "lat": 40.81424,
+      "lon": -73.95595
+    },
+    {
+      "id": "ov_82ce34d6-7dd8-477a-a7ea-a02a23516c0e",
+      "overture_cat": "christian_place_of_worship",
+      "lat": 40.81423,
+      "lon": -73.95595
+    },
+    {
+      "id": "ov_641112b1-de41-45af-9fee-b6c36f83b304",
+      "overture_cat": "bakery",
+      "lat": 40.814215,
+      "lon": -73.956176
+    },
+    {
+      "id": "ov_88497ac7-4b5f-428d-b85d-6b91b452a533",
+      "overture_cat": "printing_service",
+      "lat": 40.81448,
+      "lon": -73.95616
+    },
+    {
+      "id": "ov_7dc4e7e2-d43b-470e-8277-54d6a74d4460",
+      "overture_cat": "pharmacy",
+      "lat": 40.8136214,
+      "lon": -73.9562788
+    },
+    {
+      "id": "ov_8aa862eb-8011-4389-9f1f-6264438dba5c",
+      "overture_cat": "sandwich_shop",
+      "lat": 40.81375962804001,
+      "lon": -73.95630418452082
+    },
+    {
+      "id": "ov_21015337-e2f3-4083-add9-9c6be8e60d39",
+      "overture_cat": "mobile_phone_store",
+      "lat": 40.813801,
+      "lon": -73.956299
+    },
+    {
+      "id": "ov_9d434d62-8cd3-4c37-b2a6-ded4f403be84",
+      "overture_cat": "pharmacy",
+      "lat": 40.8137958,
+      "lon": -73.9563935
+    },
+    {
+      "id": "ov_749ddcd0-acdf-4e5e-8cb6-811dcdfc1c26",
+      "overture_cat": "furniture_store",
+      "lat": 40.8138303,
+      "lon": -73.9564193
+    },
+    {
+      "id": "ov_0d5f2b5a-799d-40e1-ba6d-d1b0e3eb420c",
+      "overture_cat": "mobile_phone_store",
+      "lat": 40.81386028,
+      "lon": -73.95636126
+    },
+    {
+      "id": "ov_d1a2903a-7bfe-48b8-a148-3c27981e1fcd",
+      "overture_cat": "hair_salon",
+      "lat": 40.81396719,
+      "lon": -73.95636769
+    },
+    {
+      "id": "ov_b13e0dd3-aaa0-4351-8b84-cba16b71d938",
+      "overture_cat": "restaurant",
+      "lat": 40.814036,
+      "lon": -73.956448
+    },
+    {
+      "id": "ov_d6a8255d-5573-4033-a62b-0aa982c25fe0",
+      "overture_cat": "seafood_restaurant",
+      "lat": 40.81402543,
+      "lon": -73.95647934
+    },
+    {
+      "id": "ov_63e70c8d-1917-481d-816f-8ba8ad27f053",
+      "overture_cat": "gym",
+      "lat": 40.813615,
+      "lon": -73.956481
+    },
+    {
+      "id": "ov_63a38512-0256-48ca-908e-b69bafda8c81",
+      "overture_cat": "laundromat",
+      "lat": 40.81379253,
+      "lon": -73.95651309
+    },
+    {
+      "id": "ov_ad15c4e0-84a7-45a3-a4d8-747ee299f6a2",
+      "overture_cat": "dominican_restaurant",
+      "lat": 40.81391477267468,
+      "lon": -73.95650623877034
+    },
+    {
+      "id": "ov_2505faf9-0f58-455a-9456-a15c8fee3b94",
+      "overture_cat": "baptist_place_of_worship",
+      "lat": 40.81411437,
+      "lon": -73.95658628
+    },
+    {
+      "id": "ov_4e8c36b7-265c-48e0-b3dc-ddd5d0d5ed99",
+      "overture_cat": "diagnostic_imaging",
+      "lat": 40.814522,
+      "lon": -73.956846
+    },
+    {
+      "id": "ov_b15eb02f-08e7-495c-b678-91f1bf14f959",
+      "overture_cat": "",
+      "lat": 40.814522,
+      "lon": -73.956846
+    },
+    {
+      "id": "ov_a85cb77b-9500-4076-acbe-778c41978bc5",
+      "overture_cat": "seafood_restaurant",
+      "lat": 40.81386915387291,
+      "lon": -73.95681617145286
+    },
+    {
+      "id": "ov_d9f987cb-fd38-45dd-a6a0-af32038a3884",
+      "overture_cat": "library",
+      "lat": 40.81382671,
+      "lon": -73.95692235
+    },
+    {
+      "id": "ov_fb5af03d-6427-48cb-a5d1-b842fd0a993b",
+      "overture_cat": "library",
+      "lat": 40.81382671,
+      "lon": -73.95692235
+    },
+    {
+      "id": "ov_8c1a3cfd-600a-49a9-9408-0923829ba538",
+      "overture_cat": "laundry_service",
+      "lat": 40.8134700580942,
+      "lon": -73.95703651968579
+    },
+    {
+      "id": "ov_e5204d33-6699-498a-8307-11f5019269be",
+      "overture_cat": "package_locker",
+      "lat": 40.813204,
+      "lon": -73.957145
+    },
+    {
+      "id": "ov_c5caf950-83c7-4cf9-91f0-29609fd3bfd1",
+      "overture_cat": "",
+      "lat": 40.813304728147365,
+      "lon": -73.95716134470243
+    },
+    {
+      "id": "ov_e74c96d0-484f-4a63-81ff-4d21faf2557e",
+      "overture_cat": "delicatessen",
+      "lat": 40.81475999127933,
+      "lon": -73.95726126197391
+    },
+    {
+      "id": "ov_67924eaf-51aa-47c6-b5a4-bf2e9fdcba6f",
+      "overture_cat": "religious_organization",
+      "lat": 40.81468,
+      "lon": -73.95717
+    },
+    {
+      "id": "ov_49cf3e9b-6c91-45ed-8877-4fb5f5e6b263",
+      "overture_cat": "religious_and_spiritual_goods_store",
+      "lat": 40.814811,
+      "lon": -73.957288
+    },
+    {
+      "id": "ov_4ca9da8c-9d4c-49e2-bb43-a0795aa3e9b6",
+      "overture_cat": "beauty_salon",
+      "lat": 40.814811,
+      "lon": -73.957288
+    },
+    {
+      "id": "ov_4c673bb2-5601-4e1d-b0aa-017ac72d92f4",
+      "overture_cat": "jewish_place_of_worship",
+      "lat": 40.81532559,
+      "lon": -73.957156
+    },
+    {
+      "id": "ov_e531a731-6c2e-4f93-96ec-f2a37289ce7f",
+      "overture_cat": "pentecostal_place_of_worship",
+      "lat": 40.814779,
+      "lon": -73.957076
+    },
+    {
+      "id": "ov_c819c880-371c-4409-8259-f146f423c5a6",
+      "overture_cat": "embassy",
+      "lat": 40.81458224,
+      "lon": -73.95710606
+    },
+    {
+      "id": "ov_39e7c774-d287-4309-99ae-a624c658927f",
+      "overture_cat": "contractor",
+      "lat": 40.814693,
+      "lon": -73.957004
+    },
+    {
+      "id": "ov_98fe25ee-5a66-4df2-bb56-0fb04d7f4ee9",
+      "overture_cat": "paint_store",
+      "lat": 40.814693,
+      "lon": -73.957004
+    },
+    {
+      "id": "ov_392deb09-22e1-44e9-8cfa-52abf118d236",
+      "overture_cat": "painting",
+      "lat": 40.814693,
+      "lon": -73.957004
+    },
+    {
+      "id": "ov_290ca9a1-463f-4aed-8746-7eb2c229593b",
+      "overture_cat": "art_gallery",
+      "lat": 40.814546,
+      "lon": -73.95688
+    },
+    {
+      "id": "ov_f6b25f60-372f-437e-9b11-ec8310ff1ad1",
+      "overture_cat": "outpatient_care_facility",
+      "lat": 40.81543457,
+      "lon": -73.95673266
+    },
+    {
+      "id": "ov_6c0db8de-ebf5-4595-9cc7-ed33652cf3f2",
+      "overture_cat": "government_office",
+      "lat": 40.81606040746001,
+      "lon": -73.95693573404701
+    },
+    {
+      "id": "ov_99443ac7-7f03-4ebb-867b-bb51e8e21ced",
+      "overture_cat": "beauty_salon",
+      "lat": 40.81576924,
+      "lon": -73.95720538
+    },
+    {
+      "id": "ov_3f1c5593-fbad-40bd-a09f-02d3ad92c6a3",
+      "overture_cat": "barber",
+      "lat": 40.81573339,
+      "lon": -73.95719463
+    },
+    {
+      "id": "ov_00f592ae-3388-49a1-b9aa-6dd49c184ef6",
+      "overture_cat": "pest_control_service",
+      "lat": 40.81573738,
+      "lon": -73.95717847
+    },
+    {
+      "id": "ov_f16ebd83-2cf0-4e46-b8ce-709fc50d4d42",
+      "overture_cat": "software_development",
+      "lat": 40.8156323,
+      "lon": -73.9566004
+    },
+    {
+      "id": "ov_109b9f24-6c5e-4213-8ccd-72a71e9458d4",
+      "overture_cat": "police_station",
+      "lat": 40.81480023,
+      "lon": -73.95637818
+    },
+    {
+      "id": "ov_418f4175-2704-4309-a804-b559ccf5419e",
+      "overture_cat": "retirement_home",
+      "lat": 40.814576151256425,
+      "lon": -73.95629449053845
+    },
+    {
+      "id": "ov_6da6d90f-0db6-43e0-b61e-1ca17d744fc4",
+      "overture_cat": "christian_place_of_worship",
+      "lat": 40.81491759,
+      "lon": -73.95618498
+    },
+    {
+      "id": "ov_3d3ad4aa-9be4-4f77-b40f-6e535bbeed04",
+      "overture_cat": "christian_place_of_worship",
+      "lat": 40.81491025,
+      "lon": -73.95618898
+    }
+  ]
 }

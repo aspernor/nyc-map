@@ -1,0 +1,830 @@
+{
+  "config_origins": {},
+  "slot_count": 32,
+  "slots": [
+    {
+      "slot_id": "bx_rpt",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "highrise_tower",
+      "world_center": [
+        1220.7,
+        2748.6
+      ],
+      "size_m": [
+        211.8,
+        229.1
+      ],
+      "wgs84": [
+        40.8519074,
+        -73.922369
+      ],
+      "heroes": [
+        {
+          "title": "2024-05-30 13 56 07 View north along the Harlem River from the Washington Bridge along the border of Manhattan and the Bronx in New York City, New York.jpg",
+          "query": "\"River Park Towers\" Bronx"
+        },
+        {
+          "title": "Highway in Bronx.jpg",
+          "query": "\"River Park Towers\" Bronx"
+        },
+        {
+          "title": "River Park Towers Bronx.jpg",
+          "query": "\"River Park Towers\" Bronx"
+        },
+        {
+          "title": "2024-05-30 13 54 34 View north along the Harlem River Drive from the Washington Bridge in Manhattan, New York City, New York.jpg",
+          "query": "\"River Park Towers\" Bronx"
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_highbridge",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "nycha_6story",
+      "world_center": [
+        1092.3,
+        2269.4
+      ],
+      "size_m": [
+        167.6,
+        149.2
+      ],
+      "wgs84": [
+        40.8364,
+        -73.9284
+      ],
+      "heroes": [
+        {
+          "title": "Hbtenementbx.JPG",
+          "query": "Highbridge Bronx apartment building"
+        },
+        {
+          "title": "OGM - Anderson-Jerome Avenue building.jpg",
+          "query": "Highbridge Bronx apartment building"
+        },
+        {
+          "title": "City Prep Ogden 171 jeh.jpg",
+          "query": "Ogden Avenue Bronx"
+        },
+        {
+          "title": "PS91 Highbridge 1257 Ogden jeh.JPG",
+          "query": "Ogden Avenue Bronx"
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_sevside_187",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "brownstone_walkup",
+      "world_center": [
+        1808.8,
+        2814.1
+      ],
+      "size_m": [
+        138.0,
+        122.2
+      ],
+      "wgs84": [
+        40.8554,
+        -73.8891
+      ],
+      "heroes": [
+        {
+          "title": "Arthur Avenue in the Bronx of New York - NYC - USA - panoramio.jpg",
+          "query": "\"Arthur Avenue\" Bronx buildings"
+        },
+        {
+          "title": "Local Aerial Fallback (aerial_overview_2048.jpg)",
+          "query": null
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_courtlandt",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        1205.8,
+        1830.0
+      ],
+      "size_m": [
+        167.4,
+        152.2
+      ],
+      "wgs84": [
+        40.8199,
+        -73.9178
+      ],
+      "heroes": [
+        {
+          "title": "Local Aerial Fallback (aerial_overview_2048.jpg)",
+          "query": null
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_mott_haven",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        1090.9,
+        1513.8
+      ],
+      "size_m": [
+        187.0,
+        166.8
+      ],
+      "wgs84": [
+        40.8109,
+        -73.9212
+      ],
+      "heroes": [
+        {
+          "title": "Amazon locker 414 Morris Av 2025 jeh.jpg",
+          "query": "\"Mott Haven\" Bronx housing"
+        },
+        {
+          "title": "Willis Br Bronx marshalling yard jeh.jpg",
+          "query": "Willis Avenue Bronx"
+        },
+        {
+          "title": "Willis avenue bridge 2011.jpg",
+          "query": "Willis Avenue Bronx"
+        },
+        {
+          "title": "Willis Avenue Bridge NY1.jpg",
+          "query": "Willis Avenue Bronx"
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_monterey",
+      "borough": "bronx",
+      "wave": 1,
+      "archetype": "nycha_6story",
+      "world_center": [
+        1711.8,
+        2537.7
+      ],
+      "size_m": [
+        148.0,
+        131.8
+      ],
+      "wgs84": [
+        40.8503,
+        -73.8925
+      ],
+      "heroes": [
+        {
+          "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-883, ED 3-884 - NARA - 5851160.jpg",
+          "query": "Tremont Bronx apartments"
+        },
+        {
+          "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-885, ED 3-886 - NARA - 5851161.jpg",
+          "query": "Tremont Bronx apartments"
+        },
+        {
+          "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-110, ED 3-111, ED 3-112 - NARA - 5850850.jpg",
+          "query": "Tremont Bronx apartments"
+        },
+        {
+          "title": "1940 Census Enumeration District Descriptions - New York - Bronx County - ED 3-1431, ED 3-1432, ED 3-1433 - NARA - 5851405.jpg",
+          "query": "Tremont Bronx apartments"
+        }
+      ]
+    },
+    {
+      "slot_id": "mn_sugar_hill",
+      "borough": "manhattan",
+      "wave": 1,
+      "archetype": "brownstone_walkup",
+      "world_center": [
+        647.7,
+        1976.8
+      ],
+      "size_m": [
+        142.2,
+        129.6
+      ],
+      "wgs84": [
+        40.8296,
+        -73.9437
+      ],
+      "heroes": [
+        {
+          "title": "Local Aerial Fallback (aerial_overview_2048.jpg)",
+          "query": null
+        },
+        {
+          "title": "Local Aerial Fallback (aerial_tile_r0_c0_1536.jpg)",
+          "query": null
+        }
+      ]
+    },
+    {
+      "slot_id": "mn_polo_grounds",
+      "borough": "manhattan",
+      "wave": 1,
+      "archetype": "highrise_tower",
+      "world_center": [
+        785.8,
+        2119.8
+      ],
+      "size_m": [
+        118.7,
+        160.7
+      ],
+      "wgs84": [
+        40.8306,
+        -73.9369
+      ],
+      "heroes": [
+        {
+          "title": "Climbing brush stairway jeh.jpg",
+          "query": "\"Polo Grounds Towers\""
+        },
+        {
+          "title": "John T Brush Stairway2.JPG",
+          "query": "\"Polo Grounds Towers\""
+        },
+        {
+          "title": "John T Brush Stairway.JPG",
+          "query": "\"Polo Grounds Towers\""
+        },
+        {
+          "title": "John T Brush stairs demolished jeh.jpg",
+          "query": "\"Polo Grounds Towers\""
+        }
+      ]
+    },
+    {
+      "slot_id": "mn_grant",
+      "borough": "manhattan",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        382.3,
+        1601.8
+      ],
+      "size_m": [
+        180.0,
+        165.2
+      ],
+      "wgs84": [
+        40.8139,
+        -73.9565
+      ],
+      "heroes": [
+        {
+          "title": "NYCHA General Grant Houses.jpg",
+          "query": "\"General Grant Houses\""
+        },
+        {
+          "title": "NYCHA General Grant Houses 002.jpg",
+          "query": "\"General Grant Houses\""
+        },
+        {
+          "title": "NYCHA General Grant Houses 001.jpg",
+          "query": "\"General Grant Houses\""
+        },
+        {
+          "title": "Manhattanville Houses 2023 jeh.jpg",
+          "query": "Manhattanville Houses"
+        }
+      ]
+    },
+    {
+      "slot_id": "mn_wagner_taft",
+      "borough": "manhattan",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        891.5,
+        1280.2
+      ],
+      "size_m": [
+        149.3,
+        174.7
+      ],
+      "wgs84": [
+        40.7995,
+        -73.936
+      ],
+      "heroes": [
+        {
+          "title": "Wagner Houses.jpg",
+          "query": "\"Wagner Houses\" East Harlem"
+        },
+        {
+          "title": "Robert Wagner Houses (51908963970).jpg",
+          "query": "\"Wagner Houses\" East Harlem"
+        },
+        {
+          "title": "2014 Dunbar Apartments interior courtyard looking east.jpg",
+          "query": "East Harlem housing projects"
+        },
+        {
+          "title": "2014 Dunbar Apartments exterior West 149th Street looking east.jpg",
+          "query": "East Harlem housing projects"
+        }
+      ]
+    },
+    {
+      "slot_id": "bk_brownsville",
+      "borough": "brooklyn",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        885.2,
+        -2209.4
+      ],
+      "size_m": [
+        147.6,
+        110.8
+      ],
+      "wgs84": [
+        40.6626,
+        -73.9096
+      ],
+      "heroes": [
+        {
+          "title": "Eastern Pkwy Saratoga Av Sterling Pl td (2022-09-20) 03 - Prospect Plaza South.jpg",
+          "query": "Brownsville Brooklyn housing"
+        },
+        {
+          "title": "Eastern Pkwy Saratoga Av Sterling Pl td (2022-09-20) 02 - Prospect Plaza South.jpg",
+          "query": "Brownsville Brooklyn housing"
+        },
+        {
+          "title": "Prospect Plaza td (2022-10-20) 02 - Prospect Plaza South.jpg",
+          "query": "Brownsville Brooklyn housing"
+        },
+        {
+          "title": "Prospect Plaza td (2022-10-20) 17 - Prospect Plaza II (396 Saratoga Avenue).jpg",
+          "query": "Brownsville Brooklyn housing"
+        }
+      ]
+    },
+    {
+      "slot_id": "bk_canarsie",
+      "borough": "brooklyn",
+      "wave": 1,
+      "archetype": "canarsie_detached",
+      "world_center": [
+        949.9,
+        -2598.0
+      ],
+      "size_m": [
+        108.8,
+        83.6
+      ],
+      "wgs84": [
+        40.6402,
+        -73.9016
+      ],
+      "heroes": [
+        {
+          "title": "Halsey St Canarsie vc.jpg",
+          "query": "Canarsie Brooklyn residential street"
+        },
+        {
+          "title": "Canarsie Skate Park.jpg",
+          "query": "Canarsie Brooklyn"
+        },
+        {
+          "title": "Canarsie Skate Park (2).jpg",
+          "query": "Canarsie Brooklyn"
+        },
+        {
+          "title": "Brooklyn Public Library Canarsie Branch.jpg",
+          "query": "Canarsie Brooklyn"
+        }
+      ]
+    },
+    {
+      "slot_id": "bk_flatbush",
+      "borough": "brooklyn",
+      "wave": 1,
+      "archetype": "brownstone_walkup",
+      "world_center": [
+        190.9,
+        -2496.8
+      ],
+      "size_m": [
+        121.0,
+        90.0
+      ],
+      "wgs84": [
+        40.6497,
+        -73.9585
+      ],
+      "heroes": [
+        {
+          "title": "The Brooklyn Tower from Albee Square, Brooklyn, NYC.jpg",
+          "query": "\"Flatbush Avenue\" Brooklyn buildings"
+        },
+        {
+          "title": "The Brooklyn Tower 029.jpg",
+          "query": "\"Flatbush Avenue\" Brooklyn buildings"
+        },
+        {
+          "title": "The Brooklyn Tower 025.jpg",
+          "query": "\"Flatbush Avenue\" Brooklyn buildings"
+        },
+        {
+          "title": "The Brooklyn Tower 027.jpg",
+          "query": "\"Flatbush Avenue\" Brooklyn buildings"
+        }
+      ]
+    },
+    {
+      "slot_id": "bk_bedstuy_marcy",
+      "borough": "brooklyn",
+      "wave": 1,
+      "archetype": "nycha_6story",
+      "world_center": [
+        271.2,
+        -1619.7
+      ],
+      "size_m": [
+        162.0,
+        123.4
+      ],
+      "wgs84": [
+        40.6976,
+        -73.9502
+      ],
+      "heroes": [
+        {
+          "title": "Marcy Houses Park Av rainy jeh.jpg",
+          "query": "\"Marcy Houses\" Brooklyn"
+        },
+        {
+          "title": "Bed-Stuy 20191130 - 21 - Marcy btwn Madison & Monroe.jpg",
+          "query": "Marcy Houses Bedford-Stuyvesant"
+        },
+        {
+          "title": "Bed-Stuy 20191130 - 22 - Monroe btwn Marcy & Nostrand.jpg",
+          "query": "Marcy Houses Bedford-Stuyvesant"
+        },
+        {
+          "title": "Bed-Stuy 20191130 - 35 - Dekalb btwn Tompkins & Marcy.jpg",
+          "query": "Marcy Houses Bedford-Stuyvesant"
+        }
+      ]
+    },
+    {
+      "slot_id": "bk_east_ny_pink",
+      "borough": "brooklyn",
+      "wave": 1,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        1451.6,
+        -2168.1
+      ],
+      "size_m": [
+        145.6,
+        112.8
+      ],
+      "wgs84": [
+        40.6682,
+        -73.8632
+      ],
+      "heroes": [
+        {
+          "title": "HeatonPink1.jpg",
+          "query": "\"Pink Houses\" Brooklyn"
+        },
+        {
+          "title": "HeatonPink2.jpg",
+          "query": "\"Pink Houses\" Brooklyn"
+        },
+        {
+          "title": "HOUSE IN THE INNER CITY OF PATERSON, NEW JERSEY. THE INNER CITY TODAY IS AN ABSOLUTE CONTRADICTION TO THE MAIN STREAM... - NARA - 555903.jpg",
+          "query": "\"Pink Houses\" Brooklyn"
+        },
+        {
+          "title": "New Housing in Cypress Hills.JPG",
+          "query": "East New York Brooklyn housing"
+        }
+      ]
+    },
+    {
+      "slot_id": "qn_queensbridge",
+      "borough": "queens",
+      "wave": 1,
+      "archetype": "nycha_6story",
+      "world_center": [
+        527.2,
+        -82.9
+      ],
+      "size_m": [
+        184.0,
+        197.4
+      ],
+      "wgs84": [
+        40.7554,
+        -73.9452
+      ],
+      "heroes": [
+        {
+          "title": "Queensbridge Black & White.jpg",
+          "query": "\"Queensbridge Houses\""
+        },
+        {
+          "title": "Queensbridge Houses.jpg",
+          "query": "\"Queensbridge Houses\""
+        },
+        {
+          "title": "Queensbridge Houses, Queens, New York.jpg",
+          "query": "\"Queensbridge Houses\""
+        },
+        {
+          "title": "Queensbr NYCHA Vernon jeh.JPG",
+          "query": "\"Queensbridge Houses\""
+        }
+      ]
+    },
+    {
+      "slot_id": "qn_south_jamaica",
+      "borough": "queens",
+      "wave": 1,
+      "archetype": "nycha_6story",
+      "world_center": [
+        1158.9,
+        -316.4
+      ],
+      "size_m": [
+        151.4,
+        123.6
+      ],
+      "wgs84": [
+        40.6946,
+        -73.7908
+      ],
+      "heroes": [
+        {
+          "title": "South Jamaica houses. LOC gsc.5a27717.jpg",
+          "query": "\"South Jamaica Houses\""
+        },
+        {
+          "title": "South Jamaica houses. LOC gsc.5a27720.jpg",
+          "query": "\"South Jamaica Houses\""
+        },
+        {
+          "title": "South Jamaica houses. LOC gsc.5a27719.jpg",
+          "query": "\"South Jamaica Houses\""
+        },
+        {
+          "title": "South Jamaica houses. LOC gsc.5a27721.jpg",
+          "query": "\"South Jamaica Houses\""
+        }
+      ]
+    },
+    {
+      "slot_id": "bx_gun_hill",
+      "borough": "bronx",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        2245.1,
+        3192.8
+      ],
+      "size_m": [
+        156.0,
+        138.4
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bx_edenwald",
+      "borough": "bronx",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        2365.3,
+        2983.6
+      ],
+      "size_m": [
+        170.2,
+        152.0
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bx_forest",
+      "borough": "bronx",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        1444.1,
+        2034.6
+      ],
+      "size_m": [
+        157.8,
+        140.6
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bx_st_marys",
+      "borough": "bronx",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        1345.0,
+        1617.1
+      ],
+      "size_m": [
+        161.2,
+        145.0
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "mn_st_nicholas",
+      "borough": "manhattan",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        577.0,
+        1582.8
+      ],
+      "size_m": [
+        156.2,
+        144.2
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "mn_jefferson",
+      "borough": "manhattan",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        831.9,
+        1070.3
+      ],
+      "size_m": [
+        159.5,
+        157.0
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "mn_smith_baruch",
+      "borough": "manhattan",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        -296.9,
+        -1204.8
+      ],
+      "size_m": [
+        151.4,
+        113.3
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bk_howard",
+      "borough": "brooklyn",
+      "wave": 2,
+      "archetype": "cruciform_slab",
+      "world_center": [
+        865.5,
+        -2060.4
+      ],
+      "size_m": [
+        127.2,
+        96.2
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bk_breukelen",
+      "borough": "brooklyn",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        1108.2,
+        -2547.1
+      ],
+      "size_m": [
+        138.4,
+        103.6
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bk_red_hook",
+      "borough": "brooklyn",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        -670.1,
+        -2325.7
+      ],
+      "size_m": [
+        179.7,
+        136.4
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "bk_coney_island_surfside",
+      "borough": "brooklyn",
+      "wave": 2,
+      "archetype": "highrise_tower",
+      "world_center": [
+        -149.6,
+        -3002.7
+      ],
+      "size_m": [
+        184.8,
+        169.3
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "qn_ravenswood",
+      "borough": "queens",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        623.7,
+        85.6
+      ],
+      "size_m": [
+        158.8,
+        171.2
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "qn_astoria",
+      "borough": "queens",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        726.2,
+        246.3
+      ],
+      "size_m": [
+        165.2,
+        176.1
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "si_park_hill",
+      "borough": "staten_island",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        -2266.0,
+        -3198.0
+      ],
+      "size_m": [
+        107.6,
+        136.4
+      ],
+      "wgs84": null,
+      "heroes": []
+    },
+    {
+      "slot_id": "si_stapleton",
+      "borough": "staten_island",
+      "wave": 2,
+      "archetype": "nycha_6story",
+      "world_center": [
+        -2115.7,
+        -3163.7
+      ],
+      "size_m": [
+        124.4,
+        149.5
+      ],
+      "wgs84": null,
+      "heroes": []
+    }
+  ]
+}

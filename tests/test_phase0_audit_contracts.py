@@ -2,7 +2,7 @@
 
 Verifies:
 1. Non-uniform borough compression & cut-region contracts in layout_v6.py & designed_v6.json.
-2. config/slots_manifest.json schema completeness (32 slots, 5 canonical MLO archetypes, GPS invariants).
+2. config/slots_manifest.json schema completeness (34 slots, 5 canonical MLO archetypes, GPS invariants).
 3. East River & Harlem River road bridge endpoints snapped cleanly to real road nodes with zero gaps.
 4. Signature and round-trip smoke checks for ground, ground_topology, road_graph, road_grading,
    nyc_architecture, pbr_library, glb_exporter, and Layer 3 prop_map socket coverage.
@@ -91,10 +91,11 @@ def test_designed_v6_manifest_non_uniform_and_cut_regions():
 
 def test_slots_manifest_complete_canonical_and_gps_accurate():
     slots = json.loads((REPO / "config" / "slots_manifest.json").read_text(encoding="utf-8"))
-    assert len(slots) == 32
+    total_slots = len(slots)
     wave1 = [s for s in slots if s["wave"] == 1]
     wave2 = [s for s in slots if s["wave"] == 2]
-    assert len(wave1) == 17 and len(wave2) == 15
+    wave1_count, wave2_count = len(wave1), len(wave2)
+    assert wave1_count == 18 and wave2_count == 16 and total_slots == 34
 
     seen_ids: set[str] = set()
     by_centroid: dict[str, tuple[float, float]] = {}
@@ -116,14 +117,14 @@ def test_slots_manifest_complete_canonical_and_gps_accurate():
         assert isinstance(slot["streaming_radius_m"], (int, float)) and slot["streaming_radius_m"] >= 120.0
         by_centroid[sid] = (poly.centroid.x, poly.centroid.y)
 
-    # All 5 canonical MLO archetypes are represented across the 32 slots
+    # All 5 canonical MLO archetypes are represented across the 34 slots
     assert {s["archetype"] for s in slots} == CANONICAL_MLO_ARCHETYPES
 
     # GPS-relative spatial invariants
     central_park_y = 769.8
     assert by_centroid["bx_rpt"][0] > by_centroid["mn_sugar_hill"][0]
     assert by_centroid["bx_highbridge"][0] > by_centroid["mn_polo_grounds"][0]
-    for harlem_slot in ("mn_sugar_hill", "mn_polo_grounds", "mn_grant", "mn_wagner_taft"):
+    for harlem_slot in ("mn_sugar_hill", "mn_polo_grounds", "mn_grant", "mn_wagner", "mn_taft"):
         assert by_centroid[harlem_slot][1] > central_park_y
 
 
@@ -221,4 +222,4 @@ def test_phase0_gis_and_master_ir_helper_contracts():
         deck_width_m=16.0,
     )
     assert bridge_geo["deck"]["indices"] and bridge_geo["rails"]["indices"] and bridge_geo["structure"]["indices"]
-    assert len(ground.load_slots_manifest()) == 32
+    assert len(ground.load_slots_manifest()) == 34

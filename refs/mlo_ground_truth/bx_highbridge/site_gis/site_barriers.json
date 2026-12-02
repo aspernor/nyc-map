@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "slot_id": "bx_highbridge",
+  "node_barriers": [
+    {
+      "id": "osm_bn_12504046473",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        196.92,
+        -71.32
+      ],
+      "dir_nu": [
+        0.9093,
+        -0.4161
+      ]
+    },
+    {
+      "id": "osm_bn_12504046476",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        159.14,
+        -164.59
+      ],
+      "dir_nu": [
+        -0.9187,
+        0.3949
+      ]
+    }
+  ],
+  "way_barriers": [],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        20.8,
+        -46.6
+      ],
+      "lat_lon": [
+        40.8368786,
+        -73.929553
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "nyc_orthos_2024_z20_6in",
+        "bbox_wgs84": [
+          -73.9298202,
+          40.8366751,
+          -73.9292859,
+          40.837082
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": []
+    }
+  ]
+}

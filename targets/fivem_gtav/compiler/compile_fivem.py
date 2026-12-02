@@ -46,6 +46,9 @@ from fivefury import (
     TextureUsage,
     Vector3,
     Ybn,
+    YdrLight,
+    YdrLightFlags,
+    YdrLightType,
     Ymap,
     YmapEntityFlags,
     YmapFlags,
@@ -153,20 +156,54 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
 }
 
 # RAGE water is supplied by ``city_world_loader/data/water.xml``.  The Master
-# IR water primitive is a visual shoreline diagnostic and must not create a
-# static floor above that water, or players/boats will snag on it.
-NON_COLLIDING_MATERIAL_NAMES: frozenset[str] = frozenset({"watersurface"})
+# IR water & swimming pool primitives are visual surfaces and must not create a
+# static floor above water, or players/boats/swimmers will snag on them.
+NON_COLLIDING_MATERIAL_NAMES: frozenset[str] = frozenset({"watersurface", "surface_pool_water"})
+
+# Shared city-wide parent TXD name referenced via gtxd.ymt `txdRelationships`
+# so all 32 slots share ONE 4 MB BC7 palette in GPU VRAM instead of duplicating 138+ MB.
+SHARED_PBR_TXD_NAME = "nyc_shared_pbr"
+
+# GTA V RAGE phMaterialFlags (low byte of BoundMaterial.flags -> data1 bits 24..31)
+POLYFLAG_STAIRS = 0x01
+POLYFLAG_NOT_CLIMBABLE = 0x02
+POLYFLAG_SEE_THROUGH = 0x04
+POLYFLAG_SHOOT_THROUGH = 0x08
+POLYFLAG_NOT_COVER = 0x10
+POLYFLAG_WALKABLE_PATH = 0x20
+POLYFLAG_NO_CAM_COLLISION = 0x40
+POLYFLAG_SHOOT_THROUGH_FX = 0x80
+
+MATERIAL_TO_POLYFLAGS: dict[str, int] = {
+    "fence_metal": POLYFLAG_SHOOT_THROUGH | POLYFLAG_SEE_THROUGH | POLYFLAG_NO_CAM_COLLISION,
+    "wallsurface_glass": POLYFLAG_SHOOT_THROUGH | POLYFLAG_SEE_THROUGH,
+    "wallsurface_windowemissive": POLYFLAG_SHOOT_THROUGH | POLYFLAG_SEE_THROUGH,
+}
+
+# Curbside prop sockets that must NOT carry IS_FIXED so vehicles can knock them over dynamically.
+BREAKABLE_CURB_SOCKETS: frozenset[str] = frozenset({
+    "hydrant",
+    "fire_hydrant",
+    "trash_can",
+    "litter_basket",
+    "bollard",
+    "muni_meter",
+    "delineator_post",
+    "keep_right_beacon",
+    "street_sign",
+    "traffic_cone",
+})
 
 COLLISION_TAG_TO_BOUND_MATERIAL: dict[str, BoundMaterialType] = {
     "collision_ground_asphalt": BoundMaterialType.TARMAC,
     "collision_ground_grass": BoundMaterialType.GRASS,
-    "collision_ground_concrete": BoundMaterialType.PAVING_SLAB,
+    "collision_ground_concrete": BoundMaterialType.CONCRETE_PAVEMENT,
     "collision_ground_parking": BoundMaterialType.TARMAC_PAINTED,
-    "collision_fence_metal": BoundMaterialType.METAL_RAILING,
-    "collision_masonry_wall": BoundMaterialType.CONCRETE,
+    "collision_fence_metal": BoundMaterialType.METAL_CHAINLINK_LARGE,
+    "collision_masonry_wall": BoundMaterialType.BRICK,
     "collision_concrete_wall": BoundMaterialType.CONCRETE,
     "collision_roof_tar": BoundMaterialType.CONCRETE,
-    "collision_glass_curtain": BoundMaterialType.DEFAULT,
+    "collision_glass_curtain": BoundMaterialType.GLASS_SHOOT_THROUGH,
 }
 
 _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
@@ -775,6 +812,266 @@ def _bind_material_texture_proxies(
     return mat
 
 
+def _compile_minimal_override_ytd(
+    out_ytd_path: Path,
+    *,
+    game_target: GameTarget,
+) -> int:
+    """Emit a tiny (< 4 KB) valid BC7 override `.ytd` whose parent is `nyc_shared_pbr` via gtxd.ymt."""
+    stub_rgba = np.full((16, 16, 4), (200, 200, 200, 255), dtype=np.uint8)
+    mips: list[bytes] = []
+    cw, ch = 16, 16
+    cur = Image.fromarray(stub_rgba, mode="RGBA")
+    while True:
+        mips.append(_encode_rgba_mip_to_bc7_mode6(np.asarray(cur, dtype=np.uint8)))
+        if cw == 1 and ch == 1:
+            break
+        cw = max(1, cw // 2)
+        ch = max(1, ch // 2)
+        cur = cur.resize((cw, ch), Image.Resampling.BILINEAR)
+    tex = Texture.from_raw(
+        b"".join(mips),
+        16,
+        16,
+        TextureFormat.BC7,
+        len(mips),
+        name="nyc_slot_override_stub",
+        usage=TextureUsage.DIFFUSE,
+    )
+    tex.validate().raise_for_errors()
+    ytd_obj = Ytd(textures=[tex], game=game_target)
+    out_ytd_path.parent.mkdir(parents=True, exist_ok=True)
+    save_ytd(ytd_obj, out_ytd_path, game=game_target.value)
+    return out_ytd_path.stat().st_size
+
+
+def compile_shared_pbr_resource(
+    pbr_dir: Path | None,
+    out_root: Path,
+    *,
+    game: str | GameTarget = "gta5_enhanced",
+    texconv_path: Path = DEFAULT_TEXCONV_PATH,
+    shared_txd_name: str = SHARED_PBR_TXD_NAME,
+) -> dict[str, Any]:
+    """Compile the shared city-wide Clean-IP PBR `.ytd` ONCE into `[base]/nyc_shared_pbr/`."""
+    game_target = coerce_game_target(game)
+    stream_folder = "stream_enhanced" if game_target is GameTarget.GTA5_ENHANCED else "stream"
+    res_dir = Path(out_root) / "[base]" / shared_txd_name
+    stream_dir = res_dir / stream_folder
+    stream_dir.mkdir(parents=True, exist_ok=True)
+
+    ytd_path = stream_dir / f"{shared_txd_name}.ytd"
+    report_path = res_dir / "shared_pbr_report.json"
+
+    # Reuse already-compiled shared resource if present and valid
+    if ytd_path.is_file() and report_path.is_file():
+        try:
+            rep = json.loads(report_path.read_text(encoding="utf-8"))
+            if rep.get("game") == game_target.value and rep.get("texture_names"):
+                return rep
+        except Exception:
+            pass
+
+    tex_names, ytd_bytes = _compile_pbr_ytd(
+        pbr_dir,
+        ytd_path,
+        res_dir / ".tmp_texconv",
+        game_target=game_target,
+        texconv_path=Path(texconv_path),
+    )
+    if ytd_bytes > MAX_YTD_BYTES:
+        raise ValueError(f"Shared PBR YTD exceeded 14 MB cap: {ytd_bytes}")
+
+    fx_path = res_dir / "fxmanifest.lua"
+    fx_path.write_text(
+        "fx_version 'cerulean'\n"
+        "game 'gta5'\n"
+        "this_is_a_map 'yes'\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    rep = {
+        "shared_txd": shared_txd_name,
+        "game": game_target.value,
+        "stream_folder": stream_folder,
+        "ytd_path": str(ytd_path),
+        "ytd_bytes": ytd_bytes,
+        "texture_count": len(tex_names),
+        "texture_names": tex_names,
+    }
+    report_path.write_text(json.dumps(rep, indent=2) + "\n", encoding="utf-8")
+    return rep
+
+
+def _bake_gta_vertex_ao_and_grime(scene: trimesh.Scene) -> None:
+    """Bake Rockstar-style per-vertex ambient occlusion, street splashback grime & macro breakup.
+
+    Populates `visual.vertex_colors` (preserving UVs and materials) so `fivefury.trimesh_to_ydr`
+    writes authentic vertex lighting into RAGE `colours0`:
+      - Ground-contact & street splashback darkening on vertical facades (`z = 0..2.8 m`)
+      - Deep soffit / underside shadowing (`nz < -0.45`) for viaducts, overhangs & door reveals
+      - Multi-octave macro XY weathering (`±7%`) to eliminate visible texture tiling on avenues & plazas
+      - Curb-face darkening and subtle per-pane glass luminance variation
+    """
+    for _geom_name, geom, node_mat in _iter_scene_meshes_yup(scene):
+        visual = getattr(geom, "visual", None)
+        if visual is None or not bool(getattr(visual, "defined", False)):
+            continue
+        verts_yup = np.asarray(geom.vertices, dtype=np.float64)
+        if verts_yup.ndim != 2 or len(verts_yup) == 0:
+            continue
+
+        verts_world_yup = (verts_yup @ node_mat[:3, :3].T) + node_mat[:3, 3]
+        verts_gta = gltf_yup_to_gta_zup(verts_world_yup)
+        x = verts_gta[:, 0]
+        y = verts_gta[:, 1]
+        z = verts_gta[:, 2]
+
+        # Vertex normals in GTA Z-up space
+        try:
+            vnorms_yup = np.asarray(geom.vertex_normals, dtype=np.float64)
+            rot = node_mat[:3, :3]
+            vnorms_w = vnorms_yup @ rot.T
+            vnorms_gta = gltf_yup_to_gta_zup(vnorms_w)
+            nlen = np.linalg.norm(vnorms_gta, axis=1, keepdims=True)
+            vnorms_gta = np.divide(vnorms_gta, np.maximum(nlen, 1e-6))
+        except Exception:
+            vnorms_gta = np.zeros_like(verts_gta)
+            vnorms_gta[:, 2] = 1.0
+
+        nx = vnorms_gta[:, 0]
+        ny = vnorms_gta[:, 1]
+        nz = vnorms_gta[:, 2]
+
+        mat_obj = getattr(visual, "material", None)
+        mat_name = str(getattr(mat_obj, "name", "") or "").strip().lower()
+
+        # Deterministic multi-frequency macro weathering across world XY (breaks up tile repetition!)
+        macro = (
+            0.50 * np.sin(x * 0.17 + y * 0.13) * np.cos(x * 0.09 - y * 0.19)
+            + 0.30 * np.sin(x * 0.41 - y * 0.37 + 1.3)
+            + 0.20 * np.cos(x * 0.053 + y * 0.061 + 0.7)
+        )
+
+        ao = np.full(len(verts_gta), 0.92, dtype=np.float64)
+
+        if "interior_" in mat_name:
+            # Subtle interior floor-corner & ceiling-cove AO
+            floor_t = np.clip((z - 0.15) / 0.65, 0.0, 1.0)
+            ceil_t = np.clip((3.55 - z) / 0.55, 0.0, 1.0)
+            ao = 0.74 + 0.20 * (floor_t * ceil_t) + 0.04 * macro
+        elif "glass" in mat_name:
+            # Architectural window variation across floors & bays so panes aren't identically stamped
+            pane_var = np.sin(np.floor(x * 0.5) * 1.73 + np.floor(y * 0.5) * 2.11 + np.floor(z * 0.33) * 3.17)
+            ao = 0.80 + 0.14 * pane_var
+        elif "water" in mat_name:
+            ao = 0.90 + 0.05 * macro
+        else:
+            is_up = nz > 0.65
+            is_down = nz < -0.45
+            is_vert = ~(is_up | is_down)
+
+            # 1. Undersides / overhangs / viaduct soffits -> deep realistic contact shadow
+            ao = np.where(is_down, 0.48 + 0.05 * macro, ao)
+
+            # 2. Horizontal ground & roofs
+            is_roof = is_up & (z > 2.2)
+            is_ground = is_up & ~is_roof
+            # Ground: gentle macro dirt & tire-path tonal variation (kills sterile flat slabs!)
+            ao = np.where(is_ground, 0.88 + 0.08 * macro, ao)
+            # Roofs: slightly grittier weathered soot tone
+            ao = np.where(is_roof, 0.85 + 0.07 * macro, ao)
+
+            # 3. Vertical facades & curbs -> Rockstar ground-contact splashback grime (z = 0..2.8 m)!
+            #    Smoothstep from 0.58 at street contact up to 0.94 above 2.8 m.
+            h_t = np.clip((z - 0.10) / 2.70, 0.0, 1.0)
+            h_smooth = h_t * h_t * (3.0 - 2.0 * h_t)
+            # Subtle directional bounce + macro per-building facade weathering
+            dir_mod = 0.95 + 0.04 * ny + 0.02 * nx
+            vert_ao = (0.58 + 0.36 * h_smooth) * dir_mod + 0.055 * macro
+            # Vertical curb faces (z < 0.30 m) stay darkly grounded into the street gutter
+            vert_ao = np.where(z < 0.32, np.minimum(vert_ao, 0.68 + 0.04 * macro), vert_ao)
+            ao = np.where(is_vert, vert_ao, ao)
+
+        # Keep subtle warm-stone vs cool-shadow tint (almost neutral grayscale so R/G/B works across shaders)
+        r = np.clip(ao * 1.00, 0.42, 0.98)
+        g = np.clip(ao * 0.99, 0.42, 0.97)
+        b = np.clip(ao * 0.97, 0.40, 0.96)
+        rgba = np.column_stack([
+            np.round(r * 255.0).astype(np.uint8),
+            np.round(g * 255.0).astype(np.uint8),
+            np.round(b * 255.0).astype(np.uint8),
+            np.full(len(verts_gta), 255, dtype=np.uint8),
+        ])
+        try:
+            visual.vertex_colors = rgba
+        except Exception:
+            pass
+
+
+def _calibrate_ydr_materials(ydr_build: Any) -> bool:
+    """Calibrate per-material RAGE specular/roughness/bumpiness so masonry is matte & glass is glossy."""
+    modified = False
+    for mat in getattr(ydr_build, "materials", None) or []:
+        shader_low = str(getattr(mat, "shader", "") or "").strip().lower()
+        if "normal" not in shader_low and "spec" not in shader_low:
+            continue
+        tex_map = getattr(mat, "textures", None) or {}
+        diff_name = str(tex_map.get("DiffuseSampler") or getattr(mat, "name", "") or "").lower()
+
+        if "glass" in diff_name:
+            params = {
+                "specularIntensityMult": 0.80,
+                "specularFalloffMult": 180.0,
+                "specularFresnel": 0.92,
+                "bumpiness": 0.18,
+            }
+        elif "water" in diff_name:
+            params = {
+                "specularIntensityMult": 0.85,
+                "specularFalloffMult": 200.0,
+                "specularFresnel": 0.95,
+                "bumpiness": 0.65,
+            }
+        elif any(k in diff_name for k in ("asphalt", "parking", "court", "bikelane", "buslane", "playground", "crosshatch")):
+            params = {
+                "specularIntensityMult": 0.14,
+                "specularFalloffMult": 24.0,
+                "specularFresnel": 0.45,
+                "bumpiness": 0.90,
+            }
+        elif any(k in diff_name for k in ("fence_metal", "interior_tile")):
+            params = {
+                "specularIntensityMult": 0.24,
+                "specularFalloffMult": 42.0,
+                "specularFresnel": 0.58,
+                "bumpiness": 0.78,
+            }
+        elif "roof" in diff_name:
+            params = {
+                "specularIntensityMult": 0.045,
+                "specularFalloffMult": 14.0,
+                "specularFresnel": 0.28,
+                "bumpiness": 0.85,
+            }
+        else:
+            # Matte NYC masonry: red/brown/tan brick, weathered concrete sidewalks, plaster, grass, ballast
+            params = {
+                "specularIntensityMult": 0.035,
+                "specularFalloffMult": 12.0,
+                "specularFresnel": 0.22,
+                "bumpiness": 0.85,
+            }
+
+        cur = dict(getattr(mat, "parameters", None) or {})
+        if "normal" not in shader_low:
+            params.pop("bumpiness", None)
+        cur.update(params)
+        mat.parameters = cur
+        modified = True
+    return modified
+
+
 def _compile_glb_to_ydr(
     glb_path: Path,
     out_ydr_path: Path,
@@ -782,6 +1079,7 @@ def _compile_glb_to_ydr(
     archetype_name: str,
     available_textures: list[str],
     game_target: GameTarget,
+    lights_2dfx: list[dict[str, Any]] | None = None,
 ) -> tuple[int, tuple[Vector3, Vector3, Vector3, float]]:
     """Compile a Layer 2 `.glb` into a Gen9 or Gen8 `.ydr` referencing shared `.ytd` textures."""
     if not glb_path.is_file():
@@ -813,10 +1111,12 @@ def _compile_glb_to_ydr(
                 mat, str(raw_mat_name), available_textures
             )
 
+    _bake_gta_vertex_ao_and_grime(scene)
+
     out_ydr_path.parent.mkdir(parents=True, exist_ok=True)
     # Note: fivefury.trimesh_to_ydr applies GTA_SOURCE_AXIS_TRANSFORM
     # `(gx, gy_up, gz) -> (gx, -gz, gy_up)` internally and leaves `embedded_textures=None`
-    # so RAGE resolves DiffuseSampler/BumpSampler/SpecSampler names from `<slice_id>_pbr.ytd`.
+    # so RAGE resolves DiffuseSampler/BumpSampler/SpecSampler names from shared `.ytd`.
     ydr_build = trimesh_to_ydr(
         scene,
         out_ydr_path,
@@ -824,7 +1124,27 @@ def _compile_glb_to_ydr(
         process=False,
         game=game_target,
     )
-    if not out_ydr_path.is_file():
+    mat_updated = _calibrate_ydr_materials(ydr_build)
+    if lights_2dfx:
+        # Cap at 64 2dfx light emitters per drawable to stay well within RAGE's light budget
+        for lt in lights_2dfx[:64]:
+            pos = lt.get("pos_local") or lt.get("position") or [0.0, 0.0, 5.0]
+            rgb = lt.get("color_rgb") or [255, 206, 138]
+            is_street = str(lt.get("kind") or "streetlight") == "streetlight"
+            ydr_build.light(
+                position=Vector3(float(pos[0]), float(pos[1]), float(pos[2])),
+                color=(int(rgb[0]), int(rgb[1]), int(rgb[2])),
+                intensity=float(lt.get("intensity", 4.5 if is_street else 2.2)),
+                falloff=float(lt.get("falloff", 18.0 if is_street else 10.0)),
+                falloff_exponent=2.0,
+                light_type=YdrLightType.POINT,
+                flags=YdrLightFlags.EXTERIOR_ONLY | YdrLightFlags.FAR_LOD_LIGHT,
+                time_flags=0x001F000F,  # dusk-to-dawn (hours 19..05)
+                corona_size=0.45 if is_street else 0.25,
+                corona_intensity=1.2 if is_street else 0.7,
+            )
+        save_ydr(ydr_build, out_ydr_path)
+    elif mat_updated or not out_ydr_path.is_file():
         save_ydr(ydr_build, out_ydr_path)
 
     return out_ydr_path.stat().st_size, bounds
@@ -1174,30 +1494,23 @@ def _write_fxmanifest(
     stream_folder: str = "stream",
     *,
     ytyp_name: str | None = None,
+    gtxd_rel: str | None = None,
 ) -> Path:
-    """Write the resource manifest for a specific (possibly content-versioned) YTYP.
-
-    ``slice_id`` is retained for the MLO compiler, which uses this common
-    helper with stable asset names.  World-slice builds pass ``ytyp_name``
-    explicitly when the dictionary has a content namespace.
-
-    RAGE identifies map-data and archetype dictionaries by hash, rather than by
-    the FiveM resource directory that happened to deliver them.  The YTYP must
-    therefore share a content namespace with the drawables it defines; otherwise
-    a hot-reloaded resource can keep resolving an old cached archetype table.
-    """
+    """Write the resource manifest for a specific (possibly content-versioned) YTYP."""
     effective_ytyp_name = ytyp_name or slice_id
     if not effective_ytyp_name:
         raise ValueError("_write_fxmanifest requires slice_id or ytyp_name")
     fx_path = out_resource_dir / "fxmanifest.lua"
-    content = (
-        "fx_version 'cerulean'\n"
-        "game 'gta5'\n"
-        "this_is_a_map 'yes'\n"
-        "\n"
-        f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/{effective_ytyp_name}.ytyp'\n"
-    )
-    fx_path.write_text(content, encoding="utf-8", newline="\n")
+    lines = [
+        "fx_version 'cerulean'",
+        "game 'gta5'",
+        "this_is_a_map 'yes'",
+        "",
+        f"data_file 'DLC_ITYP_REQUEST' '{stream_folder}/{effective_ytyp_name}.ytyp'",
+    ]
+    if gtxd_rel:
+        lines.append(f"data_file 'GTXD_PARENTING_DATA' '{gtxd_rel}'")
+    fx_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return fx_path
 
 
@@ -2096,24 +2409,49 @@ def compile_slot_to_fivem(
             build_slot_mlo_ir(slot, ir_dir, pbr_size=128)
         else:
             ir_dir = Path(mlo_dir)
+
+        # Ensure the shared city-wide PBR TXD resource `[base]/nyc_shared_pbr` exists once per out_root
+        mlo_manifest_peek = json.loads((ir_dir / "mlo_manifest.json").read_text(encoding="utf-8"))
+        shared_txd_name = str(mlo_manifest_peek.get("shared_txd") or SHARED_PBR_TXD_NAME)
+        shared_pbr_dir = _resolve_slice_path(ir_dir, mlo_manifest_peek.get("pbr_dir", "pbr"))
+        shared_pbr_rep = compile_shared_pbr_resource(
+            shared_pbr_dir,
+            Path(out_root),
+            game=target_game,
+            texconv_path=texconv_path,
+            shared_txd_name=shared_txd_name,
+        )
+
         base_report = compile_mlo_to_fivem(
             mlo_dir=ir_dir,
             out_resource_dir=out_resource_dir,
             game=target_game,
             prop_map_path=prop_map_path,
             texconv_path=texconv_path,
+            shared_txd_name=shared_txd_name,
+            shared_txd_textures=list(shared_pbr_rep.get("texture_names") or []),
         )
 
-    # Tightly clamp every slot .ymap's streamingExtents & entitiesExtents to its parcel bounds
+    # Tightly clamp slot .ymap streamingExtents & entitiesExtents (leave exterior LOD/occluder YMAPs unclamped)
     stream_folder = "stream_enhanced" if target_game is GameTarget.GTA5_ENHANCED else "stream"
     stream_dir = out_resource_dir / stream_folder
     clamped_ymaps: dict[str, dict[str, list[float]]] = {}
+    eff_mlo_rad = float(base_report.get("tight_streaming_radius_m") or slot["streaming_radius_m"])
     for ymap_file in sorted(stream_dir.glob("*.ymap")):
+        yname = ymap_file.name.lower()
+        if mode == "mlo" and (
+            yname.endswith("_ext_slod.ymap")
+            or yname.endswith("_ext_lod.ymap")
+            or yname.endswith("_ext.ymap")
+            or yname.endswith("_occl.ymap")
+        ):
+            continue
+        clamp_rad = min(float(slot["streaming_radius_m"]), eff_mlo_rad) if mode == "mlo" else float(slot["streaming_radius_m"])
         clamped_ymaps[ymap_file.name] = _clamp_slot_ymap_extents(
             ymap_file,
             slot["footprint_polygon_world"],
             float(slot["pad_z"]),
-            float(slot["streaming_radius_m"]),
+            clamp_rad,
         )
 
     # Export reference slot_bounds.glb right inside the slot resource

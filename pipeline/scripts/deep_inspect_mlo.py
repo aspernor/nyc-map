@@ -172,12 +172,22 @@ def stitch_labeled_grid(
         draw_rect_topdown(canvas, x0, y1_top, x0 + tw, y1_top + label_h, (0.10, 0.13, 0.18, 1.0))
         draw_text_topdown(canvas, x0 + 8, y1_top + 6, label, scale=2, rgba=(0.92, 0.96, 1.0, 1.0))
 
+    import os as _os, time as _time
+    tmp_out = out_path.with_name(f".{out_path.stem}_tmp{out_path.suffix}")
     out_img = bpy.data.images.new("DEEP_AUDIT_GRID", width=total_w, height=total_h, alpha=True)
     out_img.pixels.foreach_set(canvas.ravel())
-    out_img.filepath_raw = str(out_path)
+    out_img.filepath_raw = str(tmp_out)
     out_img.file_format = "PNG"
     out_img.save()
     bpy.data.images.remove(out_img)
+    for _att in range(5):
+        try:
+            _os.replace(str(tmp_out), str(out_path))
+            break
+        except PermissionError:
+            _time.sleep(0.25)
+    else:
+        print(f"[WARN] Could not overwrite locked file {out_path}; left updated render at {tmp_out}")
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +287,10 @@ def classify_role(obj: bpy.types.Object) -> str:
 
 def classify_material(mat_name: str) -> str:
     m = mat_name.lower()
+    if "ballast" in m:
+        return "rail_ballast"
+    if "playground" in m:
+        return "playground"
     if "bike" in m:
         return "bike_lane"
     if "bus" in m:
@@ -285,22 +299,22 @@ def classify_material(mat_name: str) -> str:
         return "pool_water"
     if "water" in m:
         return "water"
+    if "court" in m:
+        return "court"
+    if "grass" in m:
+        return "grass"
     if "crosshatch" in m or "stripe" in m or "mark" in m or "line" in m or "paint" in m or "crosswalk" in m or "white" in m or "yellow" in m:
         return "road_marking"
     if "fence" in m or "metal" in m or "rail" in m:
         return "fence_metal"
-    if "grass" in m:
-        return "grass"
-    if "playground" in m:
-        return "playground"
-    if "court" in m:
-        return "court"
+    if "wall" in m or "brick" in m or "plaster" in m or "glass" in m or "roof" in m or "interior" in m or "tile" in m or "ceiling" in m:
+        return "building_surface"
+    if "parking" in m:
+        return "parking"
     if "asphalt" in m:
         return "asphalt"
     if "concrete" in m or "curb" in m or "sidewalk" in m or "stone" in m:
         return "concrete"
-    if "brick" in m or "wall" in m or "plaster" in m or "glass" in m or "roof" in m:
-        return "building_surface"
     return "other"
 
 
@@ -821,42 +835,118 @@ def run_deep_audit(
                         "detail": f"{rec['enclosed_pct']}% enclosed ({dx:.0f}x{dy:.0f}m)",
                     })
 
-    # 4d. Slot-Boundary Seam Cracks (Limbo vs Surround Roadbed Boundary Discontinuities)
+    # 4d. Slot-Boundary Seam Cracks (Limbo vs Surround Ground Surface Discontinuities)
     road_entries = [d for d in obj_data.values() if d["role"] == "roads"]
     if limbo_entries and road_entries:
-        limbo_bm = limbo_entries[0]["bm"]
-        limbo_mnames = limbo_entries[0]["mat_names"]
         road_bvh = road_entries[0]["bvh"]
         seen_seam_cells = set()
-        for e in limbo_bm.edges:
-            if len(e.link_faces) != 1:
-                continue
-            f = e.link_faces[0]
-            mname = limbo_mnames[f.material_index] if 0 <= f.material_index < len(limbo_mnames) else ""
-            if classify_material(mname) not in {"asphalt", "bike_lane", "bus_lane", "concrete"}:
-                continue
-            mid = (e.verts[0].co + e.verts[1].co) * 0.5
-            if not (-0.5 <= mid.z <= 1.0):
-                continue
-            loc, _, _, dist = road_bvh.find_nearest(mid, 1.5)
-            if loc is not None and (0.018 < dist < 0.85 or abs(loc.z - mid.z) > 0.02):
-                cell = (int(mid.x // 16), int(mid.y // 16))
-                if cell in seen_seam_cells:
+        for limb in limbo_entries:
+            limbo_bm = limb["bm"]
+            limbo_mnames = limb["mat_names"]
+            for e in limbo_bm.edges:
+                if len(e.link_faces) != 1:
                     continue
-                seen_seam_cells.add(cell)
-                rec = {
-                    "gap_3d_m": round(dist, 3),
-                    "z_step_m": round(abs(loc.z - mid.z), 3),
-                    "material": mname,
-                    "xyz": [round(mid.x, 2), round(mid.y, 2), round(mid.z, 2)],
-                }
-                slot_seam_cracks.append(rec)
-                hotspots.append({
-                    "type": "SLOT_SEAM_CRACK",
-                    "severity": 90,
-                    "xyz": rec["xyz"],
-                    "detail": f"gap={dist:.3f}m dz={abs(loc.z - mid.z):.3f}m",
-                })
+                f = e.link_faces[0]
+                if f.normal.z < 0.7:
+                    continue
+                mname = limbo_mnames[f.material_index] if 0 <= f.material_index < len(limbo_mnames) else ""
+                if classify_material(mname) not in {"asphalt", "bike_lane", "bus_lane", "concrete"}:
+                    continue
+                mid = (e.verts[0].co + e.verts[1].co) * 0.5
+                if not (-0.5 <= mid.z <= 0.30):
+                    continue
+                loc, _, _, dist = road_bvh.find_nearest(mid, 1.5)
+                if loc is not None and (0.015 < dist < 0.85 or abs(loc.z - mid.z) > 0.015):
+                    cell = (int(mid.x // 16), int(mid.y // 16))
+                    if cell in seen_seam_cells:
+                        continue
+                    seen_seam_cells.add(cell)
+                    rec = {
+                        "gap_3d_m": round(dist, 3),
+                        "z_step_m": round(abs(loc.z - mid.z), 3),
+                        "material": mname,
+                        "xyz": [round(mid.x, 2), round(mid.y, 2), round(mid.z, 2)],
+                    }
+                    slot_seam_cracks.append(rec)
+                    hotspots.append({
+                        "type": "SLOT_SEAM_CRACK",
+                        "severity": 90,
+                        "xyz": rec["xyz"],
+                        "detail": f"gap={dist:.3f}m dz={abs(loc.z - mid.z):.3f}m",
+                    })
+
+    # 4e. Road Vertical Clearance Check (>= 4.6 m clear above drivable Layer 0 lanes)
+    road_vertical_clearance_violations: list[dict[str, Any]] = []
+    overhead_verts: list[Vector] = []
+    overhead_polys: list[tuple[int, int, int]] = []
+    for name, d in obj_data.items():
+        if d["role"] in {"mlo_interior", "portal", "guide"}:
+            continue
+        mnames = d["mat_names"]
+        base = len(overhead_verts)
+        vmap: dict[int, int] = {}
+        for f in d["bm"].faces:
+            cz = f.calc_center_median().z
+            if cz < 0.45 or cz > 5.0:
+                continue
+            mname = mnames[f.material_index] if 0 <= f.material_index < len(mnames) else ""
+            mcls = classify_material(mname)
+            if mcls in {"water", "pool_water", "road_marking", "asphalt", "bike_lane", "bus_lane"}:
+                continue
+            tri = []
+            for v in f.verts[:3]:
+                li = vmap.get(v.index)
+                if li is None:
+                    li = base + len(vmap)
+                    vmap[v.index] = li
+                    overhead_verts.append(v.co.copy())
+                tri.append(li)
+            overhead_polys.append((tri[0], tri[1], tri[2]))
+    if overhead_polys and mat_faces.get("asphalt"):
+        overhead_bvh = BVHTree.FromPolygons(overhead_verts, overhead_polys)
+        tested_lane_cells: set[tuple[int, int]] = set()
+        seen_vc_cells: set[tuple[int, int]] = set()
+        for f, src_name in mat_faces["asphalt"]:
+            if f.normal.z < 0.90 or f.calc_area() < 0.25:
+                continue
+            c = f.calc_center_median()
+            # Focus on ground Layer 0 drivable roadbeds near z = 0
+            if not (-0.05 <= c.z <= 0.05):
+                continue
+            lcell = (int(c.x // 5), int(c.y // 5))
+            if lcell in tested_lane_cells:
+                continue
+            tested_lane_cells.add(lcell)
+            ray_orig = Vector((c.x, c.y, c.z + 0.55))
+            hit, _, _, hdist = overhead_bvh.ray_cast(ray_orig, Vector((0.0, 0.0, 1.0)), 4.00)
+            if hit is not None:
+                clearance_m = 0.55 + hdist
+                if clearance_m < 4.55:
+                    # Exclude flush <= 0.20 m wall trims/sills at zero-sidewalk alley edges by requiring
+                    # >= 3 of 4 cardinal +/-0.40 m offsets around lane sample to also hit < 4.55 m.
+                    cardinal_hits = 0
+                    for ox_s, oy_s in ((0.40, 0.0), (-0.40, 0.0), (0.0, 0.40), (0.0, -0.40)):
+                        h2, _, _, d2 = overhead_bvh.ray_cast(Vector((c.x + ox_s, c.y + oy_s, c.z + 0.55)), Vector((0.0, 0.0, 1.0)), 4.00)
+                        if h2 is not None and (0.55 + d2) < 4.55:
+                            cardinal_hits += 1
+                    if cardinal_hits < 3:
+                        continue
+                    vcell = (int(c.x // 12), int(c.y // 12))
+                    if vcell in seen_vc_cells:
+                        continue
+                    seen_vc_cells.add(vcell)
+                    rec = {
+                        "clearance_m": round(clearance_m, 2),
+                        "min_required_m": 4.6,
+                        "xyz": [round(c.x, 2), round(c.y, 2), round(hit.z, 2)],
+                    }
+                    road_vertical_clearance_violations.append(rec)
+                    hotspots.append({
+                        "type": "LOW_ROAD_CLEARANCE",
+                        "severity": 96,
+                        "xyz": rec["xyz"],
+                        "detail": f"clearance={clearance_m:.2f}m < 4.6m",
+                    })
 
     # Clean up BMeshes
     for d in obj_data.values():
@@ -875,15 +965,32 @@ def run_deep_audit(
         if len(unique_hotspots) >= 12:
             break
 
-    # Manifest & POI telemetry check
+    # Manifest, interior room AABB disjointness & POI telemetry check
     manifest_warnings: list[str] = []
+    interior_room_aabb_overlaps: list[dict[str, Any]] = []
     mpath = repo_root / "builds" / slot_id / "master_ir_mlo" / "mlo_manifest.json"
     if mpath.exists():
         md = json.loads(mpath.read_text(encoding="utf-8"))
         socks = md.get("prop_sockets", [])
         zero_h = sum(1 for s in socks if abs(float(s.get("heading_deg", 0.0))) < 1e-4)
-        if socks and zero_h >= len(socks) * 0.75:
+        if socks and zero_h >= len(socks) * 0.20:
             manifest_warnings.append(f"{zero_h}/{len(socks)} prop_sockets unrotated (heading_deg == 0.0)")
+
+        int_rooms = [r for r in (md.get("rooms") or []) if int(r.get("index", 0)) >= 1]
+        for ia in range(len(int_rooms)):
+            for ib in range(ia + 1, len(int_rooms)):
+                ra, rb = int_rooms[ia], int_rooms[ib]
+                amin, amax = ra["bb_min"], ra["bb_max"]
+                bmin, bmax = rb["bb_min"], rb["bb_max"]
+                ox = min(amax[0], bmax[0]) - max(amin[0], bmin[0])
+                oy = min(amax[1], bmax[1]) - max(amin[1], bmin[1])
+                oz = min(amax[2], bmax[2]) - max(amin[2], bmin[2])
+                if ox > 1e-4 and oy > 1e-4 and oz > 1e-4:
+                    interior_room_aabb_overlaps.append({
+                        "room_a": ra["name"],
+                        "room_b": rb["name"],
+                        "overlap_m3": round(ox * oy * oz, 4),
+                    })
 
     audit = {
         "slot_id": slot_id,
@@ -900,6 +1007,8 @@ def run_deep_audit(
             "sealed_fence_loops_no_driveway": len(sealed_fence_loops),
             "slot_boundary_seam_crack_clusters": len(slot_seam_cracks),
             "interior_room_z_fighting_pairs": len(room_z_fighting),
+            "interior_room_aabb_overlaps": len(interior_room_aabb_overlaps),
+            "road_vertical_clearance_violations": len(road_vertical_clearance_violations),
             "objects_with_degenerate_tris": len(degenerate_by_obj),
             "manifest_warnings": len(manifest_warnings),
         },
@@ -913,6 +1022,8 @@ def run_deep_audit(
         "prop_vs_prop_collisions_top25": prop_self_collisions[:25],
         "prop_vs_building_collisions_top25": prop_vs_env_collisions[:25],
         "interior_room_z_fighting": room_z_fighting,
+        "interior_room_aabb_overlaps": interior_room_aabb_overlaps,
+        "road_vertical_clearance_violations": road_vertical_clearance_violations[:20],
         "degenerate_tris": degenerate_by_obj,
         "rendered_defect_hotspots": unique_hotspots,
     }
@@ -1020,7 +1131,10 @@ def render_defect_hotspots_sheet(
     h: int,
     out_dir: Path,
 ) -> Path | None:
+    out_path = out_dir / "defect_hotspots_sheet.png"
     if not hotspots:
+        if out_path.exists():
+            out_path.unlink()
         return None
     cam_obj.data.type = "PERSP"
     cam_obj.data.lens = 32.0

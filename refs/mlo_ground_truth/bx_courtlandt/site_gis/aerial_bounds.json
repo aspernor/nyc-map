@@ -1,0 +1,30 @@
+{
+  "slot_id": "bx_courtlandt",
+  "origin_wgs84": {
+    "lat": 40.8208,
+    "lon": -73.919
+  },
+  "bbox_wgs84": [
+    -73.921805,
+    40.818663,
+    -73.916195,
+    40.822937
+  ],
+  "extent_m": {
+    "min_e": -236.3,
+    "min_n": -236.3,
+    "max_e": 236.3,
+    "max_n": 236.3,
+    "width_m": 472.6,
+    "height_m": 472.6
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

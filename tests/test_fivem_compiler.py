@@ -410,7 +410,10 @@ def test_compile_slice_to_fivem_gen9_and_gen8_roundtrip(
 
     prop_ents = ymap.entities[2:]
     assert len(prop_ents) == 4
-    streetlight_ents = [e for e in prop_ents if hash_matches(e.archetype_name, "prop_streetlight_01")]
+    expected_streetlight_arch = json.loads(
+        (Path(__file__).resolve().parents[1] / "targets" / "fivem_gtav" / "prop_map.json").read_text(encoding="utf-8")
+    )["sockets"]["streetlight_double_ny"]
+    streetlight_ents = [e for e in prop_ents if hash_matches(e.archetype_name, expected_streetlight_arch)]
     assert len(streetlight_ents) == 2
     for pe in prop_ents:
         assert pe.lod_level == YmapLodLevel.DEPTH_ORPHANHD

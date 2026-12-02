@@ -379,17 +379,21 @@ class SpatialOccupancyRegistry:
             else None
         )
 
-        # Try shifting longitudinally and widening span outside the trench retaining walls
+        # Try shifting longitudinally and widening span outside the trench retaining walls (strictly <= 12.0 m half-span = 24 m max!)
         for s_long in (0.0, 8.0, -8.0, 16.0, -16.0):
             cx = mx + ux * s_long
             cy = my + uy * s_long
-            for span_extra in (3.4, 4.2, 5.2, 0.0):
-                hs = float(half_span) + span_extra
+            for span_extra in (3.4, 2.0, 0.0, 4.2):
+                hs = min(12.0, float(half_span) + span_extra)
                 left_xy = (cx - nx * hs, cy - ny * hs)
                 right_xy = (cx + nx * hs, cy + ny * hs)
-                left_f = Point(left_xy).buffer(0.45, resolution=6)
-                right_f = Point(right_xy).buffer(0.45, resolution=6)
+                left_f = Point(left_xy).buffer(0.45, quad_segs=6)
+                right_f = Point(right_xy).buffer(0.45, quad_segs=6)
                 if wall_buf is not None and (wall_buf.intersects(left_f) or wall_buf.intersects(right_f)):
+                    continue
+                if self.has_conflict(left_f.buffer(2.5), z_base, z_base + 7.4, only_categories={"building"}):
+                    continue
+                if self.has_conflict(right_f.buffer(2.5), z_base, z_base + 7.4, only_categories={"building"}):
                     continue
                 if self.has_conflict(left_f, z_base, z_base + 7.4):
                     continue

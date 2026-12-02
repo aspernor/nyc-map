@@ -33,3 +33,6 @@ venv/
 
 targets/fivem_gtav/resources/city_world_loader/data/gta5.meta
 
+
+builds/
+*.blend1

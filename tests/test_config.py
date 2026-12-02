@@ -73,16 +73,19 @@ def test_zero_server_branding_leaks():
     assert not offenders, f"Found banned server-specific branding: {offenders}"
 
 
-def test_slots_manifest_32_seam_clearance_waterfront_and_bluff_contracts():
-    """Verify all 32 Wave 1 + Wave 2 slots satisfy clearance, landmass, waterfront, bluff & curb contracts."""
+def test_slots_manifest_34_seam_clearance_waterfront_and_bluff_contracts():
+    """Verify all 34 Wave 1 + Wave 2 slots satisfy clearance, landmass, waterfront, bluff & curb contracts."""
     import math
     from shapely.geometry import LineString, Point, Polygon, shape
     from shapely.ops import unary_union
 
     slots = json.loads((ROOT / "config" / "slots_manifest.json").read_text(encoding="utf-8"))
-    assert len(slots) == 32
-    assert sum(1 for s in slots if s["wave"] == 1) == 17
-    assert sum(1 for s in slots if s["wave"] == 2) == 15
+    wave1_count = sum(1 for s in slots if s["wave"] == 1)
+    wave2_count = sum(1 for s in slots if s["wave"] == 2)
+    total_slots = len(slots)
+    assert wave1_count == 18
+    assert wave2_count == 16
+    assert total_slots == 34
 
     land_doc = json.loads((ROOT / "pipeline" / "work" / "land_game_v6.geojson").read_text(encoding="utf-8"))
     land = shape(land_doc).buffer(0)
@@ -99,9 +102,10 @@ def test_slots_manifest_32_seam_clearance_waterfront_and_bluff_contracts():
         "qn_queensbridge",
         "qn_ravenswood",
         "qn_astoria",
-        "mn_wagner_taft",
+        "mn_wagner",
         "mn_jefferson",
-        "mn_smith_baruch",
+        "mn_smith",
+        "mn_baruch",
         "bk_red_hook",
         "bk_coney_island_surfside",
         "si_stapleton",

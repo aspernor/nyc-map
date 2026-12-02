@@ -1,4 +1,210 @@
 {
-  "source": "osm_only_fallback",
-  "places": []
+  "source": "overture_stac_duckdb:2026-11-18.0",
+  "release": "2026-11-18.0",
+  "places": [
+    {
+      "id": "ov_32b618d3-dd50-4f61-bce2-6f5406c5a675",
+      "overture_cat": "",
+      "lat": 40.84954,
+      "lon": -73.92072
+    },
+    {
+      "id": "ov_e48753d2-d79d-4e54-83e3-2746ce6a3e3c",
+      "overture_cat": "social_or_community_service",
+      "lat": 40.84963516,
+      "lon": -73.92172538
+    },
+    {
+      "id": "ov_547828c3-7304-4150-879c-174851532cf4",
+      "overture_cat": "college_university",
+      "lat": 40.8506849,
+      "lon": -73.92175
+    },
+    {
+      "id": "ov_6c037ac8-2410-4962-b68c-b0889391eef2",
+      "overture_cat": "insurance_agency",
+      "lat": 40.84992,
+      "lon": -73.92165
+    },
+    {
+      "id": "ov_051cd444-57e2-4e5a-84f5-cea0709547c1",
+      "overture_cat": "jazz_and_blues_venue",
+      "lat": 40.85092398200717,
+      "lon": -73.92159700600911
+    },
+    {
+      "id": "ov_3c2a2210-38ac-4afc-ae83-3dd08e29fd51",
+      "overture_cat": "home_service",
+      "lat": 40.851929247549485,
+      "lon": -73.92232348408714
+    },
+    {
+      "id": "ov_5f54a755-d063-483e-b61e-f6304034523c",
+      "overture_cat": "civic_organization",
+      "lat": 40.851917,
+      "lon": -73.922768
+    },
+    {
+      "id": "ov_263c7cd6-fb8a-48a3-a731-284d7ffcde66",
+      "overture_cat": "tax_service",
+      "lat": 40.851519,
+      "lon": -73.922939
+    },
+    {
+      "id": "ov_7b9b84cd-5d93-4ddb-a026-e35b2481a19a",
+      "overture_cat": "french_restaurant",
+      "lat": 40.85151111526207,
+      "lon": -73.92361552919742
+    },
+    {
+      "id": "ov_15b29394-3ae5-426f-b98d-752dd5eb7f58",
+      "overture_cat": "nail_salon",
+      "lat": 40.8515,
+      "lon": -73.92339
+    },
+    {
+      "id": "ov_3008be08-62bd-4142-88e1-a2f437629e99",
+      "overture_cat": "college_university",
+      "lat": 40.851443149736305,
+      "lon": -73.92349464074428
+    },
+    {
+      "id": "ov_2d56c695-e6c7-48a7-86c4-5e1f5ed58dbe",
+      "overture_cat": "train_station",
+      "lat": 40.85384213239272,
+      "lon": -73.91984701617834
+    },
+    {
+      "id": "ov_9ba94931-c590-4efc-b6d4-ac6df68ff0b9",
+      "overture_cat": "skate_park",
+      "lat": 40.853844913688924,
+      "lon": -73.92114937305452
+    },
+    {
+      "id": "ov_60a2a4ac-f2e0-44fc-ab7e-54bbf4112428",
+      "overture_cat": "swimming_pool",
+      "lat": 40.85328352,
+      "lon": -73.9216528
+    },
+    {
+      "id": "ov_d53e40c1-0faa-4032-b5ee-35bf57093a89",
+      "overture_cat": "middle_school",
+      "lat": 40.85260752,
+      "lon": -73.92139796
+    },
+    {
+      "id": "ov_bd21692d-fd5f-4d61-ac12-8cb0f78fcf24",
+      "overture_cat": "community_and_government",
+      "lat": 40.85237554361382,
+      "lon": -73.92242664172511
+    },
+    {
+      "id": "ov_8ca10a89-adf8-481a-bfdf-c6908ed2f902",
+      "overture_cat": "river",
+      "lat": 40.85237554361382,
+      "lon": -73.92242664172511
+    },
+    {
+      "id": "ov_6ccb3abb-8d15-4493-b27d-487c7cf51564",
+      "overture_cat": "home_service",
+      "lat": 40.85226574,
+      "lon": -73.92233737
+    },
+    {
+      "id": "ov_c521fa57-a15e-4912-a389-a58d2d500283",
+      "overture_cat": "park",
+      "lat": 40.852253,
+      "lon": -73.922336
+    },
+    {
+      "id": "ov_1516cf83-2be3-42c9-bf18-252c50da6fc1",
+      "overture_cat": "home_service",
+      "lat": 40.85216224,
+      "lon": -73.92262579
+    },
+    {
+      "id": "ov_c526ac55-be26-4e11-8387-21182b321940",
+      "overture_cat": "beauty_salon",
+      "lat": 40.852133323958,
+      "lon": -73.922226316229
+    },
+    {
+      "id": "ov_05fab7e4-46ed-4ab9-901f-47eb7ad8d08d",
+      "overture_cat": "grocery_store",
+      "lat": 40.8522241,
+      "lon": -73.9221809
+    },
+    {
+      "id": "ov_ed572211-7995-479b-b592-c95df26ee86e",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.8525332,
+      "lon": -73.9218867
+    },
+    {
+      "id": "ov_31dff92c-2f8a-4ddf-a0a4-9f242b1aaf2f",
+      "overture_cat": "grocery_store",
+      "lat": 40.85255519,
+      "lon": -73.92159021
+    },
+    {
+      "id": "ov_67f8c21c-35d2-4dae-95c9-629a358e185c",
+      "overture_cat": "parking",
+      "lat": 40.85249679,
+      "lon": -73.92158091
+    },
+    {
+      "id": "ov_456ebc96-ba9b-4ed1-a5e0-c3a6248182ed",
+      "overture_cat": "elementary_school",
+      "lat": 40.85294654,
+      "lon": -73.92107988
+    },
+    {
+      "id": "ov_65706c91-619a-4738-bc85-f7adbb31452c",
+      "overture_cat": "barber",
+      "lat": 40.852748,
+      "lon": -73.9201089
+    },
+    {
+      "id": "ov_618de5ff-c71d-4645-b786-1d7d7b42abad",
+      "overture_cat": "event_venue",
+      "lat": 40.852737,
+      "lon": -73.919899
+    },
+    {
+      "id": "ov_43cfebef-0a00-4e14-8914-c3e94cde3842",
+      "overture_cat": "chinese_restaurant",
+      "lat": 40.852566,
+      "lon": -73.920029
+    },
+    {
+      "id": "ov_4d4229ba-b2f3-4912-872e-34aa78d101f9",
+      "overture_cat": "liquor_store",
+      "lat": 40.8524879,
+      "lon": -73.9202692
+    },
+    {
+      "id": "ov_52db4c60-f27d-46a1-a8aa-958aacfcc519",
+      "overture_cat": "anglican_or_episcopal_place_of_worship",
+      "lat": 40.85218118,
+      "lon": -73.92014207
+    },
+    {
+      "id": "ov_ceeace51-79bd-4e06-9e96-a868a6bfb923",
+      "overture_cat": "dry_cleaning",
+      "lat": 40.85309,
+      "lon": -73.91969
+    },
+    {
+      "id": "ov_7fcf54b5-260e-4569-9843-055ad03d9649",
+      "overture_cat": "real_estate_agent",
+      "lat": 40.853048,
+      "lon": -73.919353
+    },
+    {
+      "id": "ov_bf99bf3d-3235-4c65-96fb-fc8bf3108ba0",
+      "overture_cat": "home_service",
+      "lat": 40.8506259,
+      "lon": -73.91944817
+    }
+  ]
 }

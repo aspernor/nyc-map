@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "slot_id": "qn_queensbridge",
+  "node_barriers": [
+    {
+      "id": "osm_bn_2470064939",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -210.96,
+        56.64
+      ],
+      "dir_nu": [
+        0.6471,
+        0.7624
+      ]
+    },
+    {
+      "id": "osm_bn_6859408309",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -164.34,
+        -120.75
+      ],
+      "dir_nu": [
+        -0.9481,
+        0.3181
+      ]
+    },
+    {
+      "id": "osm_bn_7192439084",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        148.59,
+        242.09
+      ],
+      "dir_nu": [
+        0.7882,
+        -0.6154
+      ]
+    }
+  ],
+  "way_barriers": [
+    {
+      "id": "osm_bw_239193959",
+      "barrier": "fence",
+      "fence_type": "",
+      "height_m": 1.85,
+      "material": "",
+      "in_slot": false,
+      "pts": [
+        [
+          -249.2,
+          4.11
+        ],
+        [
+          -234.37,
+          26.71
+        ],
+        [
+          -228.88,
+          34.52
+        ],
+        [
+          -210.96,
+          56.64
+        ],
+        [
+          -210.04,
+          57.95
+        ],
+        [
+          -203.98,
+          65.73
+        ],
+        [
+          -194.54,
+          77.29
+        ],
+        [
+          -192.44,
+          77.72
+        ],
+        [
+          -190.12,
+          77.08
+        ],
+        [
+          -188.18,
+          75.26
+        ],
+        [
+          -188.02,
+          73.12
+        ],
+        [
+          -192.6,
+          67.6
+        ],
+        [
+          -193.52,
+          65.74
+        ],
+        [
+          -194.11,
+          63.59
+        ],
+        [
+          -194.43,
+          59.42
+        ]
+      ]
+    },
+    {
+      "id": "osm_bw_239193960",
+      "barrier": "fence",
+      "fence_type": "",
+      "height_m": 1.85,
+      "material": "",
+      "in_slot": false,
+      "pts": [
+        [
+          -179.62,
+          72.2
+        ],
+        [
+          -187.48,
+          79.86
+        ],
+        [
+          -188.72,
+          81.19
+        ],
+        [
+          -189.26,
+          82.59
+        ],
+        [
+          -188.61,
+          84.09
+        ],
+        [
+          -187.7,
+          85.43
+        ],
+        [
+          -176.54,
+          99.28
+        ],
+        [
+          -175.57,
+          100.19
+        ],
+        [
+          -174.55,
+          100.57
+        ],
+        [
+          -173.53,
+          100.68
+        ],
+        [
+          -172.29,
+          100.19
+        ],
+        [
+          -153.58,
+          87.76
+        ]
+      ]
+    },
+    {
+      "id": "osm_bw_239237385",
+      "barrier": "fence",
+      "fence_type": "",
+      "height_m": 1.85,
+      "material": "",
+      "in_slot": false,
+      "pts": [
+        [
+          -249.2,
+          44.67
+        ],
+        [
+          -240.58,
+          57.68
+        ],
+        [
+          -204.82,
+          101.19
+        ],
+        [
+          -164.41,
+          150.34
+        ],
+        [
+          -124.31,
+          197.33
+        ],
+        [
+          -118.01,
+          204.89
+        ]
+      ]
+    }
+  ],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        49.08,
+        -31.38
+      ],
+      "lat_lon": [
+        40.7551162,
+        -73.944618
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "cached",
+        "bbox_wgs84": [
+          -73.9448848,
+          40.7549127,
+          -73.9443512,
+          40.7553197
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": []
+    }
+  ]
+}

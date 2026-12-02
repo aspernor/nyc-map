@@ -240,7 +240,7 @@ def render_ortho_4quadrants(
     cam_obj.data.type = "ORTHO"
     cam_obj.data.clip_start = 0.5
     cam_obj.data.clip_end = 1000.0
-    quad_span = span_m * 0.54  # slight overlap so center seams are never sliced out
+    quad_span = span_m * 0.50  # exact seamless 2x2 quadrants (zero duplicated center seam)
     cam_obj.data.ortho_scale = quad_span
     scene.render.resolution_x = tile_size
     scene.render.resolution_y = tile_size

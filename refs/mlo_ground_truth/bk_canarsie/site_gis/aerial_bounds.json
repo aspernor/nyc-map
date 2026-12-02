@@ -1,0 +1,30 @@
+{
+  "slot_id": "bk_canarsie",
+  "origin_wgs84": {
+    "lat": 40.6402,
+    "lon": -73.9016
+  },
+  "bbox_wgs84": [
+    -73.9041618,
+    40.6382429,
+    -73.8990382,
+    40.6421571
+  ],
+  "extent_m": {
+    "min_e": -216.4,
+    "min_n": -216.4,
+    "max_e": 216.4,
+    "max_n": 216.4,
+    "width_m": 432.8,
+    "height_m": 432.8
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

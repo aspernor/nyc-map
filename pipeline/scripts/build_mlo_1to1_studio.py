@@ -48,25 +48,26 @@ GLOBAL_METERS_PER_DEG_LAT = 110540.0
 # Non-building street furniture POIs that should never overwrite a building's landmark_name
 NON_BUILDING_POIS = {"bus_stop", "traffic_signals", "subway_entrance"}
 
-# All 17 Wave 1 Launch MLO Slots: (display_name, center_lat, center_lon, default_radius_m)
+# All 18 Wave 1 Launch MLO Slots: (display_name, center_lat, center_lon, default_radius_m)
 WAVE1_MLO_SLOTS: Dict[str, Tuple[str, float, float, int]] = {
     "bx_rpt": ("Bronx - River Park Towers", 40.8515, -73.9225, 260),
-    "bx_highbridge": ("Bronx - Highbridge Gardens", 40.8364, -73.9284, 260),
+    "bx_highbridge": ("Bronx - Highbridge Gardens", 40.83730, -73.92980, 260),
     "bx_sevside_187": ("Bronx - Belmont / E 187th St", 40.8554, -73.8891, 240),
-    "bx_courtlandt": ("Bronx - Melrose / Courtlandt", 40.8199, -73.9178, 250),
-    "bx_mott_haven": ("Bronx - Mott Haven Houses", 40.8109, -73.9212, 260),
-    "bx_monterey": ("Bronx - Twin Parks / Monterey", 40.8503, -73.8925, 250),
+    "bx_courtlandt": ("Bronx - Melrose / Courtlandt", 40.82080, -73.91900, 250),
+    "bx_mott_haven": ("Bronx - Mott Haven Houses", 40.81180, -73.92250, 260),
+    "bx_monterey": ("Bronx - E 180th / Monterey Ave", 40.84680, -73.89350, 250),
     "mn_sugar_hill": ("Harlem - Sugar Hill", 40.8296, -73.9437, 250),
-    "mn_polo_grounds": ("Harlem - Polo Grounds Towers", 40.8306, -73.9369, 280),
+    "mn_polo_grounds": ("Harlem - Polo Grounds Towers", 40.83170, -73.93720, 280),
     "mn_grant": ("Harlem - General Grant Houses", 40.8139, -73.9565, 260),
-    "mn_wagner_taft": ("East Harlem - Wagner & Taft", 40.7995, -73.9360, 280),
-    "bk_brownsville": ("Brooklyn - Brownsville Projects", 40.6626, -73.9096, 260),
+    "mn_wagner": ("East Harlem - Robert F. Wagner Houses", 40.80026, -73.93230, 280),
+    "mn_taft": ("East Harlem - Senator Robert A. Taft Houses", 40.79850, -73.94620, 280),
+    "bk_brownsville": ("Brooklyn - Brownsville / Van Dyke / Tilden", 40.66527, -73.90606, 300),
     "bk_canarsie": ("Brooklyn - Canarsie Residential", 40.6402, -73.9016, 250),
     "bk_flatbush": ("Brooklyn - Flatbush / Church Ave", 40.6497, -73.9585, 250),
-    "bk_bedstuy_marcy": ("Brooklyn - Bed-Stuy & Marcy", 40.6976, -73.9502, 260),
-    "bk_east_ny_pink": ("Brooklyn - East NY / Pink Houses", 40.6682, -73.8632, 270),
+    "bk_bedstuy_marcy": ("Brooklyn - Bed-Stuy & Marcy Houses", 40.69720, -73.95160, 260),
+    "bk_east_ny_pink": ("Brooklyn - East NY / Pink Houses", 40.66830, -73.86700, 270),
     "qn_queensbridge": ("Queens - Queensbridge Houses", 40.7554, -73.9452, 290),
-    "qn_south_jamaica": ("Queens - South Jamaica (40 Projects)", 40.6946, -73.7908, 260),
+    "qn_south_jamaica": ("Queens - South Jamaica Houses I & II", 40.69770, -73.79600, 260),
 }
 
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_utc": "2026-12-01T09:43:48Z",
+  "generated_utc": "2026-12-02T04:26:25Z",
   "slot_id": "bx_highbridge",
   "label": "Bronx - Highbridge Gardens",
   "global_grid": {
@@ -9,54 +9,54 @@
       "lon": -73.9855
     },
     "slot_origin_wgs84": {
-      "lat": 40.8364,
-      "lon": -73.9284
+      "lat": 40.8373,
+      "lon": -73.9298
     },
     "slot_origin_global_xy_m": [
-      4814.785,
-      8666.336
+      4696.735,
+      8765.822
     ],
     "bounds_local_en_m": {
-      "min_e": -260.307,
-      "max_e": 260.308,
+      "min_e": -260.311,
+      "max_e": 260.31,
       "min_n": -260.0,
       "max_n": 260.0,
       "width_m": 520.62,
       "height_m": 520.0
     },
     "seam_stats": {
-      "owned_by_this_tile": 191,
-      "owned_by_neighbor_tile": 18,
-      "skyline_ring": 277
+      "owned_by_this_tile": 84,
+      "owned_by_neighbor_tile": 12,
+      "skyline_ring": 282
     },
     "elevation_stats_m": {
-      "min_abs_m": 3.66,
-      "max_abs_m": 35.05,
-      "relief_m": 31.39
+      "min_abs_m": 2.44,
+      "max_abs_m": 34.44,
+      "relief_m": 32.0
     }
   },
   "inventory": {
-    "core_buildings": 209,
-    "skyline_buildings": 277,
+    "core_buildings": 96,
+    "skyline_buildings": 282,
     "archetype_counts": {
-      "commercial_strip": 10,
-      "prewar_apartment": 44,
+      "commercial_strip": 5,
       "nycha_tower": 6,
-      "brownstone_rowhouse": 75,
-      "industrial_auto": 4,
-      "modern_infill": 21,
-      "outer_boro_house": 13,
-      "church_civic": 4,
+      "brownstone_rowhouse": 28,
+      "modern_infill": 11,
+      "prewar_apartment": 20,
+      "church_civic": 1,
+      "tenement_bodega": 9,
+      "industrial_auto": 1,
       "gas_station": 2,
-      "school_civic": 7,
-      "tenement_bodega": 21,
-      "postwar_apartment": 2
+      "school_civic": 3,
+      "outer_boro_house": 9,
+      "postwar_apartment": 1
     },
-    "roads": 46,
+    "roads": 31,
     "roads_source": "nyc_cscl",
     "parks_and_courts": 0,
-    "trees": 346,
-    "hydrants": 56,
+    "trees": 185,
+    "hydrants": 34,
     "pois": 0,
     "has_aerial": true
   },
@@ -65,12 +65,12 @@
     "calibrated_cameras": 0,
     "capture_year_histogram": {},
     "owned_buildings_with_photos": 0,
-    "owned_buildings_blind_spot": 191
+    "owned_buildings_blind_spot": 84
   },
   "qa_progress": {
     "verified_1to1": 0,
     "needs_fix": 0,
-    "unverified": 209
+    "unverified": 96
   },
   "anomalies": {
     "time_travel_mismatches": [],
@@ -83,26 +83,35 @@
         "delta_m": 11.88
       },
       {
+        "id": "2003518",
+        "address": "1261 MERRIAM AVENUE",
+        "abs_elev_m": 34.44,
+        "neighbor_median_m": 23.77,
+        "delta_m": 10.67
+      },
+      {
         "id": "2124836",
         "address": "MAJ WM DEEGAN BLVD",
         "abs_elev_m": 3.66,
-        "neighbor_median_m": 28.96,
-        "delta_m": -25.3
+        "neighbor_median_m": 23.47,
+        "delta_m": -19.81
       },
       {
-        "id": "2113108",
-        "address": "1001 UNIVERSITY AVENUE",
-        "abs_elev_m": 18.59,
-        "neighbor_median_m": 31.7,
-        "delta_m": -13.11
+        "id": "2124831",
+        "address": "MAJ WM DEEGAN BLVD",
+        "abs_elev_m": 2.74,
+        "neighbor_median_m": 23.47,
+        "delta_m": -20.73
+      },
+      {
+        "id": "2124835",
+        "address": "MAJ WM DEEGAN BLVD",
+        "abs_elev_m": 2.44,
+        "neighbor_median_m": 23.47,
+        "delta_m": -21.03
       }
     ],
     "storefronts_missing_street_edge": [
-      {
-        "id": "2117845",
-        "address": "1080 OGDEN AVENUE",
-        "archetype": "tenement_bodega"
-      },
       {
         "id": "2117291",
         "address": "1130 OGDEN AVENUE",
@@ -114,12 +123,6 @@
         "id": "2003474",
         "address": "1088 SUMMIT AVENUE",
         "archetype": "commercial_strip",
-        "street_facing": true
-      },
-      {
-        "id": "2115018",
-        "address": "1051 SUMMIT AVNUE",
-        "archetype": "prewar_apartment",
         "street_facing": true
       },
       {
@@ -141,9 +144,9 @@
         "street_facing": true
       },
       {
-        "id": "2092383",
-        "address": "133 WEST 167 STREET",
-        "archetype": "industrial_auto",
+        "id": "2117215",
+        "address": "220 WEST 167 STREET",
+        "archetype": "modern_infill",
         "street_facing": true
       },
       {
@@ -159,27 +162,15 @@
         "street_facing": true
       },
       {
-        "id": "2003262",
-        "address": "1075 NELSON AVENUE",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "2003463",
-        "address": "1046 SUMMIT AVENUE",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "2003212",
-        "address": "132 WEST 165 STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
         "id": "2003502",
         "address": "1218 UNIVERSITY AVENUE",
         "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2003526",
+        "address": "1231 UNIVERSITY AVENUE",
+        "archetype": "church_civic",
         "street_facing": true
       },
       {
@@ -201,39 +192,15 @@
         "street_facing": true
       },
       {
-        "id": "2003244",
-        "address": "1072 NELSON AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2092384",
-        "address": "133 WEST 167 STREET",
-        "archetype": "industrial_auto",
+        "id": "2114106",
+        "address": "1247 UNIVERSITY AVENUE",
+        "archetype": "tenement_bodega",
         "street_facing": true
       },
       {
         "id": "2003475",
         "address": "160 WEST 166 STREET",
         "archetype": "industrial_auto",
-        "street_facing": true
-      },
-      {
-        "id": "2101559",
-        "address": "1066 WOODYCREST AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2003481",
-        "address": "1064 UNIVERSITY AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2117292",
-        "address": "1145 NELSON AVENUE",
-        "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
@@ -249,15 +216,57 @@
         "street_facing": true
       },
       {
-        "id": "2003461",
-        "address": "1038 SUMMIT AVENUE",
+        "id": "2003491",
+        "address": "1087 SUMMIT AVENUE",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2003277",
+        "address": "1121 NELSON AVENUE",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "2003491",
-        "address": "1087 SUMMIT AVENUE",
+        "id": "2113544",
+        "address": "1096 UNIVERSITY AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2109682",
+        "address": "1080 SUMMIT AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2003495",
+        "address": "1110 UNIVERSITY AVENUE",
+        "archetype": "school_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2127840",
+        "address": "BIN 2127840",
         "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
+        "id": "2113105",
+        "address": "1213 UNIVERSITY AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2095217",
+        "address": "1065 UNIVERSITY AVENUE",
+        "archetype": "nycha_tower",
+        "street_facing": true
+      },
+      {
+        "id": "2113546",
+        "address": "1100 UNIVERSITY AVENUE",
+        "archetype": "brownstone_rowhouse",
         "street_facing": true
       }
     ]
@@ -309,20 +318,6 @@
         "street_edges": 31
       },
       {
-        "id": "2003245",
-        "address": "1082 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "Q2",
-        "yearbuilt": 1960,
-        "floors": 1,
-        "height_m": 4.71,
-        "width_m": 6.0,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
         "id": "2117349",
         "address": "200 WEST 167 STREET",
         "landmark": "",
@@ -349,48 +344,6 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 20
-      },
-      {
-        "id": "2003298",
-        "address": "1218 OGDEN AVENUE",
-        "landmark": "",
-        "bldgclass": "I5",
-        "yearbuilt": 1931,
-        "floors": 1,
-        "height_m": 3.58,
-        "width_m": 7.53,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 5
-      },
-      {
-        "id": "2003301",
-        "address": "1181 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "P5",
-        "yearbuilt": 1973,
-        "floors": 3,
-        "height_m": 13.7,
-        "width_m": 22.82,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 12
-      },
-      {
-        "id": "2127146",
-        "address": "180 WEST 165 STREET",
-        "landmark": "",
-        "bldgclass": "W3",
-        "yearbuilt": 2013,
-        "floors": 2,
-        "height_m": 7.62,
-        "width_m": 25.96,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 9
       }
     ],
     "church_civic": [
@@ -404,51 +357,9 @@
         "height_m": 4.95,
         "width_m": 21.42,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 13
-      },
-      {
-        "id": "2003247",
-        "address": "91 WEST 166 STREET",
-        "landmark": "",
-        "bldgclass": "M1",
-        "yearbuilt": 1891,
-        "floors": 3,
-        "height_m": 9.78,
-        "width_m": 11.06,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2003282",
-        "address": "1178 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "M1",
-        "yearbuilt": 1936,
-        "floors": 2,
-        "height_m": 8.66,
-        "width_m": 7.72,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2003280",
-        "address": "1170 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "M1",
-        "yearbuilt": 1953,
-        "floors": 3,
-        "height_m": 9.61,
-        "width_m": 14.53,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 8
       }
     ],
     "modern_infill": [
@@ -462,9 +373,23 @@
         "height_m": 21.95,
         "width_m": 18.79,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 4
+        "street_edges": 8
+      },
+      {
+        "id": "2128886",
+        "address": "237 WEST 167 STREET",
+        "landmark": "",
+        "bldgclass": "D1",
+        "yearbuilt": 2018,
+        "floors": 8,
+        "height_m": 22.56,
+        "width_m": 15.84,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
       },
       {
         "id": "2003492",
@@ -490,7 +415,7 @@
         "height_m": 15.12,
         "width_m": 6.45,
         "storefront": false,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
         "street_edges": 3
       },
@@ -523,18 +448,18 @@
         "street_edges": 3
       },
       {
-        "id": "2124827",
-        "address": "1060 UNIVERSITY AVENUE",
+        "id": "2127158",
+        "address": "240 WEST 167 STREET",
         "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2007,
-        "floors": 7,
-        "height_m": 17.17,
-        "width_m": 7.69,
-        "storefront": false,
+        "bldgclass": "D7",
+        "yearbuilt": 2013,
+        "floors": 11,
+        "height_m": 30.48,
+        "width_m": 16.99,
+        "storefront": true,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 4
+        "street_edges": 7
       },
       {
         "id": "2116375",
@@ -565,48 +490,6 @@
         "street_edges": 3
       },
       {
-        "id": "2130975",
-        "address": "128 WEST 167TH STREET",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2022,
-        "floors": 7,
-        "height_m": 21.34,
-        "width_m": 15.13,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2129665",
-        "address": "1058 UNIVERSITY AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2022,
-        "floors": 7,
-        "height_m": 22.86,
-        "width_m": 17.95,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 8
-      },
-      {
-        "id": "2130857",
-        "address": "1047 OGDEN AVENUE",
-        "landmark": "",
-        "bldgclass": "D7",
-        "yearbuilt": 2022,
-        "floors": 7,
-        "height_m": 27.74,
-        "width_m": 22.8,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 5
-      },
-      {
         "id": "2130623",
         "address": "180 WEST 166 STREET",
         "landmark": "",
@@ -630,121 +513,9 @@
         "height_m": 22.86,
         "width_m": 15.24,
         "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2129709",
-        "address": "1209 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "R2",
-        "yearbuilt": 2005,
-        "floors": 4,
-        "height_m": 10.67,
-        "width_m": 6.15,
-        "storefront": false,
         "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2129707",
-        "address": "1209 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "R2",
-        "yearbuilt": 2005,
-        "floors": 4,
-        "height_m": 10.67,
-        "width_m": 6.0,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
         "street_edges": 3
-      },
-      {
-        "id": "2129706",
-        "address": "1209 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "R2",
-        "yearbuilt": 2005,
-        "floors": 4,
-        "height_m": 10.67,
-        "width_m": 6.17,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2129710",
-        "address": "1209 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "R2",
-        "yearbuilt": 2005,
-        "floors": 4,
-        "height_m": 10.67,
-        "width_m": 6.08,
-        "storefront": false,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 5
-      },
-      {
-        "id": "2129708",
-        "address": "1209 NELSON AVENUE",
-        "landmark": "",
-        "bldgclass": "R2",
-        "yearbuilt": 2005,
-        "floors": 4,
-        "height_m": 10.67,
-        "width_m": 6.28,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2113108",
-        "address": "1001 UNIVERSITY AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2004,
-        "floors": 8,
-        "height_m": 23.61,
-        "width_m": 22.84,
-        "storefront": false,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 12
-      },
-      {
-        "id": "2129692",
-        "address": "1069 ANDERSON AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2023,
-        "floors": 5,
-        "height_m": 15.24,
-        "width_m": 13.27,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2128675",
-        "address": "1086 WOODYCREST AVENUE",
-        "landmark": "",
-        "bldgclass": "D7",
-        "yearbuilt": 2018,
-        "floors": 8,
-        "height_m": 22.25,
-        "width_m": 21.81,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
       }
     ],
     "postwar_apartment": [
@@ -761,20 +532,6 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 13
-      },
-      {
-        "id": "2091251",
-        "address": "1116 WOODYCREST AVENUE",
-        "landmark": "",
-        "bldgclass": "D6",
-        "yearbuilt": 1982,
-        "floors": 7,
-        "height_m": 19.46,
-        "width_m": 17.78,
-        "storefront": true,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 16
       }
     ],
     "nycha_tower": [
@@ -865,34 +622,6 @@
     ],
     "industrial_auto": [
       {
-        "id": "2092383",
-        "address": "133 WEST 167 STREET",
-        "landmark": "",
-        "bldgclass": "G9",
-        "yearbuilt": 1929,
-        "floors": 1,
-        "height_m": 3.7,
-        "width_m": 6.9,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2092384",
-        "address": "133 WEST 167 STREET",
-        "landmark": "",
-        "bldgclass": "G9",
-        "yearbuilt": 1929,
-        "floors": 1,
-        "height_m": 3.94,
-        "width_m": 6.24,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
         "id": "2003475",
         "address": "160 WEST 166 STREET",
         "landmark": "",
@@ -905,20 +634,6 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 6
-      },
-      {
-        "id": "2117295",
-        "address": "133 WEST 167 STREET",
-        "landmark": "",
-        "bldgclass": "G9",
-        "yearbuilt": 1929,
-        "floors": 1,
-        "height_m": 3.96,
-        "width_m": 6.83,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 0
       }
     ]
   },
@@ -980,6 +695,14 @@
       "ownership": "owned"
     },
     {
+      "address": "240 WEST 167 STREET",
+      "archetype": "modern_infill",
+      "height_m": 30.48,
+      "floors": 11,
+      "yearbuilt": 2013,
+      "ownership": "owned"
+    },
+    {
       "address": "1073 SUMMIT AVNUE",
       "archetype": "modern_infill",
       "height_m": 29.26,
@@ -988,20 +711,12 @@
       "ownership": "owned"
     },
     {
-      "address": "1047 OGDEN AVENUE",
+      "address": "180 WEST 166 STREET",
       "archetype": "modern_infill",
-      "height_m": 27.74,
-      "floors": 7,
+      "height_m": 22.86,
+      "floors": 5,
       "yearbuilt": 2022,
       "ownership": "owned"
-    },
-    {
-      "address": "1001 UNIVERSITY AVENUE",
-      "archetype": "modern_infill",
-      "height_m": 23.61,
-      "floors": 8,
-      "yearbuilt": 2004,
-      "ownership": "neighbor_overlap"
     }
   ],
   "user_qa_notes": []

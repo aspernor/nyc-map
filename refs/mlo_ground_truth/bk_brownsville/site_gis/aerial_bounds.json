@@ -1,0 +1,30 @@
+{
+  "slot_id": "bk_brownsville",
+  "origin_wgs84": {
+    "lat": 40.66527,
+    "lon": -73.90606
+  },
+  "bbox_wgs84": [
+    -73.9092824,
+    40.6628092,
+    -73.9028376,
+    40.6677308
+  ],
+  "extent_m": {
+    "min_e": -272.1,
+    "min_n": -272.1,
+    "max_e": 272.1,
+    "max_n": 272.1,
+    "width_m": 544.2,
+    "height_m": 544.2
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

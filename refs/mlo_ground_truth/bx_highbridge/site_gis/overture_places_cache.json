@@ -1,0 +1,252 @@
+{
+  "source": "overture_stac_duckdb:2026-11-18.0",
+  "release": "2026-11-18.0",
+  "places": [
+    {
+      "id": "ov_cb4b972f-6f9b-42ed-9ce1-47aa91bc5d18",
+      "overture_cat": "day_care_preschool",
+      "lat": 40.83543,
+      "lon": -73.92907
+    },
+    {
+      "id": "ov_beae38ca-9ff0-4a49-af4d-6dc454f9adbd",
+      "overture_cat": "money_transfer_service",
+      "lat": 40.83542,
+      "lon": -73.92798
+    },
+    {
+      "id": "ov_18271baa-415a-4ac3-bd00-d59e15788c02",
+      "overture_cat": "key_and_locksmith",
+      "lat": 40.8354994,
+      "lon": -73.9282207
+    },
+    {
+      "id": "ov_f8405a4e-347a-4cb7-ad45-04e5cc58c4a4",
+      "overture_cat": "coffee_shop",
+      "lat": 40.83549964,
+      "lon": -73.92822453
+    },
+    {
+      "id": "ov_e0659dbc-3415-4beb-9f81-7297319e5cdd",
+      "overture_cat": "kiosk",
+      "lat": 40.835495,
+      "lon": -73.928253
+    },
+    {
+      "id": "ov_17aca390-5a8d-41eb-92bf-12052cb66d75",
+      "overture_cat": "convenience_store",
+      "lat": 40.8353,
+      "lon": -73.9281
+    },
+    {
+      "id": "ov_7ee6d44a-23dd-436b-bcca-57989d8c5cdc",
+      "overture_cat": "discount_store",
+      "lat": 40.8353287,
+      "lon": -73.9283003
+    },
+    {
+      "id": "ov_6027bb8e-a806-445b-b478-fcc585ddc8e1",
+      "overture_cat": "parking",
+      "lat": 40.8356235,
+      "lon": -73.9283095
+    },
+    {
+      "id": "ov_2c6fa38f-e560-45bc-a8ea-f40ecd1c2420",
+      "overture_cat": "charity_organization",
+      "lat": 40.8359605,
+      "lon": -73.9283927
+    },
+    {
+      "id": "ov_f54e29a0-21e5-4e4f-a535-b6da1af64ff0",
+      "overture_cat": "elementary_school",
+      "lat": 40.83602541,
+      "lon": -73.92844362
+    },
+    {
+      "id": "ov_83bd68d2-0af2-46d7-9328-f4c9a22fc8de",
+      "overture_cat": "courier_and_delivery_service",
+      "lat": 40.8363876342773,
+      "lon": -73.9278030395508
+    },
+    {
+      "id": "ov_69f57aee-d0b2-495a-a777-0ce01254df24",
+      "overture_cat": "child_care_and_day_care",
+      "lat": 40.836367,
+      "lon": -73.927782
+    },
+    {
+      "id": "ov_2652d995-d927-4bf7-bf55-1e8e7f56b60d",
+      "overture_cat": "food_and_beverage_store",
+      "lat": 40.83634428,
+      "lon": -73.92782031
+    },
+    {
+      "id": "ov_7852206f-663f-4d63-894e-ea8357c54ea0",
+      "overture_cat": "historic_site",
+      "lat": 40.836299,
+      "lon": -73.92766258
+    },
+    {
+      "id": "ov_bd5f1b12-d98d-4310-9b86-2f4ba7bb3b40",
+      "overture_cat": "handyman",
+      "lat": 40.83635457,
+      "lon": -73.92713021
+    },
+    {
+      "id": "ov_f6511d22-12c0-423d-bc89-920583644479",
+      "overture_cat": "music_venue",
+      "lat": 40.83632,
+      "lon": -73.92731
+    },
+    {
+      "id": "ov_4bc6a217-6b02-4ec1-8315-e7657c1f5648",
+      "overture_cat": "package_locker",
+      "lat": 40.8359535,
+      "lon": -73.9275336
+    },
+    {
+      "id": "ov_086bb5a2-0366-4981-9d67-06ac39f88ed2",
+      "overture_cat": "key_and_locksmith",
+      "lat": 40.8357446,
+      "lon": -73.9274671
+    },
+    {
+      "id": "ov_4217c94e-33c4-45e2-870b-f4f2f1e138e9",
+      "overture_cat": "grocery_store",
+      "lat": 40.83579,
+      "lon": -73.9275
+    },
+    {
+      "id": "ov_05b0e480-5129-4789-883d-b1170f73f28b",
+      "overture_cat": "grocery_store",
+      "lat": 40.83579,
+      "lon": -73.9275
+    },
+    {
+      "id": "ov_c4f5a9a3-3ff7-40dc-ad32-a662c9ff60a0",
+      "overture_cat": "burger_restaurant",
+      "lat": 40.8375554,
+      "lon": -73.9273711
+    },
+    {
+      "id": "ov_69992a65-cada-4f17-9713-4311a71fca9b",
+      "overture_cat": "pizza_restaurant",
+      "lat": 40.83754585,
+      "lon": -73.92743982
+    },
+    {
+      "id": "ov_1197de83-1f34-4233-9b7f-b3f8cb41f93d",
+      "overture_cat": "insurance_agency",
+      "lat": 40.83733851000071,
+      "lon": -73.92700847001242
+    },
+    {
+      "id": "ov_8cb32dff-3cf2-45b7-813a-c3a99f58e737",
+      "overture_cat": "day_care_preschool",
+      "lat": 40.837361,
+      "lon": -73.927854
+    },
+    {
+      "id": "ov_9a922ee3-2cd2-4101-a229-494b09af2a08",
+      "overture_cat": "preschool",
+      "lat": 40.83750508,
+      "lon": -73.92789573
+    },
+    {
+      "id": "ov_115375fa-78b2-4d6e-9130-3513f876f718",
+      "overture_cat": "contractor",
+      "lat": 40.83779221757342,
+      "lon": -73.9278703846126
+    },
+    {
+      "id": "ov_193826ff-79b7-4616-9c5f-3da0eb468617",
+      "overture_cat": "community_center",
+      "lat": 40.83731,
+      "lon": -73.929076212354
+    },
+    {
+      "id": "ov_b36c2231-ce28-475d-a845-71ea0baaf0c8",
+      "overture_cat": "restaurant",
+      "lat": 40.8357799,
+      "lon": -73.928619
+    },
+    {
+      "id": "ov_a3edf16f-720b-4f8d-bafb-48b64205720c",
+      "overture_cat": "second_hand_store",
+      "lat": 40.83566,
+      "lon": -73.929014
+    },
+    {
+      "id": "ov_96145f54-d552-46b3-8b28-d45e697b86c4",
+      "overture_cat": "",
+      "lat": 40.8361316,
+      "lon": -73.9298673
+    },
+    {
+      "id": "ov_4af6981a-f442-4e54-8dc6-78e04e767b93",
+      "overture_cat": "train_station",
+      "lat": 40.83587310381073,
+      "lon": -73.93088664018293
+    },
+    {
+      "id": "ov_1d82b0de-e671-4b56-be73-73f40e56190e",
+      "overture_cat": "train_station",
+      "lat": 40.838194444444,
+      "lon": -73.931388888889
+    },
+    {
+      "id": "ov_77b3cecf-4d86-44e8-a68a-35e4e4bf891d",
+      "overture_cat": "child_care_and_day_care",
+      "lat": 40.8380475,
+      "lon": -73.9292789
+    },
+    {
+      "id": "ov_f210fc69-177d-4fdb-a577-3806eaaa2f18",
+      "overture_cat": "community_center",
+      "lat": 40.83789863,
+      "lon": -73.92854591
+    },
+    {
+      "id": "ov_1e98e18a-575a-438f-ac02-c5d9623eaeef",
+      "overture_cat": "medical_service_organization",
+      "lat": 40.83928063,
+      "lon": -73.92870907
+    },
+    {
+      "id": "ov_39a186f2-2ffa-4503-a7b9-8eb9bfa8c0ac",
+      "overture_cat": "clothing_store",
+      "lat": 40.83881812,
+      "lon": -73.92769925
+    },
+    {
+      "id": "ov_da224923-69ed-4b83-808a-82e42ecff6a8",
+      "overture_cat": "event_photography_service",
+      "lat": 40.83886224,
+      "lon": -73.92839984
+    },
+    {
+      "id": "ov_cb36b77e-d77b-4a4e-b385-3cd3437af152",
+      "overture_cat": "day_care_preschool",
+      "lat": 40.83828296000001,
+      "lon": -73.9278379
+    },
+    {
+      "id": "ov_450b37eb-3cdd-417d-82fb-41df3018722c",
+      "overture_cat": "middle_school",
+      "lat": 40.83822952,
+      "lon": -73.92802969
+    },
+    {
+      "id": "ov_d8ae5d9c-4eb0-42f4-aa4d-3ff7f7a82e59",
+      "overture_cat": "plumbing",
+      "lat": 40.8382089,
+      "lon": -73.9273359
+    },
+    {
+      "id": "ov_30df2a66-403e-414e-ae3d-ef3f53c760e5",
+      "overture_cat": "social_and_human_service",
+      "lat": 40.8381344813184,
+      "lon": -73.92718326890729
+    }
+  ]
+}

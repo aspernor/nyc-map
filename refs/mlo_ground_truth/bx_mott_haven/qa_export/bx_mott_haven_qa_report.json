@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_utc": "2026-12-01T09:45:45Z",
+  "generated_utc": "2026-12-02T04:25:54Z",
   "slot_id": "bx_mott_haven",
   "label": "Bronx - Mott Haven Houses",
   "global_grid": {
@@ -9,53 +9,53 @@
       "lon": -73.9855
     },
     "slot_origin_wgs84": {
-      "lat": 40.8109,
-      "lon": -73.9212
+      "lat": 40.8118,
+      "lon": -73.9225
     },
     "slot_origin_global_xy_m": [
-      5421.904,
-      5847.566
+      5312.285,
+      5947.052
     ],
     "bounds_local_en_m": {
-      "min_e": -260.207,
-      "max_e": 260.207,
+      "min_e": -260.211,
+      "max_e": 260.211,
       "min_n": -260.0,
       "max_n": 260.0,
-      "width_m": 520.41,
+      "width_m": 520.42,
       "height_m": 520.0
     },
     "seam_stats": {
-      "owned_by_this_tile": 434,
-      "owned_by_neighbor_tile": 29,
-      "skyline_ring": 536
+      "owned_by_this_tile": 381,
+      "owned_by_neighbor_tile": 26,
+      "skyline_ring": 481
     },
     "elevation_stats_m": {
-      "min_abs_m": 3.35,
-      "max_abs_m": 12.5,
-      "relief_m": 9.15
+      "min_abs_m": 4.27,
+      "max_abs_m": 12.19,
+      "relief_m": 7.92
     }
   },
   "inventory": {
-    "core_buildings": 463,
-    "skyline_buildings": 536,
+    "core_buildings": 407,
+    "skyline_buildings": 481,
     "archetype_counts": {
-      "brownstone_rowhouse": 210,
-      "prewar_apartment": 41,
+      "brownstone_rowhouse": 200,
+      "prewar_apartment": 28,
       "tenement_bodega": 52,
-      "industrial_auto": 1,
+      "outer_boro_house": 42,
+      "industrial_auto": 3,
       "modern_infill": 6,
-      "school_civic": 25,
-      "nycha_tower": 15,
-      "outer_boro_house": 86,
-      "church_civic": 9,
-      "commercial_strip": 15,
-      "postwar_apartment": 3
+      "postwar_apartment": 1,
+      "church_civic": 11,
+      "school_civic": 20,
+      "commercial_strip": 22,
+      "nycha_tower": 22
     },
     "roads": 150,
     "roads_source": "osm",
     "parks_and_courts": 12,
-    "trees": 305,
-    "hydrants": 57,
+    "trees": 264,
+    "hydrants": 59,
     "pois": 53,
     "has_aerial": true
   },
@@ -64,21 +64,69 @@
     "calibrated_cameras": 0,
     "capture_year_histogram": {},
     "owned_buildings_with_photos": 0,
-    "owned_buildings_blind_spot": 434
+    "owned_buildings_blind_spot": 381
   },
   "qa_progress": {
     "verified_1to1": 0,
     "needs_fix": 0,
-    "unverified": 463
+    "unverified": 407
   },
   "anomalies": {
     "time_travel_mismatches": [],
     "elevation_outliers": [],
-    "storefronts_missing_street_edge": [],
+    "storefronts_missing_street_edge": [
+      {
+        "id": "2000664",
+        "address": "461 WILLIS AVENUE",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2092116",
+        "address": "447 WILLIS AVENUE",
+        "archetype": "commercial_strip"
+      },
+      {
+        "id": "2000663",
+        "address": "370 EAST 146 STREET",
+        "archetype": "commercial_strip"
+      },
+      {
+        "id": "2092115",
+        "address": "447 WILLIS AVENUE",
+        "archetype": "commercial_strip"
+      },
+      {
+        "id": "2092117",
+        "address": "447 WILLIS AVENUE",
+        "archetype": "commercial_strip"
+      },
+      {
+        "id": "2000662",
+        "address": "366 EAST 146 STREET",
+        "archetype": "tenement_bodega"
+      },
+      {
+        "id": "2099666",
+        "address": "463 WILLIS AVENUE",
+        "archetype": "commercial_strip"
+      }
+    ],
     "blind_spot_street_buildings": [
       {
         "id": "2000619",
         "address": "284 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000617",
+        "address": "280 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000695",
+        "address": "269 ALEXANDER AVENUE",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
@@ -89,9 +137,39 @@
         "street_facing": true
       },
       {
+        "id": "2000692",
+        "address": "306 EAST 139 STREET",
+        "archetype": "prewar_apartment",
+        "street_facing": true
+      },
+      {
         "id": "2000741",
         "address": "311 ALEXANDER AVENUE",
         "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000585",
+        "address": "330 EAST 139 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2117377",
+        "address": "273 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000738",
+        "address": "320 EAST 141 STREET",
+        "archetype": "tenement_bodega",
+        "street_facing": true
+      },
+      {
+        "id": "2000720",
+        "address": "281 ALEXANDER AVENUE",
+        "archetype": "outer_boro_house",
         "street_facing": true
       },
       {
@@ -101,129 +179,87 @@
         "street_facing": true
       },
       {
+        "id": "2000713",
+        "address": "295 ALEXANDER AVENUE",
+        "archetype": "outer_boro_house",
+        "street_facing": true
+      },
+      {
+        "id": "2000721",
+        "address": "279 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
         "id": "2000587",
         "address": "342 EAST 139 STREET",
         "archetype": "prewar_apartment",
         "street_facing": true
       },
       {
-        "id": "2000586",
-        "address": "340 EAST 139 STREET",
-        "archetype": "prewar_apartment",
-        "street_facing": true
-      },
-      {
-        "id": "2000606",
-        "address": "351 EAST 138 STREET",
-        "archetype": "tenement_bodega",
-        "street_facing": true
-      },
-      {
-        "id": "2000623",
-        "address": "292 ALEXANDER AVENUE",
+        "id": "2000705",
+        "address": "2594 3 AVENUE",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "2000620",
-        "address": "286 ALEXANDER AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2000622",
-        "address": "290 ALEXANDER AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2000616",
-        "address": "278 ALEXANDER AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2000618",
-        "address": "282 ALEXANDER AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2115796",
-        "address": "346 EAST 139 STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "2000621",
-        "address": "288 ALEXANDER AVENUE",
-        "archetype": "brownstone_rowhouse",
-        "street_facing": true
-      },
-      {
-        "id": "2000607",
-        "address": "349 EAST 138 STREET",
-        "archetype": "tenement_bodega",
-        "street_facing": true
-      },
-      {
-        "id": "2000624",
-        "address": "294 ALEXANDER AVENUE",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "2000605",
-        "address": "353 EAST 138 STREET",
-        "archetype": "tenement_bodega",
-        "street_facing": true
-      },
-      {
-        "id": "2128571",
-        "address": "313 ALEXANDER AVENUE",
+        "id": "2120108",
+        "address": "338 EAST 139 STREET",
         "archetype": "modern_infill",
         "street_facing": true
       },
       {
-        "id": "2102176",
-        "address": "388 WILLIS AVENUE",
-        "archetype": "school_civic",
+        "id": "2000609",
+        "address": "343 EAST 138 STREET",
+        "archetype": "tenement_bodega",
         "street_facing": true
       },
       {
-        "id": "2000447",
-        "address": "416 EAST 144 STREET",
+        "id": "2000745",
+        "address": "313 EAST 140 STREET",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "2098017",
-        "address": "425 EAST 144 STREET",
-        "archetype": "outer_boro_house",
-        "street_facing": true
-      },
-      {
-        "id": "2000496",
-        "address": "411 EAST 144 STREET",
+        "id": "2000727",
+        "address": "287 EAST 139 STREET",
         "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "2097038",
-        "address": "2712 3 AVENUE",
-        "archetype": "school_civic",
+        "id": "2000584",
+        "address": "272 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
         "street_facing": true
       },
       {
-        "id": "2125663",
-        "address": "427 EAST 144 STREET",
+        "id": "2000699",
+        "address": "261 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000615",
+        "address": "276 ALEXANDER AVENUE",
         "archetype": "outer_boro_house",
         "street_facing": true
       },
       {
-        "id": "2098220",
-        "address": "416 WILLIS AVENUE",
-        "archetype": "school_civic",
+        "id": "2097032",
+        "address": "230 ALEXANDER AVENUE",
+        "archetype": "church_civic",
+        "street_facing": true
+      },
+      {
+        "id": "2000724",
+        "address": "295 EAST 139 STREET",
+        "archetype": "brownstone_rowhouse",
+        "street_facing": true
+      },
+      {
+        "id": "2000714",
+        "address": "293 ALEXANDER AVENUE",
+        "archetype": "brownstone_rowhouse",
         "street_facing": true
       }
     ]
@@ -241,9 +277,51 @@
         "height_m": 15.72,
         "width_m": 22.57,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 6
+      },
+      {
+        "id": "2000707",
+        "address": "296 EAST 140 STREET",
+        "landmark": "",
+        "bldgclass": "I5",
+        "yearbuilt": 1973,
+        "floors": 3,
+        "height_m": 15.7,
+        "width_m": 30.32,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
+      },
+      {
+        "id": "2000308",
+        "address": "468 EAST 140 STREET",
+        "landmark": "Public School Number 40",
+        "bldgclass": "W1",
+        "yearbuilt": 1966,
+        "floors": 4,
+        "height_m": 13.73,
+        "width_m": 58.23,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 14
+      },
+      {
+        "id": "2000591",
+        "address": "386 EAST 139 STREET",
+        "landmark": "Public School 49",
+        "bldgclass": "C7",
+        "yearbuilt": 1905,
+        "floors": 5,
+        "height_m": 17.32,
+        "width_m": 7.53,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 5
       },
       {
         "id": "2102176",
@@ -297,23 +375,23 @@
         "height_m": 12.28,
         "width_m": 38.18,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 10
       },
       {
-        "id": "2000493",
-        "address": "416 EAST 145TH STREET",
-        "landmark": "Saint Pius V Roman Catholic Church",
-        "bldgclass": "W9",
-        "yearbuilt": 1907,
-        "floors": 2,
-        "height_m": 13.93,
-        "width_m": 16.55,
+        "id": "2115799",
+        "address": "371 EAST 145 STREET",
+        "landmark": "",
+        "bldgclass": "P5",
+        "yearbuilt": 2001,
+        "floors": 1,
+        "height_m": 4.1,
+        "width_m": 15.04,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 5
+        "street_edges": 8
       },
       {
         "id": "2000495",
@@ -325,23 +403,23 @@
         "height_m": 20.35,
         "width_m": 22.46,
         "storefront": false,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
         "street_edges": 3
       },
       {
-        "id": "2000494",
-        "address": "416 EAST 145TH STREET",
+        "id": "2117376",
+        "address": "2712 3 AVENUE",
         "landmark": "",
-        "bldgclass": "W9",
-        "yearbuilt": 1907,
-        "floors": 2,
-        "height_m": 15.85,
-        "width_m": 9.85,
+        "bldgclass": "W1",
+        "yearbuilt": 1958,
+        "floors": 1,
+        "height_m": 4.73,
+        "width_m": 6.28,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 7
+        "street_edges": 4
       },
       {
         "id": "2000752",
@@ -358,6 +436,20 @@
         "street_edges": 6
       },
       {
+        "id": "2000957",
+        "address": "339 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "W1",
+        "yearbuilt": 1972,
+        "floors": 4,
+        "height_m": 18.36,
+        "width_m": 60.85,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
         "id": "2090408",
         "address": "337 ALEXANDER AVENUE",
         "landmark": "",
@@ -370,48 +462,6 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 5
-      },
-      {
-        "id": "2000391",
-        "address": "452 EAST 142 STREET",
-        "landmark": "Junior High School 30",
-        "bldgclass": "W1",
-        "yearbuilt": 1957,
-        "floors": 4,
-        "height_m": 14.84,
-        "width_m": 72.01,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 20
-      },
-      {
-        "id": "2000077",
-        "address": "304 BROOK AVENUE",
-        "landmark": "",
-        "bldgclass": "W1",
-        "yearbuilt": 1961,
-        "floors": 4,
-        "height_m": 14.71,
-        "width_m": 39.16,
-        "storefront": false,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 22
-      },
-      {
-        "id": "2127605",
-        "address": "468 EAST 140 STREET",
-        "landmark": "",
-        "bldgclass": "W1",
-        "yearbuilt": 1966,
-        "floors": 1,
-        "height_m": 3.96,
-        "width_m": 6.49,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 1
       },
       {
         "id": "2000645",
@@ -470,20 +520,6 @@
         "street_edges": 4
       },
       {
-        "id": "2000591",
-        "address": "386 EAST 139 STREET",
-        "landmark": "Public School 49",
-        "bldgclass": "C7",
-        "yearbuilt": 1905,
-        "floors": 5,
-        "height_m": 17.32,
-        "width_m": 7.53,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 5
-      },
-      {
         "id": "2000364",
         "address": "340 WILLIS AVENUE",
         "landmark": "",
@@ -510,79 +546,65 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
-      },
+      }
+    ],
+    "church_civic": [
       {
-        "id": "2086382",
-        "address": "420 EAST 146 STREET",
-        "landmark": "Junior High School 37",
-        "bldgclass": "D1",
-        "yearbuilt": 1905,
+        "id": "2097031",
+        "address": "230 ALEXANDER AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1900,
         "floors": 4,
-        "height_m": 21.31,
-        "width_m": 45.79,
+        "height_m": 19.31,
+        "width_m": 21.64,
         "storefront": false,
         "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 9
+        "street_edges": 5
       },
       {
-        "id": "2117358",
-        "address": "416 EAST 145TH STREET",
+        "id": "2097032",
+        "address": "230 ALEXANDER AVENUE",
         "landmark": "",
-        "bldgclass": "W9",
-        "yearbuilt": 1907,
-        "floors": 2,
-        "height_m": 5.41,
-        "width_m": 6.98,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 1
-      },
-      {
-        "id": "2000308",
-        "address": "468 EAST 140 STREET",
-        "landmark": "Public School Number 40",
-        "bldgclass": "W1",
-        "yearbuilt": 1966,
+        "bldgclass": "M1",
+        "yearbuilt": 1900,
         "floors": 4,
-        "height_m": 13.73,
-        "width_m": 58.23,
+        "height_m": 39.02,
+        "width_m": 28.82,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
-        "street_edges": 14
+        "street_edges": 11
       },
       {
-        "id": "2101568",
-        "address": "431 EAST 138 STREET",
-        "landmark": "Metro by T-Mobile",
-        "bldgclass": "W9",
-        "yearbuilt": 1997,
-        "floors": 3,
-        "height_m": 10.19,
-        "width_m": 28.94,
+        "id": "2000734",
+        "address": "2612 3 AVENUE",
+        "landmark": "",
+        "bldgclass": "M1",
+        "yearbuilt": 1931,
+        "floors": 1,
+        "height_m": 4.79,
+        "width_m": 6.99,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
       },
       {
-        "id": "2000241",
-        "address": "416 EAST 138 STREET",
+        "id": "2000279",
+        "address": "286 WILLIS AVENUE",
         "landmark": "",
-        "bldgclass": "N9",
+        "bldgclass": "M1",
         "yearbuilt": 1931,
-        "floors": 5,
-        "height_m": 17.01,
-        "width_m": 7.59,
+        "floors": 3,
+        "height_m": 10.42,
+        "width_m": 7.28,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 3
-      }
-    ],
-    "church_civic": [
+      },
       {
         "id": "2000490",
         "address": "413 EAST 143 STREET",
@@ -592,20 +614,6 @@
         "floors": 2,
         "height_m": 15.67,
         "width_m": 21.25,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 4
-      },
-      {
-        "id": "2000492",
-        "address": "414 EAST 145 STREET",
-        "landmark": "",
-        "bldgclass": "M4",
-        "yearbuilt": 1907,
-        "floors": 4,
-        "height_m": 16.42,
-        "width_m": 5.71,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
@@ -626,14 +634,14 @@
         "street_edges": 3
       },
       {
-        "id": "2090403",
-        "address": "471 EAST 142 STREET",
+        "id": "2000653",
+        "address": "2692 3 AVENUE",
         "landmark": "",
         "bldgclass": "M1",
-        "yearbuilt": 1990,
+        "yearbuilt": 1931,
         "floors": 2,
-        "height_m": 8.3,
-        "width_m": 17.76,
+        "height_m": 13.22,
+        "width_m": 15.29,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
@@ -662,20 +670,6 @@
         "floors": 2,
         "height_m": 9.66,
         "width_m": 5.61,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2000279",
-        "address": "286 WILLIS AVENUE",
-        "landmark": "",
-        "bldgclass": "M1",
-        "yearbuilt": 1931,
-        "floors": 3,
-        "height_m": 10.42,
-        "width_m": 7.28,
         "storefront": false,
         "ownership": "owned",
         "matched_photos": 0,
@@ -721,7 +715,7 @@
         "height_m": 16.15,
         "width_m": 6.67,
         "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
       },
@@ -740,6 +734,20 @@
         "street_edges": 2
       },
       {
+        "id": "2000667",
+        "address": "363 EAST 145 STREET",
+        "landmark": "",
+        "bldgclass": "C1",
+        "yearbuilt": 2021,
+        "floors": 4,
+        "height_m": 8.12,
+        "width_m": 6.44,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
+      },
+      {
         "id": "2115492",
         "address": "318 EAST 141 STREET",
         "landmark": "",
@@ -749,21 +757,7 @@
         "height_m": 13.41,
         "width_m": 7.08,
         "storefront": false,
-        "ownership": "neighbor_overlap",
-        "matched_photos": 0,
-        "street_edges": 3
-      },
-      {
-        "id": "2127460",
-        "address": "462 EAST 144 STREET",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 2013,
-        "floors": 6,
-        "height_m": 19.47,
-        "width_m": 17.56,
-        "storefront": false,
-        "ownership": "neighbor_overlap",
+        "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 3
       },
@@ -798,62 +792,34 @@
     ],
     "postwar_apartment": [
       {
-        "id": "2091067",
-        "address": "489 EAST 142 STREET",
+        "id": "2000689",
+        "address": "271 EAST 138 STREET",
         "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1973,
-        "floors": 6,
-        "height_m": 19.75,
-        "width_m": 13.91,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 11
-      },
-      {
-        "id": "2103369",
-        "address": "489 EAST 142 STREET",
-        "landmark": "",
-        "bldgclass": "D3",
-        "yearbuilt": 1973,
-        "floors": 6,
-        "height_m": 19.5,
-        "width_m": 14.26,
+        "bldgclass": "D1",
+        "yearbuilt": 1965,
+        "floors": 7,
+        "height_m": 20.68,
+        "width_m": 60.3,
         "storefront": false,
         "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 11
-      },
-      {
-        "id": "2000269",
-        "address": "455 EAST 138 STREET",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 1983,
-        "floors": 6,
-        "height_m": 17.46,
-        "width_m": 19.81,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 10
+        "street_edges": 9
       }
     ],
     "nycha_tower": [
       {
-        "id": "2093916",
-        "address": "175 WILLIS AVENUE",
+        "id": "2091139",
+        "address": "188 LINCOLN AVENUE",
         "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 1961,
-        "floors": 19,
-        "height_m": 53.26,
+        "bldgclass": "D3",
+        "yearbuilt": 1964,
+        "floors": 20,
+        "height_m": 53.95,
         "width_m": 24.0,
         "storefront": false,
         "ownership": "neighbor_overlap",
         "matched_photos": 0,
-        "street_edges": 13
+        "street_edges": 9
       },
       {
         "id": "2091102",
@@ -868,6 +834,20 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 8
+      },
+      {
+        "id": "2091129",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 35.97,
+        "width_m": 34.98,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 0
       },
       {
         "id": "2091099",
@@ -912,6 +892,76 @@
         "street_edges": 11
       },
       {
+        "id": "2091121",
+        "address": "414 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 5,
+        "height_m": 16.76,
+        "width_m": 40.51,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2091127",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 5,
+        "height_m": 17.68,
+        "width_m": 41.29,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
+        "id": "2091136",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 36.11,
+        "width_m": 31.19,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 6
+      },
+      {
+        "id": "2091125",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 5,
+        "height_m": 17.98,
+        "width_m": 41.14,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
+        "id": "2091132",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 35.97,
+        "width_m": 35.34,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
+      },
+      {
         "id": "2091103",
         "address": "355 EAST 143 STREET",
         "landmark": "",
@@ -926,6 +976,20 @@
         "street_edges": 5
       },
       {
+        "id": "2091126",
+        "address": "300 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 14,
+        "height_m": 40.44,
+        "width_m": 30.86,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 0
+      },
+      {
         "id": "2127154",
         "address": "355 EAST 143 STREET",
         "landmark": "",
@@ -938,6 +1002,20 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 0
+      },
+      {
+        "id": "2091122",
+        "address": "414 MORRIS AVENUE",
+        "landmark": "",
+        "bldgclass": "D3",
+        "yearbuilt": 1950,
+        "floors": 13,
+        "height_m": 34.44,
+        "width_m": 35.01,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 7
       },
       {
         "id": "2091098",
@@ -977,7 +1055,7 @@
         "height_m": 24.38,
         "width_m": 38.71,
         "storefront": false,
-        "ownership": "owned",
+        "ownership": "neighbor_overlap",
         "matched_photos": 0,
         "street_edges": 6
       },
@@ -1036,20 +1114,6 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 4
-      },
-      {
-        "id": "2093917",
-        "address": "175 WILLIS AVENUE",
-        "landmark": "",
-        "bldgclass": "D1",
-        "yearbuilt": 1961,
-        "floors": 19,
-        "height_m": 50.79,
-        "width_m": 25.66,
-        "storefront": false,
-        "ownership": "owned",
-        "matched_photos": 0,
-        "street_edges": 21
       }
     ],
     "industrial_auto": [
@@ -1066,6 +1130,34 @@
         "ownership": "owned",
         "matched_photos": 0,
         "street_edges": 6
+      },
+      {
+        "id": "2000730",
+        "address": "279 EAST 139 STREET",
+        "landmark": "",
+        "bldgclass": "F5",
+        "yearbuilt": 1913,
+        "floors": 2,
+        "height_m": 9.31,
+        "width_m": 15.12,
+        "storefront": false,
+        "ownership": "neighbor_overlap",
+        "matched_photos": 0,
+        "street_edges": 4
+      },
+      {
+        "id": "2000726",
+        "address": "289 EAST 139 STREET",
+        "landmark": "",
+        "bldgclass": "G1",
+        "yearbuilt": 1931,
+        "floors": 2,
+        "height_m": 5.3,
+        "width_m": 15.04,
+        "storefront": false,
+        "ownership": "owned",
+        "matched_photos": 0,
+        "street_edges": 3
       }
     ]
   },
@@ -1085,6 +1177,14 @@
       "floors": 22,
       "yearbuilt": 1963,
       "ownership": "owned"
+    },
+    {
+      "address": "188 LINCOLN AVENUE",
+      "archetype": "nycha_tower",
+      "height_m": 53.95,
+      "floors": 20,
+      "yearbuilt": 1964,
+      "ownership": "neighbor_overlap"
     },
     {
       "address": "355 EAST 143 STREET",
@@ -1127,14 +1227,6 @@
       "ownership": "owned"
     },
     {
-      "address": "175 WILLIS AVENUE",
-      "archetype": "nycha_tower",
-      "height_m": 53.26,
-      "floors": 19,
-      "yearbuilt": 1961,
-      "ownership": "neighbor_overlap"
-    },
-    {
       "address": "340 ALEXANDER AVENUE",
       "archetype": "nycha_tower",
       "height_m": 52.73,
@@ -1143,11 +1235,11 @@
       "ownership": "owned"
     },
     {
-      "address": "175 WILLIS AVENUE",
+      "address": "300 MORRIS AVENUE",
       "archetype": "nycha_tower",
-      "height_m": 50.79,
-      "floors": 19,
-      "yearbuilt": 1961,
+      "height_m": 40.44,
+      "floors": 14,
+      "yearbuilt": 1950,
       "ownership": "owned"
     }
   ],

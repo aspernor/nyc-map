@@ -1,0 +1,30 @@
+{
+  "slot_id": "bk_flatbush",
+  "origin_wgs84": {
+    "lat": 40.6497,
+    "lon": -73.9585
+  },
+  "bbox_wgs84": [
+    -73.9611403,
+    40.6476833,
+    -73.9558597,
+    40.6517167
+  ],
+  "extent_m": {
+    "min_e": -223.0,
+    "min_n": -223.0,
+    "max_e": 223.0,
+    "max_n": 223.0,
+    "width_m": 446.0,
+    "height_m": 446.0
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}
