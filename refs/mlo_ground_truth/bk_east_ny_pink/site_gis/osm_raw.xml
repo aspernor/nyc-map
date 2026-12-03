@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (278626 spike-06.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (1183719 spike-07.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
  <bounds minlat="40.6655940" minlon="-73.8705440" maxlat="40.6710060" maxlon="-73.8634560"/>
  <node id="42472539" visible="true" version="3" changeset="62853766" timestamp="2018-09-23T15:25:01Z" user="daniel_solow" uid="1954307" lat="40.6731430" lon="-73.8694470">
   <tag k="highway" v="traffic_signals"/>

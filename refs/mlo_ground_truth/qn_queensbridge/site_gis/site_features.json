@@ -36,7 +36,7 @@
       2048,
       2048
     ],
-    "source": "cached",
+    "source": "nys_its_ortho_latest",
     "slot_alignment_offset_m": [
       0.0,
       0.0
@@ -18838,7 +18838,7 @@
     "sidewalk_lamps": 84
   },
   "compiled_registry_counts": {
-    "hard": 253,
+    "hard": 254,
     "placed": 141,
     "rejected": {
       "street_lamp": 2,

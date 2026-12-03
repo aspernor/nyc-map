@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (265207 spike-06.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (1157287 spike-07.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
  <bounds minlat="40.6944090" minlon="-73.9552560" maxlat="40.6999910" maxlon="-73.9479440"/>
  <node id="42466932" visible="true" version="4" changeset="88038575" timestamp="2020-07-15T14:29:35Z" user="user_385682" uid="385682" lat="40.6959504" lon="-73.9376361"/>
  <node id="42469376" visible="true" version="3" changeset="66757976" timestamp="2019-01-30T04:02:36Z" user="eugenebata" uid="624003" lat="40.6964180" lon="-73.9597690">

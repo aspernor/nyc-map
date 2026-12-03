@@ -241,7 +241,7 @@
       ],
       "crop_6in": {
         "file": "entry_00_primary_curb_entry_6in.png",
-        "source": "cached",
+        "source": "nyc_orthos_2024_z20_6in",
         "bbox_wgs84": [
           -73.9448848,
           40.7549127,

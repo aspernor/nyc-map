@@ -29,7 +29,7 @@
       2048,
       2048
     ],
-    "source": "nys_its_ortho_latest",
+    "source": "cached",
     "slot_alignment_offset_m": [
       0.0,
       0.0
@@ -6205,20 +6205,20 @@
       ],
       "obb_corners": [
         [
-          -19.994,
-          -218.03
-        ],
-        [
-          -25.021,
-          -184.934
-        ],
-        [
           -41.626,
           -187.456
         ],
         [
           -36.599,
           -220.552
+        ],
+        [
+          -19.994,
+          -218.03
+        ],
+        [
+          -25.021,
+          -184.934
         ]
       ],
       "tris": [
@@ -14665,7 +14665,7 @@
       "min_height_m": 0.0,
       "floors": 5,
       "area_m2": 65.7,
-      "short_width_m": 4.87,
+      "short_width_m": 4.93,
       "bldgclass": "",
       "yearbuilt": 0,
       "roof_shape": "flat",
@@ -17016,7 +17016,7 @@
       "min_height_m": 0.0,
       "floors": 5,
       "area_m2": 46.1,
-      "short_width_m": 4.0,
+      "short_width_m": 3.96,
       "bldgclass": "",
       "yearbuilt": 0,
       "roof_shape": "flat",
@@ -18674,10 +18674,10 @@
   },
   "compiled_registry_counts": {
     "hard": 239,
-    "placed": 124,
+    "placed": 125,
     "rejected": {
       "street_lamp": 1,
-      "fire_hydrant": 5,
+      "fire_hydrant": 4,
       "muni_meter": 2
     }
   }

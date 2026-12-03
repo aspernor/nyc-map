@@ -20780,9 +20780,10 @@
     "sidewalk_lamps": 90
   },
   "compiled_registry_counts": {
-    "hard": 260,
-    "placed": 121,
+    "hard": 261,
+    "placed": 118,
     "rejected": {
+      "street_lamp": 3,
       "fire_hydrant": 2,
       "keep_right_beacon": 14,
       "tree": 9
