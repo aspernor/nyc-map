@@ -1,0 +1,117 @@
+{
+ "buildings": {
+  "bin_matched": 173,
+  "colors_source": "bk_bedstuy_marcy_building_colors.json",
+  "dropped_duplicate": 16,
+  "front_by_address": 113,
+  "front_fallback": 20,
+  "iou_matched": 7,
+  "no_front": 47,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 144,
+  "roof_bucket": {
+   "dark_tar_membrane": 31,
+   "gravel_ballast": 38,
+   "silver_coated_muted": 103,
+   "sloped_shingle": 8
+  },
+  "shadow_filtered": 0,
+  "site": 196,
+  "studio": 196,
+  "typology": {
+   "apartment_midrise": 50,
+   "civic_other": 42,
+   "commercial_podium": 29,
+   "detached_house": 13,
+   "nyc_school": 6,
+   "parking_garage": 2,
+   "rowhouse_stoop": 22,
+   "walkup_prewar": 16
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 9,
+   "painted_stucco": 24,
+   "precast_concrete": 43,
+   "red_brick": 88,
+   "tan_yellow_brick": 16
+  },
+  "wall_clamped": 141
+ },
+ "items": {
+  "duplicates_dropped": 1,
+  "generator_duplicates_skipped": 166,
+  "hero_items_ignored": 0,
+  "kept": 807,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 808,
+  "source": "builds/bk_bedstuy_marcy/qa_refs/atlas/bk_bedstuy_marcy_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.6972,
+  -73.9516
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 646,
+   "tier1": 159,
+   "tier1_linear": 2
+  },
+  "by_target": {
+   "base_world:building_entry": 12,
+   "base_world:buildings": 164,
+   "base_world:ground:court_surface": 23,
+   "base_world:ground:cover": 241,
+   "base_world:ground:grass": 11,
+   "base_world:ground:parking": 20,
+   "base_world:ground:paths": 85,
+   "base_world:road_graph": 90,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 11,
+   "tier1:muni_meter_ny": 3,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 29,
+   "tier1:tree_street_maple_ny": 24,
+   "tier1_linear:gate": 2
+  },
+  "features": 807,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bk_bedstuy_marcy",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 11,
+   "muni_meter_ny": 4,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 132,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 36,
+  "inside_building_dropped": 0,
+  "linear": {
+   "gate": 2
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 2,
+   "sidewalk_shed_ny": 1,
+   "stoop_ny": 23,
+   "storefront_awning_ny": 14
+  },
+  "fire_escape_rejected_short_front": 8,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0,
+  "stoop_rejected_sidewalk": 1
+ }
+}

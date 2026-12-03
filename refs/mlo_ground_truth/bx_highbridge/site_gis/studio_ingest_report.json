@@ -1,0 +1,121 @@
+{
+ "buildings": {
+  "bin_matched": 41,
+  "colors_source": "bx_highbridge_building_colors.json",
+  "dropped_duplicate": 3,
+  "front_by_address": 60,
+  "front_fallback": 11,
+  "iou_matched": 43,
+  "no_front": 13,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 74,
+  "roof_bucket": {
+   "dark_tar_membrane": 8,
+   "gravel_ballast": 10,
+   "silver_coated_muted": 61,
+   "sloped_shingle": 5
+  },
+  "shadow_filtered": 0,
+  "site": 87,
+  "studio": 87,
+  "typology": {
+   "apartment_midrise": 34,
+   "civic_other": 5,
+   "commercial_podium": 6,
+   "detached_house": 5,
+   "highrise_tower": 2,
+   "nyc_school": 2,
+   "parking_garage": 3,
+   "rowhouse_stoop": 7,
+   "walkup_prewar": 20
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 4,
+   "painted_stucco": 7,
+   "precast_concrete": 12,
+   "red_brick": 49,
+   "tan_yellow_brick": 12
+  },
+  "wall_clamped": 75
+ },
+ "items": {
+  "duplicates_dropped": 2,
+  "generator_duplicates_skipped": 97,
+  "hero_items_ignored": 0,
+  "kept": 625,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 627,
+  "source": "builds/bx_highbridge/qa_refs/atlas/bx_highbridge_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8373,
+  -73.9298
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 475,
+   "tier1": 145,
+   "tier1_linear": 5
+  },
+  "by_target": {
+   "base_world:building_entry": 1,
+   "base_world:buildings": 79,
+   "base_world:ground:cover": 221,
+   "base_world:ground:median": 17,
+   "base_world:ground:parking": 8,
+   "base_world:ground:paths": 8,
+   "base_world:ground:plaza": 1,
+   "base_world:railway": 21,
+   "base_world:road_graph": 108,
+   "base_world:water": 11,
+   "tier1:fire_hydrant_ny": 9,
+   "tier1:muni_meter_ny": 7,
+   "tier1:streetlight_cobra_ny": 72,
+   "tier1:tree_maple_large_ny": 28,
+   "tier1:tree_street_maple_ny": 29,
+   "tier1_linear:bike_lane": 3,
+   "tier1_linear:gate": 2
+  },
+  "features": 625,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bx_highbridge",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "fire_hydrant_ny": 9,
+   "muni_meter_ny": 10,
+   "streetlight_cobra_ny": 72,
+   "tree_maple_large_ny": 146,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 48,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 3,
+   "gate": 2
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 11,
+   "sidewalk_shed_ny": 3,
+   "stoop_ny": 4,
+   "storefront_awning_ny": 8
+  },
+  "fire_escape_rejected_short_front": 1,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 2,
+  "stoop_rejected_clearance": 1,
+  "stoop_rejected_sidewalk": 3
+ }
+}

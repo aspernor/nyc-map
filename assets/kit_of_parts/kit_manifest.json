@@ -557,7 +557,7 @@
       ],
       "native_sockets": [
         {
-          "archetype": "prop_barrier_conc_01a",
+          "archetype": "prop_barier_conc_01a",
           "local_pos": [
             -3.15,
             0.0,

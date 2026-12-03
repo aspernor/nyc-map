@@ -1,0 +1,13 @@
+{
+ "placements": [],
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.7985003,
+   -73.9462022
+  ],
+  "studio_colors": "mn_taft_building_colors.json",
+  "studio_slice": "mn_taft_full_slice_complete.json"
+ }
+}

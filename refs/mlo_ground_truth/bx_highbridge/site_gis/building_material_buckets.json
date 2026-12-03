@@ -1,0 +1,518 @@
+{
+ "buildings": {
+  "nyc_2003266_0": {
+   "roof": "sloped_shingle",
+   "roof_material": "RoofSurface_Shingle",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003267_0": {
+   "roof": "sloped_shingle",
+   "roof_material": "RoofSurface_Shingle",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003268_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003498_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "nyc_2003499_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick"
+  },
+  "nyc_2003500_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "nyc_2003501_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "nyc_2003502_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003503_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003509_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "nyc_2003511_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003512_0": {
+   "roof": "sloped_shingle",
+   "roof_material": "RoofSurface_Shingle",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003513_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003514_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003525_0": {
+   "roof": "sloped_shingle",
+   "roof_material": "RoofSurface_Shingle",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003526_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2003527_0": {
+   "roof": "sloped_shingle",
+   "roof_material": "RoofSurface_Shingle",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "nyc_2003528_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "nyc_2003529_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "nyc_2095217_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2095218_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2095219_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2095220_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2099501_0": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2109684_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "nyc_2113104_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "nyc_2113105_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2113767_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2113768_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2113769_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2113770_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "nyc_2113771_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "nyc_2114106_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2114176_0": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick"
+  },
+  "nyc_2116375_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2117215_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "nyc_2117349_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2124473_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "dark_brown_brick",
+   "wall_material": "WallSurface_BrownBrick_Plain"
+  },
+  "nyc_2127158_0": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "nyc_2128886_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "nyc_2129515_0": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_1120243502": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275300136": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275300147": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345367": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345369": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275345373": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345386": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "osm_bldg_275345392": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345400": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "osm_bldg_275345411": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "osm_bldg_275345499": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275345503": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345504": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "dark_brown_brick",
+   "wall_material": "WallSurface_BrownBrick_Plain"
+  },
+  "osm_bldg_275345505": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275345506": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345507": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "dark_brown_brick",
+   "wall_material": "WallSurface_BrownBrick_Plain"
+  },
+  "osm_bldg_275345508": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275345509": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  },
+  "osm_bldg_275345510": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345511": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345512": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345513": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345514": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345515": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275345516": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345517": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345519": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345542": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345544": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "painted_stucco",
+   "wall_material": "WallSurface_Siding_White"
+  },
+  "osm_bldg_275345547": {
+   "roof": "dark_tar_membrane",
+   "roof_material": "RoofSurface_Tar",
+   "wall": "dark_brown_brick",
+   "wall_material": "WallSurface_BrownBrick_Plain"
+  },
+  "osm_bldg_275345548": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275345551": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275346790": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275346792": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275347952": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275347958": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick"
+  },
+  "osm_bldg_275347961": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick"
+  },
+  "osm_bldg_275347964": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275348001": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275348018": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "tan_yellow_brick",
+   "wall_material": "WallSurface_TanBrick_Plain"
+  },
+  "osm_bldg_275348034": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275349862": {
+   "roof": "gravel_ballast",
+   "roof_material": "Surface_Rail_Ballast",
+   "wall": "red_brick",
+   "wall_material": "WallSurface_Brick_Plain"
+  },
+  "osm_bldg_275350152": {
+   "roof": "silver_coated_muted",
+   "roof_material": "RoofSurface_SilverCoat",
+   "wall": "precast_concrete",
+   "wall_material": "WallSurface_Concrete"
+  }
+ },
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.8373,
+   -73.9298
+  ],
+  "studio_colors": "bx_highbridge_building_colors.json",
+  "studio_slice": "bx_highbridge_full_slice_complete.json"
+ }
+}

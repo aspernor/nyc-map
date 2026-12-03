@@ -11,8 +11,20 @@
     "trash_dumpster_alt_ny": "prop_dumpster_02a",
     "trash_bin_street_ny": "prop_bin_01a",
     "trash_bin_alt_ny": "prop_bin_07a",
+    "trash_bin_c_ny": "prop_bin_07b",
     "trash_bags_ny": "prop_rub_binbag_01",
     "trash_bags_alt_ny": "prop_rub_binbag_03",
+    "trash_bags_c_ny": "prop_rub_binbag_04",
+    "trash_cardpile_ny": "prop_rub_cardpile_01",
+    "weed_curb_a_ny": "prop_weeddry_nxg02b",
+    "weed_curb_b_ny": "prop_grass_dry_02",
+    "weed_curb_c_ny": "prop_weeds_nxg04",
+    "facade_ac_a_ny": "prop_aircon_s_02a",
+    "facade_ac_b_ny": "prop_aircon_s_07b",
+    "facade_elecbox_a_ny": "prop_elecbox_19",
+    "facade_elecbox_b_ny": "prop_elecbox_22",
+    "facade_cctv_a_ny": "prop_cctv_cam_01a",
+    "road_cone_ny": "prop_roadcone01a",
     "newsbox_ny": "prop_news_disp_01a",
     "newsbox_alt_ny": "prop_news_disp_02a",
     "mailbox_street_ny": "prop_postbox_01a",
@@ -22,7 +34,7 @@
     "bench_courtyard_ny": "prop_bench_06",
     "bench_park_wood_ny": "prop_bench_01b",
     "basketball_hoop_ny": "nyc_prop_basketball_hoop",
-    "court_fence_link_ny": "nyc_prop_court_fence",
+    "court_fence_link_ny": "prop_fnclink_03a",
     "tree_courtyard_oak_ny": "prop_tree_eng_oak_01",
     "tree_street_maple_ny": "prop_tree_maple_02",
     "tree_maple_large_ny": "prop_tree_maple_03",
@@ -41,6 +53,156 @@
     "interior_lobby_bench_ny": "prop_bench_08",
     "interior_mailbox_bank_ny": "prop_letterbox_04",
     "interior_trash_bin_ny": "v_ret_gc_bin",
-    "interior_unit_table_ny": "prop_table_04"
+    "interior_unit_table_ny": "prop_table_04",
+    "trash_bin_ny": "prop_bin_07a",
+    "dumpster_ny": "prop_dumpster_01a",
+    "chainlink_fence_ny": "prop_fnclink_03a",
+    "jersey_barrier_ny": "prop_barier_conc_01a",
+    "bollard_ny": "prop_bollard_02a",
+    "park_bench_ny": "prop_bench_01a",
+    "urban_tree_ny": "prop_tree_maple_02",
+    "scaffold_frame_ny": "prop_scafold_frame1a",
+    "scaffold_frame_wide_ny": "prop_scafold_frame2a",
+    "scaffold_rail_ny": "prop_scafold_rail_01",
+    "scaffold_xbrace_ny": "prop_scafold_xbrace",
+    "sidewalk_shed_frame_ny": "prop_scafold_frame3a",
+    "sidewalk_shed_deck_ny": "prop_cons_plank"
+  },
+  "orientation": {
+    "notes": "Semantic front per directional archetype, measured from the game's own .yft geometry and verified on vanilla GTA V city ymaps. heading = heading_of(direction the front must point) + yaw_offset_deg; heading_of(d) = atan2(-dx, dy), CCW about +Z (local +Y -> world (-sin h, cos h)). facing: road = front points into the roadbed (lamp/signal arms); sidewalk = back to the street, front to pedestrians; curb_parallel = front axis along the curb; any = symmetric. See compiler/prop_orientation.py.",
+    "evidence_source": "vanilla city ymap survey (D:/nyc-map-build/phase4prep/vanilla_facing.json)",
+    "archetypes": {
+      "prop_streetlight_03": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "arm tip at local y=-2.50 (.yft bbox); -Y faces nearest road in 81% of 1696 vanilla placements"
+      },
+      "prop_streetlight_01": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "arm tip at local y=-2.45; -Y faces road in 88% of 2770 vanilla placements"
+      },
+      "prop_streetlight_01b": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "arm tip at local y=-2.50; -Y faces road in 72% of 1075 vanilla placements"
+      },
+      "prop_traffic_01a": {
+        "facing": "road",
+        "yaw_offset_deg": 270.0,
+        "front_local": "-X",
+        "evidence": "mast arm to local x=-5.03; -X faces road in 85% of 681 vanilla placements"
+      },
+      "prop_news_disp_01a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "body detail faces -Y; vanilla puts +Y (back) toward the road in 85% of 238 placements"
+      },
+      "prop_news_disp_02a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "display glass at local y=-0.19 with -Y normals; +Y (back) toward road in 85% of 664 placements"
+      },
+      "prop_postbox_01a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "body detail faces -Y; vanilla puts +Y (back) toward the road in 89% of 388 placements"
+      },
+      "prop_bench_01a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "backrest at +Y, seat faces -Y (normals -Y 788 vs +Y 477)"
+      },
+      "prop_busstop_02": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "back wall at +Y, open side -Y; NOTE vanilla faces the open side to the road (73% of 37)"
+      },
+      "prop_dumpster_01a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "front decal on the -Y face; back (+Y, hinge side) goes to the curb"
+      },
+      "prop_dumpster_02a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "same layout as prop_dumpster_01a (vanilla -Y/+Y split 46/17)"
+      },
+      "prop_elecbox_02a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "door hardware protrudes to local y=-0.38; back (+Y) to the curb"
+      },
+      "prop_barier_conc_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "long axis along local X (-1.13..1.05)"
+      },
+      "prop_fnclink_03a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "panel runs local x=0..3.01"
+      },
+      "prop_fire_hydrant_1": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "near-symmetric; vanilla shows no preferred axis (22-32% each)"
+      },
+      "prop_bollard_02a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally symmetric"
+      },
+      "prop_parknmeter_01": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "two-faced head; vanilla +Y/-Y split 52/40"
+      }
+    }
+  },
+  "tier1_sockets": [
+    "streetlight_cobra_ny",
+    "traffic_signal_ny",
+    "fire_hydrant_ny",
+    "trash_bin_ny",
+    "dumpster_ny",
+    "chainlink_fence_ny",
+    "jersey_barrier_ny",
+    "bollard_ny",
+    "park_bench_ny",
+    "urban_tree_ny",
+    "scaffold_frame_ny",
+    "scaffold_frame_wide_ny",
+    "scaffold_rail_ny",
+    "scaffold_xbrace_ny",
+    "sidewalk_shed_frame_ny",
+    "sidewalk_shed_deck_ny"
+  ],
+  "tier1_notes": {
+    "sidewalk_shed_frame_ny": "No vanilla sidewalk shed exists; a shed is composed from scaffold frames + planks. Composite proportions still need an in-game visual check.",
+    "sidewalk_shed_deck_ny": "Plank deck for the composed sidewalk shed (see sidewalk_shed_frame_ny).",
+    "urban_tree_ny": "Vanilla has no London plane; maple is the closest street-tree silhouette."
+  },
+  "vanilla_verification": {
+    "method": "Every non-`nyc_` archetype is checked against the model names (.ydr/.ydd/.yft) found in the installed GTA V Enhanced archives.",
+    "index_file": "D:/nyc-map-build/phase3/vanilla_prop_models.json",
+    "scanned_models": 10919,
+    "scanned_on": "2026-12-02"
   }
 }

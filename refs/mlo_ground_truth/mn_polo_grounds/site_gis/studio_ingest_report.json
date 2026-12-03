@@ -1,0 +1,121 @@
+{
+ "buildings": {
+  "bin_matched": 42,
+  "colors_source": "mn_polo_grounds_building_colors.json",
+  "dropped_duplicate": 9,
+  "front_by_address": 17,
+  "front_fallback": 6,
+  "iou_matched": 0,
+  "no_front": 19,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 32,
+  "roof_bucket": {
+   "dark_tar_membrane": 12,
+   "gravel_ballast": 8,
+   "silver_coated_muted": 22
+  },
+  "shadow_filtered": 0,
+  "site": 51,
+  "studio": 51,
+  "typology": {
+   "apartment_midrise": 15,
+   "civic_other": 2,
+   "commercial_podium": 2,
+   "highrise_tower": 6,
+   "nyc_school": 2,
+   "park_rec_center": 1,
+   "walkup_prewar": 14
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 1,
+   "painted_stucco": 2,
+   "precast_concrete": 11,
+   "red_brick": 18,
+   "tan_yellow_brick": 10
+  },
+  "wall_clamped": 34
+ },
+ "items": {
+  "duplicates_dropped": 4,
+  "generator_duplicates_skipped": 83,
+  "hero_items_ignored": 0,
+  "kept": 732,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    0.0
+   ],
+   "hero": null
+  },
+  "raw": 736,
+  "source": "builds/mn_polo_grounds/qa_refs/atlas/mn_polo_grounds_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8317,
+  -73.9372
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 559,
+   "tier1": 140,
+   "tier1_linear": 33
+  },
+  "by_target": {
+   "base_world:building_entry": 25,
+   "base_world:buildings": 45,
+   "base_world:ground:court_surface": 1,
+   "base_world:ground:cover": 220,
+   "base_world:ground:grass": 13,
+   "base_world:ground:median": 28,
+   "base_world:ground:parking": 36,
+   "base_world:ground:paths": 77,
+   "base_world:ground:plaza": 2,
+   "base_world:road_graph": 93,
+   "base_world:terrain:steps": 5,
+   "base_world:water": 14,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 9,
+   "tier1:muni_meter_ny": 7,
+   "tier1:streetlight_cobra_ny": 70,
+   "tier1:tree_maple_large_ny": 16,
+   "tier1:tree_street_maple_ny": 36,
+   "tier1_linear:bike_lane": 19,
+   "tier1_linear:bike_path": 11,
+   "tier1_linear:gate": 3
+  },
+  "features": 732,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "mn_polo_grounds",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 9,
+   "muni_meter_ny": 10,
+   "streetlight_cobra_ny": 70,
+   "tree_maple_large_ny": 57,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 35,
+  "inside_building_dropped": 1,
+  "linear": {
+   "bike_lane": 19,
+   "bike_path": 11,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 11,
+   "sidewalk_shed_ny": 3,
+   "stoop_ny": 1
+  },
+  "fire_escape_rejected_short_front": 1,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

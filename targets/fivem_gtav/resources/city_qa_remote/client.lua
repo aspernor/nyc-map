@@ -6,6 +6,7 @@ local hideHudActive = false
 -- These natives affect only the local client and are released after every
 -- request, so normal play is not permanently altered.
 local function applyVisualBaseline()
+    TriggerEvent('nyc_atmosphere:pause', 'city_qa_remote')
     NetworkOverrideClockTime(12, 0, 0)
     SetWeatherTypePersist('CLEAR')
     SetWeatherTypeNowPersist('CLEAR')
@@ -17,6 +18,7 @@ local function clearVisualBaseline()
     ClearOverrideWeather()
     ClearWeatherTypePersist()
     NetworkClearClockTimeOverride()
+    TriggerEvent('nyc_atmosphere:resume', 'city_qa_remote')
 end
 
 CreateThread(function()

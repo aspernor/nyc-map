@@ -1,0 +1,30 @@
+{
+  "slot_id": "mn_taft",
+  "origin_wgs84": {
+    "lat": 40.7985003,
+    "lon": -73.9462022
+  },
+  "bbox_wgs84": [
+    -73.9493895,
+    40.7960711,
+    -73.9430148,
+    40.8009294
+  ],
+  "extent_m": {
+    "min_e": -268.6,
+    "min_n": -268.6,
+    "max_e": 268.6,
+    "max_n": 268.6,
+    "width_m": 537.2,
+    "height_m": 537.2
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

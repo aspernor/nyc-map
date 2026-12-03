@@ -1,0 +1,13 @@
+{
+ "placements": [],
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.8004379,
+   -73.9338231
+  ],
+  "studio_colors": "mn_wagner_building_colors.json",
+  "studio_slice": "mn_wagner_full_slice_complete.json"
+ }
+}

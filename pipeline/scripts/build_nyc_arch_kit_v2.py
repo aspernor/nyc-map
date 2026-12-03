@@ -1637,7 +1637,7 @@ def build_nyc_highway_gantry_barrier() -> MeshBuilder:
         m.add_quad((sx1, gh - 0.35, 0.295), (sx0, gh - 0.35, 0.295), (sx0, gh + 1.25, 0.295), (sx1, gh + 1.25, 0.295), smat, uvs=((0, 1), (1, 1), (1, 0), (0, 0)))
 
     # Native GTA V concrete Jersey barrier & W-beam guardrail sockets
-    m.add_socket("prop_barrier_conc_01a", (-3.15, 0.0, 0.0), 90.0, (0.65, 0.95, 3.20), "Native GTA V concrete Jersey median barrier")
+    m.add_socket("prop_barier_conc_01a", (-3.15, 0.0, 0.0), 90.0, (0.65, 0.95, 3.20), "Native GTA V concrete Jersey median barrier")
     m.add_socket("prop_fnclink_02gate1", (3.05, 0.0, 0.0), 90.0, (0.35, 0.85, 3.20), "Native GTA V galvanized highway guardrail")
     return m
 

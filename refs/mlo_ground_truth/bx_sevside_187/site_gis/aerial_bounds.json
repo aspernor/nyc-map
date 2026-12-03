@@ -1,0 +1,30 @@
+{
+  "slot_id": "bx_sevside_187",
+  "origin_wgs84": {
+    "lat": 40.8554,
+    "lon": -73.8891
+  },
+  "bbox_wgs84": [
+    -73.8917188,
+    40.8534059,
+    -73.8864812,
+    40.8573941
+  ],
+  "extent_m": {
+    "min_e": -220.5,
+    "min_n": -220.5,
+    "max_e": 220.5,
+    "max_n": 220.5,
+    "width_m": 441.0,
+    "height_m": 441.0
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "cached",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

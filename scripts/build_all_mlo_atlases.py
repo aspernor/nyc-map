@@ -16,12 +16,15 @@ import argparse
 import concurrent.futures
 import json
 import math
-import subprocess
 import time
 import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pillow_imaging import font_paths, read_rgb_bytes, render_sheet, sample_hex as _pil_sample_hex  # noqa: E402
+import atlas_quality as aq  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS_DIR = ROOT / "refs" / "mlo_ground_truth"
@@ -38,9 +41,8 @@ OVERPASS_URLS = (
     "https://overpass-api.de/api/interpreter",
 )
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# DejaVu on Linux, else the closest local fonts (Segoe UI / Consolas on Windows) - see pillow_imaging.py
+FONT_BOLD, FONT_REG, FONT_MONO = font_paths()
 
 SLOT_META = {
     "bx_rpt": {"borough": "Bronx", "short": "RPT", "title": "Bronx — Morris Heights Waterfront Towers (bx_rpt)", "water_name": "Harlem River"},
@@ -447,7 +449,7 @@ class RawRgbImage:
     def __init__(self, img_path: Path, w: int, h: int):
         self.w = w
         self.h = h
-        self.buf = subprocess.check_output(["convert", str(img_path), "-depth", "8", "rgb:-"])
+        self.buf = read_rgb_bytes(img_path)
         if len(self.buf) < w * h * 3:
             raise RuntimeError(f"Short RGB buffer for {img_path.name}: {len(self.buf)}")
 
@@ -854,27 +856,8 @@ def bake_tile_sheet(tile_data: dict, raw_jpg: Path, out_img: Path):
     base_mvg.write_text("\n".join(base_cmds), encoding="utf-8")
     over_mvg.write_text("\n".join(over_cmds), encoding="utf-8")
 
-    subprocess.check_call(
-        [
-            "convert",
-            "-size",
-            f"{total_w}x{total_h}",
-            "xc:#0B1116",
-            "-draw",
-            f"@{base_mvg}",
-            str(raw_jpg),
-            "-geometry",
-            f"+0+{header_h}",
-            "-composite",
-            "-draw",
-            f"@{over_mvg}",
-            "-sampling-factor",
-            "4:4:4",
-            "-quality",
-            "92",
-            str(out_img),
-        ]
-    )
+    render_sheet(out_img, (total_w, total_h), "#0B1116",
+                 [("draw_file", base_mvg), ("image", raw_jpg, 0, header_h, (w_img, w_img)), ("draw_file", over_mvg)], quality=92)
     base_mvg.unlink(missing_ok=True)
     over_mvg.unlink(missing_ok=True)
 
@@ -946,6 +929,7 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
                     "nu_bounds": [round(e_min, 2), round(n_min, 2), round(e_max, 2), round(n_max, 2)],
                     "core_nu_bounds": [round(core_e_min, 2), round(core_n_min, 2), round(core_e_max, 2), round(core_n_max, 2)],
                     "span_m": round(span, 2),
+                    "raw_px": aq.native_raw_px(span, TILE_PX),
                     "bbox_wsen": [w_lon, s_lat, e_lon, n_lat],
                     "raw_jpg": raw_dir / f"tile_r{r + 1}_c{c + 1}.jpg",
                     "labeled_jpg": tiles_dir / f"tile_r{r + 1}_c{c + 1}_labeled.jpg",
@@ -955,7 +939,7 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
 
     # 1. Parallel download 1 overview + 64 zoomed 6-inch tiles
     dl_jobs = [(ab["bbox_wgs84"], 1600, 1600, overview_jpg)] + [
-        (ts["bbox_wsen"], TILE_PX, TILE_PX, ts["raw_jpg"]) for ts in tile_specs
+        (ts["bbox_wsen"], ts["raw_px"], ts["raw_px"], ts["raw_jpg"]) for ts in tile_specs
     ]
     fetched = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
@@ -988,12 +972,22 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
     playgrounds = data["playgrounds"]
     pitches = data["pitches"]
     pools = data["pools"]
+    road_names = aq.NamedRoadIndex(roads, parks_rec)
+    catalog = aq.load_building_catalog(
+        atlas_dir / f"{slot_id}_building_colors.json",
+        REFS_DIR / slot_id / "site_gis" / f"{slot_id}_building_colors.json",
+    )
+    full_rings = {}
+    for b in buildings:
+        if len(b.get("ring") or []) >= 3:
+            full_rings[f"bin:{b['bin']}" if b.get("bin") else f"id:{b.get('id')}"] = b["ring"]
 
     def build_tile(ts):
         e_min, n_min, e_max, n_max = ts["nu_bounds"]
         span_e = e_max - e_min
         span_n = n_max - n_min
-        img = RawRgbImage(ts["raw_jpg"], TILE_PX, TILE_PX)
+        img = aq.ShadowAwareImage(ts["raw_jpg"], TILE_PX, TILE_PX)
+        seen_seq = [0]
 
         def nu_to_px(em, nm):
             x = ((em - e_min) / span_e) * TILE_PX
@@ -1010,8 +1004,9 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
             counters[prefix] = counters.get(prefix, 0) + 1
             return f"{prefix}{counters[prefix]}"
 
-        def add_item(prefix, cat, name, em, nm, surface_kind, color_desc, material, layers, poly_nu=None, line_nu=None, points_nu=None, sample_hex_override=None):
+        def add_item(prefix, cat, name, em, nm, surface_kind, color_desc, material, layers, poly_nu=None, line_nu=None, points_nu=None, sample_hex_override=None, src_key=None, extra=None):
             px, py = nu_to_px(em, nm)
+            fresh_sample = img.sample_seq != seen_seq[0]
             if sample_hex_override:
                 hx = sample_hex_override.upper()
                 rgb = [int(hx[1:3], 16), int(hx[3:5], 16), int(hx[5:7], 16)]
@@ -1037,6 +1032,13 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
                 "gps_latlon": nu_to_gps(em, nm),
                 "blender_xy_m": [round(em, 2), round(nm, 2)],
             }
+            if fresh_sample or img.sample_seq != seen_seq[0]:
+                obj["sample_quality"] = dict(img.last_meta)
+            seen_seq[0] = img.sample_seq
+            if src_key:
+                obj["src_key"] = src_key
+            if extra:
+                obj.update(extra)
             if poly_nu and len(poly_nu) >= 3:
                 obj["poly"] = [[int(round(p[0])), int(round(p[1]))] for p in (nu_to_px(q[0], q[1]) for q in poly_nu)]
                 obj["blender_poly_m"] = [[round(q[0], 2), round(q[1], 2)] for q in poly_nu]
@@ -1155,7 +1157,17 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
                 if in_slot
                 else ("Mixed-Use Storefront Building" if is_comm else f"{fl}-Story Residential/Civic Building")
             )
-            name = f"{b_tag} ({fl}F, {h_m:.0f}m) — {roof_col_name} + {w_col_name}"
+            b_key = f"bin:{b['bin']}" if b.get("bin") else f"id:{b.get('id')}"
+            cat_row = catalog.get(str(b.get("bin") or "")) if b.get("bin") else None
+            if cat_row is not None:
+                name = aq.building_label(cat_row.get("address") or "", fl, h_m, cat_row.get("bldg_class") or "",
+                                         str(b.get("bin") or ""), cat_row.get("year_built") or None)
+                name = f"{name} — {roof_col_name} + {w_col_name}"
+            elif not in_slot and b.get("bin"):
+                name = aq.building_label("", fl, h_m, b.get("bldgclass") or "", str(b["bin"]), b.get("yearbuilt") or None)
+                name = f"{name} — {roof_col_name} + {w_col_name}"
+            else:
+                name = f"{b_tag} ({fl}F, {h_m:.0f}m) — {roof_col_name} + {w_col_name}"
             layers = [
                 lay("1. Roof Deck (Top)", roof_col_name, roof_hx, roof_mat, f"Flat roof elevation +{h_m:.1f}m ({fl} stories) with concrete/stone parapet", roof_rough, roof_met),
                 lay("2. Exterior Facade Walls", w_col_name, w_hx, w_desc, f"Vertical facade +0.0m to +{h_m:.1f}m (BIN {b.get('bin') or 'n/a'})", 0.85, 0.0),
@@ -1176,7 +1188,11 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
                 layers,
                 poly_nu=clipped,
                 sample_hex_override=roof_hx,
+                src_key=b_key,
+                extra={"bin": str(b.get("bin") or ""), "height_m": round(h_m, 2), "floors": fl},
             )
+            if cat_row is not None:
+                aq.relabel_building_item(items[-1], cat_row)
 
         # 3) Named Roads (top 5 longest segments per tile)
         roads_by_name = {}
@@ -1187,8 +1203,12 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
             chains = clip_polyline_to_rect(pts, e_min, n_min, e_max, n_max)
             if not chains:
                 continue
-            rname = rd.get("name") or f"Unnamed {rd.get('highway', 'street').replace('_', ' ').title()}"
             hw = rd.get("highway", "residential")
+            rname = rd.get("name")
+            if not rname:
+                kind = hw.replace("_", " ").title()
+                mx0, my0 = polyline_midpoint(max(chains, key=len))
+                rname = road_names.label(mx0, my0, kind) or f"{meta['short']} {kind}"
             key = (rname, hw)
             longest = max(chains, key=lambda ch: sum(math.hypot(ch[i + 1][0] - ch[i][0], ch[i + 1][1] - ch[i][1]) for i in range(len(ch) - 1)))
             seg_len = sum(math.hypot(longest[i + 1][0] - longest[i][0], longest[i + 1][1] - longest[i][1]) for i in range(len(longest) - 1))
@@ -1724,6 +1744,53 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
         if len(items) > 34:
             items = items[:34]
 
+        m_per_px = span_e / TILE_PX
+        ce0, cn0, ce1, cn1 = ts["core_nu_bounds"]
+        cx0, cy0 = nu_to_px(ce0, cn1)
+        cx1, cy1 = nu_to_px(ce1, cn0)
+        ex_polys = []
+        for b in buildings:
+            ring = b.get("ring") or []
+            if len(ring) >= 3:
+                cl = clip_poly_to_rect(ring, e_min - 2, n_min - 2, e_max + 2, n_max + 2)
+                if len(cl) >= 3:
+                    ex_polys.append([nu_to_px(q[0], q[1]) for q in cl])
+        for poly in list(water_tris) + list(water_polys) + [pl.get("ring") or [] for pl in pools]:
+            cl = clip_poly_to_rect(poly, e_min - 2, n_min - 2, e_max + 2, n_max + 2)
+            if len(cl) >= 3:
+                ex_polys.append([nu_to_px(q[0], q[1]) for q in cl])
+        ex_lines = []
+        for rd in roads:
+            if rd.get("highway") in ("footway", "path", "steps", "cycleway"):
+                continue
+            for ch in clip_polyline_to_rect(rd.get("pts") or [], e_min - 2, n_min - 2, e_max + 2, n_max + 2):
+                ex_lines.append(([nu_to_px(q[0], q[1]) for q in ch], float(rd.get("width_m") or 9.0) / m_per_px))
+        gcov = aq.classify_ground_cover(img, ex_polys, ex_lines, (cx0, cy0, cx1, cy1), m_per_px)
+
+        def px_to_nu(x, y):
+            return (e_min + (x / TILE_PX) * span_e, n_max - (y / TILE_PX) * span_n)
+
+        for gi, comp in enumerate([c for c in gcov["components"] if c["area_m2"] >= aq.GROUND_ITEM_MIN_AREA_M2][:aq.GROUND_ITEMS_PER_TILE]):
+            poly_nu = [px_to_nu(x, y) for x, y in comp["poly_px"]]
+            area, (gcx, gcy) = poly_area_and_centroid(poly_nu)
+            hx = aq._hex(comp["rgb"])
+            title, col_name, desc, rough = aq.GROUND_LABELS[comp["class"]]
+            add_item(
+                "G",
+                "surface_color",
+                f"Ground Cover: {title} ({comp['area_m2']:.0f} m²)",
+                gcx,
+                gcy,
+                f"Ground cover class '{comp['class']}' from 2 m ortho cells (leaf-off: texture + chroma, not greenness)",
+                f"Mean sunlit tone {hx} over {comp['area_m2']:.0f} m² of open {comp['class']} ground in the tile core.",
+                desc,
+                [lay("1. Ground Cover", col_name, hx, desc, "Ground datum +0.00m", rough, 0.0)],
+                poly_nu=poly_nu,
+                sample_hex_override=hx,
+                src_key=f"ground:{ts['tile_id']}:{gi}",
+                extra={"ground_class": comp["class"], "area_m2": comp["area_m2"]},
+            )
+
         place_labels_collision_free(items, TILE_PX, TILE_PX)
 
         street_names = []
@@ -1778,6 +1845,12 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
             "categories": CATEGORIES,
             "item_count": len(items),
             "stats": {"buildings": b_cnt, "lights": l_cnt, "water": has_water, "rail": has_rail, "courts": has_court},
+            "raw_px": ts["raw_px"],
+            "raw_m_per_px": round(span_e / ts["raw_px"], 4),
+            "shadow_frac": round(img.shadow_frac, 3),
+            "ground_cover": {k: v for k, v in gcov.items() if k != "components"} | {
+                "components": [{**c, "poly_nu": [[round(v, 2) for v in px_to_nu(x, y)] for x, y in c["poly_px"]]} for c in gcov["components"]]
+            },
             "items": items,
         }
         ts["json_path"].write_text(json.dumps(tile_json, indent=2), encoding="utf-8")
@@ -1800,6 +1873,12 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
         for f in concurrent.futures.as_completed(futs):
             f.result()
     t_bake = time.time() - t0 - t_dl - t_ext
+
+    # 3b. Cross-tile dedupe -> canonical features (tile JSONs rewritten with uid / duplicate_of)
+    tile_docs = [td for td, _, _ in built_tiles]
+    features, dedupe_stats = aq.dedupe_atlas_tiles(tile_docs, full_rings)
+    for ts, td in zip(tile_specs, tile_docs):
+        ts["json_path"].write_text(json.dumps(td, indent=2), encoding="utf-8")
 
     # 4. Write lightweight Atlas Index JSON
     total_features = sum(td["item_count"] for td, _, _ in built_tiles)
@@ -1866,7 +1945,11 @@ def build_slot_atlas(slot_id: str, wave1_slot: dict, force: bool = False):
         },
         "hero_closeups": [],
         "atlas_tiles": [td for td, _, _ in built_tiles],
+        "features": features,
     }
+    merged["counts"]["unique_features"] = dedupe_stats["unique_features"]
+    merged["quality"] = {"dedupe": dedupe_stats}
+    merged["quality"]["audit"] = aq.audit_merged(merged)
     merged_path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
 
     # 6. Build complete Gemini Pack ZIP

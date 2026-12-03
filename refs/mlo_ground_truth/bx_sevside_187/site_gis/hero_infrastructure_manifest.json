@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "slot_id": "bx_sevside_187",
+  "quarantined": true,
+  "policy": "Grade-separated corridors are hero-modelled per slot. While quarantined, procedural trench/rail/bridge/portal geometry is withheld and each corridor footprint gets a flat at-grade placeholder.",
+  "counts": {},
+  "reserved_corridor_rings": [],
+  "reserved_corridor_area_m2": 0.0,
+  "entries": [],
+  "orphaned_overrides": []
+}

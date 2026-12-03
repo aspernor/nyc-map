@@ -1,0 +1,352 @@
+{
+ "placements": [
+  {
+   "building_id": "nyc_1062501_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -238.86,
+    192.82
+   ],
+   "edge_b": [
+    -246.8,
+    197.24
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.17,
+   "floors": 6,
+   "heading_deg": 330.9,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 3.27,
+   "xy_nu": [
+    -244.58,
+    196.0
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062502_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -227.46,
+    196.4
+   ],
+   "edge_b": [
+    -246.8,
+    207.17
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.12,
+   "floors": 6,
+   "heading_deg": 330.9,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 6.0,
+   "xy_nu": [
+    -241.38,
+    204.15
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062505_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -200.1,
+    155.49
+   ],
+   "edge_b": [
+    -189.48,
+    166.89
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.5,
+   "floors": 5,
+   "heading_deg": 227.0,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 5.61,
+   "xy_nu": [
+    -192.45,
+    163.7
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062506_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -236.41,
+    134.73
+   ],
+   "edge_b": [
+    -217.8,
+    124.37
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.25,
+   "floors": 7,
+   "heading_deg": 150.9,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 6.0,
+   "xy_nu": [
+    -223.01,
+    127.27
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062507_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -234.09,
+    82.37
+   ],
+   "edge_b": [
+    -223.47,
+    101.52
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.16,
+   "floors": 6,
+   "heading_deg": 241.0,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 6.0,
+   "xy_nu": [
+    -226.44,
+    96.16
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062535_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -246.8,
+    235.23
+   ],
+   "edge_b": [
+    -224.87,
+    223.02
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.51,
+   "floors": 5,
+   "heading_deg": 150.9,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 6.0,
+   "xy_nu": [
+    -231.01,
+    226.44
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062546_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -189.8,
+    203.69
+   ],
+   "edge_b": [
+    -179.87,
+    198.21
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.28,
+   "floors": 6,
+   "heading_deg": 151.1,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 4.08,
+   "xy_nu": [
+    -182.65,
+    199.74
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062547_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -200.64,
+    209.66
+   ],
+   "edge_b": [
+    -189.76,
+    203.76
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.37,
+   "floors": 5,
+   "heading_deg": 151.5,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 4.46,
+   "xy_nu": [
+    -192.81,
+    205.41
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062548_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -211.27,
+    215.52
+   ],
+   "edge_b": [
+    -200.64,
+    209.66
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.48,
+   "floors": 5,
+   "heading_deg": 151.1,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 4.37,
+   "xy_nu": [
+    -203.62,
+    211.3
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062549_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -221.83,
+    221.35
+   ],
+   "edge_b": [
+    -211.27,
+    215.52
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.43,
+   "floors": 5,
+   "heading_deg": 151.1,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 4.34,
+   "xy_nu": [
+    -214.23,
+    217.15
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1079764_0",
+   "depth_m": 1.05,
+   "edge_a": [
+    -234.95,
+    114.06
+   ],
+   "edge_b": [
+    -246.8,
+    120.59
+   ],
+   "first_platform_floor": 2,
+   "floor_h_m": 3.18,
+   "floors": 6,
+   "heading_deg": 331.1,
+   "kit": "fire_escape_bay_ny",
+   "width_m": 4.87,
+   "xy_nu": [
+    -243.48,
+    118.76
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1061186_0",
+   "clear_h_m": 3.0,
+   "depth_m": 2.4,
+   "edge_a": [
+    -218.84,
+    -236.7
+   ],
+   "edge_b": [
+    -226.45,
+    -232.49
+   ],
+   "heading_deg": 331.0,
+   "kit": "sidewalk_shed_ny",
+   "width_m": 8.25,
+   "xy_nu": [
+    -222.67,
+    -234.58
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062546_0",
+   "clear_h_m": 3.0,
+   "depth_m": 2.4,
+   "edge_a": [
+    -189.8,
+    203.69
+   ],
+   "edge_b": [
+    -179.87,
+    198.21
+   ],
+   "heading_deg": 151.1,
+   "kit": "sidewalk_shed_ny",
+   "width_m": 11.0,
+   "xy_nu": [
+    -184.76,
+    200.91
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1079764_0",
+   "clear_h_m": 3.0,
+   "depth_m": 2.4,
+   "edge_a": [
+    -234.95,
+    114.06
+   ],
+   "edge_b": [
+    -246.8,
+    120.59
+   ],
+   "heading_deg": 331.1,
+   "kit": "sidewalk_shed_ny",
+   "width_m": 6.5,
+   "xy_nu": [
+    -238.02,
+    115.75
+   ],
+   "z_m": 0.0
+  },
+  {
+   "building_id": "nyc_1062535_0",
+   "depth_m": 3.24,
+   "edge_a": [
+    -246.8,
+    235.23
+   ],
+   "edge_b": [
+    -224.87,
+    223.02
+   ],
+   "heading_deg": 150.9,
+   "kit": "stoop_ny",
+   "n_steps": 9,
+   "rise_m": 1.62,
+   "width_m": 1.7,
+   "xy_nu": [
+    -235.84,
+    229.12
+   ],
+   "z_m": 0.0
+  }
+ ],
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.8317,
+   -73.9372
+  ],
+  "studio_colors": "mn_polo_grounds_building_colors.json",
+  "studio_slice": "mn_polo_grounds_full_slice_complete.json"
+ }
+}

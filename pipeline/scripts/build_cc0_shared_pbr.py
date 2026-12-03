@@ -113,15 +113,139 @@ def _calibrate_albedo(
         out = out * np.asarray(tint, dtype=np.float32)[None, None, :]
     if grime_strength > 0.0:
         h, w = out.shape[:2]
-        rng = np.random.default_rng(seed)
-        low = rng.uniform(0.0, 1.0, (max(8, h // 32), max(8, w // 32))).astype(np.float32)
-        low_img = Image.fromarray((low * 255).astype(np.uint8), mode="L").resize((w, h), Image.Resampling.BICUBIC)
-        low_img = low_img.filter(ImageFilter.GaussianBlur(radius=max(2, h // 48)))
-        grime = np.asarray(low_img, dtype=np.float32) / 255.0
+        # Periodic (seamless) low-frequency blotches so the 4 m world-planar tile never shows a seam
+        grime = periodic_noise(h, w, seed=seed, max_freq=12, power=1.3)
         # Subtle dark weathered blotches (like NYC soot/tire oil/rain streaks)
         factor = 1.0 - grime_strength * (grime - 0.35).clip(0.0, 1.0)
         out = out * factor[..., None]
     return np.clip(out, 0.02, 0.92)
+
+
+def periodic_noise(h: int, w: int, *, seed: int, max_freq: int = 12, power: float = 1.3, min_freq: int = 1) -> np.ndarray:
+    """Seamlessly tileable band-limited noise in [0, 1] (spectral synthesis on integer frequencies)."""
+    rng = np.random.default_rng(seed)
+    ky = np.fft.fftfreq(h) * h
+    kx = np.fft.rfftfreq(w) * w
+    k = np.sqrt(ky[:, None] ** 2 + kx[None, :] ** 2)
+    band = (k >= min_freq) & (k <= max_freq)
+    amp = np.where(band, 1.0 / np.maximum(k, 1.0) ** power, 0.0)
+    phase = rng.uniform(0.0, 2.0 * np.pi, amp.shape)
+    spec = amp * np.exp(1j * phase)
+    field = np.fft.irfft2(spec, s=(h, w))
+    lo, hi = float(field.min()), float(field.max())
+    return ((field - lo) / max(hi - lo, 1e-9)).astype(np.float32)
+
+
+def _wrapped_disc_mask(h: int, w: int, centers: np.ndarray, radii: np.ndarray, *, softness: float = 1.0) -> np.ndarray:
+    """Max-combined soft discs drawn with wrap-around so the result tiles seamlessly."""
+    mask = np.zeros((h, w), dtype=np.float32)
+    for (cy, cx), r in zip(centers, radii):
+        rr = int(np.ceil(r + 2.0 * softness)) + 1
+        ys = np.arange(int(cy) - rr, int(cy) + rr + 1)
+        xs = np.arange(int(cx) - rr, int(cx) + rr + 1)
+        dy = (ys - cy)[:, None]
+        dx = (xs - cx)[None, :]
+        d = np.sqrt(dy * dy + dx * dx)
+        disc = np.clip((r - d) / max(softness, 1e-3) + 0.5, 0.0, 1.0).astype(np.float32)
+        yi = np.mod(ys, h)[:, None]
+        xi = np.mod(xs, w)[None, :]
+        mask[yi, xi] = np.maximum(mask[yi, xi], disc)
+    return mask
+
+
+def add_sidewalk_stains(alb: np.ndarray, *, seed: int = 101, px_per_m: float = 128.0) -> np.ndarray:
+    """Stained grey NYC sidewalk: flattened gum spots, faint drip stains & soot drift (all seamless)."""
+    h, w = alb.shape[:2]
+    rng = np.random.default_rng(seed)
+    out = alb.astype(np.float32).copy()
+    # Broad soot/rain drift (+-8%) and soft mid-frequency water staining
+    drift = periodic_noise(h, w, seed=seed + 1, max_freq=6, power=1.1)
+    water = periodic_noise(h, w, seed=seed + 2, min_freq=8, max_freq=28, power=1.0)
+    out *= (0.92 + 0.16 * drift)[..., None]
+    out *= (1.0 - 0.10 * np.clip((water - 0.60) * 3.0, 0.0, 1.0))[..., None]
+    # Flattened gum spots: ~10 per m^2, 0.7-2.0 cm radius, varied darkness
+    area_m2 = (h / px_per_m) * (w / px_per_m)
+    n_gum = int(10.0 * area_m2)
+    centers = np.column_stack([rng.uniform(0, h, n_gum), rng.uniform(0, w, n_gum)])
+    radii = rng.uniform(0.007, 0.020, n_gum) * px_per_m
+    gum = _wrapped_disc_mask(h, w, centers, radii, softness=0.7)
+    tone = periodic_noise(h, w, seed=seed + 3, min_freq=20, max_freq=60, power=0.5)
+    out *= (1.0 - (0.14 + 0.16 * tone) * gum)[..., None]
+    # A couple of faint, irregular drip stains (0.12-0.30 m), shaped by the water field
+    n_drip = max(2, int(0.35 * area_m2))
+    centers_d = np.column_stack([rng.uniform(0, h, n_drip), rng.uniform(0, w, n_drip)])
+    radii_d = rng.uniform(0.12, 0.30, n_drip) * px_per_m
+    drip = _wrapped_disc_mask(h, w, centers_d, radii_d, softness=0.10 * px_per_m)
+    out *= (1.0 - 0.09 * drip * np.clip(0.3 + water, 0.0, 1.0))[..., None]
+    return np.clip(out, 0.02, 0.92)
+
+
+def _draw_wrapped_crack(mask: np.ndarray, rng: np.random.Generator, length_px: float, width_px: float) -> None:
+    """Low-curvature random-walk crack (sealed tar snake) stamped with wrap-around."""
+    h, w = mask.shape
+    y, x = rng.uniform(0, h), rng.uniform(0, w)
+    heading = rng.uniform(0.0, 2.0 * np.pi)
+    steps = int(length_px / 1.5)
+    r = int(np.ceil(width_px)) + 1
+    oy, ox = np.mgrid[-r:r + 1, -r:r + 1]
+    stamp = np.clip(width_px * 0.5 + 0.5 - np.sqrt(oy * oy + ox * ox), 0.0, 1.0).astype(np.float32)
+    for _ in range(steps):
+        heading += rng.normal(0.0, 0.10)
+        y += 1.5 * np.sin(heading)
+        x += 1.5 * np.cos(heading)
+        yi = np.mod(np.arange(int(y) - r, int(y) + r + 1), h)[:, None]
+        xi = np.mod(np.arange(int(x) - r, int(x) + r + 1), w)[None, :]
+        mask[yi, xi] = np.maximum(mask[yi, xi], stamp)
+
+
+def add_asphalt_wear(
+    alb: np.ndarray, rgh: np.ndarray, *, seed: int = 111, px_per_m: float = 128.0
+) -> tuple[np.ndarray, np.ndarray]:
+    """Seamless NYC roadway asphalt variation: a soft utility-cut patch, tar-snake crack seals & polish.
+
+    Lane-aligned tire tracks cannot live in this world-planar tile (it does not know road direction);
+    they are drawn as `nyc_decal_tire_lanes` strips along each travel lane by the slot decal compiler.
+    """
+    h, w = alb.shape[:2]
+    rng = np.random.default_rng(seed)
+    out = alb.astype(np.float32).copy()
+    r_out = rgh.astype(np.float32).copy()
+    # Macro tonal breakup (+-8%) - polished vs. raveled aggregate areas
+    macro = periodic_noise(h, w, seed=seed + 1, max_freq=5, power=1.0)
+    out *= (0.92 + 0.16 * macro)[..., None]
+    r_out = np.clip(r_out * (1.04 - 0.10 * macro), 0.35, 0.98)
+    # One soft-edged utility-cut patch per tile: slightly darker fresh fill with a thin sealed seam
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    ph_, pw_ = rng.uniform(0.7, 1.3) * px_per_m, rng.uniform(1.0, 2.0) * px_per_m
+    y0, x0 = rng.uniform(0, h), rng.uniform(0, w)
+    dy = np.mod(yy - y0, h)
+    dx = np.mod(xx - x0, w)
+    inside = np.clip(np.minimum(np.minimum(dy, ph_ - dy), np.minimum(dx, pw_ - dx)) / 6.0, 0.0, 1.0)
+    inside = inside * ((dy < ph_) & (dx < pw_))
+    seam = ((dy < ph_ + 1.5) & (dx < pw_ + 1.5)).astype(np.float32) * (1.0 - np.clip(np.minimum(np.minimum(dy, ph_ - dy), np.minimum(dx, pw_ - dx)), 0.0, 1.0))
+    out *= (1.0 - 0.10 * inside)[..., None]
+    out *= (1.0 - 0.35 * np.clip(seam, 0.0, 1.0))[..., None]
+    # Tar-snake crack sealant: a few long, gently wandering glossy black runs
+    snake = np.zeros((h, w), dtype=np.float32)
+    for _ in range(4):
+        _draw_wrapped_crack(snake, rng, rng.uniform(0.8, 2.4) * px_per_m, rng.uniform(2.5, 4.5))
+    out *= (1.0 - 0.50 * snake)[..., None]
+    r_out = np.clip(r_out - 0.35 * snake, 0.30, 0.98)
+    return np.clip(out, 0.02, 0.92), r_out
+
+
+def build_tire_lane_decal(h: int = 256, w: int = 512, *, seed: int = 121) -> np.ndarray:
+    """RGBA lane decal (u along the lane, v across a ~3 m lane): two polished wheel tracks + oil drip line."""
+    v = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    long_n = periodic_noise(h, w, seed=seed, min_freq=1, max_freq=10, power=1.0)
+    fine_n = periodic_noise(h, w, seed=seed + 1, min_freq=10, max_freq=60, power=0.6)
+    track = np.exp(-((v - 0.22) ** 2) / (2 * 0.055 ** 2)) + np.exp(-((v - 0.78) ** 2) / (2 * 0.055 ** 2))
+    drip_line = np.exp(-((v - 0.50) ** 2) / (2 * 0.045 ** 2)) * np.clip((fine_n - 0.52) * 4.0, 0.0, 1.0)
+    alpha = np.clip(track * (0.34 + 0.26 * long_n) + drip_line * 0.38, 0.0, 0.62)
+    edge = np.clip(np.minimum(v, 1.0 - v) * 12.0, 0.0, 1.0)  # fade out at the lane edges
+    alpha = alpha * edge
+    base = 0.055 + 0.02 * fine_n
+    return np.dstack([base, base, base * 1.04, alpha]).astype(np.float32)
 
 
 def _scale_normal_strength(nrm: np.ndarray, strength: float) -> np.ndarray:
@@ -177,6 +301,42 @@ def _build_painted_asphalt(
     out_alb = np.clip(asph_alb * (1.0 - mask[..., None]) + paint * mask[..., None], 0.03, 0.88)
     out_rgh = np.clip(asph_rgh * 0.92 + 0.06, 0.45, 0.96)
     return out_alb, _scale_normal_strength(asph_nrm, 0.75), out_rgh
+
+
+def build_lap_siding(
+    base_alb: np.ndarray,
+    base_nrm: np.ndarray,
+    base_rgh: np.ndarray,
+    *,
+    target_mean: tuple[float, float, float],
+    courses: int = 20,
+    seed: int = 61,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Painted clapboard / vinyl lap siding over a 4 m world tile: `courses` horizontal boards (0.2 m),
+    each with a shadowed drip lip, faint vertical butt joints, and a weathered paint film."""
+    h, w = base_alb.shape[:2]
+    v = (np.arange(h, dtype=np.float32) + 0.5) / h * courses
+    frac = v - np.floor(v)  # 0 at a board's top edge, 1 at its bottom lip
+    # board profile: thin at the top, thick at the lip (tilted face) + hard shadow under the lip
+    slope = np.where(frac < 0.88, 0.45, -3.2).astype(np.float32)
+    shade = np.where(frac < 0.88, 0.92 + 0.10 * frac, 0.55).astype(np.float32)
+    rng = np.random.default_rng(seed)
+    joints = np.ones((h, w), dtype=np.float32)
+    rows = np.floor(v).astype(int)
+    for r in range(courses):
+        for _ in range(2):
+            x = int(rng.integers(0, w))
+            joints[rows == r, max(0, x - 1):x + 1] = 0.82
+    paint = _calibrate_albedo(base_alb, target_mean=target_mean, contrast=0.55, saturation=0.15, grime_strength=0.18, seed=seed)
+    alb = np.clip(paint * (shade[:, None] * joints)[..., None], 0.02, 0.92)
+    alb = alb * (np.asarray(target_mean, dtype=np.float32) / np.maximum(alb.mean(axis=(0, 1)), 0.03))[None, None, :]
+    fine = _scale_normal_strength(base_nrm, 0.25)
+    ny = np.clip(fine[..., 1] - 0.5 + 0.16 * slope[:, None], -0.7, 0.7)
+    nx = (fine[..., 0] - 0.5) + 0.25 * (1.0 - joints)
+    nz = np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.05, 1.0))
+    nrm = np.clip(np.dstack([nx + 0.5, ny + 0.5, nz]), 0.0, 1.0)
+    rgh = np.clip(0.62 + 0.25 * (base_rgh - base_rgh.mean()), 0.5, 0.85)
+    return np.clip(alb, 0.02, 0.92), nrm, rgh
 
 
 def _build_nyc_architectural_glass(size: int = 512) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -281,6 +441,7 @@ def _save_material(
     emit_specular: bool = False,
     spec_intensity: float = 0.30,
     orm_size: int = 64,
+    spec_size: int | None = None,
 ) -> None:
     Image.fromarray((np.clip(alb, 0, 1) * 255).astype(np.uint8), mode="RGB").save(out_dir / f"{mat_name}_albedo.png")
     Image.fromarray((np.clip(nrm, 0, 1) * 255).astype(np.uint8), mode="RGB").save(out_dir / f"{mat_name}_normal.png")
@@ -297,7 +458,11 @@ def _save_material(
         spec_r = np.clip(gloss * spec_intensity, 0.02, 0.85)
         spec_b = np.full_like(gloss, 0.30)
         spec_arr = np.dstack([spec_r, gloss * 0.65, spec_b])
-        Image.fromarray((np.clip(spec_arr, 0, 1) * 255).astype(np.uint8), mode="RGB").save(out_dir / f"{mat_name}_specular.png")
+        spec_img = Image.fromarray((np.clip(spec_arr, 0, 1) * 255).astype(np.uint8), mode="RGB")
+        if spec_size and spec_img.size[0] > spec_size:
+            # Matte masonry/roof spec is low-frequency: a quarter-area map keeps the shared TXD in budget
+            spec_img = spec_img.resize((spec_size, spec_size), Image.Resampling.BILINEAR)
+        spec_img.save(out_dir / f"{mat_name}_specular.png")
 
 
 def build_cc0_shared_pbr(
@@ -318,10 +483,10 @@ def build_cc0_shared_pbr(
     asph07_alb, asph07_nrm, asph07_rgh = _load_scan_maps("asphalt_07", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
     conc_sw_alb, conc_sw_nrm, conc_sw_rgh = _load_scan_maps("concrete_floor_worn_001", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
     conc_w_alb, conc_w_nrm, conc_w_rgh = _load_scan_maps("concrete_slab_wall", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
-    rb1_alb, rb1_nrm, rb1_rgh = _load_scan_maps("red_brick", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=2)
-    rb2_alb, rb2_nrm, rb2_rgh = _load_scan_maps("brick_wall_001", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=2)
-    bb_alb, bb_nrm, bb_rgh = _load_scan_maps("brick_wall_04", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=2)
-    tb_alb, tb_nrm, tb_rgh = _load_scan_maps("yellow_bricks", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=2)
+    rb1_alb, rb1_nrm, rb1_rgh = _load_scan_maps("red_brick", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=3)
+    rb2_alb, rb2_nrm, rb2_rgh = _load_scan_maps("brick_wall_001", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=3)
+    bb_alb, bb_nrm, bb_rgh = _load_scan_maps("brick_wall_04", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=3)
+    tb_alb, tb_nrm, tb_rgh = _load_scan_maps("yellow_bricks", hero_size, cache_dir=cc0_cache, local_dir=local_pbr, tile_repeat=3)
     grass_alb, grass_nrm, grass_rgh = _load_scan_maps("leafy_grass", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
     tar_alb, tar_nrm, tar_rgh = _load_scan_maps("asphalt_04", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
     shng_alb, shng_nrm, shng_rgh = _load_scan_maps("roof_slates_02", hero_size, cache_dir=cc0_cache, local_dir=local_pbr)
@@ -331,55 +496,74 @@ def build_cc0_shared_pbr(
     met_alb, met_nrm, met_rgh = _load_scan_maps("rusty_metal_04", secondary_size, cache_dir=cc0_cache, local_dir=local_pbr)
 
     # 1. Ground_Asphalt — authentic gritty weathered NYC roadway asphalt (charcoal with aggregate)
-    g_asph_a = _calibrate_albedo(asph_alb, target_mean=(0.20, 0.205, 0.215), contrast=1.18, saturation=0.35, grime_strength=0.18, seed=11)
-    _save_material(out_pbr_dir, "Ground_Asphalt", g_asph_a, _scale_normal_strength(asph_nrm, 0.85), asph_rgh, emit_specular=True, spec_intensity=0.32)
+    # Phase 3 grime calibration: darker charcoal, near-neutral, utility-cut patches + tar-snake crack seal
+    g_asph_a = _calibrate_albedo(asph_alb, target_mean=(0.185, 0.188, 0.196), contrast=1.20, saturation=0.25, grime_strength=0.24, seed=11)
+    g_asph_a, g_asph_r = add_asphalt_wear(g_asph_a, asph_rgh, seed=111, px_per_m=hero_size / 4.0)
+    _save_material(out_pbr_dir, "Ground_Asphalt", g_asph_a, _scale_normal_strength(asph_nrm, 0.85), g_asph_r, emit_specular=True, spec_intensity=0.32)
 
     # 2. Ground_Parking — slightly worn lot asphalt
-    g_park_a = _calibrate_albedo(asph07_alb, target_mean=(0.23, 0.235, 0.24), contrast=1.15, saturation=0.35, grime_strength=0.22, seed=12)
+    g_park_a = _calibrate_albedo(asph07_alb, target_mean=(0.205, 0.208, 0.214), contrast=1.15, saturation=0.25, grime_strength=0.26, seed=12)
     _save_material(out_pbr_dir, "Ground_Parking", g_park_a, _scale_normal_strength(asph07_nrm, 0.85), asph07_rgh)
 
     # 3. Ground_Concrete — authentic weathered NYC grey concrete sidewalk slabs (NOT blinding white!)
-    g_conc_a = _calibrate_albedo(conc_sw_alb, target_mean=(0.47, 0.46, 0.44), contrast=1.18, saturation=0.45, grime_strength=0.20, seed=13)
+    # Phase 3: stained mid-grey (was a bright warm cream ~0.44 luma) - gum spots, drip stains, soot drift
+    g_conc_a = _calibrate_albedo(conc_sw_alb, target_mean=(0.375, 0.372, 0.364), contrast=1.22, saturation=0.20, grime_strength=0.28, seed=13)
+    g_conc_a = add_sidewalk_stains(g_conc_a, seed=101, px_per_m=hero_size / 4.0)
     g_conc_a, g_conc_n = _add_sidewalk_joints(g_conc_a, _scale_normal_strength(conc_sw_nrm, 0.80), grid_n=2)
     _save_material(out_pbr_dir, "Ground_Concrete", g_conc_a, g_conc_n, np.clip(conc_sw_rgh * 1.05, 0.65, 0.98), emit_specular=True, spec_intensity=0.12)
 
-    # 4. Ground_Grass — authentic East Coast urban park turf (desaturated olive/forest green, zero Perlin blobs!)
-    g_grass_a = _calibrate_albedo(grass_alb, target_mean=(0.23, 0.31, 0.16), contrast=1.12, saturation=0.82, grime_strength=0.15, seed=14)
-    _save_material(out_pbr_dir, "Ground_Grass", g_grass_a, _scale_normal_strength(grass_nrm, 0.75), np.clip(grass_rgh, 0.78, 0.98))
+    # 4. Ground_Grass — authentic weathered NYC urban park turf (muted olive/dry-straw green, zero neon!)
+    g_grass_a = _calibrate_albedo(grass_alb, target_mean=(0.175, 0.215, 0.118), contrast=1.18, saturation=0.56, grime_strength=0.24, seed=14)
+    _save_material(out_pbr_dir, "Ground_Grass", g_grass_a, _scale_normal_strength(grass_nrm, 0.85), np.clip(grass_rgh, 0.80, 0.98))
+
+    # Exterior structural surfaces get a (quarter-res, very low intensity) SpecSampler so the compiler
+    # promotes them to `normal_spec_detail.sps` + `nyc_env_noise_heavy` macro grime (not plain normal_detail)
+    wall_spec = {"emit_specular": True, "spec_intensity": 0.10, "spec_size": max(64, hero_size // 2)}
 
     # 5. WallSurface_Brick & WallSurface_Brick_Plain — weathered NYC red brick (real mortar & soot!)
-    w_rb_a = _calibrate_albedo(rb1_alb, target_mean=(0.38, 0.21, 0.17), contrast=1.15, saturation=0.82, grime_strength=0.18, seed=21)
-    _save_material(out_pbr_dir, "WallSurface_Brick", w_rb_a, _scale_normal_strength(rb1_nrm, 0.85), np.clip(rb1_rgh, 0.75, 0.98))
-    w_rbp_a = _calibrate_albedo(rb2_alb, target_mean=(0.41, 0.24, 0.19), contrast=1.12, saturation=0.78, grime_strength=0.20, seed=22)
-    _save_material(out_pbr_dir, "WallSurface_Brick_Plain", w_rbp_a, _scale_normal_strength(rb2_nrm, 0.85), np.clip(rb2_rgh, 0.75, 0.98))
+    w_rb_a = _calibrate_albedo(rb1_alb, target_mean=(0.330, 0.195, 0.160), contrast=1.15, saturation=0.66, grime_strength=0.26, seed=21)
+    _save_material(out_pbr_dir, "WallSurface_Brick", w_rb_a, _scale_normal_strength(rb1_nrm, 0.85), np.clip(rb1_rgh, 0.75, 0.98), **wall_spec)
+    w_rbp_a = _calibrate_albedo(rb2_alb, target_mean=(0.350, 0.215, 0.175), contrast=1.12, saturation=0.62, grime_strength=0.26, seed=22)
+    _save_material(out_pbr_dir, "WallSurface_Brick_Plain", w_rbp_a, _scale_normal_strength(rb2_nrm, 0.85), np.clip(rb2_rgh, 0.75, 0.98), **wall_spec)
 
     # 6. WallSurface_BrownBrick_Plain — classic Harlem/Bronx dark brown tenement & NYCHA brick
-    w_bb_a = _calibrate_albedo(bb_alb, target_mean=(0.31, 0.23, 0.19), contrast=1.15, saturation=0.75, grime_strength=0.20, seed=23)
-    _save_material(out_pbr_dir, "WallSurface_BrownBrick_Plain", w_bb_a, _scale_normal_strength(bb_nrm, 0.85), np.clip(bb_rgh, 0.78, 0.98))
+    w_bb_a = _calibrate_albedo(bb_alb, target_mean=(0.270, 0.205, 0.172), contrast=1.15, saturation=0.62, grime_strength=0.26, seed=23)
+    _save_material(out_pbr_dir, "WallSurface_BrownBrick_Plain", w_bb_a, _scale_normal_strength(bb_nrm, 0.85), np.clip(bb_rgh, 0.78, 0.98), **wall_spec)
 
     # 7. WallSurface_TanBrick_Plain — iconic buff/tan NYCHA project masonry
-    w_tb_a = _calibrate_albedo(tb_alb, target_mean=(0.50, 0.44, 0.35), contrast=1.10, saturation=0.72, grime_strength=0.18, seed=24)
-    _save_material(out_pbr_dir, "WallSurface_TanBrick_Plain", w_tb_a, _scale_normal_strength(tb_nrm, 0.80), np.clip(tb_rgh, 0.78, 0.98))
+    w_tb_a = _calibrate_albedo(tb_alb, target_mean=(0.430, 0.390, 0.320), contrast=1.10, saturation=0.58, grime_strength=0.26, seed=24)
+    _save_material(out_pbr_dir, "WallSurface_TanBrick_Plain", w_tb_a, _scale_normal_strength(tb_nrm, 0.80), np.clip(tb_rgh, 0.78, 0.98), **wall_spec)
 
     # 8. WallSurface_Concrete & Plain — weathered NYC cast concrete / limestone trim (gritty mid-grey!)
-    w_c_a = _calibrate_albedo(conc_w_alb, target_mean=(0.49, 0.48, 0.45), contrast=1.15, saturation=0.45, grime_strength=0.20, seed=25)
-    _save_material(out_pbr_dir, "WallSurface_Concrete", w_c_a, _scale_normal_strength(conc_w_nrm, 0.80), np.clip(conc_w_rgh, 0.75, 0.98))
-    w_cp_a = _calibrate_albedo(conc_sw_alb, target_mean=(0.46, 0.45, 0.43), contrast=1.12, saturation=0.40, grime_strength=0.22, seed=26)
-    _save_material(out_pbr_dir, "WallSurface_Concrete_Plain", w_cp_a, _scale_normal_strength(conc_sw_nrm, 0.75), np.clip(conc_sw_rgh, 0.75, 0.98))
+    w_c_a = _calibrate_albedo(conc_w_alb, target_mean=(0.420, 0.415, 0.400), contrast=1.15, saturation=0.30, grime_strength=0.26, seed=25)
+    _save_material(out_pbr_dir, "WallSurface_Concrete", w_c_a, _scale_normal_strength(conc_w_nrm, 0.80), np.clip(conc_w_rgh, 0.75, 0.98), **wall_spec)
+    w_cp_a = _calibrate_albedo(conc_sw_alb, target_mean=(0.400, 0.396, 0.385), contrast=1.12, saturation=0.28, grime_strength=0.26, seed=26)
+    _save_material(out_pbr_dir, "WallSurface_Concrete_Plain", w_cp_a, _scale_normal_strength(conc_sw_nrm, 0.75), np.clip(conc_sw_rgh, 0.75, 0.98), **wall_spec)
 
     # 9. WallSurface_Glass — dark reflective architectural glass with venetian blinds & mullions
     g_alb, g_nrm, g_rgh = _build_nyc_architectural_glass(hero_size)
     _save_material(out_pbr_dir, "WallSurface_Glass", g_alb, g_nrm, g_rgh, emit_specular=True, spec_intensity=0.88)
 
+    # 9B. Painted lap siding (Phase 4 `painted_stucco` bucket: Bronx/Queens frame houses), muted overcast paints
+    for sd_name, sd_mean, sd_seed in (("WallSurface_Siding_White", (0.470, 0.465, 0.445), 61),
+                                      ("WallSurface_Siding_SlateBlue", (0.300, 0.340, 0.380), 62),
+                                      ("WallSurface_Siding_Sage", (0.340, 0.360, 0.300), 63)):
+        sd_a, sd_n, sd_r = build_lap_siding(conc_sw_alb, conc_sw_nrm, conc_sw_rgh, target_mean=sd_mean, seed=sd_seed)
+        _save_material(out_pbr_dir, sd_name, sd_a, sd_n, sd_r, **wall_spec)
+
     # 10. Roofs & Ballast
     r_tar_a = _calibrate_albedo(tar_alb, target_mean=(0.18, 0.185, 0.19), contrast=1.18, saturation=0.25, grime_strength=0.24, seed=31)
-    _save_material(out_pbr_dir, "RoofSurface_Tar", r_tar_a, _scale_normal_strength(tar_nrm, 0.85), np.clip(tar_rgh, 0.78, 0.98))
+    _save_material(out_pbr_dir, "RoofSurface_Tar", r_tar_a, _scale_normal_strength(tar_nrm, 0.85), np.clip(tar_rgh, 0.78, 0.98), **wall_spec)
     r_sh_a = _calibrate_albedo(shng_alb, target_mean=(0.21, 0.21, 0.22), contrast=1.15, saturation=0.35, grime_strength=0.16, seed=32)
     _save_material(out_pbr_dir, "RoofSurface_Shingle", r_sh_a, _scale_normal_strength(shng_nrm, 0.90), np.clip(shng_rgh, 0.72, 0.96))
     r_grn_a = _calibrate_albedo(grass_alb[::2, ::2], target_mean=(0.20, 0.27, 0.15), contrast=1.08, saturation=0.75)
     _save_material(out_pbr_dir, "RoofSurface_Green", r_grn_a, _scale_normal_strength(grass_nrm[::2, ::2], 0.70), grass_rgh[::2, ::2])
     bal_a = _calibrate_albedo(bal_alb, target_mean=(0.34, 0.32, 0.29), contrast=1.22, saturation=0.55, grime_strength=0.22, seed=33)
     _save_material(out_pbr_dir, "Surface_Rail_Ballast", bal_a, _scale_normal_strength(bal_nrm, 0.95), np.clip(bal_rgh, 0.80, 0.98))
+    # Muted aluminium-coated / reflective flat roofs (Phase 4 `silver_coated_muted`: bright white roofs clamped
+    # into the overcast palette so they never bloom against the dark East Coast streetscape)
+    r_sil_a = _calibrate_albedo(tar_alb, target_mean=(0.40, 0.41, 0.42), contrast=0.85, saturation=0.08, grime_strength=0.30, seed=34)
+    _save_material(out_pbr_dir, "RoofSurface_SilverCoat", r_sil_a, _scale_normal_strength(tar_nrm, 0.6), np.clip(tar_rgh * 0.9, 0.55, 0.9), **wall_spec)
 
     # 11. Weathered Painted Urban Surfaces (real asphalt grain underneath faded NYC street paint!)
     asph_s = g_asph_a[::2, ::2]
@@ -410,6 +594,179 @@ def build_cc0_shared_pbr(
     _save_material(out_pbr_dir, "WaterSurface", w_a, w_n, w_r)
     pw_a, pw_n, pw_r = _build_nyc_water(secondary_size, is_pool=True)
     _save_material(out_pbr_dir, "Surface_Pool_Water", pw_a, pw_n, pw_r)
+
+    # 13. Rockstar CodeWalker-parity Detail Map (`ENV_NOISE_HEAVY` equivalent), RGBA Weathering Decals, & Night Emissive Windows
+    # 13A. Macro grunge detail map centered around 0.50 (used by `normal_detail.sps` & `normal_spec_detail.sps` to kill tiling!)
+    c_luma = 0.299 * conc_sw_alb[..., 0] + 0.587 * conc_sw_alb[..., 1] + 0.114 * conc_sw_alb[..., 2]
+    a_luma = 0.299 * tar_alb[..., 0] + 0.587 * tar_alb[..., 1] + 0.114 * tar_alb[..., 2]
+    detail_raw = 0.55 * (c_luma - c_luma.mean()) + 0.45 * (a_luma - a_luma.mean())
+    detail_img = np.clip(0.50 + detail_raw * 1.45, 0.12, 0.88)
+    detail_rgb = np.dstack([detail_img, detail_img, detail_img])
+    Image.fromarray((detail_rgb * 255).astype(np.uint8), mode="RGB").save(out_pbr_dir / "nyc_env_noise_heavy.png")
+
+    # 13B. RGBA Curb-Gutter Grime Strip (`nyc_decal_gutter_grime.png`) — feathers dark curb dirt/leaves/oil smoothly onto asphalt
+    gh, gw = 256, 512
+    yy = np.linspace(0.0, 1.0, gh, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, gw, dtype=np.float32)[None, :]
+    noise_g = np.asarray(
+        Image.fromarray((np.clip(c_luma, 0, 1) * 255).astype(np.uint8), mode="L").resize((gw, gh), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    # Dense dark grime along curb edge (y=0..0.35), organic feathered fade to transparent by y=1.0
+    edge_fade = np.clip(1.0 - np.power(yy, 0.72), 0.0, 1.0)
+    blotch = np.clip(0.55 + 0.65 * (noise_g - 0.35) + 0.18 * np.sin(xx * 6.0 * np.pi), 0.0, 1.0)
+    alpha_g = np.clip(edge_fade * blotch * 0.82, 0.0, 0.86)
+    col_g = np.dstack([
+        np.full((gh, gw), 0.075, dtype=np.float32) + 0.04 * noise_g,
+        np.full((gh, gw), 0.072, dtype=np.float32) + 0.038 * noise_g,
+        np.full((gh, gw), 0.068, dtype=np.float32) + 0.032 * noise_g,
+        alpha_g,
+    ])
+    Image.fromarray((np.clip(col_g, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_gutter_grime.png")
+
+    # 13C. RGBA Oil Splats & Cracked Tar Patches (`nyc_decal_oil_splats.png`) — Rockstar `DC_Parking_Splats_01` equivalent
+    oh, ow = 256, 256
+    oy, ox = np.mgrid[0:oh, 0:ow].astype(np.float32) / float(oh) - 0.5
+    rad = np.sqrt(ox * ox * 1.4 + oy * oy * 1.1)
+    oil_n = np.asarray(
+        Image.fromarray((np.clip(a_luma, 0, 1) * 255).astype(np.uint8), mode="L").resize((ow, oh), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    mask_o = np.clip((0.44 - rad) * 3.4, 0.0, 1.0) * np.clip(0.45 + 0.9 * (1.0 - oil_n), 0.0, 1.0)
+    col_o = np.dstack([
+        np.full((oh, ow), 0.055, dtype=np.float32),
+        np.full((oh, ow), 0.055, dtype=np.float32),
+        np.full((oh, ow), 0.058, dtype=np.float32),
+        np.clip(mask_o * 0.72, 0.0, 0.78),
+    ])
+    Image.fromarray((np.clip(col_o, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_oil_splats.png")
+
+    # 13D. RGBA Wall-Base Soot & Rain Streaks (`nyc_decal_wall_grime.png`) — Rockstar `IM_WallOverlay01` equivalent
+    wh, ww = 256, 256
+    wy = np.linspace(0.0, 1.0, wh, dtype=np.float32)[:, None]  # 0=top of decal, 1=bottom at sidewalk
+    wx = np.linspace(0.0, 1.0, ww, dtype=np.float32)[None, :]
+    rng_w = np.random.default_rng(77)
+    streak_cols = rng_w.uniform(0.25, 1.0, (1, 32)).astype(np.float32)
+    streak_map = np.asarray(
+        Image.fromarray((streak_cols * 255).astype(np.uint8), mode="L").resize((ww, wh), Image.Resampling.BICUBIC),
+        dtype=np.float32,
+    ) / 255.0
+    # Dark splashback at bottom (wy -> 1) + subtle vertical rain drips from top
+    base_splash = np.power(wy, 2.2) * 0.76
+    top_drips = np.power(1.0 - wy, 3.0) * streak_map * 0.35
+    alpha_w = np.clip((base_splash + top_drips) * (0.65 + 0.45 * oil_n), 0.0, 0.75)
+    col_w = np.dstack([
+        np.full((wh, ww), 0.085, dtype=np.float32),
+        np.full((wh, ww), 0.080, dtype=np.float32),
+        np.full((wh, ww), 0.072, dtype=np.float32),
+        alpha_w,
+    ])
+    Image.fromarray((np.clip(col_w, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_wall_grime.png")
+
+    # 13E. Warm Night Emissive Apartment Window Atlas (`nyc_window_emissive_night.png`) for `emissivenight.sps`
+    eh, ew = 256, 256
+    em_img = Image.new("RGB", (ew, eh), (12, 10, 8))
+    em_draw = ImageDraw.Draw(em_img)
+    rng_e = np.random.default_rng(99)
+    pw, ph = ew // 2, eh // 2
+    fw = 5
+    palettes = [(255, 206, 132), (248, 224, 178), (218, 228, 245), (255, 186, 105)]
+    for gy in range(2):
+        for gx in range(2):
+            c_rgb = palettes[(gy * 2 + gx) % len(palettes)]
+            x0, y0 = gx * pw + fw, gy * ph + fw
+            x1, y1 = (gx + 1) * pw - fw, (gy + 1) * ph - fw
+            pane = np.zeros((y1 - y0, x1 - x0, 3), dtype=np.float32)
+            yy_e = np.linspace(0.0, 1.0, y1 - y0, dtype=np.float32)[:, None]
+            # Warm ceiling lamp glow brighter near upper-middle, curtains darker on edges
+            glow = 0.55 + 0.45 * np.sin(np.clip(yy_e * 1.15, 0.0, 1.0) * np.pi)
+            pane[:] = np.asarray(c_rgb, dtype=np.float32)[None, None, :] * glow[..., None]
+            # Venetian blinds across top 35%
+            bh_e = int((y1 - y0) * float(rng_e.uniform(0.25, 0.48)))
+            if bh_e > 4:
+                slats = 0.48 + 0.25 * np.sin(np.arange(bh_e, dtype=np.float32) * 1.1)[:, None, None]
+                pane[:bh_e] *= slats
+            cw_e = max(4, (x1 - x0) // 8)
+            pane[:, :cw_e] *= 0.35
+            pane[:, -cw_e:] *= 0.35
+            em_img.paste(Image.fromarray(np.clip(pane, 0, 255).astype(np.uint8), mode="RGB"), (x0, y0))
+            em_draw.rectangle([gx * pw, gy * ph, (gx + 1) * pw - 1, (gy + 1) * ph - 1], outline=(16, 14, 12), width=fw)
+            mid_y = (y0 + y1) // 2
+            em_draw.rectangle([x0, mid_y - 2, x1, mid_y + 2], fill=(16, 14, 12))
+    em_img.save(out_pbr_dir / "nyc_window_emissive_night.png")
+
+    # 13F. RGBA Weathered NYC Double-Yellow Centerline (`nyc_decal_double_yellow.png`)
+    dh, dw = 256, 256
+    dy = np.linspace(0.0, 1.0, dh, dtype=np.float32)[:, None]
+    wear_n = np.asarray(
+        Image.fromarray((np.clip(a_luma, 0, 1) * 255).astype(np.uint8), mode="L").resize((dw, dh), Image.Resampling.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+    # Two parallel 11 cm yellow stripes separated by a 10 cm asphalt gap (centered around y=0.5)
+    stripe1 = np.clip((0.095 - np.abs(dy - 0.35)) * 45.0, 0.0, 1.0)
+    stripe2 = np.clip((0.095 - np.abs(dy - 0.65)) * 45.0, 0.0, 1.0)
+    mask_dy = np.clip((stripe1 + stripe2) * np.clip(0.58 + 0.55 * wear_n, 0.18, 0.92), 0.0, 0.92)
+    col_dy = np.dstack([
+        np.full((dh, dw), 0.76, dtype=np.float32) * (0.85 + 0.25 * wear_n),
+        np.full((dh, dw), 0.56, dtype=np.float32) * (0.85 + 0.25 * wear_n),
+        np.full((dh, dw), 0.13, dtype=np.float32) * (0.85 + 0.25 * wear_n),
+        mask_dy,
+    ])
+    Image.fromarray((np.clip(col_dy, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_double_yellow.png")
+
+    # 13G. RGBA Weathered NYC White Crosswalk Bar (`nyc_decal_crosswalk.png`)
+    ch, cw = 256, 256
+    cy = np.linspace(0.0, 1.0, ch, dtype=np.float32)[:, None]
+    cx = np.linspace(0.0, 1.0, cw, dtype=np.float32)[None, :]
+    edge_x = np.clip(np.minimum(cx, 1.0 - cx) * 28.0, 0.0, 1.0)
+    edge_y = np.clip(np.minimum(cy, 1.0 - cy) * 28.0, 0.0, 1.0)
+    tire_scuff = 0.62 + 0.38 * np.abs(np.sin(cx * 3.0 * np.pi))
+    mask_cw = np.clip(edge_x * edge_y * tire_scuff * np.clip(0.55 + 0.55 * wear_n, 0.20, 0.88), 0.0, 0.86)
+    col_cw = np.dstack([
+        np.full((ch, cw), 0.76, dtype=np.float32) * (0.88 + 0.18 * wear_n),
+        np.full((ch, cw), 0.75, dtype=np.float32) * (0.88 + 0.18 * wear_n),
+        np.full((ch, cw), 0.72, dtype=np.float32) * (0.88 + 0.18 * wear_n),
+        mask_cw,
+    ])
+    Image.fromarray((np.clip(col_cw, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_crosswalk.png")
+
+    # 13H. RGBA Cast-Iron NYC Manhole Cover (`nyc_decal_manhole.png`)
+    mh, mw = 256, 256
+    my, mx = np.mgrid[0:mh, 0:mw].astype(np.float32) / float(mh) - 0.5
+    mr = np.sqrt(mx * mx + my * my)
+    ang = np.arctan2(my, mx)
+    # Dark asphalt repair ring (r=0.40..0.48), iron rim (r=0.35..0.40), cast-iron waffle lid (r<0.35)
+    lid = np.clip((0.36 - mr) * 40.0, 0.0, 1.0)
+    collar = np.clip((0.47 - mr) * 16.0, 0.0, 1.0) * (1.0 - lid)
+    waffle = 0.82 + 0.18 * (np.sin(mr * 95.0) * 0.5 + np.sin(ang * 12.0) * 0.5)
+    ring_groove = np.where((mr > 0.31) & (mr < 0.355), 0.45, 1.0)
+    iron_r = (0.20 * lid * waffle * ring_groove + 0.09 * collar) * (0.85 + 0.25 * wear_n)
+    iron_g = (0.19 * lid * waffle * ring_groove + 0.09 * collar) * (0.85 + 0.25 * wear_n)
+    iron_b = (0.18 * lid * waffle * ring_groove + 0.095 * collar) * (0.85 + 0.25 * wear_n)
+    alpha_m = np.clip(lid * 0.96 + collar * 0.58, 0.0, 0.96)
+    col_m = np.dstack([iron_r, iron_g, iron_b, alpha_m])
+    Image.fromarray((np.clip(col_m, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_manhole.png")
+
+    # 13I. RGBA Cast-Iron NYC Curb Storm-Drain Grate (`nyc_decal_storm_grate.png`)
+    sh_g, sw_g = 256, 256
+    sy = np.linspace(0.0, 1.0, sh_g, dtype=np.float32)[:, None]
+    sx = np.linspace(0.0, 1.0, sw_g, dtype=np.float32)[None, :]
+    in_frame = ((sx > 0.08) & (sx < 0.92) & (sy > 0.10) & (sy < 0.90)).astype(np.float32)
+    in_inner = ((sx > 0.16) & (sx < 0.84) & (sy > 0.18) & (sy < 0.82)).astype(np.float32)
+    bars = ((np.sin(sx * 10.0 * 2.0 * np.pi) > 0.0) | (np.abs(sy - 0.5) < 0.055)).astype(np.float32)
+    slot_dark = in_inner * (1.0 - bars)
+    grate_metal = in_frame * (1.0 - slot_dark)
+    grime_skirt = np.clip(1.0 - np.maximum(np.abs(sx - 0.5), np.abs(sy - 0.5)) * 2.0, 0.0, 1.0) * 0.55
+    gr_r = 0.18 * grate_metal + 0.025 * slot_dark + 0.06 * grime_skirt * (1.0 - in_frame)
+    gr_g = 0.17 * grate_metal + 0.025 * slot_dark + 0.058 * grime_skirt * (1.0 - in_frame)
+    gr_b = 0.16 * grate_metal + 0.028 * slot_dark + 0.055 * grime_skirt * (1.0 - in_frame)
+    alpha_s = np.clip(in_frame * 0.95 + grime_skirt * (1.0 - in_frame), 0.0, 0.96)
+    col_s = np.dstack([gr_r, gr_g, gr_b, alpha_s])
+    Image.fromarray((np.clip(col_s, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_storm_grate.png")
+
+    # 13J. RGBA lane tire tracks (`nyc_decal_tire_lanes.png`): polished wheel paths + centre oil drips
+    tl = build_tire_lane_decal(256, 512, seed=121)
+    Image.fromarray((np.clip(tl, 0, 1) * 255).astype(np.uint8), mode="RGBA").save(out_pbr_dir / "nyc_decal_tire_lanes.png")
 
     png_count = len(list(out_pbr_dir.glob("*.png")))
     return {"out_pbr_dir": str(out_pbr_dir), "png_count": png_count, "hero_size": hero_size, "secondary_size": secondary_size}

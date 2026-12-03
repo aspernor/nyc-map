@@ -1,0 +1,30 @@
+{
+  "slot_id": "bx_mott_haven",
+  "origin_wgs84": {
+    "lat": 40.8118,
+    "lon": -73.9225
+  },
+  "bbox_wgs84": [
+    -73.9254174,
+    40.8095771,
+    -73.9195826,
+    40.8140229
+  ],
+  "extent_m": {
+    "min_e": -245.8,
+    "min_n": -245.8,
+    "max_e": 245.8,
+    "max_n": 245.8,
+    "width_m": 491.6,
+    "height_m": 491.6
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

@@ -1,0 +1,119 @@
+{
+ "buildings": {
+  "bin_matched": 237,
+  "colors_source": "bk_flatbush_building_colors.json",
+  "dropped_duplicate": 6,
+  "front_by_address": 203,
+  "front_fallback": 16,
+  "iou_matched": 2,
+  "no_front": 20,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 213,
+  "roof_bucket": {
+   "dark_tar_membrane": 20,
+   "gravel_ballast": 31,
+   "silver_coated_muted": 167,
+   "sloped_shingle": 21
+  },
+  "shadow_filtered": 0,
+  "site": 245,
+  "studio": 245,
+  "typology": {
+   "apartment_midrise": 31,
+   "civic_other": 23,
+   "commercial_podium": 91,
+   "detached_house": 19,
+   "nyc_school": 5,
+   "park_rec_center": 2,
+   "parking_garage": 3,
+   "rowhouse_stoop": 44,
+   "walkup_prewar": 21
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 8,
+   "painted_stucco": 36,
+   "precast_concrete": 49,
+   "red_brick": 107,
+   "tan_yellow_brick": 39
+  },
+  "wall_clamped": 201
+ },
+ "items": {
+  "duplicates_dropped": 1,
+  "generator_duplicates_skipped": 239,
+  "hero_items_ignored": 0,
+  "kept": 918,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 919,
+  "source": "builds/bk_flatbush/qa_refs/atlas/bk_flatbush_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.6497,
+  -73.9585
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 728,
+   "tier1": 180,
+   "tier1_linear": 10
+  },
+  "by_target": {
+   "base_world:building_entry": 85,
+   "base_world:buildings": 224,
+   "base_world:ground:court_surface": 3,
+   "base_world:ground:cover": 233,
+   "base_world:ground:grass": 5,
+   "base_world:ground:median": 14,
+   "base_world:ground:parking": 19,
+   "base_world:ground:paths": 78,
+   "base_world:ground:plaza": 2,
+   "base_world:road_graph": 65,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 12,
+   "tier1:muni_meter_ny": 9,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 38,
+   "tier1:tree_street_maple_ny": 29,
+   "tier1_linear:bike_lane": 10
+  },
+  "features": 918,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bk_flatbush",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 12,
+   "muni_meter_ny": 18,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 138,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 46,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 10
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 30,
+   "sidewalk_shed_ny": 9,
+   "stoop_ny": 58,
+   "storefront_awning_ny": 58
+  },
+  "fire_escape_rejected_short_front": 3,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

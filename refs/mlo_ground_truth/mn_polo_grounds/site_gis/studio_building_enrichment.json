@@ -1,0 +1,9863 @@
+{
+ "buildings": {
+  "nyc_1060903_0": {
+   "address": "250 BRADHURST AVENUE",
+   "bin": "1060903",
+   "bldg_class": "P5",
+   "edges": [
+    {
+     "a": [
+      -119.77,
+      -246.8
+     ],
+     "b": [
+      -97.11,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 22.66,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -97.11,
+      -246.8
+     ],
+     "b": [
+      -116.3,
+      -236.14
+     ],
+     "entry_marker": false,
+     "len_m": 21.95,
+     "role": "street_side",
+     "sidewalk_m": 7.75,
+     "street": "w 155 st",
+     "street_dist_m": 15.25
+    },
+    {
+     "a": [
+      -116.3,
+      -236.14
+     ],
+     "b": [
+      -119.77,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 11.21,
+     "role": "front",
+     "sidewalk_m": 5.48,
+     "street": "bradhurst ave",
+     "street_dist_m": 11.23
+    }
+   ],
+   "facade_hex_clamped": "#7A837C",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 3,
+   "has_stoop": false,
+   "height_m": 8.67,
+   "override": false,
+   "roof_hex_clamped": "#766F69",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "park_rec_center",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 2017
+  },
+  "nyc_1061186_0": {
+   "address": "409 EDGECOMBE AVENUE",
+   "bin": "1061186",
+   "bldg_class": "D4",
+   "edges": [
+    {
+     "a": [
+      -244.51,
+      -246.8
+     ],
+     "b": [
+      -228.68,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 15.83,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -228.68,
+      -246.8
+     ],
+     "b": [
+      -228.44,
+      -246.37
+     ],
+     "entry_marker": false,
+     "len_m": 0.49,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -228.44,
+      -246.37
+     ],
+     "b": [
+      -227.66,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 0.89,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -227.66,
+      -246.8
+     ],
+     "b": [
+      -220.05,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 7.61,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -220.05,
+      -246.8
+     ],
+     "b": [
+      -218.84,
+      -236.7
+     ],
+     "entry_marker": false,
+     "len_m": 10.17,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -218.84,
+      -236.7
+     ],
+     "b": [
+      -226.45,
+      -232.49
+     ],
+     "entry_marker": false,
+     "len_m": 8.7,
+     "role": "front",
+     "sidewalk_m": 9.47,
+     "street": "edgecombe ave",
+     "street_dist_m": 15.22
+    },
+    {
+     "a": [
+      -226.45,
+      -232.49
+     ],
+     "b": [
+      -229.29,
+      -237.59
+     ],
+     "entry_marker": false,
+     "len_m": 5.84,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -229.29,
+      -237.59
+     ],
+     "b": [
+      -231.92,
+      -236.13
+     ],
+     "entry_marker": false,
+     "len_m": 3.01,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -231.92,
+      -236.13
+     ],
+     "b": [
+      -230.49,
+      -233.55
+     ],
+     "entry_marker": false,
+     "len_m": 2.95,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -230.49,
+      -233.55
+     ],
+     "b": [
+      -235.58,
+      -230.74
+     ],
+     "entry_marker": false,
+     "len_m": 5.81,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -235.58,
+      -230.74
+     ],
+     "b": [
+      -244.51,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 18.38,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#807F82",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 14,
+   "has_stoop": false,
+   "height_m": 46.43,
+   "override": false,
+   "roof_hex_clamped": "#707070",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1917
+  },
+  "nyc_1061187_0": {
+   "address": "80 ST NICHOLAS PLACE",
+   "bin": "1061187",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      -221.24
+     ],
+     "b": [
+      -246.8,
+      -230.72
+     ],
+     "entry_marker": false,
+     "len_m": 9.48,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      -230.72
+     ],
+     "b": [
+      -242.77,
+      -223.47
+     ],
+     "entry_marker": false,
+     "len_m": 8.29,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -242.77,
+      -223.47
+     ],
+     "b": [
+      -246.8,
+      -221.24
+     ],
+     "entry_marker": false,
+     "len_m": 4.61,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#848074",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.12,
+   "override": false,
+   "roof_hex_clamped": null,
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1921
+  },
+  "nyc_1062493_0": {
+   "address": "940 ST NICHOLAS AVENUE",
+   "bin": "1062493",
+   "bldg_class": "D1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      58.23
+     ],
+     "b": [
+      -236.65,
+      76.53
+     ],
+     "entry_marker": false,
+     "len_m": 20.93,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -236.65,
+      76.53
+     ],
+     "b": [
+      -246.8,
+      82.13
+     ],
+     "entry_marker": false,
+     "len_m": 11.59,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      82.13
+     ],
+     "b": [
+      -246.8,
+      58.23
+     ],
+     "entry_marker": false,
+     "len_m": 23.9,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#7F8178",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 7,
+   "has_stoop": false,
+   "height_m": 22.62,
+   "override": false,
+   "roof_hex_clamped": "#796D66",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1922
+  },
+  "nyc_1062498_0": {
+   "address": "962 ST NICHOLAS AVENUE",
+   "bin": "1062498",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      163.66
+     ],
+     "b": [
+      -246.8,
+      157.82
+     ],
+     "entry_marker": false,
+     "len_m": 5.84,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      157.82
+     ],
+     "b": [
+      -243.21,
+      155.82
+     ],
+     "entry_marker": false,
+     "len_m": 4.11,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -243.21,
+      155.82
+     ],
+     "b": [
+      -240.72,
+      160.27
+     ],
+     "entry_marker": false,
+     "len_m": 5.1,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -240.72,
+      160.27
+     ],
+     "b": [
+      -246.8,
+      163.66
+     ],
+     "entry_marker": false,
+     "len_m": 6.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#A76857",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 7,
+   "has_stoop": false,
+   "height_m": 22.48,
+   "override": false,
+   "roof_hex_clamped": "#736F6F",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1898
+  },
+  "nyc_1062499_0": {
+   "address": "962 ST NICHOLAS AVENUE",
+   "bin": "1062499",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -245.5,
+      170.79
+     ],
+     "b": [
+      -246.8,
+      171.51
+     ],
+     "entry_marker": false,
+     "len_m": 1.49,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      171.51
+     ],
+     "b": [
+      -246.8,
+      164.9
+     ],
+     "entry_marker": false,
+     "len_m": 6.61,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      164.9
+     ],
+     "b": [
+      -242.09,
+      162.28
+     ],
+     "entry_marker": false,
+     "len_m": 5.39,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -242.09,
+      162.28
+     ],
+     "b": [
+      -238.83,
+      168.11
+     ],
+     "entry_marker": false,
+     "len_m": 6.68,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -238.83,
+      168.11
+     ],
+     "b": [
+      -244.29,
+      171.15
+     ],
+     "entry_marker": false,
+     "len_m": 6.25,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -244.29,
+      171.15
+     ],
+     "b": [
+      -245.5,
+      170.79
+     ],
+     "entry_marker": false,
+     "len_m": 1.26,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#9C7A52",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.63,
+   "override": false,
+   "roof_hex_clamped": "#756F6B",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1898
+  },
+  "nyc_1062500_0": {
+   "address": "962 ST NICHOLAS AVENUE",
+   "bin": "1062500",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      184.51
+     ],
+     "b": [
+      -246.8,
+      175.27
+     ],
+     "entry_marker": false,
+     "len_m": 9.24,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      175.27
+     ],
+     "b": [
+      -242.65,
+      172.95
+     ],
+     "entry_marker": false,
+     "len_m": 4.75,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -242.65,
+      172.95
+     ],
+     "b": [
+      -239.55,
+      178.49
+     ],
+     "entry_marker": false,
+     "len_m": 6.35,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -239.55,
+      178.49
+     ],
+     "b": [
+      -245.14,
+      181.6
+     ],
+     "entry_marker": false,
+     "len_m": 6.4,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -245.14,
+      181.6
+     ],
+     "b": [
+      -244.3,
+      183.11
+     ],
+     "entry_marker": false,
+     "len_m": 1.73,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -244.3,
+      183.11
+     ],
+     "b": [
+      -246.8,
+      184.51
+     ],
+     "entry_marker": false,
+     "len_m": 2.87,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#79463F",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.34,
+   "override": false,
+   "roof_hex_clamped": "#766E6E",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1898
+  },
+  "nyc_1062501_0": {
+   "address": "962 ST NICHOLAS AVENUE",
+   "bin": "1062501",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      197.24
+     ],
+     "b": [
+      -246.8,
+      186.07
+     ],
+     "entry_marker": false,
+     "len_m": 11.17,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      186.07
+     ],
+     "b": [
+      -243.63,
+      184.3
+     ],
+     "entry_marker": false,
+     "len_m": 3.63,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -243.63,
+      184.3
+     ],
+     "b": [
+      -242.73,
+      185.91
+     ],
+     "entry_marker": false,
+     "len_m": 1.84,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -242.73,
+      185.91
+     ],
+     "b": [
+      -237.13,
+      182.8
+     ],
+     "entry_marker": false,
+     "len_m": 6.41,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -237.13,
+      182.8
+     ],
+     "b": [
+      -234.06,
+      188.28
+     ],
+     "entry_marker": false,
+     "len_m": 6.28,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -234.06,
+      188.28
+     ],
+     "b": [
+      -239.66,
+      191.4
+     ],
+     "entry_marker": false,
+     "len_m": 6.41,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -239.66,
+      191.4
+     ],
+     "b": [
+      -238.86,
+      192.82
+     ],
+     "entry_marker": false,
+     "len_m": 1.63,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -238.86,
+      192.82
+     ],
+     "b": [
+      -246.8,
+      197.24
+     ],
+     "entry_marker": false,
+     "len_m": 9.09,
+     "role": "front",
+     "sidewalk_m": 15.12,
+     "street": "w 159 st",
+     "street_dist_m": 19.87
+    }
+   ],
+   "facade_hex_clamped": "#808174",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.04,
+   "override": false,
+   "roof_hex_clamped": "#71706D",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1898
+  },
+  "nyc_1062502_0": {
+   "address": "478 WEST 159 STREET",
+   "bin": "1062502",
+   "bldg_class": "C4",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      198.86
+     ],
+     "b": [
+      -238.03,
+      193.98
+     ],
+     "entry_marker": false,
+     "len_m": 10.04,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -238.03,
+      193.98
+     ],
+     "b": [
+      -237.45,
+      192.7
+     ],
+     "entry_marker": false,
+     "len_m": 1.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -237.45,
+      192.7
+     ],
+     "b": [
+      -231.42,
+      189.34
+     ],
+     "entry_marker": false,
+     "len_m": 6.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -231.42,
+      189.34
+     ],
+     "b": [
+      -227.46,
+      196.4
+     ],
+     "entry_marker": false,
+     "len_m": 8.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -227.46,
+      196.4
+     ],
+     "b": [
+      -246.8,
+      207.17
+     ],
+     "entry_marker": false,
+     "len_m": 22.14,
+     "role": "front",
+     "sidewalk_m": 6.45,
+     "street": "w 159 st",
+     "street_dist_m": 11.2
+    },
+    {
+     "a": [
+      -246.8,
+      207.17
+     ],
+     "b": [
+      -246.8,
+      198.86
+     ],
+     "entry_marker": false,
+     "len_m": 8.31,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#895647",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 18.74,
+   "override": false,
+   "roof_hex_clamped": "#71716B",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1896
+  },
+  "nyc_1062503_0": {
+   "address": "474 WEST 159 STREET",
+   "bin": "1062503",
+   "bldg_class": "I5",
+   "edges": [
+    {
+     "a": [
+      -212.94,
+      188.31
+     ],
+     "b": [
+      -226.21,
+      195.71
+     ],
+     "entry_marker": false,
+     "len_m": 15.19,
+     "role": "front",
+     "sidewalk_m": 6.5,
+     "street": "w 159 st",
+     "street_dist_m": 11.25
+    },
+    {
+     "a": [
+      -226.21,
+      195.71
+     ],
+     "b": [
+      -240.25,
+      170.65
+     ],
+     "entry_marker": false,
+     "len_m": 28.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -240.25,
+      170.65
+     ],
+     "b": [
+      -226.97,
+      163.26
+     ],
+     "entry_marker": false,
+     "len_m": 15.2,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -226.97,
+      163.26
+     ],
+     "b": [
+      -212.94,
+      188.31
+     ],
+     "entry_marker": false,
+     "len_m": 28.71,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#818173",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": false,
+   "height_m": 17.61,
+   "override": false,
+   "roof_hex_clamped": "#71706C",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "civic_other",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1901
+  },
+  "nyc_1062504_0": {
+   "address": "537 EDGECOMBE AVENUE",
+   "bin": "1062504",
+   "bldg_class": "C7",
+   "edges": [
+    {
+     "a": [
+      -184.48,
+      172.47
+     ],
+     "b": [
+      -195.93,
+      178.84
+     ],
+     "entry_marker": false,
+     "len_m": 13.1,
+     "role": "street_side",
+     "sidewalk_m": 6.59,
+     "street": "w 159 st",
+     "street_dist_m": 11.34
+    },
+    {
+     "a": [
+      -195.93,
+      178.84
+     ],
+     "b": [
+      -197.97,
+      175.19
+     ],
+     "entry_marker": false,
+     "len_m": 4.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -197.97,
+      175.19
+     ],
+     "b": [
+      -201.67,
+      177.25
+     ],
+     "entry_marker": false,
+     "len_m": 4.23,
+     "role": "street_side",
+     "sidewalk_m": 10.75,
+     "street": "w 159 st",
+     "street_dist_m": 15.5
+    },
+    {
+     "a": [
+      -201.67,
+      177.25
+     ],
+     "b": [
+      -199.63,
+      180.9
+     ],
+     "entry_marker": false,
+     "len_m": 4.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -199.63,
+      180.9
+     ],
+     "b": [
+      -210.27,
+      186.83
+     ],
+     "entry_marker": false,
+     "len_m": 12.18,
+     "role": "street_side",
+     "sidewalk_m": 6.55,
+     "street": "w 159 st",
+     "street_dist_m": 11.3
+    },
+    {
+     "a": [
+      -210.27,
+      186.83
+     ],
+     "b": [
+      -213.83,
+      180.46
+     ],
+     "entry_marker": false,
+     "len_m": 7.3,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -213.83,
+      180.46
+     ],
+     "b": [
+      -189.48,
+      166.89
+     ],
+     "entry_marker": false,
+     "len_m": 27.88,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -189.48,
+      166.89
+     ],
+     "b": [
+      -184.48,
+      172.47
+     ],
+     "entry_marker": false,
+     "len_m": 7.49,
+     "role": "front",
+     "sidewalk_m": 7.49,
+     "street": "edgecombe ave",
+     "street_dist_m": 13.24
+    }
+   ],
+   "facade_hex_clamped": "#795547",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 18.27,
+   "override": false,
+   "roof_hex_clamped": "#6E7077",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1913
+  },
+  "nyc_1062505_0": {
+   "address": "535 EDGECOMBE AVENUE",
+   "bin": "1062505",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -205.69,
+      175.92
+     ],
+     "b": [
+      -212.71,
+      179.83
+     ],
+     "entry_marker": false,
+     "len_m": 8.04,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -212.71,
+      179.83
+     ],
+     "b": [
+      -219.13,
+      168.36
+     ],
+     "entry_marker": false,
+     "len_m": 13.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -219.13,
+      168.36
+     ],
+     "b": [
+      -211.17,
+      163.93
+     ],
+     "entry_marker": false,
+     "len_m": 9.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -211.17,
+      163.93
+     ],
+     "b": [
+      -210.71,
+      164.75
+     ],
+     "entry_marker": false,
+     "len_m": 0.94,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -210.71,
+      164.75
+     ],
+     "b": [
+      -204.2,
+      161.12
+     ],
+     "entry_marker": false,
+     "len_m": 7.45,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -204.2,
+      161.12
+     ],
+     "b": [
+      -205.63,
+      158.57
+     ],
+     "entry_marker": false,
+     "len_m": 2.92,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -205.63,
+      158.57
+     ],
+     "b": [
+      -200.1,
+      155.49
+     ],
+     "entry_marker": false,
+     "len_m": 6.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -200.1,
+      155.49
+     ],
+     "b": [
+      -189.48,
+      166.89
+     ],
+     "entry_marker": false,
+     "len_m": 15.58,
+     "role": "front",
+     "sidewalk_m": 7.54,
+     "street": "edgecombe ave",
+     "street_dist_m": 13.29
+    },
+    {
+     "a": [
+      -189.48,
+      166.89
+     ],
+     "b": [
+      -197.94,
+      171.61
+     ],
+     "entry_marker": false,
+     "len_m": 9.69,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -197.94,
+      171.61
+     ],
+     "b": [
+      -199.64,
+      168.58
+     ],
+     "entry_marker": false,
+     "len_m": 3.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -199.64,
+      168.58
+     ],
+     "b": [
+      -201.12,
+      168.42
+     ],
+     "entry_marker": false,
+     "len_m": 1.49,
+     "role": "street_side",
+     "sidewalk_m": 17.78,
+     "street": "w 159 st",
+     "street_dist_m": 22.53
+    },
+    {
+     "a": [
+      -201.12,
+      168.42
+     ],
+     "b": [
+      -207.81,
+      172.14
+     ],
+     "entry_marker": false,
+     "len_m": 7.65,
+     "role": "street_side",
+     "sidewalk_m": 18.2,
+     "street": "w 159 st",
+     "street_dist_m": 22.95
+    },
+    {
+     "a": [
+      -207.81,
+      172.14
+     ],
+     "b": [
+      -205.69,
+      175.92
+     ],
+     "entry_marker": false,
+     "len_m": 4.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#9D5352",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": false,
+   "height_m": 17.51,
+   "override": false,
+   "roof_hex_clamped": "#71716E",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1925
+  },
+  "nyc_1062506_0": {
+   "address": "473 WEST 158 STREET",
+   "bin": "1062506",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -242.55,
+      148.04
+     ],
+     "b": [
+      -246.8,
+      150.4
+     ],
+     "entry_marker": false,
+     "len_m": 4.86,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      150.4
+     ],
+     "b": [
+      -246.8,
+      140.52
+     ],
+     "entry_marker": false,
+     "len_m": 9.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      140.52
+     ],
+     "b": [
+      -240.2,
+      136.84
+     ],
+     "entry_marker": false,
+     "len_m": 7.56,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -240.2,
+      136.84
+     ],
+     "b": [
+      -235.8,
+      144.69
+     ],
+     "entry_marker": false,
+     "len_m": 9.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -235.8,
+      144.69
+     ],
+     "b": [
+      -232.51,
+      142.86
+     ],
+     "entry_marker": false,
+     "len_m": 3.76,
+     "role": "front",
+     "sidewalk_m": 13.31,
+     "street": "w 158 st",
+     "street_dist_m": 18.06
+    },
+    {
+     "a": [
+      -232.51,
+      142.86
+     ],
+     "b": [
+      -232.41,
+      141.87
+     ],
+     "entry_marker": false,
+     "len_m": 1.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -232.41,
+      141.87
+     ],
+     "b": [
+      -236.41,
+      134.73
+     ],
+     "entry_marker": false,
+     "len_m": 8.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -236.41,
+      134.73
+     ],
+     "b": [
+      -217.8,
+      124.37
+     ],
+     "entry_marker": false,
+     "len_m": 21.3,
+     "role": "front",
+     "sidewalk_m": 4.29,
+     "street": "w 158 st",
+     "street_dist_m": 9.04
+    },
+    {
+     "a": [
+      -217.8,
+      124.37
+     ],
+     "b": [
+      -212.6,
+      133.67
+     ],
+     "entry_marker": false,
+     "len_m": 10.66,
+     "role": "street_side",
+     "sidewalk_m": 7.3,
+     "street": "edgecombe ave",
+     "street_dist_m": 13.05
+    },
+    {
+     "a": [
+      -212.6,
+      133.67
+     ],
+     "b": [
+      -221.89,
+      138.84
+     ],
+     "entry_marker": false,
+     "len_m": 10.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -221.89,
+      138.84
+     ],
+     "b": [
+      -219.75,
+      142.65
+     ],
+     "entry_marker": false,
+     "len_m": 4.37,
+     "role": "street_side",
+     "sidewalk_m": 17.58,
+     "street": "edgecombe ave",
+     "street_dist_m": 23.33
+    },
+    {
+     "a": [
+      -219.75,
+      142.65
+     ],
+     "b": [
+      -210.47,
+      137.48
+     ],
+     "entry_marker": false,
+     "len_m": 10.62,
+     "role": "front",
+     "sidewalk_m": 19.3,
+     "street": "w 158 st",
+     "street_dist_m": 24.05
+    },
+    {
+     "a": [
+      -210.47,
+      137.48
+     ],
+     "b": [
+      -205.53,
+      146.29
+     ],
+     "entry_marker": false,
+     "len_m": 10.1,
+     "role": "street_side",
+     "sidewalk_m": 7.06,
+     "street": "edgecombe ave",
+     "street_dist_m": 12.81
+    },
+    {
+     "a": [
+      -205.53,
+      146.29
+     ],
+     "b": [
+      -219.24,
+      153.92
+     ],
+     "entry_marker": false,
+     "len_m": 15.69,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -219.24,
+      153.92
+     ],
+     "b": [
+      -219.78,
+      152.94
+     ],
+     "entry_marker": false,
+     "len_m": 1.12,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -219.78,
+      152.94
+     ],
+     "b": [
+      -222.9,
+      154.68
+     ],
+     "entry_marker": false,
+     "len_m": 3.57,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -222.9,
+      154.68
+     ],
+     "b": [
+      -226.57,
+      148.12
+     ],
+     "entry_marker": false,
+     "len_m": 7.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -226.57,
+      148.12
+     ],
+     "b": [
+      -227.92,
+      148.03
+     ],
+     "entry_marker": false,
+     "len_m": 1.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -227.92,
+      148.03
+     ],
+     "b": [
+      -229.56,
+      148.94
+     ],
+     "entry_marker": false,
+     "len_m": 1.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -229.56,
+      148.94
+     ],
+     "b": [
+      -230.06,
+      150.06
+     ],
+     "entry_marker": false,
+     "len_m": 1.23,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -230.06,
+      150.06
+     ],
+     "b": [
+      -226.38,
+      156.62
+     ],
+     "entry_marker": false,
+     "len_m": 7.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -226.38,
+      156.62
+     ],
+     "b": [
+      -233.66,
+      160.67
+     ],
+     "entry_marker": false,
+     "len_m": 8.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -233.66,
+      160.67
+     ],
+     "b": [
+      -237.2,
+      154.35
+     ],
+     "entry_marker": false,
+     "len_m": 7.24,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -237.2,
+      154.35
+     ],
+     "b": [
+      -238.59,
+      155.12
+     ],
+     "entry_marker": false,
+     "len_m": 1.59,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -238.59,
+      155.12
+     ],
+     "b": [
+      -242.55,
+      148.04
+     ],
+     "entry_marker": false,
+     "len_m": 8.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#A65756",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 7,
+   "has_stoop": false,
+   "height_m": 22.73,
+   "override": false,
+   "roof_hex_clamped": "#71716C",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1920
+  },
+  "nyc_1062507_0": {
+   "address": "515 EDGECOMBE AVENUE",
+   "bin": "1062507",
+   "bldg_class": "C6",
+   "edges": [
+    {
+     "a": [
+      -222.04,
+      106.94
+     ],
+     "b": [
+      -234.95,
+      114.06
+     ],
+     "entry_marker": false,
+     "len_m": 14.74,
+     "role": "street_side",
+     "sidewalk_m": 3.54,
+     "street": "w 158 st",
+     "street_dist_m": 8.29
+    },
+    {
+     "a": [
+      -234.95,
+      114.06
+     ],
+     "b": [
+      -239.28,
+      106.27
+     ],
+     "entry_marker": false,
+     "len_m": 8.91,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -239.28,
+      106.27
+     ],
+     "b": [
+      -235.72,
+      104.3
+     ],
+     "entry_marker": false,
+     "len_m": 4.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -235.72,
+      104.3
+     ],
+     "b": [
+      -240.08,
+      96.43
+     ],
+     "entry_marker": false,
+     "len_m": 9.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -240.08,
+      96.43
+     ],
+     "b": [
+      -243.64,
+      98.4
+     ],
+     "entry_marker": false,
+     "len_m": 4.07,
+     "role": "street_side",
+     "sidewalk_m": 21.47,
+     "street": "w 158 st",
+     "street_dist_m": 26.22
+    },
+    {
+     "a": [
+      -243.64,
+      98.4
+     ],
+     "b": [
+      -246.8,
+      92.7
+     ],
+     "entry_marker": false,
+     "len_m": 6.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      92.7
+     ],
+     "b": [
+      -246.8,
+      89.38
+     ],
+     "entry_marker": false,
+     "len_m": 3.32,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      89.38
+     ],
+     "b": [
+      -234.09,
+      82.37
+     ],
+     "entry_marker": false,
+     "len_m": 14.51,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -234.09,
+      82.37
+     ],
+     "b": [
+      -223.47,
+      101.52
+     ],
+     "entry_marker": false,
+     "len_m": 21.9,
+     "role": "front",
+     "sidewalk_m": 6.81,
+     "street": "edgecombe ave",
+     "street_dist_m": 12.56
+    },
+    {
+     "a": [
+      -223.47,
+      101.52
+     ],
+     "b": [
+      -222.04,
+      106.94
+     ],
+     "entry_marker": false,
+     "len_m": 5.61,
+     "role": "front",
+     "sidewalk_m": 6.1,
+     "street": "edgecombe ave",
+     "street_dist_m": 11.85
+    }
+   ],
+   "facade_hex_clamped": "#8B7F66",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 18.94,
+   "override": false,
+   "roof_hex_clamped": "#52505D",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1923
+  },
+  "nyc_1062535_0": {
+   "address": "972 ST NICHOLAS AVENUE",
+   "bin": "1062535",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      241.29
+     ],
+     "b": [
+      -246.8,
+      235.23
+     ],
+     "entry_marker": false,
+     "len_m": 6.06,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      235.23
+     ],
+     "b": [
+      -224.87,
+      223.02
+     ],
+     "entry_marker": false,
+     "len_m": 25.1,
+     "role": "front",
+     "sidewalk_m": 8.59,
+     "street": "w 159 st",
+     "street_dist_m": 13.34
+    },
+    {
+     "a": [
+      -224.87,
+      223.02
+     ],
+     "b": [
+      -221.3,
+      229.39
+     ],
+     "entry_marker": false,
+     "len_m": 7.3,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -221.3,
+      229.39
+     ],
+     "b": [
+      -246.16,
+      243.22
+     ],
+     "entry_marker": false,
+     "len_m": 28.45,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.16,
+      243.22
+     ],
+     "b": [
+      -246.8,
+      241.29
+     ],
+     "entry_marker": false,
+     "len_m": 2.03,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#848074",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": true,
+   "height_m": 17.54,
+   "override": false,
+   "roof_hex_clamped": "#756F69",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1920
+  },
+  "nyc_1062536_0": {
+   "address": "974 ST NICHOLAS AVENUE",
+   "bin": "1062536",
+   "bldg_class": "D1",
+   "edges": [
+    {
+     "a": [
+      -224.14,
+      245.55
+     ],
+     "b": [
+      -223.44,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 1.43,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -223.44,
+      246.8
+     ],
+     "b": [
+      -244.98,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 21.54,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -244.98,
+      246.8
+     ],
+     "b": [
+      -246.16,
+      243.22
+     ],
+     "entry_marker": false,
+     "len_m": 3.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.16,
+      243.22
+     ],
+     "b": [
+      -240.2,
+      239.9
+     ],
+     "entry_marker": false,
+     "len_m": 6.82,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -240.2,
+      239.9
+     ],
+     "b": [
+      -239.14,
+      241.81
+     ],
+     "entry_marker": false,
+     "len_m": 2.18,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -239.14,
+      241.81
+     ],
+     "b": [
+      -220.87,
+      231.74
+     ],
+     "entry_marker": false,
+     "len_m": 20.86,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -220.87,
+      231.74
+     ],
+     "b": [
+      -217.04,
+      238.64
+     ],
+     "entry_marker": false,
+     "len_m": 7.89,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -217.04,
+      238.64
+     ],
+     "b": [
+      -224.7,
+      242.87
+     ],
+     "entry_marker": false,
+     "len_m": 8.75,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -224.7,
+      242.87
+     ],
+     "b": [
+      -223.44,
+      245.16
+     ],
+     "entry_marker": false,
+     "len_m": 2.61,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -223.44,
+      245.16
+     ],
+     "b": [
+      -224.14,
+      245.55
+     ],
+     "entry_marker": false,
+     "len_m": 0.8,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#907E5C",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 7,
+   "has_stoop": false,
+   "height_m": 21.73,
+   "override": false,
+   "roof_hex_clamped": "#71716D",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1910
+  },
+  "nyc_1062545_0": {
+   "address": "555 EDGECOMBE AVENUE",
+   "bin": "1062545",
+   "bldg_class": "D1",
+   "edges": [
+    {
+     "a": [
+      -168.03,
+      246.8
+     ],
+     "b": [
+      -160.44,
+      242.62
+     ],
+     "entry_marker": false,
+     "len_m": 8.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -160.44,
+      242.62
+     ],
+     "b": [
+      -163.34,
+      237.39
+     ],
+     "entry_marker": false,
+     "len_m": 5.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -163.34,
+      237.39
+     ],
+     "b": [
+      -169.59,
+      240.83
+     ],
+     "entry_marker": false,
+     "len_m": 7.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -169.59,
+      240.83
+     ],
+     "b": [
+      -173.95,
+      232.96
+     ],
+     "entry_marker": false,
+     "len_m": 9.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -173.95,
+      232.96
+     ],
+     "b": [
+      -155.74,
+      222.91
+     ],
+     "entry_marker": false,
+     "len_m": 20.8,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -155.74,
+      222.91
+     ],
+     "b": [
+      -155.46,
+      223.42
+     ],
+     "entry_marker": false,
+     "len_m": 0.58,
+     "role": "street_side",
+     "sidewalk_m": 19.93,
+     "street": "edgecombe ave",
+     "street_dist_m": 25.68
+    },
+    {
+     "a": [
+      -155.46,
+      223.42
+     ],
+     "b": [
+      -152.89,
+      222.01
+     ],
+     "entry_marker": false,
+     "len_m": 2.93,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -152.89,
+      222.01
+     ],
+     "b": [
+      -154.7,
+      218.74
+     ],
+     "entry_marker": false,
+     "len_m": 3.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -154.7,
+      218.74
+     ],
+     "b": [
+      -147.02,
+      214.51
+     ],
+     "entry_marker": false,
+     "len_m": 8.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -147.02,
+      214.51
+     ],
+     "b": [
+      -125.94,
+      237.68
+     ],
+     "entry_marker": false,
+     "len_m": 31.32,
+     "role": "front",
+     "sidewalk_m": 7.63,
+     "street": "edgecombe ave",
+     "street_dist_m": 13.38
+    },
+    {
+     "a": [
+      -125.94,
+      237.68
+     ],
+     "b": [
+      -142.49,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 18.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -142.49,
+      246.8
+     ],
+     "b": [
+      -168.03,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 25.54,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#755342",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 14,
+   "has_stoop": false,
+   "height_m": 46.63,
+   "override": false,
+   "roof_hex_clamped": "#71716C",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1916
+  },
+  "nyc_1062546_0": {
+   "address": "461 WEST 159 STREET",
+   "bin": "1062546",
+   "bldg_class": "D1",
+   "edges": [
+    {
+     "a": [
+      -179.87,
+      198.21
+     ],
+     "b": [
+      -172.27,
+      211.91
+     ],
+     "entry_marker": false,
+     "len_m": 15.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -172.27,
+      211.91
+     ],
+     "b": [
+      -170.35,
+      212.68
+     ],
+     "entry_marker": false,
+     "len_m": 2.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -170.35,
+      212.68
+     ],
+     "b": [
+      -168.66,
+      211.75
+     ],
+     "entry_marker": false,
+     "len_m": 1.93,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -168.66,
+      211.75
+     ],
+     "b": [
+      -168.43,
+      209.79
+     ],
+     "entry_marker": false,
+     "len_m": 1.97,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -168.43,
+      209.79
+     ],
+     "b": [
+      -176.03,
+      196.09
+     ],
+     "entry_marker": false,
+     "len_m": 15.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -176.03,
+      196.09
+     ],
+     "b": [
+      -167.86,
+      191.59
+     ],
+     "entry_marker": false,
+     "len_m": 9.33,
+     "role": "front",
+     "sidewalk_m": 8.66,
+     "street": "w 159 st",
+     "street_dist_m": 13.41
+    },
+    {
+     "a": [
+      -167.86,
+      191.59
+     ],
+     "b": [
+      -149.23,
+      212.07
+     ],
+     "entry_marker": false,
+     "len_m": 27.69,
+     "role": "street_side",
+     "sidewalk_m": 7.91,
+     "street": "edgecombe ave",
+     "street_dist_m": 13.66
+    },
+    {
+     "a": [
+      -149.23,
+      212.07
+     ],
+     "b": [
+      -161.78,
+      218.99
+     ],
+     "entry_marker": false,
+     "len_m": 14.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -161.78,
+      218.99
+     ],
+     "b": [
+      -162.14,
+      218.34
+     ],
+     "entry_marker": false,
+     "len_m": 0.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -162.14,
+      218.34
+     ],
+     "b": [
+      -175.35,
+      225.63
+     ],
+     "entry_marker": false,
+     "len_m": 15.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -175.35,
+      225.63
+     ],
+     "b": [
+      -183.91,
+      210.18
+     ],
+     "entry_marker": false,
+     "len_m": 17.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -183.91,
+      210.18
+     ],
+     "b": [
+      -185.67,
+      211.14
+     ],
+     "entry_marker": false,
+     "len_m": 2.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -185.67,
+      211.14
+     ],
+     "b": [
+      -189.8,
+      203.69
+     ],
+     "entry_marker": false,
+     "len_m": 8.52,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -189.8,
+      203.69
+     ],
+     "b": [
+      -179.87,
+      198.21
+     ],
+     "entry_marker": false,
+     "len_m": 11.34,
+     "role": "front",
+     "sidewalk_m": 8.64,
+     "street": "w 159 st",
+     "street_dist_m": 13.39
+    }
+   ],
+   "facade_hex_clamped": "#847F79",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.66,
+   "override": false,
+   "roof_hex_clamped": "#72706A",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1912
+  },
+  "nyc_1062547_0": {
+   "address": "463 WEST 159 STREET",
+   "bin": "1062547",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -186.06,
+      210.44
+     ],
+     "b": [
+      -187.8,
+      211.4
+     ],
+     "entry_marker": false,
+     "len_m": 1.99,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -187.8,
+      211.4
+     ],
+     "b": [
+      -178.74,
+      227.74
+     ],
+     "entry_marker": false,
+     "len_m": 18.68,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -178.74,
+      227.74
+     ],
+     "b": [
+      -186.05,
+      231.77
+     ],
+     "entry_marker": false,
+     "len_m": 8.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -186.05,
+      231.77
+     ],
+     "b": [
+      -195.34,
+      215.02
+     ],
+     "entry_marker": false,
+     "len_m": 19.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -195.34,
+      215.02
+     ],
+     "b": [
+      -197.13,
+      216.0
+     ],
+     "entry_marker": false,
+     "len_m": 2.04,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -197.13,
+      216.0
+     ],
+     "b": [
+      -200.64,
+      209.66
+     ],
+     "entry_marker": false,
+     "len_m": 7.25,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -200.64,
+      209.66
+     ],
+     "b": [
+      -189.76,
+      203.76
+     ],
+     "entry_marker": false,
+     "len_m": 12.38,
+     "role": "front",
+     "sidewalk_m": 8.66,
+     "street": "w 159 st",
+     "street_dist_m": 13.41
+    },
+    {
+     "a": [
+      -189.76,
+      203.76
+     ],
+     "b": [
+      -186.06,
+      210.44
+     ],
+     "entry_marker": false,
+     "len_m": 7.64,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#A17658",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": false,
+   "height_m": 16.87,
+   "override": false,
+   "roof_hex_clamped": "#56525E",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1909
+  },
+  "nyc_1062548_0": {
+   "address": "465 WEST 159 STREET",
+   "bin": "1062548",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -197.39,
+      215.53
+     ],
+     "b": [
+      -198.9,
+      216.36
+     ],
+     "entry_marker": false,
+     "len_m": 1.72,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -198.9,
+      216.36
+     ],
+     "b": [
+      -189.34,
+      233.58
+     ],
+     "entry_marker": false,
+     "len_m": 19.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -189.34,
+      233.58
+     ],
+     "b": [
+      -196.74,
+      237.66
+     ],
+     "entry_marker": false,
+     "len_m": 8.45,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -196.74,
+      237.66
+     ],
+     "b": [
+      -206.3,
+      220.44
+     ],
+     "entry_marker": false,
+     "len_m": 19.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -206.3,
+      220.44
+     ],
+     "b": [
+      -208.01,
+      221.38
+     ],
+     "entry_marker": false,
+     "len_m": 1.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -208.01,
+      221.38
+     ],
+     "b": [
+      -211.27,
+      215.52
+     ],
+     "entry_marker": false,
+     "len_m": 6.71,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -211.27,
+      215.52
+     ],
+     "b": [
+      -200.64,
+      209.66
+     ],
+     "entry_marker": false,
+     "len_m": 12.14,
+     "role": "front",
+     "sidewalk_m": 8.6,
+     "street": "w 159 st",
+     "street_dist_m": 13.35
+    },
+    {
+     "a": [
+      -200.64,
+      209.66
+     ],
+     "b": [
+      -197.39,
+      215.53
+     ],
+     "entry_marker": false,
+     "len_m": 6.71,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#755B43",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": false,
+   "height_m": 17.41,
+   "override": false,
+   "roof_hex_clamped": "#5B5763",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_BrownBrick_Plain",
+   "wall_material_bucket": "dark_brown_brick",
+   "year_built": 1909
+  },
+  "nyc_1062549_0": {
+   "address": "467 WEST 159 STREET",
+   "bin": "1062549",
+   "bldg_class": "C1",
+   "edges": [
+    {
+     "a": [
+      -208.01,
+      221.38
+     ],
+     "b": [
+      -209.72,
+      222.33
+     ],
+     "entry_marker": false,
+     "len_m": 1.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -209.72,
+      222.33
+     ],
+     "b": [
+      -200.17,
+      239.55
+     ],
+     "entry_marker": false,
+     "len_m": 19.69,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -200.17,
+      239.55
+     ],
+     "b": [
+      -207.29,
+      243.48
+     ],
+     "entry_marker": false,
+     "len_m": 8.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -207.29,
+      243.48
+     ],
+     "b": [
+      -216.84,
+      226.25
+     ],
+     "entry_marker": false,
+     "len_m": 19.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -216.84,
+      226.25
+     ],
+     "b": [
+      -218.58,
+      227.21
+     ],
+     "entry_marker": false,
+     "len_m": 1.99,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -218.58,
+      227.21
+     ],
+     "b": [
+      -221.83,
+      221.35
+     ],
+     "entry_marker": false,
+     "len_m": 6.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -221.83,
+      221.35
+     ],
+     "b": [
+      -211.27,
+      215.52
+     ],
+     "entry_marker": false,
+     "len_m": 12.06,
+     "role": "front",
+     "sidewalk_m": 8.58,
+     "street": "w 159 st",
+     "street_dist_m": 13.33
+    },
+    {
+     "a": [
+      -211.27,
+      215.52
+     ],
+     "b": [
+      -208.01,
+      221.38
+     ],
+     "entry_marker": false,
+     "len_m": 6.71,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#887C7B",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 5,
+   "has_stoop": false,
+   "height_m": 17.15,
+   "override": false,
+   "roof_hex_clamped": "#4F4E5C",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1920
+  },
+  "nyc_1076725_0": {
+   "address": "425 EDGECOMBE AVENUE",
+   "bin": "1076725",
+   "bldg_class": "K2",
+   "edges": [
+    {
+     "a": [
+      -246.8,
+      -184.78
+     ],
+     "b": [
+      -246.8,
+      -208.83
+     ],
+     "entry_marker": false,
+     "len_m": 24.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      -208.83
+     ],
+     "b": [
+      -246.45,
+      -209.02
+     ],
+     "entry_marker": false,
+     "len_m": 0.4,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.45,
+      -209.02
+     ],
+     "b": [
+      -244.42,
+      -205.39
+     ],
+     "entry_marker": false,
+     "len_m": 4.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -244.42,
+      -205.39
+     ],
+     "b": [
+      -232.03,
+      -212.24
+     ],
+     "entry_marker": false,
+     "len_m": 14.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -232.03,
+      -212.24
+     ],
+     "b": [
+      -227.33,
+      -203.8
+     ],
+     "entry_marker": false,
+     "len_m": 9.66,
+     "role": "front",
+     "sidewalk_m": 8.93,
+     "street": "edgecombe ave",
+     "street_dist_m": 14.68
+    },
+    {
+     "a": [
+      -227.33,
+      -203.8
+     ],
+     "b": [
+      -233.64,
+      -195.7
+     ],
+     "entry_marker": false,
+     "len_m": 10.27,
+     "role": "front",
+     "sidewalk_m": 4.52,
+     "street": "edgecombe ave",
+     "street_dist_m": 10.27
+    },
+    {
+     "a": [
+      -233.64,
+      -195.7
+     ],
+     "b": [
+      -236.52,
+      -192.76
+     ],
+     "entry_marker": false,
+     "len_m": 4.12,
+     "role": "front",
+     "sidewalk_m": 4.45,
+     "street": "edgecombe ave",
+     "street_dist_m": 10.2
+    },
+    {
+     "a": [
+      -236.52,
+      -192.76
+     ],
+     "b": [
+      -242.82,
+      -187.46
+     ],
+     "entry_marker": false,
+     "len_m": 8.23,
+     "role": "front",
+     "sidewalk_m": 5.27,
+     "street": "edgecombe ave",
+     "street_dist_m": 11.02
+    },
+    {
+     "a": [
+      -242.82,
+      -187.46
+     ],
+     "b": [
+      -246.8,
+      -184.78
+     ],
+     "entry_marker": false,
+     "len_m": 4.8,
+     "role": "front",
+     "sidewalk_m": 6.6,
+     "street": "edgecombe ave",
+     "street_dist_m": 12.35
+    }
+   ],
+   "facade_hex_clamped": "#7A8280",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 3,
+   "has_stoop": false,
+   "height_m": 9.24,
+   "override": false,
+   "roof_hex_clamped": "#3E4958",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "commercial_podium",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 1950
+  },
+  "nyc_1076737_0": {
+   "address": "2930 8 AVENUE",
+   "bin": "1076737",
+   "bldg_class": "N2",
+   "edges": [
+    {
+     "a": [
+      122.6,
+      -181.2
+     ],
+     "b": [
+      118.76,
+      -188.11
+     ],
+     "entry_marker": false,
+     "len_m": 7.91,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      118.76,
+      -188.11
+     ],
+     "b": [
+      97.81,
+      -176.51
+     ],
+     "entry_marker": false,
+     "len_m": 23.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      97.81,
+      -176.51
+     ],
+     "b": [
+      96.03,
+      -179.71
+     ],
+     "entry_marker": false,
+     "len_m": 3.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      96.03,
+      -179.71
+     ],
+     "b": [
+      91.12,
+      -176.99
+     ],
+     "entry_marker": false,
+     "len_m": 5.61,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      91.12,
+      -176.99
+     ],
+     "b": [
+      81.86,
+      -193.61
+     ],
+     "entry_marker": false,
+     "len_m": 19.03,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      81.86,
+      -193.61
+     ],
+     "b": [
+      102.7,
+      -208.92
+     ],
+     "entry_marker": true,
+     "len_m": 25.86,
+     "role": "front",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      102.7,
+      -208.92
+     ],
+     "b": [
+      104.21,
+      -206.2
+     ],
+     "entry_marker": false,
+     "len_m": 3.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      104.21,
+      -206.2
+     ],
+     "b": [
+      107.68,
+      -208.12
+     ],
+     "entry_marker": false,
+     "len_m": 3.97,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      107.68,
+      -208.12
+     ],
+     "b": [
+      93.95,
+      -232.78
+     ],
+     "entry_marker": true,
+     "len_m": 28.22,
+     "role": "front",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      93.95,
+      -232.78
+     ],
+     "b": [
+      110.44,
+      -241.91
+     ],
+     "entry_marker": false,
+     "len_m": 18.85,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      110.44,
+      -241.91
+     ],
+     "b": [
+      139.16,
+      -190.37
+     ],
+     "entry_marker": false,
+     "len_m": 59.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      139.16,
+      -190.37
+     ],
+     "b": [
+      122.6,
+      -181.2
+     ],
+     "entry_marker": false,
+     "len_m": 18.93,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#7E7F42",
+   "facade_sample": "hex",
+   "facade_source": "street_photo_raycast",
+   "floors": 3,
+   "has_stoop": false,
+   "height_m": 11.17,
+   "override": false,
+   "roof_hex_clamped": "#72706B",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "civic_other",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1954
+  },
+  "nyc_1079764_0": {
+   "address": "474 WEST 158 STREET",
+   "bin": "1079764",
+   "bldg_class": "C6",
+   "edges": [
+    {
+     "a": [
+      -234.95,
+      114.06
+     ],
+     "b": [
+      -246.8,
+      120.59
+     ],
+     "entry_marker": false,
+     "len_m": 13.53,
+     "role": "front",
+     "sidewalk_m": 3.58,
+     "street": "w 158 st",
+     "street_dist_m": 8.33
+    },
+    {
+     "a": [
+      -246.8,
+      120.59
+     ],
+     "b": [
+      -246.8,
+      97.1
+     ],
+     "entry_marker": false,
+     "len_m": 23.49,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      97.1
+     ],
+     "b": [
+      -241.9,
+      105.94
+     ],
+     "entry_marker": false,
+     "len_m": 10.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -241.9,
+      105.94
+     ],
+     "b": [
+      -242.43,
+      106.23
+     ],
+     "entry_marker": false,
+     "len_m": 0.6,
+     "role": "street_side",
+     "sidewalk_m": 14.04,
+     "street": "w 158 st",
+     "street_dist_m": 18.79
+    },
+    {
+     "a": [
+      -242.43,
+      106.23
+     ],
+     "b": [
+      -241.04,
+      108.74
+     ],
+     "entry_marker": false,
+     "len_m": 2.87,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -241.04,
+      108.74
+     ],
+     "b": [
+      -238.64,
+      107.42
+     ],
+     "entry_marker": false,
+     "len_m": 2.74,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -238.64,
+      107.42
+     ],
+     "b": [
+      -234.95,
+      114.06
+     ],
+     "entry_marker": false,
+     "len_m": 7.6,
+     "role": "party",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#877F6F",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 6,
+   "has_stoop": false,
+   "height_m": 19.1,
+   "override": false,
+   "roof_hex_clamped": "#71716C",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "walkup_prewar",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1910
+  },
+  "nyc_1082089_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1082089",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -30.37,
+      -230.69
+     ],
+     "b": [
+      -42.3,
+      -224.03
+     ],
+     "entry_marker": false,
+     "len_m": 13.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -42.3,
+      -224.03
+     ],
+     "b": [
+      -39.93,
+      -219.82
+     ],
+     "entry_marker": false,
+     "len_m": 4.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -39.93,
+      -219.82
+     ],
+     "b": [
+      -52.74,
+      -212.66
+     ],
+     "entry_marker": false,
+     "len_m": 14.68,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -52.74,
+      -212.66
+     ],
+     "b": [
+      -62.89,
+      -230.72
+     ],
+     "entry_marker": false,
+     "len_m": 20.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -62.89,
+      -230.72
+     ],
+     "b": [
+      -34.1,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 32.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.1,
+      -246.8
+     ],
+     "b": [
+      -7.63,
+      -246.8
+     ],
+     "entry_marker": false,
+     "len_m": 26.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -7.63,
+      -246.8
+     ],
+     "b": [
+      -3.72,
+      -239.84
+     ],
+     "entry_marker": false,
+     "len_m": 7.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -3.72,
+      -239.84
+     ],
+     "b": [
+      -27.91,
+      -226.33
+     ],
+     "entry_marker": false,
+     "len_m": 27.71,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.91,
+      -226.33
+     ],
+     "b": [
+      -30.37,
+      -230.69
+     ],
+     "entry_marker": false,
+     "len_m": 5.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#927D5A",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 2,
+   "has_stoop": false,
+   "height_m": 5.69,
+   "override": false,
+   "roof_hex_clamped": "#786E66",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 2004
+  },
+  "nyc_1082090_0": {
+   "address": "2987 8 AVENUE",
+   "bin": "1082090",
+   "bldg_class": "W1",
+   "edges": [
+    {
+     "a": [
+      109.2,
+      8.82
+     ],
+     "b": [
+      85.66,
+      21.78
+     ],
+     "entry_marker": false,
+     "len_m": 26.87,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.66,
+      21.78
+     ],
+     "b": [
+      87.32,
+      24.78
+     ],
+     "entry_marker": false,
+     "len_m": 3.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      87.32,
+      24.78
+     ],
+     "b": [
+      66.34,
+      36.33
+     ],
+     "entry_marker": false,
+     "len_m": 23.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      66.34,
+      36.33
+     ],
+     "b": [
+      52.55,
+      11.42
+     ],
+     "entry_marker": false,
+     "len_m": 28.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      52.55,
+      11.42
+     ],
+     "b": [
+      53.83,
+      -2.3
+     ],
+     "entry_marker": false,
+     "len_m": 13.78,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      53.83,
+      -2.3
+     ],
+     "b": [
+      68.0,
+      -10.1
+     ],
+     "entry_marker": false,
+     "len_m": 16.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      68.0,
+      -10.1
+     ],
+     "b": [
+      70.63,
+      -5.35
+     ],
+     "entry_marker": false,
+     "len_m": 5.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      70.63,
+      -5.35
+     ],
+     "b": [
+      94.92,
+      -18.72
+     ],
+     "entry_marker": true,
+     "len_m": 27.73,
+     "role": "front",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      94.92,
+      -18.72
+     ],
+     "b": [
+      93.63,
+      -21.05
+     ],
+     "entry_marker": false,
+     "len_m": 2.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      93.63,
+      -21.05
+     ],
+     "b": [
+      91.31,
+      -19.78
+     ],
+     "entry_marker": false,
+     "len_m": 2.64,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      91.31,
+      -19.78
+     ],
+     "b": [
+      66.1,
+      -65.32
+     ],
+     "entry_marker": true,
+     "len_m": 52.05,
+     "role": "front",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      66.1,
+      -65.32
+     ],
+     "b": [
+      66.94,
+      -65.78
+     ],
+     "entry_marker": false,
+     "len_m": 0.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      66.94,
+      -65.78
+     ],
+     "b": [
+      65.63,
+      -68.15
+     ],
+     "entry_marker": false,
+     "len_m": 2.71,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      65.63,
+      -68.15
+     ],
+     "b": [
+      64.62,
+      -67.59
+     ],
+     "entry_marker": false,
+     "len_m": 1.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      64.62,
+      -67.59
+     ],
+     "b": [
+      61.48,
+      -73.25
+     ],
+     "entry_marker": false,
+     "len_m": 6.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      61.48,
+      -73.25
+     ],
+     "b": [
+      69.01,
+      -77.4
+     ],
+     "entry_marker": false,
+     "len_m": 8.6,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      69.01,
+      -77.4
+     ],
+     "b": [
+      69.52,
+      -76.49
+     ],
+     "entry_marker": false,
+     "len_m": 1.04,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      69.52,
+      -76.49
+     ],
+     "b": [
+      71.95,
+      -77.83
+     ],
+     "entry_marker": false,
+     "len_m": 2.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      71.95,
+      -77.83
+     ],
+     "b": [
+      71.77,
+      -78.17
+     ],
+     "entry_marker": false,
+     "len_m": 0.38,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      71.77,
+      -78.17
+     ],
+     "b": [
+      79.89,
+      -82.64
+     ],
+     "entry_marker": false,
+     "len_m": 9.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      79.89,
+      -82.64
+     ],
+     "b": [
+      109.15,
+      -29.78
+     ],
+     "entry_marker": false,
+     "len_m": 60.42,
+     "role": "street_side",
+     "sidewalk_m": 9.72,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 16.22
+    },
+    {
+     "a": [
+      109.15,
+      -29.78
+     ],
+     "b": [
+      108.41,
+      -29.37
+     ],
+     "entry_marker": false,
+     "len_m": 0.85,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      108.41,
+      -29.37
+     ],
+     "b": [
+      113.28,
+      -20.59
+     ],
+     "entry_marker": false,
+     "len_m": 10.04,
+     "role": "street_side",
+     "sidewalk_m": 10.28,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 16.78
+    },
+    {
+     "a": [
+      113.28,
+      -20.59
+     ],
+     "b": [
+      115.49,
+      -21.8
+     ],
+     "entry_marker": true,
+     "len_m": 2.52,
+     "role": "street_side",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      115.49,
+      -21.8
+     ],
+     "b": [
+      128.3,
+      1.33
+     ],
+     "entry_marker": false,
+     "len_m": 26.44,
+     "role": "street_side",
+     "sidewalk_m": 6.69,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 13.19
+    },
+    {
+     "a": [
+      128.3,
+      1.33
+     ],
+     "b": [
+      121.05,
+      5.33
+     ],
+     "entry_marker": false,
+     "len_m": 8.28,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      121.05,
+      5.33
+     ],
+     "b": [
+      121.96,
+      6.98
+     ],
+     "entry_marker": false,
+     "len_m": 1.88,
+     "role": "street_side",
+     "sidewalk_m": 14.4,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 20.9
+    },
+    {
+     "a": [
+      121.96,
+      6.98
+     ],
+     "b": [
+      118.96,
+      8.63
+     ],
+     "entry_marker": false,
+     "len_m": 3.42,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      118.96,
+      8.63
+     ],
+     "b": [
+      118.06,
+      7.01
+     ],
+     "entry_marker": false,
+     "len_m": 1.85,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      118.06,
+      7.01
+     ],
+     "b": [
+      110.5,
+      11.17
+     ],
+     "entry_marker": false,
+     "len_m": 8.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      110.5,
+      11.17
+     ],
+     "b": [
+      109.2,
+      8.82
+     ],
+     "entry_marker": false,
+     "len_m": 2.69,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#A56356",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 3,
+   "has_stoop": false,
+   "height_m": 10.8,
+   "override": false,
+   "roof_hex_clamped": "#796E65",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "nyc_school",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1966
+  },
+  "nyc_1084181_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084181",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      66.39,
+      98.75
+     ],
+     "b": [
+      65.57,
+      112.44
+     ],
+     "entry_marker": false,
+     "len_m": 13.71,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      65.57,
+      112.44
+     ],
+     "b": [
+      55.86,
+      111.86
+     ],
+     "entry_marker": false,
+     "len_m": 9.73,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      55.86,
+      111.86
+     ],
+     "b": [
+      56.61,
+      99.49
+     ],
+     "entry_marker": false,
+     "len_m": 12.39,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      56.61,
+      99.49
+     ],
+     "b": [
+      45.91,
+      98.85
+     ],
+     "entry_marker": false,
+     "len_m": 10.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      45.91,
+      98.85
+     ],
+     "b": [
+      46.51,
+      88.96
+     ],
+     "entry_marker": false,
+     "len_m": 9.91,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      46.51,
+      88.96
+     ],
+     "b": [
+      54.91,
+      89.46
+     ],
+     "entry_marker": false,
+     "len_m": 8.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      54.91,
+      89.46
+     ],
+     "b": [
+      54.78,
+      91.58
+     ],
+     "entry_marker": false,
+     "len_m": 2.12,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      54.78,
+      91.58
+     ],
+     "b": [
+      59.77,
+      91.88
+     ],
+     "entry_marker": false,
+     "len_m": 5.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      59.77,
+      91.88
+     ],
+     "b": [
+      59.8,
+      91.36
+     ],
+     "entry_marker": false,
+     "len_m": 0.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      59.8,
+      91.36
+     ],
+     "b": [
+      62.02,
+      91.49
+     ],
+     "entry_marker": false,
+     "len_m": 2.22,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      62.02,
+      91.49
+     ],
+     "b": [
+      62.5,
+      83.5
+     ],
+     "entry_marker": false,
+     "len_m": 8.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      62.5,
+      83.5
+     ],
+     "b": [
+      64.17,
+      83.6
+     ],
+     "entry_marker": false,
+     "len_m": 1.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      64.17,
+      83.6
+     ],
+     "b": [
+      64.71,
+      74.71
+     ],
+     "entry_marker": false,
+     "len_m": 8.91,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      64.71,
+      74.71
+     ],
+     "b": [
+      72.97,
+      75.2
+     ],
+     "entry_marker": false,
+     "len_m": 8.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      72.97,
+      75.2
+     ],
+     "b": [
+      72.21,
+      87.74
+     ],
+     "entry_marker": false,
+     "len_m": 12.56,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      72.21,
+      87.74
+     ],
+     "b": [
+      83.14,
+      88.39
+     ],
+     "entry_marker": false,
+     "len_m": 10.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      83.14,
+      88.39
+     ],
+     "b": [
+      82.6,
+      97.42
+     ],
+     "entry_marker": false,
+     "len_m": 9.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      82.6,
+      97.42
+     ],
+     "b": [
+      67.97,
+      96.54
+     ],
+     "entry_marker": false,
+     "len_m": 14.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      67.97,
+      96.54
+     ],
+     "b": [
+      67.84,
+      98.84
+     ],
+     "entry_marker": false,
+     "len_m": 2.3,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      67.84,
+      98.84
+     ],
+     "b": [
+      66.39,
+      98.75
+     ],
+     "entry_marker": false,
+     "len_m": 1.45,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#6B564E",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 11,
+   "has_stoop": false,
+   "height_m": 37.9,
+   "override": false,
+   "roof_hex_clamped": "#747069",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1950
+  },
+  "nyc_1084182_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084182",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      18.34,
+      125.71
+     ],
+     "b": [
+      17.62,
+      139.12
+     ],
+     "entry_marker": false,
+     "len_m": 13.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      17.62,
+      139.12
+     ],
+     "b": [
+      7.67,
+      138.59
+     ],
+     "entry_marker": false,
+     "len_m": 9.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      7.67,
+      138.59
+     ],
+     "b": [
+      8.29,
+      127.18
+     ],
+     "entry_marker": false,
+     "len_m": 11.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      8.29,
+      127.18
+     ],
+     "b": [
+      -3.3,
+      126.56
+     ],
+     "entry_marker": false,
+     "len_m": 11.61,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -3.3,
+      126.56
+     ],
+     "b": [
+      -2.95,
+      120.13
+     ],
+     "entry_marker": false,
+     "len_m": 6.44,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -2.95,
+      120.13
+     ],
+     "b": [
+      1.46,
+      120.37
+     ],
+     "entry_marker": false,
+     "len_m": 4.42,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      1.46,
+      120.37
+     ],
+     "b": [
+      1.57,
+      118.36
+     ],
+     "entry_marker": false,
+     "len_m": 2.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      1.57,
+      118.36
+     ],
+     "b": [
+      13.88,
+      119.02
+     ],
+     "entry_marker": false,
+     "len_m": 12.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      13.88,
+      119.02
+     ],
+     "b": [
+      14.0,
+      116.73
+     ],
+     "entry_marker": false,
+     "len_m": 2.29,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      14.0,
+      116.73
+     ],
+     "b": [
+      14.55,
+      116.76
+     ],
+     "entry_marker": false,
+     "len_m": 0.55,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      14.55,
+      116.76
+     ],
+     "b": [
+      14.83,
+      111.62
+     ],
+     "entry_marker": false,
+     "len_m": 5.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      14.83,
+      111.62
+     ],
+     "b": [
+      12.93,
+      111.52
+     ],
+     "entry_marker": false,
+     "len_m": 1.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      12.93,
+      111.52
+     ],
+     "b": [
+      13.37,
+      103.21
+     ],
+     "entry_marker": false,
+     "len_m": 8.32,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      13.37,
+      103.21
+     ],
+     "b": [
+      23.37,
+      103.75
+     ],
+     "entry_marker": false,
+     "len_m": 10.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      23.37,
+      103.75
+     ],
+     "b": [
+      22.78,
+      114.71
+     ],
+     "entry_marker": false,
+     "len_m": 10.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      22.78,
+      114.71
+     ],
+     "b": [
+      35.15,
+      115.37
+     ],
+     "entry_marker": false,
+     "len_m": 12.39,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      35.15,
+      115.37
+     ],
+     "b": [
+      34.64,
+      124.88
+     ],
+     "entry_marker": false,
+     "len_m": 9.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      34.64,
+      124.88
+     ],
+     "b": [
+      20.65,
+      124.13
+     ],
+     "entry_marker": false,
+     "len_m": 14.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      20.65,
+      124.13
+     ],
+     "b": [
+      20.56,
+      125.83
+     ],
+     "entry_marker": false,
+     "len_m": 1.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      20.56,
+      125.83
+     ],
+     "b": [
+      18.34,
+      125.71
+     ],
+     "entry_marker": false,
+     "len_m": 2.22,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#695B44",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 11,
+   "has_stoop": false,
+   "height_m": 37.34,
+   "override": false,
+   "roof_hex_clamped": "#747069",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1950
+  },
+  "nyc_1084184_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084184",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      95.35,
+      195.35
+     ],
+     "b": [
+      94.48,
+      208.84
+     ],
+     "entry_marker": false,
+     "len_m": 13.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      94.48,
+      208.84
+     ],
+     "b": [
+      84.71,
+      208.22
+     ],
+     "entry_marker": false,
+     "len_m": 9.79,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      84.71,
+      208.22
+     ],
+     "b": [
+      85.47,
+      196.37
+     ],
+     "entry_marker": false,
+     "len_m": 11.87,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.47,
+      196.37
+     ],
+     "b": [
+      75.05,
+      195.7
+     ],
+     "entry_marker": false,
+     "len_m": 10.44,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      75.05,
+      195.7
+     ],
+     "b": [
+      75.7,
+      185.54
+     ],
+     "entry_marker": false,
+     "len_m": 10.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      75.7,
+      185.54
+     ],
+     "b": [
+      83.83,
+      186.07
+     ],
+     "entry_marker": false,
+     "len_m": 8.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      83.83,
+      186.07
+     ],
+     "b": [
+      83.7,
+      188.11
+     ],
+     "entry_marker": false,
+     "len_m": 2.04,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      83.7,
+      188.11
+     ],
+     "b": [
+      88.84,
+      188.44
+     ],
+     "entry_marker": false,
+     "len_m": 5.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      88.84,
+      188.44
+     ],
+     "b": [
+      88.89,
+      187.78
+     ],
+     "entry_marker": false,
+     "len_m": 0.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      88.89,
+      187.78
+     ],
+     "b": [
+      91.06,
+      187.92
+     ],
+     "entry_marker": false,
+     "len_m": 2.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      91.06,
+      187.92
+     ],
+     "b": [
+      91.56,
+      180.2
+     ],
+     "entry_marker": false,
+     "len_m": 7.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      91.56,
+      180.2
+     ],
+     "b": [
+      93.22,
+      180.31
+     ],
+     "entry_marker": false,
+     "len_m": 1.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      93.22,
+      180.31
+     ],
+     "b": [
+      94.35,
+      162.77
+     ],
+     "entry_marker": false,
+     "len_m": 17.58,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      94.35,
+      162.77
+     ],
+     "b": [
+      92.69,
+      162.66
+     ],
+     "entry_marker": false,
+     "len_m": 1.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      92.69,
+      162.66
+     ],
+     "b": [
+      93.21,
+      154.71
+     ],
+     "entry_marker": false,
+     "len_m": 7.97,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      93.21,
+      154.71
+     ],
+     "b": [
+      90.87,
+      154.57
+     ],
+     "entry_marker": false,
+     "len_m": 2.34,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      90.87,
+      154.57
+     ],
+     "b": [
+      90.9,
+      154.09
+     ],
+     "entry_marker": false,
+     "len_m": 0.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      90.9,
+      154.09
+     ],
+     "b": [
+      85.92,
+      153.77
+     ],
+     "entry_marker": false,
+     "len_m": 4.99,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.92,
+      153.77
+     ],
+     "b": [
+      85.78,
+      155.91
+     ],
+     "entry_marker": false,
+     "len_m": 2.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.78,
+      155.91
+     ],
+     "b": [
+      77.65,
+      155.39
+     ],
+     "entry_marker": false,
+     "len_m": 8.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      77.65,
+      155.39
+     ],
+     "b": [
+      78.29,
+      145.45
+     ],
+     "entry_marker": false,
+     "len_m": 9.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      78.29,
+      145.45
+     ],
+     "b": [
+      88.77,
+      146.12
+     ],
+     "entry_marker": false,
+     "len_m": 10.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      88.77,
+      146.12
+     ],
+     "b": [
+      89.57,
+      133.71
+     ],
+     "entry_marker": false,
+     "len_m": 12.44,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      89.57,
+      133.71
+     ],
+     "b": [
+      99.18,
+      134.33
+     ],
+     "entry_marker": false,
+     "len_m": 9.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      99.18,
+      134.33
+     ],
+     "b": [
+      98.3,
+      148.07
+     ],
+     "entry_marker": false,
+     "len_m": 13.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      98.3,
+      148.07
+     ],
+     "b": [
+      99.96,
+      148.17
+     ],
+     "entry_marker": false,
+     "len_m": 1.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      99.96,
+      148.17
+     ],
+     "b": [
+      99.82,
+      150.35
+     ],
+     "entry_marker": false,
+     "len_m": 2.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      99.82,
+      150.35
+     ],
+     "b": [
+      114.26,
+      151.28
+     ],
+     "entry_marker": false,
+     "len_m": 14.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      114.26,
+      151.28
+     ],
+     "b": [
+      113.67,
+      160.4
+     ],
+     "entry_marker": false,
+     "len_m": 9.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      113.67,
+      160.4
+     ],
+     "b": [
+      111.34,
+      160.25
+     ],
+     "entry_marker": false,
+     "len_m": 2.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      111.34,
+      160.25
+     ],
+     "b": [
+      109.75,
+      184.83
+     ],
+     "entry_marker": false,
+     "len_m": 24.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      109.75,
+      184.83
+     ],
+     "b": [
+      112.09,
+      184.98
+     ],
+     "entry_marker": false,
+     "len_m": 2.34,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      112.09,
+      184.98
+     ],
+     "b": [
+      111.5,
+      194.05
+     ],
+     "entry_marker": false,
+     "len_m": 9.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      111.5,
+      194.05
+     ],
+     "b": [
+      96.98,
+      193.12
+     ],
+     "entry_marker": false,
+     "len_m": 14.55,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      96.98,
+      193.12
+     ],
+     "b": [
+      96.83,
+      195.45
+     ],
+     "entry_marker": false,
+     "len_m": 2.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      96.83,
+      195.45
+     ],
+     "b": [
+      95.35,
+      195.35
+     ],
+     "entry_marker": false,
+     "len_m": 1.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#87774C",
+   "facade_sample": "hex",
+   "facade_source": "street_photo_raycast",
+   "floors": 12,
+   "has_stoop": false,
+   "height_m": 38.78,
+   "override": false,
+   "roof_hex_clamped": "#72706B",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 1950
+  },
+  "nyc_1084185_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084185",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      17.6,
+      219.57
+     ],
+     "b": [
+      9.48,
+      219.12
+     ],
+     "entry_marker": false,
+     "len_m": 8.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      9.48,
+      219.12
+     ],
+     "b": [
+      9.96,
+      210.36
+     ],
+     "entry_marker": false,
+     "len_m": 8.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      9.96,
+      210.36
+     ],
+     "b": [
+      8.07,
+      210.25
+     ],
+     "entry_marker": false,
+     "len_m": 1.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      8.07,
+      210.25
+     ],
+     "b": [
+      8.5,
+      202.49
+     ],
+     "entry_marker": false,
+     "len_m": 7.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      8.5,
+      202.49
+     ],
+     "b": [
+      6.44,
+      202.38
+     ],
+     "entry_marker": false,
+     "len_m": 2.06,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      6.44,
+      202.38
+     ],
+     "b": [
+      6.47,
+      201.71
+     ],
+     "entry_marker": false,
+     "len_m": 0.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      6.47,
+      201.71
+     ],
+     "b": [
+      1.52,
+      201.43
+     ],
+     "entry_marker": false,
+     "len_m": 4.96,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      1.52,
+      201.43
+     ],
+     "b": [
+      1.4,
+      203.51
+     ],
+     "entry_marker": false,
+     "len_m": 2.08,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      1.4,
+      203.51
+     ],
+     "b": [
+      -6.95,
+      203.05
+     ],
+     "entry_marker": false,
+     "len_m": 8.36,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.95,
+      203.05
+     ],
+     "b": [
+      -6.39,
+      192.91
+     ],
+     "entry_marker": false,
+     "len_m": 10.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.39,
+      192.91
+     ],
+     "b": [
+      4.49,
+      193.51
+     ],
+     "entry_marker": false,
+     "len_m": 10.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      4.49,
+      193.51
+     ],
+     "b": [
+      5.16,
+      181.43
+     ],
+     "entry_marker": false,
+     "len_m": 12.1,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      5.16,
+      181.43
+     ],
+     "b": [
+      14.89,
+      181.97
+     ],
+     "entry_marker": false,
+     "len_m": 9.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      14.89,
+      181.97
+     ],
+     "b": [
+      14.13,
+      195.65
+     ],
+     "entry_marker": false,
+     "len_m": 13.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      14.13,
+      195.65
+     ],
+     "b": [
+      15.56,
+      195.73
+     ],
+     "entry_marker": false,
+     "len_m": 1.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      15.56,
+      195.73
+     ],
+     "b": [
+      15.44,
+      198.05
+     ],
+     "entry_marker": false,
+     "len_m": 2.32,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      15.44,
+      198.05
+     ],
+     "b": [
+      29.81,
+      198.84
+     ],
+     "entry_marker": false,
+     "len_m": 14.39,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      29.81,
+      198.84
+     ],
+     "b": [
+      29.31,
+      207.95
+     ],
+     "entry_marker": false,
+     "len_m": 9.12,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      29.31,
+      207.95
+     ],
+     "b": [
+      18.28,
+      207.34
+     ],
+     "entry_marker": false,
+     "len_m": 11.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      18.28,
+      207.34
+     ],
+     "b": [
+      17.6,
+      219.57
+     ],
+     "entry_marker": false,
+     "len_m": 12.25,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#995053",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 11,
+   "has_stoop": false,
+   "height_m": 37.93,
+   "override": false,
+   "roof_hex_clamped": "#737069",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1950
+  },
+  "nyc_1084186_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084186",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      61.37,
+      246.8
+     ],
+     "b": [
+      51.42,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 9.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      51.42,
+      246.8
+     ],
+     "b": [
+      51.74,
+      241.4
+     ],
+     "entry_marker": false,
+     "len_m": 5.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      51.74,
+      241.4
+     ],
+     "b": [
+      49.77,
+      241.29
+     ],
+     "entry_marker": false,
+     "len_m": 1.97,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      49.77,
+      241.29
+     ],
+     "b": [
+      49.81,
+      240.65
+     ],
+     "entry_marker": false,
+     "len_m": 0.64,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      49.81,
+      240.65
+     ],
+     "b": [
+      44.79,
+      240.36
+     ],
+     "entry_marker": false,
+     "len_m": 5.03,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      44.79,
+      240.36
+     ],
+     "b": [
+      44.67,
+      242.54
+     ],
+     "entry_marker": false,
+     "len_m": 2.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      44.67,
+      242.54
+     ],
+     "b": [
+      36.41,
+      242.05
+     ],
+     "entry_marker": false,
+     "len_m": 8.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      36.41,
+      242.05
+     ],
+     "b": [
+      37.01,
+      231.96
+     ],
+     "entry_marker": false,
+     "len_m": 10.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      37.01,
+      231.96
+     ],
+     "b": [
+      47.71,
+      232.59
+     ],
+     "entry_marker": false,
+     "len_m": 10.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      47.71,
+      232.59
+     ],
+     "b": [
+      48.43,
+      220.37
+     ],
+     "entry_marker": false,
+     "len_m": 12.24,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      48.43,
+      220.37
+     ],
+     "b": [
+      57.91,
+      220.93
+     ],
+     "entry_marker": false,
+     "len_m": 9.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      57.91,
+      220.93
+     ],
+     "b": [
+      57.1,
+      234.66
+     ],
+     "entry_marker": false,
+     "len_m": 13.75,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      57.1,
+      234.66
+     ],
+     "b": [
+      58.78,
+      234.75
+     ],
+     "entry_marker": false,
+     "len_m": 1.68,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      58.78,
+      234.75
+     ],
+     "b": [
+      58.64,
+      237.03
+     ],
+     "entry_marker": false,
+     "len_m": 2.28,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      58.64,
+      237.03
+     ],
+     "b": [
+      73.09,
+      237.88
+     ],
+     "entry_marker": false,
+     "len_m": 14.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      73.09,
+      237.88
+     ],
+     "b": [
+      72.56,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 8.94,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      72.56,
+      246.8
+     ],
+     "b": [
+      61.4,
+      246.37
+     ],
+     "entry_marker": false,
+     "len_m": 11.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      61.4,
+      246.37
+     ],
+     "b": [
+      61.37,
+      246.8
+     ],
+     "entry_marker": false,
+     "len_m": 0.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#A15754",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 12,
+   "has_stoop": false,
+   "height_m": 38.42,
+   "override": false,
+   "roof_hex_clamped": "#727169",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1950
+  },
+  "nyc_1084188_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1084188",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      96.51,
+      42.47
+     ],
+     "b": [
+      97.7,
+      39.93
+     ],
+     "entry_marker": false,
+     "len_m": 2.8,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      97.7,
+      39.93
+     ],
+     "b": [
+      100.4,
+      37.7
+     ],
+     "entry_marker": false,
+     "len_m": 3.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      100.4,
+      37.7
+     ],
+     "b": [
+      103.13,
+      37.02
+     ],
+     "entry_marker": false,
+     "len_m": 2.81,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      103.13,
+      37.02
+     ],
+     "b": [
+      134.39,
+      39.08
+     ],
+     "entry_marker": false,
+     "len_m": 31.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      134.39,
+      39.08
+     ],
+     "b": [
+      132.33,
+      70.17
+     ],
+     "entry_marker": false,
+     "len_m": 31.16,
+     "role": "front",
+     "sidewalk_m": 17.8,
+     "street": "harlem river dr",
+     "street_dist_m": 22.55
+    },
+    {
+     "a": [
+      132.33,
+      70.17
+     ],
+     "b": [
+      117.64,
+      69.2
+     ],
+     "entry_marker": false,
+     "len_m": 14.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      117.64,
+      69.2
+     ],
+     "b": [
+      117.47,
+      71.77
+     ],
+     "entry_marker": false,
+     "len_m": 2.58,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      117.47,
+      71.77
+     ],
+     "b": [
+      116.0,
+      71.67
+     ],
+     "entry_marker": false,
+     "len_m": 1.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      116.0,
+      71.67
+     ],
+     "b": [
+      115.11,
+      85.19
+     ],
+     "entry_marker": false,
+     "len_m": 13.55,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      115.11,
+      85.19
+     ],
+     "b": [
+      105.36,
+      84.55
+     ],
+     "entry_marker": false,
+     "len_m": 9.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      105.36,
+      84.55
+     ],
+     "b": [
+      106.17,
+      72.36
+     ],
+     "entry_marker": false,
+     "len_m": 12.22,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      106.17,
+      72.36
+     ],
+     "b": [
+      95.38,
+      71.65
+     ],
+     "entry_marker": false,
+     "len_m": 10.81,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      95.38,
+      71.65
+     ],
+     "b": [
+      95.8,
+      65.39
+     ],
+     "entry_marker": false,
+     "len_m": 6.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      95.8,
+      65.39
+     ],
+     "b": [
+      85.84,
+      64.73
+     ],
+     "entry_marker": false,
+     "len_m": 9.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.84,
+      64.73
+     ],
+     "b": [
+      85.51,
+      69.8
+     ],
+     "entry_marker": false,
+     "len_m": 5.08,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      85.51,
+      69.8
+     ],
+     "b": [
+      75.63,
+      69.15
+     ],
+     "entry_marker": false,
+     "len_m": 9.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      75.63,
+      69.15
+     ],
+     "b": [
+      76.18,
+      60.76
+     ],
+     "entry_marker": false,
+     "len_m": 8.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      76.18,
+      60.76
+     ],
+     "b": [
+      95.21,
+      62.01
+     ],
+     "entry_marker": false,
+     "len_m": 19.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      95.21,
+      62.01
+     ],
+     "b": [
+      96.51,
+      42.47
+     ],
+     "entry_marker": false,
+     "len_m": 19.58,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#737753",
+   "facade_sample": "hex",
+   "facade_source": "street_photo_raycast",
+   "floors": 12,
+   "has_stoop": false,
+   "height_m": 38.32,
+   "override": false,
+   "roof_hex_clamped": "#756F69",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Siding_Sage",
+   "wall_material_bucket": "painted_stucco",
+   "year_built": 1950
+  },
+  "nyc_1084518_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1084518",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -16.47,
+      -204.41
+     ],
+     "b": [
+      -16.77,
+      -204.25
+     ],
+     "entry_marker": false,
+     "len_m": 0.34,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -16.77,
+      -204.25
+     ],
+     "b": [
+      -15.14,
+      -201.29
+     ],
+     "entry_marker": false,
+     "len_m": 3.38,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -15.14,
+      -201.29
+     ],
+     "b": [
+      -13.67,
+      -202.09
+     ],
+     "entry_marker": false,
+     "len_m": 1.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -13.67,
+      -202.09
+     ],
+     "b": [
+      -13.07,
+      -200.98
+     ],
+     "entry_marker": false,
+     "len_m": 1.26,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -13.07,
+      -200.98
+     ],
+     "b": [
+      -6.39,
+      -204.61
+     ],
+     "entry_marker": false,
+     "len_m": 7.6,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.39,
+      -204.61
+     ],
+     "b": [
+      -6.62,
+      -205.03
+     ],
+     "entry_marker": false,
+     "len_m": 0.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.62,
+      -205.03
+     ],
+     "b": [
+      1.76,
+      -209.58
+     ],
+     "entry_marker": false,
+     "len_m": 9.54,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      1.76,
+      -209.58
+     ],
+     "b": [
+      3.31,
+      -206.74
+     ],
+     "entry_marker": false,
+     "len_m": 3.24,
+     "role": "street_side",
+     "sidewalk_m": 19.38,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 25.88
+    },
+    {
+     "a": [
+      3.31,
+      -206.74
+     ],
+     "b": [
+      3.61,
+      -206.91
+     ],
+     "entry_marker": false,
+     "len_m": 0.34,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      3.61,
+      -206.91
+     ],
+     "b": [
+      7.85,
+      -198.49
+     ],
+     "entry_marker": false,
+     "len_m": 9.43,
+     "role": "front",
+     "sidewalk_m": 19.31,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 25.81
+    },
+    {
+     "a": [
+      7.85,
+      -198.49
+     ],
+     "b": [
+      -4.46,
+      -191.8
+     ],
+     "entry_marker": false,
+     "len_m": 14.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -4.46,
+      -191.8
+     ],
+     "b": [
+      -4.99,
+      -192.77
+     ],
+     "entry_marker": false,
+     "len_m": 1.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -4.99,
+      -192.77
+     ],
+     "b": [
+      -7.6,
+      -191.35
+     ],
+     "entry_marker": false,
+     "len_m": 2.97,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -7.6,
+      -191.35
+     ],
+     "b": [
+      -6.95,
+      -190.17
+     ],
+     "entry_marker": false,
+     "len_m": 1.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.95,
+      -190.17
+     ],
+     "b": [
+      -8.56,
+      -189.3
+     ],
+     "entry_marker": false,
+     "len_m": 1.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -8.56,
+      -189.3
+     ],
+     "b": [
+      -7.03,
+      -186.5
+     ],
+     "entry_marker": false,
+     "len_m": 3.19,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -7.03,
+      -186.5
+     ],
+     "b": [
+      -6.56,
+      -186.76
+     ],
+     "entry_marker": false,
+     "len_m": 0.54,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.56,
+      -186.76
+     ],
+     "b": [
+      3.13,
+      -169.02
+     ],
+     "entry_marker": false,
+     "len_m": 20.21,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      3.13,
+      -169.02
+     ],
+     "b": [
+      -5.24,
+      -164.17
+     ],
+     "entry_marker": false,
+     "len_m": 9.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -5.24,
+      -164.17
+     ],
+     "b": [
+      -5.37,
+      -164.4
+     ],
+     "entry_marker": false,
+     "len_m": 0.26,
+     "role": "degenerate",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -5.37,
+      -164.4
+     ],
+     "b": [
+      -8.06,
+      -162.94
+     ],
+     "entry_marker": false,
+     "len_m": 3.06,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -8.06,
+      -162.94
+     ],
+     "b": [
+      -17.68,
+      -180.54
+     ],
+     "entry_marker": false,
+     "len_m": 20.06,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -17.68,
+      -180.54
+     ],
+     "b": [
+      -17.18,
+      -180.81
+     ],
+     "entry_marker": false,
+     "len_m": 0.57,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -17.18,
+      -180.81
+     ],
+     "b": [
+      -18.74,
+      -183.68
+     ],
+     "entry_marker": false,
+     "len_m": 3.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -18.74,
+      -183.68
+     ],
+     "b": [
+      -20.55,
+      -182.7
+     ],
+     "entry_marker": false,
+     "len_m": 2.06,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -20.55,
+      -182.7
+     ],
+     "b": [
+      -21.17,
+      -183.83
+     ],
+     "entry_marker": false,
+     "len_m": 1.29,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -21.17,
+      -183.83
+     ],
+     "b": [
+      -23.66,
+      -182.47
+     ],
+     "entry_marker": false,
+     "len_m": 2.84,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -23.66,
+      -182.47
+     ],
+     "b": [
+      -22.96,
+      -181.18
+     ],
+     "entry_marker": false,
+     "len_m": 1.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -22.96,
+      -181.18
+     ],
+     "b": [
+      -38.02,
+      -173.0
+     ],
+     "entry_marker": false,
+     "len_m": 17.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -38.02,
+      -173.0
+     ],
+     "b": [
+      -39.41,
+      -175.55
+     ],
+     "entry_marker": false,
+     "len_m": 2.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -39.41,
+      -175.55
+     ],
+     "b": [
+      -39.84,
+      -175.32
+     ],
+     "entry_marker": false,
+     "len_m": 0.49,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -39.84,
+      -175.32
+     ],
+     "b": [
+      -43.5,
+      -182.01
+     ],
+     "entry_marker": false,
+     "len_m": 7.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -43.5,
+      -182.01
+     ],
+     "b": [
+      -43.07,
+      -182.25
+     ],
+     "entry_marker": false,
+     "len_m": 0.49,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -43.07,
+      -182.25
+     ],
+     "b": [
+      -44.6,
+      -185.04
+     ],
+     "entry_marker": false,
+     "len_m": 3.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -44.6,
+      -185.04
+     ],
+     "b": [
+      -29.55,
+      -193.22
+     ],
+     "entry_marker": false,
+     "len_m": 17.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -29.55,
+      -193.22
+     ],
+     "b": [
+      -28.94,
+      -192.1
+     ],
+     "entry_marker": false,
+     "len_m": 1.28,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -28.94,
+      -192.1
+     ],
+     "b": [
+      -26.41,
+      -193.47
+     ],
+     "entry_marker": false,
+     "len_m": 2.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.41,
+      -193.47
+     ],
+     "b": [
+      -27.08,
+      -194.7
+     ],
+     "entry_marker": false,
+     "len_m": 1.4,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.08,
+      -194.7
+     ],
+     "b": [
+      -25.48,
+      -195.57
+     ],
+     "entry_marker": false,
+     "len_m": 1.82,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -25.48,
+      -195.57
+     ],
+     "b": [
+      -26.99,
+      -198.35
+     ],
+     "entry_marker": false,
+     "len_m": 3.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.99,
+      -198.35
+     ],
+     "b": [
+      -27.35,
+      -198.16
+     ],
+     "entry_marker": false,
+     "len_m": 0.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.35,
+      -198.16
+     ],
+     "b": [
+      -36.95,
+      -215.73
+     ],
+     "entry_marker": false,
+     "len_m": 20.02,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -36.95,
+      -215.73
+     ],
+     "b": [
+      -34.57,
+      -217.02
+     ],
+     "entry_marker": false,
+     "len_m": 2.71,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.57,
+      -217.02
+     ],
+     "b": [
+      -34.71,
+      -217.26
+     ],
+     "entry_marker": false,
+     "len_m": 0.28,
+     "role": "degenerate",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.71,
+      -217.26
+     ],
+     "b": [
+      -25.97,
+      -221.79
+     ],
+     "entry_marker": false,
+     "len_m": 9.84,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -25.97,
+      -221.79
+     ],
+     "b": [
+      -16.47,
+      -204.41
+     ],
+     "entry_marker": false,
+     "len_m": 19.81,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#837F7A",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 24,
+   "has_stoop": false,
+   "height_m": 80.43,
+   "override": false,
+   "roof_hex_clamped": "#766E6C",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 2004
+  },
+  "nyc_1084519_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1084519",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -118.29,
+      -65.9
+     ],
+     "b": [
+      -117.84,
+      -66.15
+     ],
+     "entry_marker": false,
+     "len_m": 0.51,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -117.84,
+      -66.15
+     ],
+     "b": [
+      -119.28,
+      -68.73
+     ],
+     "entry_marker": false,
+     "len_m": 2.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -119.28,
+      -68.73
+     ],
+     "b": [
+      -120.97,
+      -67.8
+     ],
+     "entry_marker": false,
+     "len_m": 1.93,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -120.97,
+      -67.8
+     ],
+     "b": [
+      -121.66,
+      -69.05
+     ],
+     "entry_marker": false,
+     "len_m": 1.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -121.66,
+      -69.05
+     ],
+     "b": [
+      -124.18,
+      -67.66
+     ],
+     "entry_marker": false,
+     "len_m": 2.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -124.18,
+      -67.66
+     ],
+     "b": [
+      -123.54,
+      -66.51
+     ],
+     "entry_marker": false,
+     "len_m": 1.32,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -123.54,
+      -66.51
+     ],
+     "b": [
+      -138.87,
+      -58.07
+     ],
+     "entry_marker": false,
+     "len_m": 17.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -138.87,
+      -58.07
+     ],
+     "b": [
+      -145.5,
+      -70.11
+     ],
+     "entry_marker": false,
+     "len_m": 13.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -145.5,
+      -70.11
+     ],
+     "b": [
+      -130.25,
+      -78.5
+     ],
+     "entry_marker": false,
+     "len_m": 17.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -130.25,
+      -78.5
+     ],
+     "b": [
+      -129.57,
+      -77.27
+     ],
+     "entry_marker": false,
+     "len_m": 1.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -129.57,
+      -77.27
+     ],
+     "b": [
+      -126.94,
+      -78.72
+     ],
+     "entry_marker": false,
+     "len_m": 3.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -126.94,
+      -78.72
+     ],
+     "b": [
+      -127.63,
+      -79.96
+     ],
+     "entry_marker": false,
+     "len_m": 1.42,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -127.63,
+      -79.96
+     ],
+     "b": [
+      -126.09,
+      -80.81
+     ],
+     "entry_marker": false,
+     "len_m": 1.76,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -126.09,
+      -80.81
+     ],
+     "b": [
+      -127.62,
+      -83.59
+     ],
+     "entry_marker": false,
+     "len_m": 3.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -127.62,
+      -83.59
+     ],
+     "b": [
+      -128.14,
+      -83.31
+     ],
+     "entry_marker": false,
+     "len_m": 0.59,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -128.14,
+      -83.31
+     ],
+     "b": [
+      -137.86,
+      -100.87
+     ],
+     "entry_marker": false,
+     "len_m": 20.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -137.86,
+      -100.87
+     ],
+     "b": [
+      -135.38,
+      -102.24
+     ],
+     "entry_marker": false,
+     "len_m": 2.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -135.38,
+      -102.24
+     ],
+     "b": [
+      -135.54,
+      -102.54
+     ],
+     "entry_marker": false,
+     "len_m": 0.34,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -135.54,
+      -102.54
+     ],
+     "b": [
+      -126.75,
+      -107.1
+     ],
+     "entry_marker": false,
+     "len_m": 9.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -126.75,
+      -107.1
+     ],
+     "b": [
+      -117.0,
+      -89.48
+     ],
+     "entry_marker": false,
+     "len_m": 20.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -117.0,
+      -89.48
+     ],
+     "b": [
+      -117.42,
+      -89.25
+     ],
+     "entry_marker": false,
+     "len_m": 0.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -117.42,
+      -89.25
+     ],
+     "b": [
+      -115.89,
+      -86.48
+     ],
+     "entry_marker": false,
+     "len_m": 3.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -115.89,
+      -86.48
+     ],
+     "b": [
+      -114.01,
+      -87.51
+     ],
+     "entry_marker": false,
+     "len_m": 2.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -114.01,
+      -87.51
+     ],
+     "b": [
+      -113.37,
+      -86.34
+     ],
+     "entry_marker": false,
+     "len_m": 1.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -113.37,
+      -86.34
+     ],
+     "b": [
+      -107.52,
+      -89.56
+     ],
+     "entry_marker": false,
+     "len_m": 6.68,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.52,
+      -89.56
+     ],
+     "b": [
+      -107.82,
+      -90.11
+     ],
+     "entry_marker": false,
+     "len_m": 0.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.82,
+      -90.11
+     ],
+     "b": [
+      -98.87,
+      -95.04
+     ],
+     "entry_marker": false,
+     "len_m": 10.22,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -98.87,
+      -95.04
+     ],
+     "b": [
+      -92.6,
+      -83.74
+     ],
+     "entry_marker": false,
+     "len_m": 12.92,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -92.6,
+      -83.74
+     ],
+     "b": [
+      -105.12,
+      -76.86
+     ],
+     "entry_marker": false,
+     "len_m": 14.29,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -105.12,
+      -76.86
+     ],
+     "b": [
+      -105.67,
+      -77.86
+     ],
+     "entry_marker": false,
+     "len_m": 1.14,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -105.67,
+      -77.86
+     ],
+     "b": [
+      -107.99,
+      -76.59
+     ],
+     "entry_marker": false,
+     "len_m": 2.64,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.99,
+      -76.59
+     ],
+     "b": [
+      -107.32,
+      -75.39
+     ],
+     "entry_marker": false,
+     "len_m": 1.37,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.32,
+      -75.39
+     ],
+     "b": [
+      -109.12,
+      -74.4
+     ],
+     "entry_marker": false,
+     "len_m": 2.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -109.12,
+      -74.4
+     ],
+     "b": [
+      -107.61,
+      -71.66
+     ],
+     "entry_marker": false,
+     "len_m": 3.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.61,
+      -71.66
+     ],
+     "b": [
+      -107.14,
+      -71.92
+     ],
+     "entry_marker": false,
+     "len_m": 0.54,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -107.14,
+      -71.92
+     ],
+     "b": [
+      -97.34,
+      -54.21
+     ],
+     "entry_marker": false,
+     "len_m": 20.24,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -97.34,
+      -54.21
+     ],
+     "b": [
+      -108.43,
+      -48.1
+     ],
+     "entry_marker": false,
+     "len_m": 12.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -108.43,
+      -48.1
+     ],
+     "b": [
+      -118.29,
+      -65.9
+     ],
+     "entry_marker": false,
+     "len_m": 20.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#927C5E",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 24,
+   "has_stoop": false,
+   "height_m": 79.99,
+   "override": false,
+   "roof_hex_clamped": "#615E64",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 2004
+  },
+  "nyc_1084520_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1084520",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -6.71,
+      -38.64
+     ],
+     "b": [
+      -13.3,
+      -35.01
+     ],
+     "entry_marker": false,
+     "len_m": 7.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -13.3,
+      -35.01
+     ],
+     "b": [
+      -13.51,
+      -35.4
+     ],
+     "entry_marker": false,
+     "len_m": 0.44,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -13.51,
+      -35.4
+     ],
+     "b": [
+      -16.12,
+      -33.97
+     ],
+     "entry_marker": false,
+     "len_m": 2.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -16.12,
+      -33.97
+     ],
+     "b": [
+      -24.41,
+      -48.94
+     ],
+     "entry_marker": false,
+     "len_m": 17.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.41,
+      -48.94
+     ],
+     "b": [
+      -23.44,
+      -49.48
+     ],
+     "entry_marker": false,
+     "len_m": 1.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -23.44,
+      -49.48
+     ],
+     "b": [
+      -24.45,
+      -51.31
+     ],
+     "entry_marker": false,
+     "len_m": 2.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.45,
+      -51.31
+     ],
+     "b": [
+      -26.13,
+      -50.39
+     ],
+     "entry_marker": false,
+     "len_m": 1.92,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.13,
+      -50.39
+     ],
+     "b": [
+      -27.47,
+      -52.81
+     ],
+     "entry_marker": false,
+     "len_m": 2.77,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.47,
+      -52.81
+     ],
+     "b": [
+      -30.3,
+      -51.25
+     ],
+     "entry_marker": false,
+     "len_m": 3.23,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -30.3,
+      -51.25
+     ],
+     "b": [
+      -30.04,
+      -50.79
+     ],
+     "entry_marker": false,
+     "len_m": 0.53,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -30.04,
+      -50.79
+     ],
+     "b": [
+      -46.9,
+      -41.5
+     ],
+     "entry_marker": false,
+     "len_m": 19.25,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -46.9,
+      -41.5
+     ],
+     "b": [
+      -48.37,
+      -44.16
+     ],
+     "entry_marker": false,
+     "len_m": 3.04,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -48.37,
+      -44.16
+     ],
+     "b": [
+      -48.77,
+      -43.94
+     ],
+     "entry_marker": false,
+     "len_m": 0.46,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -48.77,
+      -43.94
+     ],
+     "b": [
+      -52.03,
+      -49.84
+     ],
+     "entry_marker": false,
+     "len_m": 6.74,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -52.03,
+      -49.84
+     ],
+     "b": [
+      -51.64,
+      -50.06
+     ],
+     "entry_marker": false,
+     "len_m": 0.45,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -51.64,
+      -50.06
+     ],
+     "b": [
+      -52.51,
+      -51.63
+     ],
+     "entry_marker": false,
+     "len_m": 1.79,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -52.51,
+      -51.63
+     ],
+     "b": [
+      -52.45,
+      -52.98
+     ],
+     "entry_marker": false,
+     "len_m": 1.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -52.45,
+      -52.98
+     ],
+     "b": [
+      -35.71,
+      -62.2
+     ],
+     "entry_marker": false,
+     "len_m": 19.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -35.71,
+      -62.2
+     ],
+     "b": [
+      -35.43,
+      -61.69
+     ],
+     "entry_marker": false,
+     "len_m": 0.58,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -35.43,
+      -61.69
+     ],
+     "b": [
+      -33.1,
+      -62.98
+     ],
+     "entry_marker": false,
+     "len_m": 2.66,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -33.1,
+      -62.98
+     ],
+     "b": [
+      -34.53,
+      -65.56
+     ],
+     "entry_marker": false,
+     "len_m": 2.95,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.53,
+      -65.56
+     ],
+     "b": [
+      -32.86,
+      -66.47
+     ],
+     "entry_marker": false,
+     "len_m": 1.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -32.86,
+      -66.47
+     ],
+     "b": [
+      -40.31,
+      -79.36
+     ],
+     "entry_marker": false,
+     "len_m": 14.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -40.31,
+      -79.36
+     ],
+     "b": [
+      -25.85,
+      -78.76
+     ],
+     "entry_marker": false,
+     "len_m": 14.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -25.85,
+      -78.76
+     ],
+     "b": [
+      -24.8,
+      -76.86
+     ],
+     "entry_marker": false,
+     "len_m": 2.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.8,
+      -76.86
+     ],
+     "b": [
+      -21.68,
+      -78.58
+     ],
+     "entry_marker": false,
+     "len_m": 3.56,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -21.68,
+      -78.58
+     ],
+     "b": [
+      13.29,
+      -77.11
+     ],
+     "entry_marker": false,
+     "len_m": 35.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      13.29,
+      -77.11
+     ],
+     "b": [
+      26.01,
+      -54.13
+     ],
+     "entry_marker": false,
+     "len_m": 26.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      26.01,
+      -54.13
+     ],
+     "b": [
+      8.2,
+      -44.33
+     ],
+     "entry_marker": false,
+     "len_m": 20.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      8.2,
+      -44.33
+     ],
+     "b": [
+      -0.55,
+      -60.12
+     ],
+     "entry_marker": false,
+     "len_m": 18.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -0.55,
+      -60.12
+     ],
+     "b": [
+      -11.85,
+      -53.9
+     ],
+     "entry_marker": false,
+     "len_m": 12.9,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -11.85,
+      -53.9
+     ],
+     "b": [
+      -4.39,
+      -40.42
+     ],
+     "entry_marker": false,
+     "len_m": 15.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -4.39,
+      -40.42
+     ],
+     "b": [
+      -6.92,
+      -39.03
+     ],
+     "entry_marker": false,
+     "len_m": 2.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -6.92,
+      -39.03
+     ],
+     "b": [
+      -6.71,
+      -38.64
+     ],
+     "entry_marker": false,
+     "len_m": 0.44,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#927D5A",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 25,
+   "has_stoop": false,
+   "height_m": 83.11,
+   "override": false,
+   "roof_hex_clamped": "#786E68",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 2004
+  },
+  "nyc_1084521_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1084521",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -40.92,
+      48.67
+     ],
+     "b": [
+      -43.65,
+      50.18
+     ],
+     "entry_marker": false,
+     "len_m": 3.12,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -43.65,
+      50.18
+     ],
+     "b": [
+      -42.94,
+      51.47
+     ],
+     "entry_marker": false,
+     "len_m": 1.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -42.94,
+      51.47
+     ],
+     "b": [
+      -55.63,
+      58.45
+     ],
+     "entry_marker": false,
+     "len_m": 14.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -55.63,
+      58.45
+     ],
+     "b": [
+      -49.71,
+      69.14
+     ],
+     "entry_marker": false,
+     "len_m": 12.22,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -49.71,
+      69.14
+     ],
+     "b": [
+      -57.73,
+      73.55
+     ],
+     "entry_marker": false,
+     "len_m": 9.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -57.73,
+      73.55
+     ],
+     "b": [
+      -56.46,
+      43.21
+     ],
+     "entry_marker": false,
+     "len_m": 30.37,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -56.46,
+      43.21
+     ],
+     "b": [
+      -49.58,
+      39.42
+     ],
+     "entry_marker": false,
+     "len_m": 7.85,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -49.58,
+      39.42
+     ],
+     "b": [
+      -48.95,
+      40.56
+     ],
+     "entry_marker": false,
+     "len_m": 1.3,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -48.95,
+      40.56
+     ],
+     "b": [
+      -46.33,
+      39.12
+     ],
+     "entry_marker": false,
+     "len_m": 2.99,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -46.33,
+      39.12
+     ],
+     "b": [
+      -46.96,
+      37.98
+     ],
+     "entry_marker": false,
+     "len_m": 1.3,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -46.96,
+      37.98
+     ],
+     "b": [
+      -45.52,
+      37.19
+     ],
+     "entry_marker": false,
+     "len_m": 1.64,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -45.52,
+      37.19
+     ],
+     "b": [
+      -47.1,
+      34.33
+     ],
+     "entry_marker": false,
+     "len_m": 3.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -47.1,
+      34.33
+     ],
+     "b": [
+      -47.51,
+      34.55
+     ],
+     "entry_marker": false,
+     "len_m": 0.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -47.51,
+      34.55
+     ],
+     "b": [
+      -55.5,
+      20.11
+     ],
+     "entry_marker": false,
+     "len_m": 16.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -55.5,
+      20.11
+     ],
+     "b": [
+      -55.32,
+      15.76
+     ],
+     "entry_marker": false,
+     "len_m": 4.35,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -55.32,
+      15.76
+     ],
+     "b": [
+      -46.0,
+      10.63
+     ],
+     "entry_marker": false,
+     "len_m": 10.64,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -46.0,
+      10.63
+     ],
+     "b": [
+      -36.22,
+      28.3
+     ],
+     "entry_marker": false,
+     "len_m": 20.2,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -36.22,
+      28.3
+     ],
+     "b": [
+      -36.73,
+      28.58
+     ],
+     "entry_marker": false,
+     "len_m": 0.58,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -36.73,
+      28.58
+     ],
+     "b": [
+      -34.97,
+      31.76
+     ],
+     "entry_marker": false,
+     "len_m": 3.63,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.97,
+      31.76
+     ],
+     "b": [
+      -32.97,
+      30.66
+     ],
+     "entry_marker": false,
+     "len_m": 2.28,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -32.97,
+      30.66
+     ],
+     "b": [
+      -32.59,
+      31.36
+     ],
+     "entry_marker": false,
+     "len_m": 0.8,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -32.59,
+      31.36
+     ],
+     "b": [
+      -27.2,
+      28.39
+     ],
+     "entry_marker": false,
+     "len_m": 6.15,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.2,
+      28.39
+     ],
+     "b": [
+      -27.5,
+      27.86
+     ],
+     "entry_marker": false,
+     "len_m": 0.61,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.5,
+      27.86
+     ],
+     "b": [
+      -15.86,
+      21.48
+     ],
+     "entry_marker": false,
+     "len_m": 13.27,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -15.86,
+      21.48
+     ],
+     "b": [
+      -10.95,
+      29.52
+     ],
+     "entry_marker": false,
+     "len_m": 9.42,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -10.95,
+      29.52
+     ],
+     "b": [
+      -11.31,
+      29.72
+     ],
+     "entry_marker": false,
+     "len_m": 0.41,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -11.31,
+      29.72
+     ],
+     "b": [
+      -9.59,
+      32.82
+     ],
+     "entry_marker": false,
+     "len_m": 3.55,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -9.59,
+      32.82
+     ],
+     "b": [
+      -24.24,
+      40.88
+     ],
+     "entry_marker": false,
+     "len_m": 16.72,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.24,
+      40.88
+     ],
+     "b": [
+      -24.8,
+      39.86
+     ],
+     "entry_marker": false,
+     "len_m": 1.16,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.8,
+      39.86
+     ],
+     "b": [
+      -27.17,
+      41.16
+     ],
+     "entry_marker": false,
+     "len_m": 2.7,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.17,
+      41.16
+     ],
+     "b": [
+      -26.26,
+      42.78
+     ],
+     "entry_marker": false,
+     "len_m": 1.86,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.26,
+      42.78
+     ],
+     "b": [
+      -28.16,
+      43.83
+     ],
+     "entry_marker": false,
+     "len_m": 2.17,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -28.16,
+      43.83
+     ],
+     "b": [
+      -26.94,
+      46.03
+     ],
+     "entry_marker": false,
+     "len_m": 2.52,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.94,
+      46.03
+     ],
+     "b": [
+      -26.48,
+      45.77
+     ],
+     "entry_marker": false,
+     "len_m": 0.53,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -26.48,
+      45.77
+     ],
+     "b": [
+      -16.69,
+      63.45
+     ],
+     "entry_marker": false,
+     "len_m": 20.21,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -16.69,
+      63.45
+     ],
+     "b": [
+      -19.33,
+      64.9
+     ],
+     "entry_marker": false,
+     "len_m": 3.01,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -19.33,
+      64.9
+     ],
+     "b": [
+      -19.18,
+      65.19
+     ],
+     "entry_marker": false,
+     "len_m": 0.33,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -19.18,
+      65.19
+     ],
+     "b": [
+      -27.96,
+      69.65
+     ],
+     "entry_marker": false,
+     "len_m": 9.85,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -27.96,
+      69.65
+     ],
+     "b": [
+      -37.67,
+      52.11
+     ],
+     "entry_marker": false,
+     "len_m": 20.05,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -37.67,
+      52.11
+     ],
+     "b": [
+      -37.17,
+      51.84
+     ],
+     "entry_marker": false,
+     "len_m": 0.57,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -37.17,
+      51.84
+     ],
+     "b": [
+      -38.36,
+      49.69
+     ],
+     "entry_marker": false,
+     "len_m": 2.46,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -38.36,
+      49.69
+     ],
+     "b": [
+      -39.89,
+      50.53
+     ],
+     "entry_marker": false,
+     "len_m": 1.75,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -39.89,
+      50.53
+     ],
+     "b": [
+      -40.92,
+      48.67
+     ],
+     "entry_marker": false,
+     "len_m": 2.13,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#6A8699",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 24,
+   "has_stoop": false,
+   "height_m": 80.16,
+   "override": false,
+   "roof_hex_clamped": "#5A5759",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "highrise_tower",
+   "walkin": false,
+   "wall_material": "WallSurface_Concrete",
+   "wall_material_bucket": "precast_concrete",
+   "year_built": 2004
+  },
+  "nyc_1086074_0": {
+   "address": "159-04 HARLEM RIVER DRIVE",
+   "bin": "1086074",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -23.69,
+      164.64
+     ],
+     "b": [
+      -24.6,
+      178.23
+     ],
+     "entry_marker": false,
+     "len_m": 13.62,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -24.6,
+      178.23
+     ],
+     "b": [
+      -34.47,
+      177.57
+     ],
+     "entry_marker": false,
+     "len_m": 9.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -34.47,
+      177.57
+     ],
+     "b": [
+      -33.73,
+      166.48
+     ],
+     "entry_marker": false,
+     "len_m": 11.11,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -33.73,
+      166.48
+     ],
+     "b": [
+      -55.06,
+      165.05
+     ],
+     "entry_marker": false,
+     "len_m": 21.38,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -55.06,
+      165.05
+     ],
+     "b": [
+      -53.81,
+      146.26
+     ],
+     "entry_marker": false,
+     "len_m": 18.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -53.81,
+      146.26
+     ],
+     "b": [
+      -29.13,
+      147.9
+     ],
+     "entry_marker": false,
+     "len_m": 24.73,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -29.13,
+      147.9
+     ],
+     "b": [
+      -28.74,
+      141.99
+     ],
+     "entry_marker": false,
+     "len_m": 5.92,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -28.74,
+      141.99
+     ],
+     "b": [
+      -18.51,
+      142.67
+     ],
+     "entry_marker": false,
+     "len_m": 10.25,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -18.51,
+      142.67
+     ],
+     "b": [
+      -19.24,
+      153.48
+     ],
+     "entry_marker": false,
+     "len_m": 10.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -19.24,
+      153.48
+     ],
+     "b": [
+      -7.08,
+      154.29
+     ],
+     "entry_marker": false,
+     "len_m": 12.19,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -7.08,
+      154.29
+     ],
+     "b": [
+      -7.73,
+      164.0
+     ],
+     "entry_marker": false,
+     "len_m": 9.73,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -7.73,
+      164.0
+     ],
+     "b": [
+      -21.58,
+      163.08
+     ],
+     "entry_marker": false,
+     "len_m": 13.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -21.58,
+      163.08
+     ],
+     "b": [
+      -21.69,
+      164.77
+     ],
+     "entry_marker": false,
+     "len_m": 1.69,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -21.69,
+      164.77
+     ],
+     "b": [
+      -23.69,
+      164.64
+     ],
+     "entry_marker": false,
+     "len_m": 2.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#864C46",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 11,
+   "has_stoop": false,
+   "height_m": 37.46,
+   "override": false,
+   "roof_hex_clamped": "#757066",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1950
+  },
+  "nyc_1087011_0": {
+   "address": "425 EDGECOMBE AVENUE",
+   "bin": "1087011",
+   "bldg_class": "K2",
+   "edges": [
+    {
+     "a": [
+      -238.55,
+      -224.06
+     ],
+     "b": [
+      -233.69,
+      -215.24
+     ],
+     "entry_marker": false,
+     "len_m": 10.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -233.69,
+      -215.24
+     ],
+     "b": [
+      -242.53,
+      -210.36
+     ],
+     "entry_marker": false,
+     "len_m": 10.1,
+     "role": "front",
+     "sidewalk_m": 18.62,
+     "street": "edgecombe ave",
+     "street_dist_m": 24.37
+    },
+    {
+     "a": [
+      -242.53,
+      -210.36
+     ],
+     "b": [
+      -246.8,
+      -218.04
+     ],
+     "entry_marker": false,
+     "len_m": 8.79,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      -218.04
+     ],
+     "b": [
+      -246.8,
+      -219.5
+     ],
+     "entry_marker": false,
+     "len_m": 1.46,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -246.8,
+      -219.5
+     ],
+     "b": [
+      -238.55,
+      -224.06
+     ],
+     "entry_marker": false,
+     "len_m": 9.43,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#7F836E",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 2,
+   "has_stoop": false,
+   "height_m": 5.79,
+   "override": false,
+   "roof_hex_clamped": "#3D4857",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "commercial_podium",
+   "walkin": false,
+   "wall_material": "WallSurface_Siding_Sage",
+   "wall_material_bucket": "painted_stucco",
+   "year_built": 1950
+  },
+  "nyc_1087107_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1087107",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      41.06,
+      -128.43
+     ],
+     "b": [
+      52.88,
+      -134.89
+     ],
+     "entry_marker": false,
+     "len_m": 13.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      52.88,
+      -134.89
+     ],
+     "b": [
+      64.39,
+      -113.95
+     ],
+     "entry_marker": false,
+     "len_m": 23.89,
+     "role": "front",
+     "sidewalk_m": 9.84,
+     "street": "frederick douglass boulevard",
+     "street_dist_m": 16.34
+    },
+    {
+     "a": [
+      64.39,
+      -113.95
+     ],
+     "b": [
+      52.57,
+      -107.49
+     ],
+     "entry_marker": false,
+     "len_m": 13.47,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      52.57,
+      -107.49
+     ],
+     "b": [
+      41.06,
+      -128.43
+     ],
+     "entry_marker": false,
+     "len_m": 23.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#8F7E61",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 1,
+   "has_stoop": false,
+   "height_m": 4.21,
+   "override": false,
+   "roof_hex_clamped": "#706B66",
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_TanBrick_Plain",
+   "wall_material_bucket": "tan_yellow_brick",
+   "year_built": 2004
+  },
+  "nyc_1087108_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1087108",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      -51.49,
+      76.19
+     ],
+     "b": [
+      -45.89,
+      76.43
+     ],
+     "entry_marker": false,
+     "len_m": 5.61,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -45.89,
+      76.43
+     ],
+     "b": [
+      -41.96,
+      83.27
+     ],
+     "entry_marker": false,
+     "len_m": 7.89,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -41.96,
+      83.27
+     ],
+     "b": [
+      -48.02,
+      86.73
+     ],
+     "entry_marker": false,
+     "len_m": 6.98,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -48.02,
+      86.73
+     ],
+     "b": [
+      -53.44,
+      77.3
+     ],
+     "entry_marker": false,
+     "len_m": 10.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -53.44,
+      77.3
+     ],
+     "b": [
+      -51.49,
+      76.19
+     ],
+     "entry_marker": false,
+     "len_m": 2.24,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#907D62",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 1,
+   "has_stoop": false,
+   "height_m": 3.96,
+   "override": false,
+   "roof_hex_clamped": null,
+   "roof_material": "RoofSurface_Tar",
+   "roof_material_bucket": "dark_tar_membrane",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 2004
+  },
+  "nyc_1088672_0": {
+   "address": "2927 8 AVENUE",
+   "bin": "1088672",
+   "bldg_class": "D7",
+   "edges": [
+    {
+     "a": [
+      31.55,
+      48.86
+     ],
+     "b": [
+      29.54,
+      49.96
+     ],
+     "entry_marker": false,
+     "len_m": 2.29,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      29.54,
+      49.96
+     ],
+     "b": [
+      30.31,
+      51.36
+     ],
+     "entry_marker": false,
+     "len_m": 1.6,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      30.31,
+      51.36
+     ],
+     "b": [
+      22.26,
+      55.77
+     ],
+     "entry_marker": false,
+     "len_m": 9.18,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      22.26,
+      55.77
+     ],
+     "b": [
+      -0.81,
+      13.82
+     ],
+     "entry_marker": false,
+     "len_m": 47.88,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      -0.81,
+      13.82
+     ],
+     "b": [
+      8.53,
+      8.71
+     ],
+     "entry_marker": false,
+     "len_m": 10.65,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      8.53,
+      8.71
+     ],
+     "b": [
+      5.93,
+      3.99
+     ],
+     "entry_marker": false,
+     "len_m": 5.39,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      5.93,
+      3.99
+     ],
+     "b": [
+      11.61,
+      0.88
+     ],
+     "entry_marker": false,
+     "len_m": 6.48,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      11.61,
+      0.88
+     ],
+     "b": [
+      15.02,
+      7.07
+     ],
+     "entry_marker": false,
+     "len_m": 7.07,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      15.02,
+      7.07
+     ],
+     "b": [
+      20.89,
+      3.86
+     ],
+     "entry_marker": false,
+     "len_m": 6.69,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      20.89,
+      3.86
+     ],
+     "b": [
+      20.08,
+      2.4
+     ],
+     "entry_marker": false,
+     "len_m": 1.67,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      20.08,
+      2.4
+     ],
+     "b": [
+      28.52,
+      -2.21
+     ],
+     "entry_marker": false,
+     "len_m": 9.62,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      28.52,
+      -2.21
+     ],
+     "b": [
+      29.48,
+      -0.46
+     ],
+     "entry_marker": false,
+     "len_m": 2.0,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      29.48,
+      -0.46
+     ],
+     "b": [
+      33.72,
+      -2.77
+     ],
+     "entry_marker": false,
+     "len_m": 4.83,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      33.72,
+      -2.77
+     ],
+     "b": [
+      52.01,
+      30.47
+     ],
+     "entry_marker": false,
+     "len_m": 37.94,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      52.01,
+      30.47
+     ],
+     "b": [
+      52.21,
+      36.87
+     ],
+     "entry_marker": false,
+     "len_m": 6.4,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      52.21,
+      36.87
+     ],
+     "b": [
+      36.34,
+      45.55
+     ],
+     "entry_marker": false,
+     "len_m": 18.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      36.34,
+      45.55
+     ],
+     "b": [
+      40.24,
+      52.64
+     ],
+     "entry_marker": false,
+     "len_m": 8.09,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      40.24,
+      52.64
+     ],
+     "b": [
+      35.16,
+      55.42
+     ],
+     "entry_marker": false,
+     "len_m": 5.79,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      35.16,
+      55.42
+     ],
+     "b": [
+      31.55,
+      48.86
+     ],
+     "entry_marker": false,
+     "len_m": 7.49,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#9B6051",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 3,
+   "has_stoop": false,
+   "height_m": 11.28,
+   "override": false,
+   "roof_hex_clamped": "#63786E",
+   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material_bucket": "silver_coated_muted",
+   "roof_style": "flat_parapet",
+   "typology": "apartment_midrise",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 2004
+  },
+  "nyc_1089163_0": {
+   "address": "2987 8 AVENUE",
+   "bin": "1089163",
+   "bldg_class": "W1",
+   "edges": [
+    {
+     "a": [
+      56.86,
+      -39.74
+     ],
+     "b": [
+      54.52,
+      -14.59
+     ],
+     "entry_marker": false,
+     "len_m": 25.26,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      54.52,
+      -14.59
+     ],
+     "b": [
+      49.94,
+      -12.07
+     ],
+     "entry_marker": false,
+     "len_m": 5.23,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      49.94,
+      -12.07
+     ],
+     "b": [
+      34.2,
+      -40.5
+     ],
+     "entry_marker": false,
+     "len_m": 32.5,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      34.2,
+      -40.5
+     ],
+     "b": [
+      51.25,
+      -49.88
+     ],
+     "entry_marker": false,
+     "len_m": 19.46,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    },
+    {
+     "a": [
+      51.25,
+      -49.88
+     ],
+     "b": [
+      56.86,
+      -39.74
+     ],
+     "entry_marker": false,
+     "len_m": 11.59,
+     "role": "rear",
+     "street": "",
+     "street_dist_m": null
+    }
+   ],
+   "facade_hex_clamped": "#887E72",
+   "facade_sample": "hex",
+   "facade_source": "pluto_nyc_architecture",
+   "floors": 2,
+   "has_stoop": false,
+   "height_m": 5.49,
+   "override": false,
+   "roof_hex_clamped": "#6A717D",
+   "roof_material": "Surface_Rail_Ballast",
+   "roof_material_bucket": "gravel_ballast",
+   "roof_style": "flat_parapet",
+   "typology": "nyc_school",
+   "walkin": false,
+   "wall_material": "WallSurface_Brick_Plain",
+   "wall_material_bucket": "red_brick",
+   "year_built": 1966
+  }
+ },
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.8317,
+   -73.9372
+  ],
+  "studio_colors": "mn_polo_grounds_building_colors.json",
+  "studio_slice": "mn_polo_grounds_full_slice_complete.json"
+ }
+}

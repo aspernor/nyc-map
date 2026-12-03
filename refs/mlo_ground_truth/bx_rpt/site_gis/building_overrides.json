@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "notes": "Authored typology overrides keyed by NYC BIN. They win over the PLUTO-class heuristic in src/gis/studio_ingest.classify_typology and drive the facade kit's ground floor (src/arch/facade_kit.py).",
+  "by_bin": {
+    "2116450": {
+      "typology": "parking_garage",
+      "evidence": "Richman Plaza elevated concrete parking deck: open spandrel levels, six deck light poles on the roof deck in the Studio slice, wide vehicle ramp entry."
+    },
+    "2119731": {
+      "typology": "commercial_podium",
+      "evidence": "Plaza-facing ground-floor storefronts along Richman Plaza; hosts the walk-in MLO entrance."
+    },
+    "2009253": {
+      "typology": "nyc_school",
+      "evidence": "Public school; Studio Clean-IP 'Civic Landmark / Entry - Public School' markers."
+    },
+    "2009254": {
+      "typology": "park_rec_center",
+      "evidence": "Recreation / fitness centre (PLUTO Q9); Studio Clean-IP 'Fitness Center' entry marker."
+    }
+  }
+}

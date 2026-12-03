@@ -167,6 +167,42 @@ MATERIAL_DEFINITIONS: dict[str, dict[str, Any]] = {
         },
         "doubleSided": False,
     },
+    "RoofSurface_SilverCoat": {
+        "name": "RoofSurface_SilverCoat",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.4, 0.41, 0.42, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.7,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Siding_White": {
+        "name": "WallSurface_Siding_White",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.47, 0.465, 0.445, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.7,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Siding_SlateBlue": {
+        "name": "WallSurface_Siding_SlateBlue",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.3, 0.34, 0.38, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.7,
+        },
+        "doubleSided": False,
+    },
+    "WallSurface_Siding_Sage": {
+        "name": "WallSurface_Siding_Sage",
+        "pbrMetallicRoughness": {
+            "baseColorFactor": [0.34, 0.36, 0.3, 1.0],
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.7,
+        },
+        "doubleSided": False,
+    },
     "RoofSurface_Shingle": {
         "name": "RoofSurface_Shingle",
         "pbrMetallicRoughness": {
@@ -347,6 +383,10 @@ COLLISION_TAGS: dict[str, str] = {
     "RoofSurface_Tar": "collision_roof_tar",
     "RoofSurface_Green": "collision_roof_tar",
     "RoofSurface_Shingle": "collision_roof_tar",
+    "RoofSurface_SilverCoat": "collision_roof_tar",
+    "WallSurface_Siding_White": "collision_concrete_wall",
+    "WallSurface_Siding_SlateBlue": "collision_concrete_wall",
+    "WallSurface_Siding_Sage": "collision_concrete_wall",
     "Ground_Asphalt": "collision_ground_asphalt",
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",

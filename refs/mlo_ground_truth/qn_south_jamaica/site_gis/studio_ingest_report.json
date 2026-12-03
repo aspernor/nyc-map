@@ -1,0 +1,117 @@
+{
+ "buildings": {
+  "bin_matched": 101,
+  "colors_source": "qn_south_jamaica_building_colors.json",
+  "dropped_duplicate": 2,
+  "front_by_address": 185,
+  "front_fallback": 22,
+  "iou_matched": 139,
+  "no_front": 33,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 197,
+  "roof_bucket": {
+   "dark_tar_membrane": 13,
+   "gravel_ballast": 24,
+   "silver_coated_muted": 89,
+   "sloped_shingle": 114
+  },
+  "shadow_filtered": 0,
+  "site": 242,
+  "studio": 242,
+  "typology": {
+   "apartment_midrise": 12,
+   "civic_other": 15,
+   "commercial_podium": 22,
+   "detached_house": 114,
+   "parking_garage": 8,
+   "rowhouse_stoop": 44,
+   "walkup_prewar": 25
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 8,
+   "painted_stucco": 78,
+   "precast_concrete": 12,
+   "red_brick": 108,
+   "tan_yellow_brick": 34
+  },
+  "wall_clamped": 217
+ },
+ "items": {
+  "duplicates_dropped": 1,
+  "generator_duplicates_skipped": 119,
+  "hero_items_ignored": 0,
+  "kept": 836,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    0.0
+   ],
+   "hero": null
+  },
+  "raw": 837,
+  "source": "builds/qn_south_jamaica/qa_refs/atlas/qn_south_jamaica_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.6977,
+  -73.796
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 764,
+   "tier1": 54,
+   "tier1_linear": 18
+  },
+  "by_target": {
+   "base_world:building_entry": 26,
+   "base_world:buildings": 218,
+   "base_world:ground:court_surface": 22,
+   "base_world:ground:cover": 247,
+   "base_world:ground:grass": 12,
+   "base_world:ground:median": 12,
+   "base_world:ground:parking": 33,
+   "base_world:ground:paths": 102,
+   "base_world:railway": 13,
+   "base_world:road_graph": 79,
+   "tier1:bollard_ny": 1,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:streetlight_cobra_ny": 7,
+   "tier1:tree_maple_large_ny": 39,
+   "tier1:tree_street_maple_ny": 5,
+   "tier1_linear:bike_lane": 12,
+   "tier1_linear:fence": 4,
+   "tier1_linear:gate": 2
+  },
+  "features": 836,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "qn_south_jamaica",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bollard_ny": 5,
+   "bus_shelter_ny": 2,
+   "streetlight_cobra_ny": 7,
+   "tree_maple_large_ny": 206,
+   "tree_street_maple_ny": 12
+  },
+  "dedup_dropped": 57,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 12,
+   "fence": 4,
+   "gate": 2
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "stoop_ny": 94,
+   "storefront_awning_ny": 6
+  },
+  "fire_escape_rejected_short_front": 0,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

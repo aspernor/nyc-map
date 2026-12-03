@@ -36,7 +36,6 @@ import json
 import math
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.parse
@@ -44,6 +43,11 @@ import urllib.request
 import zipfile
 from collections import Counter
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pillow_imaging import font_paths, read_rgb_bytes, render_sheet, sample_hex as _pil_sample_hex  # noqa: E402
+import atlas_quality as aq  # noqa: E402
+import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS_ROOT = ROOT / "refs" / "mlo_ground_truth"
@@ -51,40 +55,22 @@ BUILDS_ROOT = ROOT / "builds"
 MASTER_INDEX_PATH = BUILDS_ROOT / "all_18_mlos_atlas_index.json"
 MASTER_COLORS_PATH = BUILDS_ROOT / "all_18_mlos_building_colors_master.json"
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# DejaVu on Linux, else the closest local fonts (Segoe UI / Consolas on Windows) - see pillow_imaging.py
+FONT_BOLD, FONT_REG, FONT_MONO = font_paths()
 
 METERS_PER_DEG_LAT = 111320.0
 USER_AGENT = "NYC-MLO-BuildingColorEngine/2.0 (Clean-IP 1:1 Reference Pipeline)"
 
 
 class FastRgbImage:
-    """Zero-dependency fast RGB24 pixel accessor backed by ffmpeg."""
+    """Fast RGB24 pixel accessor (Pillow decode + exact resize; formerly an ffmpeg rawvideo pipe)."""
 
     __slots__ = ("w", "h", "buf")
 
     def __init__(self, path: Path, target_w: int, target_h: int):
         self.w = target_w
         self.h = target_h
-        self.buf = subprocess.check_output(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-i",
-                str(path),
-                "-vf",
-                f"scale={target_w}:{target_h}",
-                "-frames:v",
-                "1",
-                "-f",
-                "rawvideo",
-                "-pix_fmt",
-                "rgb24",
-                "-",
-            ]
-        )
+        self.buf = read_rgb_bytes(path, (target_w, target_h))
 
     def get(self, x: int, y: int) -> tuple[int, int, int]:
         idx = (y * self.w + x) * 3
@@ -1098,7 +1084,7 @@ def select_spatially_diverse_cameras(cams: list[dict], max_cams: int = 55, min_s
     # Sort: 360-deg first, then newer capture year/date
     ordered = sorted(
         cams,
-        key=lambda c: (0 if c.get("is_360") else 1, -(int(str(c.get("shot_date") or "0")[:4]) if str(c.get("shot_date") or "0")[:4].isdigit() else 0)),
+        key=lambda c: (0 if c.get("is_360") else 1, -(int(str(c.get("shot_date") or "0")[:4]) if str(c.get("shot_date") or "0")[:4].isdigit() else 0), str(c.get("id") or "")),
     )
     selected = []
     # Pass 1: enforce min_spacing_m
@@ -1196,6 +1182,41 @@ def load_street_cameras_for_slot(slot_id: str, mlo_meta: dict, atlas_dir: Path) 
 # ---------------------------------------------------------------------------
 # 3D Street-Level Raycast Facade Color Sampler
 # ---------------------------------------------------------------------------
+FACADE_TARGET_MEDIAN_LUMA = 118.0
+FACADE_MAX_ALBEDO_LUMA = 150.0  # sRGB luma ~0.59: bright limestone / white brick; above = glare/overexposure
+
+
+def normalize_street_exposure(im: "FastRgbImage") -> dict:
+    """Exposure-normalise a street photo (frame median luma -> 118) and grey-world white balance it on
+    the near-neutral lower ground band (asphalt / sidewalk). Gains are clamped so a sunset or a
+    mostly-sky frame cannot repaint a facade."""
+    a = np.frombuffer(im.buf, dtype=np.uint8).reshape(im.h, im.w, 3).astype(np.float32)
+    lum = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    mid = lum[int(im.h * 0.25):int(im.h * 0.75)]
+    med = float(np.median(mid)) if mid.size else FACADE_TARGET_MEDIAN_LUMA
+    g_exp = float(np.clip(FACADE_TARGET_MEDIAN_LUMA / max(1.0, med), 0.8, 1.3))
+    ground = a[int(im.h * 0.65):]
+    gl = lum[int(im.h * 0.65):]
+    mx, mn = ground.max(axis=-1), ground.min(axis=-1)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1.0), 0.0)
+    sel = (sat < 0.3) & (gl > 40) & (gl < 220)
+    wb = np.ones(3, dtype=np.float32)
+    if int(sel.sum()) > 200:
+        m = ground[sel].mean(axis=0)
+        wb = np.clip(m.mean() / np.maximum(m, 1.0), 0.88, 1.14)
+    out = np.clip(a * wb * g_exp, 0, 255).astype(np.uint8)
+    im.buf = out.tobytes()
+    return {"exposure_gain": round(g_exp, 3), "wb_gain": [round(float(v), 3) for v in wb]}
+
+
+def clamp_facade_albedo(rgb) -> tuple[int, int, int]:
+    """Scale an over-bright measured facade down to a plausible masonry albedo, hue preserved."""
+    r, g, b = (float(v) for v in rgb)
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    if lum <= FACADE_MAX_ALBEDO_LUMA:
+        return int(round(r)), int(round(g)), int(round(b))
+    k = FACADE_MAX_ALBEDO_LUMA / lum
+    return int(round(r * k)), int(round(g * k)), int(round(b * k))
 def extract_facade_rgb_from_patch(im: FastRgbImage, u_center: float, v_top: float, v_bot: float, half_u: float) -> tuple[int, int, int] | None:
     """Sample dominant masonry/siding wall color inside normalized UV patch, rejecting sky/foliage/glass/shadow."""
     w, h = im.w, im.h
@@ -1326,6 +1347,7 @@ def sample_facade_colors_from_street_photos(buildings: list[dict], cameras: list
         try:
             tw, th = (640, 320) if cam["is_360"] else (480, 360)
             im = FastRgbImage(Path(lp), tw, th)
+            normalize_street_exposure(im)
             w, h = im.w, im.h
         except Exception:
             continue
@@ -1402,7 +1424,7 @@ def resolve_all_building_facade_colors(
         bid = b["building_id"]
         ss = street_samples.get(bid)
         if ss is not None:
-            rgb = ss["rgb"]
+            rgb = clamp_facade_albedo(ss["rgb"])
             b["facade_rgb"] = list(rgb)
             b["facade_source"] = "street_photo_raycast"
             b["facade_confidence"] = "high" if ss["camera_count"] >= 2 else "medium_high"
@@ -1495,6 +1517,8 @@ def resolve_all_building_facade_colors(
             }
 
         # Classify & attach full material/trim metadata for every building
+        if b.get("facade_source") != "osm_building_colour":
+            b["facade_rgb"] = list(clamp_facade_albedo(b["facade_rgb"]))
         r, g, bl = b["facade_rgb"]
         b["facade_hex"] = rgb_to_hex(r, g, bl)
         f_name, f_mat, f_pbr = classify_facade_color(
@@ -1678,46 +1702,8 @@ def render_building_color_blueprint_map(
     mvg_path = out_path.with_suffix(".mvg")
     mvg_path.write_text("\n".join(cmds), encoding="utf-8")
 
-    if ov_candidates:
-        subprocess.check_call(
-            [
-                "convert",
-                "-size",
-                f"{canvas_w}x{canvas_h}",
-                "xc:#0C1117",
-                "(",
-                str(ov_candidates[0]),
-                "-resize",
-                f"{map_px}x{map_px}!",
-                ")",
-                "-geometry",
-                f"+0+{header_h}",
-                "-composite",
-                "-draw",
-                f"@{mvg_path}",
-                "-sampling-factor",
-                "4:4:4",
-                "-quality",
-                "92",
-                str(out_path),
-            ]
-        )
-    else:
-        subprocess.check_call(
-            [
-                "convert",
-                "-size",
-                f"{canvas_w}x{canvas_h}",
-                "xc:#0C1117",
-                "-draw",
-                f"@{mvg_path}",
-                "-sampling-factor",
-                "4:4:4",
-                "-quality",
-                "92",
-                str(out_path),
-            ]
-        )
+    steps = [("image", ov_candidates[0], 0, header_h, (map_px, map_px))] if ov_candidates else []
+    render_sheet(out_path, (canvas_w, canvas_h), "#0C1117", steps + [("draw_file", mvg_path)], quality=92)
     try:
         mvg_path.unlink()
     except OSError:
@@ -1810,18 +1796,21 @@ def sync_colors_into_slot_exports(
     if complete_path.exists():
         comp = json.loads(complete_path.read_text(encoding="utf-8"))
         # Build quick spatial lookup of our buildings
-        for tile in comp.get("atlas_tiles", []):
-            for item in tile.get("items", []):
-                if not str(item.get("id", "")).startswith("B"):
+        by_bin = {str(b.get("bin")): b for b in buildings if b.get("bin")}
+        all_items = [it for tile in comp.get("atlas_tiles", []) for it in tile.get("items", [])]
+        all_items += list(comp.get("features") or [])
+        for item in all_items:
+            if True:
+                if item.get("cat") != "building_structure" and not str(item.get("id", "")).startswith("B"):
                     continue
-                be = item.get("blender_en") or item.get("blender_en_m")
+                be = item.get("blender_xy_m") or item.get("blender_en") or item.get("blender_en_m")
                 if not be or len(be) < 2:
                     continue
                 ie, in_ = float(be[0]), float(be[1])
-                # Match nearest building centroid (or point-in-poly)
-                matched = None
+                # Match BIN, else footprint containment, else nearest centroid
+                matched = by_bin.get(str(item.get("bin") or ""))
                 best_d2 = 35.0 * 35.0
-                for b in buildings:
+                for b in ([] if matched is not None else buildings):
                     if point_in_poly(ie, in_, b["ring"]):
                         matched = b
                         break
@@ -1853,6 +1842,8 @@ def sync_colors_into_slot_exports(
             comp["counts"]["total_uncapped_buildings"] = len(clean_records)
             comp["counts"]["street_measured_facades"] = src_counts["street_photo_raycast"]
         complete_path.write_text(json.dumps(comp, separators=(",", ":")), encoding="utf-8")
+        # Real labels: address / BIN / PLUTO class from this catalog onto every building item
+        aq.relabel_atlas_with_catalog(complete_path, aq.load_building_catalog(colors_json_path))
 
     # 3. Refresh <slot_id>_full_slice_gemini_pack.zip so Gemini gets the upgraded JSON + building_colors.json + color map!
     zip_path = atlas_dir / f"{slot_id}_full_slice_gemini_pack.zip"

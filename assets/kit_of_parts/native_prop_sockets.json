@@ -123,7 +123,7 @@
   ],
   "nyc_highway_gantry_barrier": [
     {
-      "archetype": "prop_barrier_conc_01a",
+      "archetype": "prop_barier_conc_01a",
       "local_pos": [
         -3.15,
         0.0,
@@ -232,6 +232,23 @@
         0.55
       ],
       "note": "Native GTA V corner litter bin by subway stairs"
+    }
+  ],
+  "gooseneck_hoop_ny": [
+    {
+      "archetype": "nyc_prop_basketball_hoop",
+      "local_pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rot_z_deg": 0.0,
+      "bbox_m": [
+        1.2,
+        3.0,
+        3.6
+      ],
+      "note": "Studio-measured dark steel gooseneck hoop (Tier 2): native hoop prop at the measured post, backboard (local +X) facing the opposite hoop"
     }
   ]
 }

@@ -1,0 +1,112 @@
+{
+ "buildings": {
+  "bin_matched": 119,
+  "colors_source": "mn_taft_building_colors.json",
+  "dropped_duplicate": 0,
+  "front_by_address": 0,
+  "front_fallback": 123,
+  "iou_matched": 33,
+  "no_front": 29,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 132,
+  "roof_bucket": {
+   "dark_tar_membrane": 14,
+   "gravel_ballast": 19,
+   "silver_coated_muted": 106,
+   "sloped_shingle": 13
+  },
+  "shadow_filtered": 0,
+  "site": 152,
+  "studio": 152,
+  "typology": {
+   "civic_other": 115,
+   "detached_house": 15,
+   "highrise_tower": 22
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 12,
+   "painted_stucco": 9,
+   "precast_concrete": 41,
+   "red_brick": 67,
+   "tan_yellow_brick": 23
+  },
+  "wall_clamped": 112
+ },
+ "items": {
+  "duplicates_dropped": 0,
+  "generator_duplicates_skipped": 195,
+  "hero_items_ignored": 0,
+  "kept": 1043,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    0.0
+   ],
+   "hero": null
+  },
+  "raw": 1043,
+  "source": "builds/mn_taft/qa_refs/atlas/mn_taft_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.7985003,
+  -73.9462022
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 848,
+   "tier1": 160,
+   "tier1_linear": 35
+  },
+  "by_target": {
+   "base_world:building_entry": 83,
+   "base_world:buildings": 141,
+   "base_world:ground:court_surface": 6,
+   "base_world:ground:cover": 251,
+   "base_world:ground:grass": 71,
+   "base_world:ground:median": 22,
+   "base_world:ground:parking": 32,
+   "base_world:ground:paths": 128,
+   "base_world:ground:plaza": 1,
+   "base_world:road_graph": 113,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 13,
+   "tier1:muni_meter_ny": 15,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 16,
+   "tier1:tree_street_maple_ny": 24,
+   "tier1_linear:bike_lane": 19,
+   "tier1_linear:fence": 15,
+   "tier1_linear:gate": 1
+  },
+  "features": 1043,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "mn_taft",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 13,
+   "muni_meter_ny": 24,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 71,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 37,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 19,
+   "fence": 15,
+   "gate": 1
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {},
+  "fire_escape_rejected_short_front": 0,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

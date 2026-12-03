@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "bin_matched": 289,
+  "colors_source": "mn_sugar_hill_building_colors.json",
+  "dropped_duplicate": 9,
+  "front_by_address": 198,
+  "front_fallback": 61,
+  "iou_matched": 0,
+  "no_front": 30,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 259,
+  "roof_bucket": {
+   "dark_tar_membrane": 35,
+   "gravel_ballast": 39,
+   "silver_coated_muted": 213,
+   "sloped_shingle": 2
+  },
+  "shadow_filtered": 0,
+  "site": 298,
+  "studio": 298,
+  "typology": {
+   "apartment_midrise": 25,
+   "civic_other": 34,
+   "commercial_podium": 14,
+   "detached_house": 3,
+   "highrise_tower": 1,
+   "nyc_school": 5,
+   "park_rec_center": 3,
+   "parking_garage": 1,
+   "rowhouse_stoop": 51,
+   "walkup_prewar": 152
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 14,
+   "painted_stucco": 7,
+   "precast_concrete": 86,
+   "red_brick": 142,
+   "tan_yellow_brick": 40
+  },
+  "wall_clamped": 216
+ },
+ "items": {
+  "duplicates_dropped": 2,
+  "generator_duplicates_skipped": 208,
+  "hero_items_ignored": 0,
+  "kept": 1063,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 1065,
+  "source": "builds/mn_sugar_hill/qa_refs/atlas/mn_sugar_hill_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8296,
+  -73.9437
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 848,
+   "tier1": 184,
+   "tier1_linear": 31
+  },
+  "by_target": {
+   "base_world:building_entry": 62,
+   "base_world:buildings": 274,
+   "base_world:ground:court_surface": 3,
+   "base_world:ground:cover": 246,
+   "base_world:ground:grass": 18,
+   "base_world:ground:median": 24,
+   "base_world:ground:parking": 14,
+   "base_world:ground:paths": 113,
+   "base_world:road_graph": 94,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 2,
+   "tier1:muni_meter_ny": 3,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 56,
+   "tier1:tree_street_maple_ny": 31,
+   "tier1_linear:bike_lane": 28,
+   "tier1_linear:gate": 3
+  },
+  "features": 1063,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "mn_sugar_hill",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 2,
+   "muni_meter_ny": 4,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 328,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 91,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 28,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 72,
+   "sidewalk_shed_ny": 22,
+   "stoop_ny": 98,
+   "storefront_awning_ny": 4
+  },
+  "fire_escape_rejected_short_front": 72,
+  "shed_rejected_clearance": 3,
+  "shed_rejected_sidewalk": 5,
+  "stoop_rejected_clearance": 2
+ }
+}

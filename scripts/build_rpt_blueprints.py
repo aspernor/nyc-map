@@ -7,8 +7,10 @@ curb-vs-paint distinctions, elevation profiles, PBR roughness/metallic, and real
 import json
 import math
 import os
-import subprocess
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pillow_imaging import font_paths, read_rgb_bytes, render_sheet, sample_hex as _pil_sample_hex  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 QA_DIR = ROOT / "builds" / "bx_rpt" / "qa_refs"
@@ -20,29 +22,14 @@ ORIGIN_LON = -73.9225
 METERS_PER_DEG_LAT = 111320.0
 METERS_PER_DEG_LON = 111320.0 * math.cos(math.radians(ORIGIN_LAT))
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# DejaVu on Linux, else the closest local fonts (Segoe UI / Consolas on Windows) - see pillow_imaging.py
+FONT_BOLD, FONT_REG, FONT_MONO = font_paths()
 
 
 def sample_hex(img_path: Path, x: int, y: int, sz: int = 5):
     hx = max(0, int(x) - sz // 2)
     hy = max(0, int(y) - sz // 2)
-    out = subprocess.check_output(
-        [
-            "convert",
-            str(img_path),
-            "-crop",
-            f"{sz}x{sz}+{hx}+{hy}",
-            "+repage",
-            "-resize",
-            "1x1!",
-            "-format",
-            "%[hex:u.p{0,0}]",
-            "info:",
-        ]
-    ).decode().strip()
-    h = "#" + out[:6].upper()
+    h = _pil_sample_hex(img_path, hx, hy, sz)
     rgb = [int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]
     return h, rgb
 
@@ -733,23 +720,8 @@ def bake_annotated_png(data: dict, out_png: Path):
     base_mvg.write_text("\n".join(mvg_lines[:split_idx]), encoding="utf-8")
     over_mvg.write_text("\n".join(mvg_lines[split_idx:]), encoding="utf-8")
 
-    subprocess.check_call(
-        [
-            "convert",
-            "-size",
-            f"{total_w}x{total_h}",
-            "xc:#0B1116",
-            "-draw",
-            f"@{base_mvg}",
-            str(src_img),
-            "-geometry",
-            f"+0+{header_h}",
-            "-composite",
-            "-draw",
-            f"@{over_mvg}",
-            str(out_png),
-        ]
-    )
+    render_sheet(out_png, (total_w, total_h), "#0B1116",
+                 [("draw_file", base_mvg), ("image", src_img, 0, header_h), ("draw_file", over_mvg)])
     mvg_path.unlink(missing_ok=True)
     base_mvg.unlink(missing_ok=True)
     over_mvg.unlink(missing_ok=True)
