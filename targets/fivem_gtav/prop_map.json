@@ -10,7 +10,7 @@
     "trash_dumpster_ny": "prop_dumpster_01a",
     "trash_dumpster_alt_ny": "prop_dumpster_02a",
     "trash_bin_street_ny": "prop_bin_01a",
-    "trash_bin_alt_ny": "prop_bin_07a",
+    "trash_bin_alt_ny": "prop_bin_05a",
     "trash_bin_c_ny": "prop_bin_07b",
     "trash_bags_ny": "prop_rub_binbag_01",
     "trash_bags_alt_ny": "prop_rub_binbag_03",
@@ -30,7 +30,7 @@
     "mailbox_street_ny": "prop_postbox_01a",
     "elecbox_ny": "prop_elecbox_02a",
     "traffic_signal_ny": "prop_traffic_01a",
-    "bench_park_ny": "prop_bench_01a",
+    "bench_park_ny": "prop_bench_01c",
     "bench_courtyard_ny": "prop_bench_06",
     "bench_park_wood_ny": "prop_bench_01b",
     "basketball_hoop_ny": "nyc_prop_basketball_hoop",
@@ -40,36 +40,123 @@
     "tree_maple_large_ny": "prop_tree_maple_03",
     "tree_birch_ny": "prop_tree_birch_01",
     "bush_park_ny": "prop_bush_med_03",
-    "bus_shelter_ny": "prop_busstop_02",
-    "muni_meter_ny": "prop_parknmeter_01",
-    "bike_rack_ny": "nyc_prop_bike_rack",
-    "plaza_planter_ny": "prop_bush_med_03",
+    "bus_shelter_ny": "prop_busstop_04",
+    "muni_meter_ny": "prop_parkingpay",
+    "plaza_planter_ny": "prop_pot_plant_05c",
     "keep_right_beacon_ny": "nyc_prop_keep_right",
     "bike_delineator_ny": "prop_bollard_02a",
     "rooftop_hvac_large_ny": "prop_aircon_l_01",
     "rooftop_hvac_med_ny": "prop_aircon_m_02",
     "rooftop_vent_ny": "prop_roofvent_06a",
-    "rooftop_satdish_ny": "prop_satdish_2_a",
-    "interior_lobby_bench_ny": "prop_bench_08",
+    "rooftop_satdish_ny": "prop_satdish_s_05a",
+    "interior_lobby_bench_ny": "prop_bench_07",
     "interior_mailbox_bank_ny": "prop_letterbox_04",
     "interior_trash_bin_ny": "v_ret_gc_bin",
     "interior_unit_table_ny": "prop_table_04",
     "trash_bin_ny": "prop_bin_07a",
     "dumpster_ny": "prop_dumpster_01a",
     "chainlink_fence_ny": "prop_fnclink_03a",
+    "yard_fence_ny": "prop_fnclink_01a",
     "jersey_barrier_ny": "prop_barier_conc_01a",
     "bollard_ny": "prop_bollard_02a",
     "park_bench_ny": "prop_bench_01a",
     "urban_tree_ny": "prop_tree_maple_02",
-    "scaffold_frame_ny": "prop_scafold_frame1a",
-    "scaffold_frame_wide_ny": "prop_scafold_frame2a",
+    "scaffold_frame_ny": "prop_scafold_frame1b",
+    "scaffold_frame_wide_ny": "prop_scafold_frame2b",
     "scaffold_rail_ny": "prop_scafold_rail_01",
     "scaffold_xbrace_ny": "prop_scafold_xbrace",
     "sidewalk_shed_frame_ny": "prop_scafold_frame3a",
-    "sidewalk_shed_deck_ny": "prop_cons_plank"
+    "sidewalk_shed_deck_ny": "prop_cons_plank",
+    "bike_rack_ny": "prop_bikerack_1a",
+    "bike_rack_multi_ny": "prop_bikerack_2",
+    "muni_meter_alt_ny": "prop_parknmeter_02",
+    "plaza_planter_round_ny": "prop_pot_plant_02b",
+    "plaza_planter_evergreen_ny": "prop_pot_plant_02d",
+    "plaza_planter_trough_ny": "prop_pot_plant_04a",
+    "bus_shelter_green_ny": "prop_busstop_05",
+    "bus_shelter_modern_ny": "prop_busstop_02",
+    "bus_stop_sign_ny": "prop_bus_stop_sign",
+    "bench_park_black_ny": "prop_bench_01a",
+    "bench_plaza_mesh_ny": "prop_bench_02",
+    "bench_plaza_backless_ny": "prop_bench_07",
+    "bench_playground_ny": "prop_bench_11",
+    "rooftop_cell_mast_b_ny": "prop_satdish_s_05b",
+    "scaffold_rail_med_ny": "prop_scafold_rail_02",
+    "trash_bin_wire_ny": "prop_bin_06a",
+    "recycle_bin_ny": "prop_recyclebin_05_a",
+    "donation_bin_ny": "prop_recyclebin_04_b",
+    "dumpster_green_ny": "prop_dumpster_3a",
+    "fire_hydrant_alt_ny": "prop_fire_hydrant_4",
+    "front_yard_iron_curb_ny": "prop_fncres_01a",
+    "front_yard_iron_ny": "prop_fncres_02a",
+    "front_yard_iron_gate_ny": "prop_fncres_02_gate1",
+    "front_yard_green_iron_ny": "prop_fncres_03a",
+    "front_yard_green_gate_ny": "prop_fncres_03gate1",
+    "front_yard_picket_ny": "prop_fncres_05a",
+    "yard_privacy_white_ny": "prop_fncres_07a",
+    "yard_privacy_lattice_ny": "prop_fncres_06a",
+    "yard_privacy_wood_ny": "prop_fncres_08a",
+    "yard_privacy_wood_alt_ny": "prop_fncres_09a",
+    "yard_privacy_wood_gate_ny": "prop_fncres_08gatel",
+    "park_iron_fence_ny": "prop_fncsec_01a",
+    "park_iron_fence_wide_ny": "prop_fncsec_01b",
+    "park_iron_gate_ny": "prop_fncsec_01gate",
+    "park_ornate_gate_l_ny": "prop_lrggate_01c_l",
+    "park_ornate_gate_r_ny": "prop_lrggate_01c_r",
+    "court_gate_double_ny": "prop_fnclink_02gate3",
+    "court_gate_wide_ny": "prop_fnclink_03gate4",
+    "court_crowd_barricade_ny": "prop_fncsec_04a",
+    "vacant_plywood_fence_ny": "prop_fncply_01a",
+    "vacant_plywood_wide_ny": "prop_fncply_01b",
+    "vacant_corrugated_fence_ny": "prop_fnccorgm_01a",
+    "parking_arm_barrier_ny": "prop_sec_barier_02a",
+    "parking_arm_barrier_wide_ny": "prop_sec_barier_04a",
+    "parking_booth_ny": "prop_parking_hut_2",
+    "industrial_gate_l_ny": "prop_facgate_06_l",
+    "industrial_gate_r_ny": "prop_facgate_06_r",
+    "bollard_historic_ny": "prop_bollard_04",
+    "bollard_concrete_ny": "prop_bollard_01c",
+    "bollard_stone_ny": "prop_bollard_05",
+    "jersey_barrier_hoarding_ny": "prop_barier_conc_01c",
+    "work_sawhorse_ny": "prop_barrier_work05",
+    "highway_crash_cushion_ny": "prop_barriercrash_01",
+    "ped_signal_ny": "prop_traffic_03b",
+    "ped_signal_combo_ny": "prop_traffic_03a",
+    "highway_light_double_ny": "prop_streetlight_03d",
+    "park_lamp_lantern_ny": "prop_streetlight_07a",
+    "park_lamp_globe_ny": "prop_streetlight_08",
+    "park_lamp_globe_bronze_ny": "prop_streetlight_09",
+    "courtyard_light_modern_ny": "prop_streetlight_11a",
+    "court_bleachers_ny": "prop_bleachers_01",
+    "court_bleachers_wide_ny": "prop_bleachers_02",
+    "court_bleachers_tall_ny": "prop_bleachers_03",
+    "park_picnic_table_ny": "prop_picnictable_01",
+    "front_hedge_a_ny": "prop_bush_neat_03",
+    "front_hedge_b_ny": "prop_bush_neat_04",
+    "front_shrub_ny": "prop_bush_neat_05",
+    "privacy_shrub_tall_ny": "prop_bush_neat_08",
+    "wall_ivy_ny": "prop_bush_ivy_01_2m",
+    "rooftop_watertower_ny": "prop_watertower01",
+    "rooftop_watertower_tall_ny": "prop_watertower02",
+    "rooftop_watertower_wide_ny": "prop_watertower03",
+    "rooftop_hvac_l2_ny": "prop_aircon_l_02",
+    "rooftop_hvac_l3_ny": "prop_aircon_l_03",
+    "rooftop_hvac_m4_ny": "prop_aircon_m_04",
+    "rooftop_vent_stack_ny": "prop_roofvent_10a",
+    "rooftop_vent_duct_ny": "prop_roofvent_02a",
+    "facade_standpipe_brick_ny": "prop_fire_driser_1b",
+    "facade_standpipe_stone_ny": "prop_fire_driser_1a",
+    "facade_standpipe_valves_ny": "prop_fire_driser_4a",
+    "cemetery_row_a_ny": "prop_gravestones_01a",
+    "cemetery_row_b_ny": "prop_gravestones_02a",
+    "cemetery_obelisk_ny": "prop_gravestones_08a",
+    "cemetery_cross_ny": "prop_gravestones_09a",
+    "cemetery_angel_ny": "prop_gravestones_10a",
+    "cemetery_tomb_ny": "prop_gravetomb_01a",
+    "cemetery_mausoleum_ny": "prop_gravetomb_02a"
   },
   "orientation": {
-    "notes": "Semantic front per directional archetype, measured from the game's own .yft geometry and verified on vanilla GTA V city ymaps. heading = heading_of(direction the front must point) + yaw_offset_deg; heading_of(d) = atan2(-dx, dy), CCW about +Z (local +Y -> world (-sin h, cos h)). facing: road = front points into the roadbed (lamp/signal arms); sidewalk = back to the street, front to pedestrians; curb_parallel = front axis along the curb; any = symmetric. See compiler/prop_orientation.py.",
+    "notes": "Semantic front per directional archetype, measured from the game's own .yft geometry and verified on vanilla GTA V city ymaps. heading = heading_of(direction the front must point) + yaw_offset_deg; heading_of(d) = atan2(-dx, dy), CCW about +Z (local +Y -> world (-sin h, cos h)). facing: road = front points into the roadbed (lamp/signal arms); sidewalk = back to the street, front to pedestrians; curb_parallel = front axis along the curb; site = front points at its own site anchor (court, wall, lot), not checked against roads; any = symmetric. Fence/gate panels carry panel_span_local_x (model extent along local +X: the slot start sits at the low end); base_lift_m raises archetypes whose pivot is above their base; center_offset_local is the model centre's local XY offset from the pivot. See compiler/prop_orientation.py.",
     "evidence_source": "vanilla city ymap survey (D:/nyc-map-build/phase4prep/vanilla_facing.json)",
     "archetypes": {
       "prop_streetlight_03": {
@@ -154,7 +241,21 @@
         "facing": "curb_parallel",
         "yaw_offset_deg": 90.0,
         "front_local": "+X",
-        "evidence": "panel runs local x=0..3.01"
+        "evidence": "panel runs local x=0..3.01",
+        "panel_span_local_x": [
+          0.0,
+          3.01
+        ]
+      },
+      "prop_fnclink_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "in-game GetModelDimensions: local x -0.03..2.06 (pivot at panel end), z 0..1.20 (4 ft residential chain-link)",
+        "panel_span_local_x": [
+          -0.028,
+          2.061
+        ]
       },
       "prop_fire_hydrant_1": {
         "facing": "any",
@@ -173,8 +274,672 @@
         "yaw_offset_deg": 0.0,
         "front_local": "+Y",
         "evidence": "two-faced head; vanilla +Y/-Y split 52/40"
+      },
+      "prop_parkingpay": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "pay-station head overhangs to local y=-0.39 (span -0.39..+0.28); keypad/screen face -Y (textured tile); back +Y to the curb"
+      },
+      "prop_parknmeter_02": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "twin meter heads side by side along local X (-0.27..+0.27), each two-faced (+Y/-Y area 0.19/0.19)"
+      },
+      "prop_bus_stop_sign": {
+        "facing": "road",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "sign flag in the local YZ plane, reaching from the pole to local y=+0.33; flag over the curb toward the bus stop lane"
+      },
+      "prop_busstop_04": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "back wall at +Y (area centroid y=+0.28), open side -Y; same layout as prop_busstop_02"
+      },
+      "prop_busstop_05": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "bench against the +Y back wall (area centroid y=+0.25), open side -Y"
+      },
+      "prop_bench_01c": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "same frame as prop_bench_01a: backrest at +Y, seat faces -Y (-Y normals 1.64 vs +Y 1.48)"
+      },
+      "prop_bench_02": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "mesh backrest curves up at local +Y (side profile), seat faces -Y"
+      },
+      "prop_bench_07": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "backrest +Y, seat -Y; pivot at the left leg: model spans local x -0.47..+2.33",
+        "center_offset_local": [
+          0.933,
+          -0.105
+        ]
+      },
+      "prop_bench_11": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "slatted backrest at +Y (side profile), seat faces -Y"
+      },
+      "prop_bikerack_1a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "inverted-U hoop in the local XZ plane (x -0.34..+0.33, y +-0.10); NYC hoops stand parallel to the curb"
+      },
+      "prop_bikerack_2": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "wave/comb rack runs 2.70 m along local X"
+      },
+      "prop_fire_hydrant_4": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "pumper (steamer) nozzle angles out to local y=-0.44 (span -0.44..+0.13); NYC pumper outlet faces the street"
+      },
+      "prop_dumpster_3a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "low lid lip at -Y, tall hinge side +Y (side profile); -Y normals 6.99 vs +Y 4.80"
+      },
+      "prop_recyclebin_04_b": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "door, handle and chute on the -Y face (span -0.69..+0.45)"
+      },
+      "prop_recyclebin_05_a": {
+        "facing": "sidewalk",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "sorting slots on the sloped -Y face (textured tile); back panel +Y"
+      },
+      "prop_pot_plant_05c": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "urn trough, long axis local X (2.04 m)"
+      },
+      "prop_pot_plant_04a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "box trough, long axis local X (2.42 m)"
+      },
+      "prop_traffic_03a": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "3-lens vehicle head faces local -Y (lenses visible only from -Y)"
+      },
+      "prop_traffic_03b": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "pedestrian head box protrudes to local y=-0.35 from the pole bracket at +Y"
+      },
+      "prop_streetlight_03d": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "twin arms to local y=-5.26 and +5.26 (symmetric); either arm reaches a carriageway"
+      },
+      "prop_streetlight_07a": {
+        "facing": "road",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "lantern hangs on a scroll arm at local y=-0.68"
+      },
+      "prop_streetlight_11a": {
+        "facing": "road",
+        "yaw_offset_deg": 270.0,
+        "front_local": "-X",
+        "evidence": "luminaire head at local x=-0.64, pole at the pivot"
+      },
+      "prop_barier_conc_01c": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "long axis local X (-1.13..+1.05), same body as prop_barier_conc_01a"
+      },
+      "prop_barrier_work05": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "sawhorse beam along local X (2.03 m), A-frame legs in YZ"
+      },
+      "prop_barriercrash_01": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "cushion body along local Y from the pivot (y=-0.39, back plate) to the tapered nose (y=+8.12); nose faces oncoming traffic"
+      },
+      "prop_parking_hut_2": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "door opening in the -Y wall, windows on +-X; door faces the lot side"
+      },
+      "prop_sec_barier_02a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 270.0,
+        "front_local": "-X",
+        "evidence": "post at the pivot, boom runs to local x=-4.95 across the driveway",
+        "panel_span_local_x": [
+          -4.948,
+          0.58
+        ]
+      },
+      "prop_sec_barier_04a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 270.0,
+        "front_local": "-X",
+        "evidence": "post at the pivot, boom runs to local x=-7.70 across the driveway",
+        "panel_span_local_x": [
+          -7.695,
+          0.262
+        ]
+      },
+      "prop_bleachers_01": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "tiers rise toward local +Y (top row at +Y), spectators face -Y; pivot off-centre (x -1.54..+0.99)",
+        "center_offset_local": [
+          -0.272,
+          0.0
+        ]
+      },
+      "prop_bleachers_02": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "tiers rise toward local +Y (top row at +Y), spectators face -Y"
+      },
+      "prop_bleachers_03": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "three tiers rise toward local +Y, spectators face -Y"
+      },
+      "prop_fire_driser_1a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "wall plate at local y=+0.05, four valve outlets protrude to -Y; pivot at plate mid-height (z -0.23..+0.23)"
+      },
+      "prop_fire_driser_1b": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "plate at local y=+0.13, valve outlets protrude to -Y; pivot at plate mid-height"
+      },
+      "prop_fire_driser_4a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "wall plate at local y=0.00, siamese valves protrude to y=-0.34; pivot at plate mid-height"
+      },
+      "prop_bush_ivy_01_2m": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "single ivy sheet in the local XZ plane, leaves face -Y (+Y face area 0); +Y on the wall; pivot at mid-height (z -1.36..+1.50)",
+        "base_lift_m": 1.358
+      },
+      "prop_bush_neat_03": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "clipped hedge block, long axis local Y (4.13 m)"
+      },
+      "prop_bush_neat_04": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "clipped hedge block, long axis local Y (3.15 m)"
+      },
+      "prop_gravestones_01a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "row of three headstones along local X, inscribed faces -Y (-Y normals 3.53 vs +Y 3.36)"
+      },
+      "prop_gravestones_02a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "row of three headstones along local X, faces -Y (-Y normals 2.22 vs +Y 2.09)"
+      },
+      "prop_gravestones_10a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "angel on a plinth, wings spread along local X; faces -Y"
+      },
+      "prop_gravetomb_02a": {
+        "facing": "site",
+        "yaw_offset_deg": 180.0,
+        "front_local": "-Y",
+        "evidence": "mausoleum door and portico on the -Y face"
+      },
+      "prop_fncres_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "low iron curb rail panel along local X (-0.97..+0.97), 0.95 m tall",
+        "panel_span_local_x": [
+          -0.965,
+          0.966
+        ]
+      },
+      "prop_fncres_02a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "spear-top iron panel along local X (-0.89..+0.89), 1.17 m tall",
+        "panel_span_local_x": [
+          -0.893,
+          0.893
+        ]
+      },
+      "prop_fncres_02_gate1": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "iron gate leaf hinged at the pivot, along local X (-0.01..+1.33); pivot at hinge height (z -0.45)",
+        "panel_span_local_x": [
+          -0.012,
+          1.326
+        ],
+        "base_lift_m": 0.446
+      },
+      "prop_fncres_03a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "green iron panel along local X (-0.65..+0.65)",
+        "panel_span_local_x": [
+          -0.652,
+          0.653
+        ]
+      },
+      "prop_fncres_03gate1": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "green iron gate leaf along local X (-0.02..+1.39); pivot at hinge height (z -0.50)",
+        "panel_span_local_x": [
+          -0.018,
+          1.393
+        ],
+        "base_lift_m": 0.5
+      },
+      "prop_fncres_05a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "white picket panel along local X (-0.91..+0.94)",
+        "panel_span_local_x": [
+          -0.911,
+          0.942
+        ]
+      },
+      "prop_fncres_06a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "lattice-top privacy panel along local X (-0.98..+1.03), 2.36 m",
+        "panel_span_local_x": [
+          -0.978,
+          1.03
+        ]
+      },
+      "prop_fncres_07a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "white vinyl privacy panel along local X (-1.02..+1.05), 1.72 m",
+        "panel_span_local_x": [
+          -1.021,
+          1.049
+        ]
+      },
+      "prop_fncres_08a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "wood privacy panel along local X (-0.98..+1.03), post at -X, 2.50 m",
+        "panel_span_local_x": [
+          -0.975,
+          1.03
+        ]
+      },
+      "prop_fncres_08gatel": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "wood privacy gate along local X (-0.09..+1.61)",
+        "panel_span_local_x": [
+          -0.086,
+          1.61
+        ]
+      },
+      "prop_fncres_09a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "wood privacy panel along local X (-0.97..+1.03), 2.48 m",
+        "panel_span_local_x": [
+          -0.965,
+          1.031
+        ]
+      },
+      "prop_fncsec_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "park iron panel runs from the pivot post to local x=-1.24 (pivot at the +X end)",
+        "panel_span_local_x": [
+          -1.243,
+          0.012
+        ]
+      },
+      "prop_fncsec_01b": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "park iron panel runs from the pivot post to local x=-2.51",
+        "panel_span_local_x": [
+          -2.506,
+          0.013
+        ]
+      },
+      "prop_fncsec_01gate": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "park iron gate runs from the pivot to local x=-1.24",
+        "panel_span_local_x": [
+          -1.242,
+          0.013
+        ]
+      },
+      "prop_fncsec_04a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "crowd barricade along local X (-0.05..+2.24); pivot 0.52 m above its feet",
+        "panel_span_local_x": [
+          -0.054,
+          2.24
+        ],
+        "base_lift_m": 0.521
+      },
+      "prop_lrggate_01c_l": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "ornate gate leaf along local X (-0.04..+2.78); pivot at hinge height (z -1.16)",
+        "panel_span_local_x": [
+          -0.042,
+          2.78
+        ],
+        "base_lift_m": 1.157
+      },
+      "prop_lrggate_01c_r": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "ornate gate leaf along local X (-2.78..+0.04); pivot at hinge height (z -1.16)",
+        "panel_span_local_x": [
+          -2.78,
+          0.042
+        ],
+        "base_lift_m": 1.157
+      },
+      "prop_fnclink_02gate3": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "double chain-link court gate along local X (-0.07..+3.32)",
+        "panel_span_local_x": [
+          -0.072,
+          3.319
+        ],
+        "base_lift_m": 0.108
+      },
+      "prop_fnclink_03gate4": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "wide chain-link gate along local X (-5.84..+0.02); pivot at mid-height (z -1.67)",
+        "panel_span_local_x": [
+          -5.838,
+          0.02
+        ],
+        "base_lift_m": 1.666
+      },
+      "prop_fncply_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "plywood hoarding panel along local X (-1.61..+1.17); pivot near the top (z -1.95)",
+        "panel_span_local_x": [
+          -1.61,
+          1.165
+        ],
+        "base_lift_m": 1.953
+      },
+      "prop_fncply_01b": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "plywood hoarding panel along local X (-2.81..+2.79)",
+        "panel_span_local_x": [
+          -2.81,
+          2.789
+        ]
+      },
+      "prop_fnccorgm_01a": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "corrugated sheet panel along local X (-1.72..+0.60)",
+        "panel_span_local_x": [
+          -1.716,
+          0.604
+        ]
+      },
+      "prop_facgate_06_l": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "industrial gate leaf along local X (-0.03..+6.08); pivot at hinge height (z -1.98)",
+        "panel_span_local_x": [
+          -0.025,
+          6.082
+        ],
+        "base_lift_m": 1.976
+      },
+      "prop_facgate_06_r": {
+        "facing": "curb_parallel",
+        "yaw_offset_deg": 90.0,
+        "front_local": "+X",
+        "evidence": "industrial gate leaf along local X (-6.10..+0.03); pivot at hinge height (z -1.98)",
+        "panel_span_local_x": [
+          -6.102,
+          0.026
+        ],
+        "base_lift_m": 1.976
+      },
+      "prop_picnictable_01": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.85 x 1.26 m)"
+      },
+      "prop_bin_05a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.78 x 0.78 m)"
+      },
+      "prop_bin_06a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.70 x 0.67 m)"
+      },
+      "prop_pot_plant_02b": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.33 x 1.33 m)"
+      },
+      "prop_pot_plant_02d": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.65 x 1.65 m)"
+      },
+      "prop_bollard_01c": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.26 x 0.26 m)"
+      },
+      "prop_bollard_04": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.34 x 0.34 m)"
+      },
+      "prop_bollard_05": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.28 x 0.28 m)"
+      },
+      "prop_streetlight_08": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.53 x 0.53 m)"
+      },
+      "prop_streetlight_09": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.45 x 0.45 m)"
+      },
+      "prop_bush_neat_05": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 3.37 x 3.43 m)"
+      },
+      "prop_bush_neat_08": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 2.16 x 2.18 m)"
+      },
+      "prop_watertower01": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 2.58 x 2.58 m)"
+      },
+      "prop_watertower02": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 2.58 x 2.58 m)"
+      },
+      "prop_watertower03": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 3.96 x 3.96 m)"
+      },
+      "prop_aircon_l_02": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 6.83 x 8.30 m)"
+      },
+      "prop_aircon_l_03": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 3.52 x 6.75 m)"
+      },
+      "prop_aircon_m_04": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.96 x 1.69 m)"
+      },
+      "prop_roofvent_10a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.69 x 0.69 m)"
+      },
+      "prop_roofvent_02a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.64 x 0.83 m)"
+      },
+      "prop_satdish_s_05a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.86 x 1.08 m)"
+      },
+      "prop_satdish_s_05b": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.42 x 1.15 m)"
+      },
+      "prop_gravestones_08a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.58 x 1.51 m)"
+      },
+      "prop_gravestones_09a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 0.94 x 0.95 m)"
+      },
+      "prop_gravetomb_01a": {
+        "facing": "any",
+        "yaw_offset_deg": 0.0,
+        "front_local": "+Y",
+        "evidence": "rotationally neutral for placement (model 1.88 x 3.67 m)"
       }
-    }
+    },
+    "audit_source": "722-prop audit (D:/nyc-map-build/prop_sheets/full_audit_*.jpg); axes measured from the exported high-LOD geometry with qa_shots/measure_prop_fronts.py and qa_shots/prop_axis_views.py"
   },
   "tier1_sockets": [
     "streetlight_cobra_ny",
@@ -183,6 +948,7 @@
     "trash_bin_ny",
     "dumpster_ny",
     "chainlink_fence_ny",
+    "yard_fence_ny",
     "jersey_barrier_ny",
     "bollard_ny",
     "park_bench_ny",
@@ -197,12 +963,22 @@
   "tier1_notes": {
     "sidewalk_shed_frame_ny": "No vanilla sidewalk shed exists; a shed is composed from scaffold frames + planks. Composite proportions still need an in-game visual check.",
     "sidewalk_shed_deck_ny": "Plank deck for the composed sidewalk shed (see sidewalk_shed_frame_ny).",
-    "urban_tree_ny": "Vanilla has no London plane; maple is the closest street-tree silhouette."
+    "urban_tree_ny": "Vanilla has no London plane; maple is the closest street-tree silhouette.",
+    "highway_crash_cushion_ny": "Highway gore noses only (exit/entry splits on limited-access roads), never courts or plazas.",
+    "bike_rack_ny": "Native hoop rack replaces the retired custom nyc_prop_bike_rack."
   },
   "vanilla_verification": {
     "method": "Every non-`nyc_` archetype is checked against the model names (.ydr/.ydd/.yft) found in the installed GTA V Enhanced archives.",
     "index_file": "D:/nyc-map-build/phase3/vanilla_prop_models.json",
     "scanned_models": 10919,
     "scanned_on": "2026-12-02"
-  }
+  },
+  "brand_trap_archetypes": [
+    "prop_bench_05",
+    "prop_bench_09",
+    "prop_facgate_id1_27",
+    "prop_sec_gate_01c",
+    "prop_sec_gate_01d",
+    "prop_prlg_gravestone_*"
+  ]
 }

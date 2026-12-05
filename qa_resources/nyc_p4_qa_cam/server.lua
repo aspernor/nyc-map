@@ -20,3 +20,9 @@ RegisterNetEvent('p4qa:done')
 AddEventHandler('p4qa:done', function()
     writeSignal('DONE')
 end)
+
+-- dev_reload diagnostics from the client (e.g. p4mlo interior swap results) -> server console / log
+RegisterNetEvent('p4qa:log')
+AddEventHandler('p4qa:log', function(msg)
+    print(tostring(msg):sub(1, 400))
+end)

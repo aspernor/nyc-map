@@ -22,17 +22,25 @@ class GrassSettings:
     cell_m: float = 32.0
     spacing_m: float = 0.72  # jittered grid -> ~1.9 instances / m^2 before the dry/lush split
     edge_inset_m: float = 0.30
+    path_clear_m: float = 0.45  # clump centres stay this far from any paving (tufts never poke onto concrete)
     building_clear_m: float = 0.60
-    dry_fraction: float = 0.28
+    dry_fraction: float = 0.12  # in-game QA: straw-coloured dry tufts read as an untended meadow
     max_instances_per_batch: int = 2500
     max_instances_total: int = 40000
     lod_dist: int = 110
     lod_fade_start_dist: float = 70.0
     lod_inst_fade_range: float = 0.75
     orient_to_terrain: float = 1.0
-    scale_range: tuple[float, float, float] = (0.55, 1.0, 0.25)
-    grass_height_m: float = 0.6
+    # Mowed urban turf (campus lawns, backyards), not meadow: at (0.55, 1.0) proc_grasses01 stood ~0.6 m tall
+    # and spilled over walkways in the in-game QA shots; these keep tufts ankle-high.
+    scale_range: tuple[float, float, float] = (0.30, 0.50, 0.12)
+    grass_height_m: float = 0.35
     seed: int = 4242
+    # Phase 5C: thin with distance from the slot focus so the per-slot cap covers every lawn (campus lawns,
+    # yards, parks) instead of exhausting near the focus; full density inside `falloff_start_m`.
+    falloff_start_m: float = 120.0
+    falloff_end_m: float = 380.0
+    falloff_min_keep: float = 0.30
     # Desaturated, slightly olive urban turf; dry tufts lean to faded straw
     lush_rgb: tuple[int, int, int] = (84, 92, 66)
     dry_rgb: tuple[int, int, int] = (110, 104, 78)
@@ -50,6 +58,16 @@ class GrassBatchSpec:
     settings: GrassSettings = field(default_factory=GrassSettings)
 
 
+def grass_keep_fraction(dist_m: float, st: "GrassSettings") -> float:
+    """Fraction of the base density kept for a cell `dist_m` from the focus (1.0 near, linear to the floor)."""
+    if dist_m <= st.falloff_start_m:
+        return 1.0
+    if dist_m >= st.falloff_end_m:
+        return st.falloff_min_keep
+    t = (dist_m - st.falloff_start_m) / max(1e-6, st.falloff_end_m - st.falloff_start_m)
+    return 1.0 - t * (1.0 - st.falloff_min_keep)
+
+
 def plan_grass_batches(
     grass_nu: Any,
     *,
@@ -57,6 +75,7 @@ def plan_grass_batches(
     ground_z: float,
     buildings_nu: Any = None,
     blockers_nu: Any = None,
+    paved_nu: Any = None,
     focus_nu: tuple[float, float] = (0.0, 0.0),
     settings: GrassSettings | None = None,
 ) -> tuple[list[GrassBatchSpec], dict[str, Any]]:
@@ -76,6 +95,9 @@ def plan_grass_batches(
         area = area.difference(buildings_nu.buffer(st.building_clear_m))
     if blockers_nu is not None and not blockers_nu.is_empty:
         area = area.difference(blockers_nu)
+    if paved_nu is not None and not paved_nu.is_empty:
+        area = area.difference(paved_nu.buffer(st.path_clear_m, quad_segs=4))
+        stats["path_clear_m"] = st.path_clear_m
     if area.is_empty:
         return [], stats
     stats["grass_area_m2"] = round(float(grass_nu.area), 1)
@@ -113,6 +135,11 @@ def plan_grass_batches(
         yy = yy.ravel() + rng.uniform(-0.45, 0.45, yy.size) * st.spacing_m
         inside = shapely.contains_xy(part, xx, yy)
         xx, yy = xx[inside], yy[inside]
+        keep_frac = grass_keep_fraction(math.sqrt(_d2), st)
+        if keep_frac < 1.0 and xx.size:
+            sel = rng.random(xx.size) < keep_frac
+            stats["thinned"] = stats.get("thinned", 0) + int((~sel).sum())
+            xx, yy = xx[sel], yy[sel]
         if xx.size == 0:
             continue
         stats["cells"] += 1

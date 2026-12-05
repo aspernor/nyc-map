@@ -44,13 +44,13 @@
   },
   "nyc_2008892_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008893_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -62,31 +62,31 @@
   },
   "nyc_2008895_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008896_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008897_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008899_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008900_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -104,19 +104,19 @@
   },
   "nyc_2008903_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2008904_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
-   "wall_material": "WallSurface_Brick_Plain"
+   "wall_material": "WallSurface_Stucco_Peach"
   },
   "nyc_2008905_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -128,21 +128,21 @@
   },
   "nyc_2008907_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
   "nyc_2008908_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
   "nyc_2008909_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2008910_0": {
    "roof": "dark_tar_membrane",
@@ -152,15 +152,15 @@
   },
   "nyc_2008911_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "tan_yellow_brick",
    "wall_material": "WallSurface_TanBrick_Plain"
   },
   "nyc_2008912_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "dark_brown_brick",
-   "wall_material": "WallSurface_BrownBrick_Plain"
+   "wall_material": "WallSurface_Brownstone"
   },
   "nyc_2008913_0": {
    "roof": "gravel_ballast",
@@ -170,7 +170,7 @@
   },
   "nyc_2008914_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
@@ -188,9 +188,9 @@
   },
   "nyc_2008917_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2008918_0": {
    "roof": "silver_coated_muted",
@@ -212,7 +212,7 @@
   },
   "nyc_2008921_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
@@ -230,19 +230,19 @@
   },
   "nyc_2008924_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
   "nyc_2008925_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
   "nyc_2008926_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "limestone_stone",
    "wall_material": "WallSurface_Concrete_Plain"
   },
@@ -254,7 +254,7 @@
   },
   "nyc_2008928_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "limestone_stone",
    "wall_material": "WallSurface_Concrete_Plain"
   },
@@ -272,9 +272,9 @@
   },
   "nyc_2008953_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2008954_0": {
    "roof": "dark_tar_membrane",
@@ -296,7 +296,7 @@
   },
   "nyc_2009175_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
@@ -308,7 +308,7 @@
   },
   "nyc_2009177_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -320,7 +320,7 @@
   },
   "nyc_2009179_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
@@ -344,9 +344,9 @@
   },
   "nyc_2009183_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
-   "wall_material": "WallSurface_Brick_Plain"
+   "wall_material": "WallSurface_Stucco_Peach"
   },
   "nyc_2009189_0": {
    "roof": "silver_coated_muted",
@@ -356,19 +356,19 @@
   },
   "nyc_2009190_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2009191_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2009192_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -380,7 +380,7 @@
   },
   "nyc_2009194_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
@@ -398,7 +398,7 @@
   },
   "nyc_2009198_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
@@ -428,13 +428,13 @@
   },
   "nyc_2009203_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
   "nyc_2009204_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -446,7 +446,7 @@
   },
   "nyc_2009206_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -464,33 +464,33 @@
   },
   "nyc_2009210_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_Sage"
   },
   "nyc_2009211_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009212_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009213_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009214_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2009216_0": {
    "roof": "gravel_ballast",
@@ -506,25 +506,25 @@
   },
   "nyc_2009218_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009219_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
   "nyc_2009220_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009221_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -542,13 +542,13 @@
   },
   "nyc_2009224_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
   "nyc_2009225_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "dark_brown_brick",
    "wall_material": "WallSurface_BrownBrick_Plain"
   },
@@ -560,19 +560,19 @@
   },
   "nyc_2009227_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009228_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_Sage"
   },
   "nyc_2009229_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_Sage"
   },
@@ -584,7 +584,7 @@
   },
   "nyc_2009231_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -596,25 +596,25 @@
   },
   "nyc_2009233_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_Sage"
   },
   "nyc_2009234_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
   "nyc_2009235_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2009237_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -632,7 +632,7 @@
   },
   "nyc_2093973_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -644,19 +644,19 @@
   },
   "nyc_2099570_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
-   "wall_material": "WallSurface_Brick_Plain"
+   "wall_material": "WallSurface_Stucco_Peach"
   },
   "nyc_2099571_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
   "nyc_2099862_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -670,47 +670,47 @@
    "roof": "silver_coated_muted",
    "roof_material": "RoofSurface_SilverCoat",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2099868_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
   "nyc_2099869_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2099870_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2099871_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2103537_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2103538_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2103539_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "dark_brown_brick",
    "wall_material": "WallSurface_BrownBrick_Plain"
   },
@@ -722,25 +722,25 @@
   },
   "nyc_2103541_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2103542_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2109824_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
   "nyc_2113628_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -758,7 +758,7 @@
   },
   "nyc_2114966_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
@@ -776,7 +776,7 @@
   },
   "nyc_2114969_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   },
@@ -794,19 +794,19 @@
   },
   "nyc_2117890_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2117891_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "dark_brown_brick",
-   "wall_material": "WallSurface_BrownBrick_Plain"
+   "wall_material": "WallSurface_Brownstone"
   },
   "nyc_2117892_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -814,29 +814,29 @@
    "roof": "dark_tar_membrane",
    "roof_material": "RoofSurface_Tar",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2117894_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2117895_0": {
    "roof": "gravel_ballast",
    "roof_material": "Surface_Rail_Ballast",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2117898_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2117907_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_White"
   },
@@ -856,7 +856,7 @@
    "roof": "gravel_ballast",
    "roof_material": "Surface_Rail_Ballast",
    "wall": "dark_brown_brick",
-   "wall_material": "WallSurface_BrownBrick_Plain"
+   "wall_material": "WallSurface_Brownstone"
   },
   "nyc_2119731_0": {
    "roof": "silver_coated_muted",
@@ -872,25 +872,25 @@
   },
   "nyc_2120359_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2120517_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "tan_yellow_brick",
-   "wall_material": "WallSurface_TanBrick_Plain"
+   "wall_material": "WallSurface_Siding_Tan"
   },
   "nyc_2124960_0": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Charcoal",
    "wall": "precast_concrete",
    "wall_material": "WallSurface_Concrete"
   },
   "nyc_2127134_0": {
    "roof": "silver_coated_muted",
-   "roof_material": "RoofSurface_SilverCoat",
+   "roof_material": "RoofSurface_Membrane_Weathered",
    "wall": "red_brick",
    "wall_material": "WallSurface_Brick_Plain"
   },
@@ -898,7 +898,7 @@
    "roof": "dark_tar_membrane",
    "roof_material": "RoofSurface_Tar",
    "wall": "red_brick",
-   "wall_material": "WallSurface_Brick_Plain"
+   "wall_material": "WallSurface_Stucco_Peach"
   },
   "nyc_2127553_0": {
    "roof": "dark_tar_membrane",
@@ -938,13 +938,13 @@
   },
   "osm_bldg_276254988": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Terracotta",
    "wall": "red_brick",
-   "wall_material": "WallSurface_Brick_Plain"
+   "wall_material": "WallSurface_Stucco_Peach"
   },
   "osm_bldg_276259420": {
    "roof": "sloped_shingle",
-   "roof_material": "RoofSurface_Shingle",
+   "roof_material": "RoofSurface_Shingle_Grey",
    "wall": "painted_stucco",
    "wall_material": "WallSurface_Siding_SlateBlue"
   }

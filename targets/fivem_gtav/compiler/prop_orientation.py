@@ -12,14 +12,20 @@ Conventions (verified against vanilla city `.ymap` placements and the props' own
   `heading_of(d) + yaw_offset_deg`, where `heading_of(d) = atan2(-dx, dy)`.
 * `facing` is the placement rule: `road` = front points perpendicular into the roadbed;
   `sidewalk` = front points away from the curb toward pedestrians/buildings (back to the street);
-  `curb_parallel` = the front axis runs along the curb; `any` = rotationally symmetric enough not to matter.
+  `curb_parallel` = the front axis runs along the curb; `site` = the front points at the prop's own site anchor
+  (court, building wall, lot entrance) and is set by the placer, not checked against roads; `any` =
+  rotationally symmetric enough not to matter.
+* Fence / gate panels carry `panel_span_local_x` (model extent along local +X, measured from the exported
+  geometry): placers tile slots along a run and `panel_pivot_xy` puts the model's low-X end at the slot start,
+  whatever the pivot (start, centre or end). `base_lift_m` raises archetypes whose pivot sits above their base
+  (gate hinges, hoardings); `center_offset_local` is the model centre's local XY offset from an off-centre pivot.
 """
 from __future__ import annotations
 
 import math
 from typing import Any, Iterable, Mapping
 
-FACING_RULES = ("road", "sidewalk", "curb_parallel", "any")
+FACING_RULES = ("road", "sidewalk", "curb_parallel", "site", "any")
 
 # Fallback when `prop_map.json` has no `orientation` block (kept in sync with it by a test).
 DEFAULT_ORIENTATION: dict[str, dict[str, Any]] = {}
@@ -54,10 +60,21 @@ def load_orientation(prop_map: Mapping[str, Any] | None) -> dict[str, dict[str, 
         facing = str(rec.get("facing") or "any")
         if facing not in FACING_RULES:
             raise ValueError(f"prop_map orientation: {arch} has unknown facing {facing!r}")
-        out[str(arch).lower()] = {
+        entry: dict[str, Any] = {
             "yaw_offset_deg": float(rec.get("yaw_offset_deg") or 0.0) % 360.0,
             "facing": facing,
         }
+        span = rec.get("panel_span_local_x")
+        if span:
+            lo, hi = float(span[0]), float(span[1])
+            if not hi > lo:
+                raise ValueError(f"prop_map orientation: {arch} has an empty panel span {span!r}")
+            entry["panel_span_local_x"] = (lo, hi)
+        if rec.get("base_lift_m"):
+            entry["base_lift_m"] = float(rec["base_lift_m"])
+        if rec.get("center_offset_local"):
+            entry["center_offset_local"] = (float(rec["center_offset_local"][0]), float(rec["center_offset_local"][1]))
+        out[str(arch).lower()] = entry
     return out
 
 
@@ -69,6 +86,47 @@ def yaw_offset(orientation: Mapping[str, Mapping[str, Any]], archetype: str) -> 
 def facing_rule(orientation: Mapping[str, Mapping[str, Any]], archetype: str) -> str:
     rec = orientation.get(str(archetype).lower())
     return str(rec["facing"]) if rec else "any"
+
+
+def panel_span(orientation: Mapping[str, Mapping[str, Any]], archetype: str) -> tuple[float, float] | None:
+    """Model extent along local +X for a fence / gate panel archetype (None = not a panel)."""
+    rec = orientation.get(str(archetype).lower())
+    span = rec.get("panel_span_local_x") if rec else None
+    return (float(span[0]), float(span[1])) if span else None
+
+
+def panel_length_m(orientation: Mapping[str, Mapping[str, Any]], archetype: str) -> float | None:
+    span = panel_span(orientation, archetype)
+    return round(span[1] - span[0], 3) if span else None
+
+
+def panel_pivot_xy(orientation: Mapping[str, Mapping[str, Any]], archetype: str, x: float, y: float,
+                   heading_deg: float) -> tuple[float, float]:
+    """Entity position that puts the panel's low-X end at slot start (x, y) for a panel at `heading_deg`
+    (local +X along the run: world (cos h, sin h))."""
+    span = panel_span(orientation, archetype)
+    if not span:
+        return float(x), float(y)
+    h = math.radians(float(heading_deg))
+    return float(x) - span[0] * math.cos(h), float(y) - span[0] * math.sin(h)
+
+
+def base_lift_m(orientation: Mapping[str, Mapping[str, Any]], archetype: str) -> float:
+    rec = orientation.get(str(archetype).lower())
+    return float(rec.get("base_lift_m") or 0.0) if rec else 0.0
+
+
+def centered_pivot_xy(orientation: Mapping[str, Mapping[str, Any]], archetype: str, x: float, y: float,
+                      heading_deg: float) -> tuple[float, float]:
+    """Entity position that centres an off-centre-pivot model (`center_offset_local`) on (x, y)."""
+    rec = orientation.get(str(archetype).lower())
+    off = rec.get("center_offset_local") if rec else None
+    if not off:
+        return float(x), float(y)
+    h = math.radians(float(heading_deg))
+    ox, oy = float(off[0]), float(off[1])
+    # local +X -> (cos h, sin h), local +Y -> (-sin h, cos h)
+    return (float(x) - (ox * math.cos(h) - oy * math.sin(h)), float(y) - (ox * math.sin(h) + oy * math.cos(h)))
 
 
 def front_heading_deg(orientation: Mapping[str, Mapping[str, Any]], archetype: str, dx: float, dy: float) -> float:
@@ -124,7 +182,7 @@ def orientation_violations(
         return bad, checked
     for arch, x, y, hdg in entities:
         rule = facing_rule(orientation, arch)
-        if rule == "any":
+        if rule in ("any", "site"):
             continue
         p = Point(float(x), float(y))
         if roadbeds.contains(p):

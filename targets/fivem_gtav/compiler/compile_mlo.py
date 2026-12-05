@@ -20,6 +20,7 @@ import json
 import math
 import shutil
 import sys
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +65,16 @@ import numpy as np
 import trimesh
 
 from .grass_batches import GrassSettings, plan_grass_batches, to_fivefury_batches
-from .prop_orientation import curb_heading_deg, facing_rule, front_heading_deg, load_orientation, orientation_violations
+from .prop_orientation import (
+    base_lift_m,
+    centered_pivot_xy,
+    curb_heading_deg,
+    facing_rule,
+    front_heading_deg,
+    load_orientation,
+    orientation_violations,
+    panel_pivot_xy,
+)
 
 from .compile_fivem import (
     BREAKABLE_CURB_SOCKETS,
@@ -89,6 +99,7 @@ from .compile_fivem import (
     _write_fxmanifest,
     gltf_yup_to_gta_zup,
     heading_deg_to_ymap_quat,
+    mlo_instance_quat,
 )
 
 
@@ -138,6 +149,95 @@ def tire_lane_offsets(road_w: float) -> list[tuple[float, float]]:
     return [(round(start + i * lw, 3), round(start + (i + 1) * lw, 3)) for i in range(n)]
 
 
+CL_DEDUP_LATERAL_M = 2.2  # parallel centerline pieces closer than this to a longer one are offset duplicates
+CL_DEDUP_ANGLE_DEG = 20.0
+CL_CHAIN_GAP_M = 1.0
+CL_MIN_CHAIN_M = 6.0  # isolated double-yellow stubs shorter than this are dropped
+
+
+def filter_centerline_candidates(segs: list[tuple[tuple[float, float], tuple[float, float]]]) -> list[int]:
+    """Curb-derived double-yellow segments -> indices to keep. Longest first; a segment parallel to an
+    accepted one whose midpoint sits within `CL_DEDUP_LATERAL_M` of it (opposite-curb / parking-bay offset
+    copy) is dropped, then connected chains shorter than `CL_MIN_CHAIN_M` (stray stubs) are removed."""
+    from shapely.geometry import LineString, Point
+
+    def _ang(a, b):
+        return math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 180.0
+
+    order = sorted(range(len(segs)), key=lambda i: -math.dist(*segs[i]))
+    kept: list[int] = []
+    for i in order:
+        a, b = segs[i]
+        if math.dist(a, b) < 0.05:
+            continue
+        mid = Point(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]))
+        dup = False
+        for j in kept:
+            ja, jb = segs[j]
+            dang = abs((_ang(a, b) - _ang(ja, jb) + 90.0) % 180.0 - 90.0)
+            if dang > CL_DEDUP_ANGLE_DEG:
+                continue
+            ln = LineString([ja, jb])
+            t = ln.project(mid)
+            if -1.0 <= t <= ln.length + 1.0 and ln.distance(mid) < CL_DEDUP_LATERAL_M:
+                dup = True
+                break
+        if not dup:
+            kept.append(i)
+    # chain lengths via endpoint proximity (union-find)
+    parent = {i: i for i in kept}
+
+    def _find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for x in range(len(kept)):
+        for y in range(x + 1, len(kept)):
+            i, j = kept[x], kept[y]
+            if min(math.dist(p, q) for p in segs[i] for q in segs[j]) <= CL_CHAIN_GAP_M:
+                parent[_find(i)] = _find(j)
+    chain_len: dict[int, float] = {}
+    for i in kept:
+        r = _find(i)
+        chain_len[r] = chain_len.get(r, 0.0) + math.dist(*segs[i])
+    return sorted(i for i in kept if chain_len[_find(i)] >= CL_MIN_CHAIN_M)
+
+
+def mesh_marking_exclusion_nu(cl: dict[str, Any]) -> Any:
+    """Union (slot nu metres) of every road marking the slice build already renders as mesh: bike-lane
+    paint, DOT crosswalk bars, double-yellow centerlines, bus lanes, crosshatch median infill and parking
+    lots. Flat decals stay out of it so no two marking layers ever share a pixel (no Z-fighting)."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+
+    parts: list[Any] = []
+    for tri in cl.get("bike_lane_surface_tris") or []:
+        if len(tri) == 3:
+            parts.append(Polygon([tuple(p[:2]) for p in tri]).buffer(0.25))
+    decks = cl.get("elevation_decks") or {}
+    for cw in decks.get("crosswalks") or []:
+        for bar in cw.get("bars") or []:
+            parts.append(Point(*bar["xy"][:2]).buffer(1.6))
+    for pts in decks.get("trimmed_centerlines") or []:
+        if len(pts) >= 2:
+            parts.append(LineString([tuple(p[:2]) for p in pts]).buffer(0.5))
+    for bl in cl.get("bus_lanes") or []:
+        if len(bl.get("pts") or []) >= 2:
+            parts.append(LineString([tuple(p[:2]) for p in bl["pts"]]).buffer(0.5 * float(bl.get("width_m") or 3.25) + 0.3))
+    for med in cl.get("medians") or []:
+        for tri in med.get("infill_tris") or []:
+            if len(tri) == 3:
+                parts.append(Polygon([tuple(p[:2]) for p in tri]).buffer(0.2))
+    for lot in cl.get("parking_lots") or []:
+        for tri in lot.get("tris") or []:
+            if len(tri) == 3:
+                parts.append(Polygon([tuple(p[:2]) for p in tri]))
+    parts = [p for p in parts if p.is_valid and not p.is_empty]
+    return unary_union(parts) if parts else Polygon()
+
+
 def _compile_rockstar_decal_ydr(
     *,
     slot_id: str,
@@ -149,6 +249,7 @@ def _compile_rockstar_decal_ydr(
     mlo_world_pos: list[float],
     available_textures: list[str],
     game_target: GameTarget,
+    stats_out: dict[str, Any] | None = None,
 ) -> tuple[int, tuple[Vector3, Vector3, Vector3, float]] | None:
     """Compile a Rockstar-style `*_det.ydr` decal overlay (`decal.sps`, render_bucket=2).
 
@@ -202,6 +303,9 @@ def _compile_rockstar_decal_ydr(
         col_l: list[tuple[float, float, float, float]],
         idx_l: list[int],
     ) -> None:
+        if not mesh_marking_excl.is_empty and mesh_marking_excl.intersects(Polygon(pts_nu)):
+            decal_stats["skipped_on_mesh_marking"] += 1
+            return  # Phase 5B: one marking layer per spot -> no decal-vs-mesh Z-fighting
         pts = [nu_to_ext_local(px, py) for px, py in pts_nu]
         p0, p1, p2, p3 = pts
         cross_z = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0])
@@ -230,6 +334,9 @@ def _compile_rockstar_decal_ydr(
         return out
 
     rings = cl.get("layer0_partition_rings") or {}
+    decal_stats = stats_out if stats_out is not None else {}
+    decal_stats["skipped_on_mesh_marking"] = 0
+    mesh_marking_excl = mesh_marking_exclusion_nu(cl)
     bldg_polys = _rings_to_polys(rings.get("buildings"))
     road_polys = _rings_to_polys(rings.get("roadbeds"))
     sw_polys = _rings_to_polys(rings.get("sidewalks"))
@@ -261,6 +368,7 @@ def _compile_rockstar_decal_ydr(
     has_sg = "nyc_decal_storm_grate" in tex_low
 
     placed_cl_pts: list[tuple[float, float]] = []
+    dy_cands: list[tuple[tuple[float, float], tuple[float, float], tuple[float, float], float]] = []
     placed_mh_pts: list[tuple[float, float]] = []
     placed_sg_pts: list[tuple[float, float]] = []
     placed_cw_pts: list[tuple[float, float]] = []
@@ -330,7 +438,14 @@ def _compile_rockstar_decal_ydr(
                 road_w = 0.0
                 for step_d in range(2, 23):
                     if not road_u.contains(Point(mx + rn[0] * float(step_d), my + rn[1] * float(step_d))):
-                        road_w = float(step_d) - 0.5
+                        lo_w, hi_w = float(step_d) - 1.0, float(step_d)
+                        for _ in range(5):  # refine to ~3 cm so both curbs agree on the centerline
+                            mid_w = 0.5 * (lo_w + hi_w)
+                            if road_u.contains(Point(mx + rn[0] * mid_w, my + rn[1] * mid_w)):
+                                lo_w = mid_w
+                            else:
+                                hi_w = mid_w
+                        road_w = 0.5 * (lo_w + hi_w)
                         break
                 # 8. Lane-aligned tire tracks on this curb's half of the street (parking lane kept clean)
                 if has_tl and 6.0 <= road_w <= 21.5:
@@ -357,20 +472,7 @@ def _compile_rockstar_decal_ydr(
                     # Avoid duplicating centerline from opposite curb side
                     if has_dy and safe_road_cl.contains(Point(cl_mx, cl_my)) and safe_road_cl.contains(Point(cl_ax, cl_ay)) and safe_road_cl.contains(Point(cl_bx, cl_by)):
                         if not any((cl_mx - px) ** 2 + (cl_my - py) ** 2 < 14.0 for px, py in placed_cl_pts):
-                            hw_y = 0.28
-                            u_y = max(0.5, elen / 4.0)
-                            _emit_flat_quad(
-                                [
-                                    (cl_ax - rn[0] * hw_y, cl_ay - rn[1] * hw_y),
-                                    (cl_bx - rn[0] * hw_y, cl_by - rn[1] * hw_y),
-                                    (cl_bx + rn[0] * hw_y, cl_by + rn[1] * hw_y),
-                                    (cl_ax + rn[0] * hw_y, cl_ay + rn[1] * hw_y),
-                                ],
-                                0.026,
-                                [Vector2(0.0, 0.0), Vector2(u_y, 0.0), Vector2(u_y, 1.0), Vector2(0.0, 1.0)],
-                                (0.76, 0.22, 0.50, 1.0),
-                                dy_pos, dy_nrm, dy_uv, dy_col, dy_idx,
-                            )
+                            dy_cands.append(((cl_ax, cl_ay), (cl_bx, cl_by), rn, elen))
                             placed_cl_pts.append((cl_mx, cl_my))
 
                             # 6. Cast-iron NYC manhole cover every ~22m along street centerline/lane
@@ -529,6 +631,27 @@ def _compile_rockstar_decal_ydr(
                 else:
                     wall_idx.extend([base, base + 2, base + 1, base, base + 3, base + 2])
                 wall_segs += 1
+
+    # Double-yellow centerlines: dedupe offset copies and drop stray stubs before emitting
+    dy_keep = filter_centerline_candidates([(c[0], c[1]) for c in dy_cands])
+    decal_stats["centerline_candidates"] = len(dy_cands)
+    decal_stats["centerline_kept"] = len(dy_keep)
+    hw_y = 0.28
+    for k in dy_keep:
+        (cl_ax, cl_ay), (cl_bx, cl_by), rn_c, elen_c = dy_cands[k]
+        u_y = max(0.5, elen_c / 4.0)
+        _emit_flat_quad(
+            [
+                (cl_ax - rn_c[0] * hw_y, cl_ay - rn_c[1] * hw_y),
+                (cl_bx - rn_c[0] * hw_y, cl_by - rn_c[1] * hw_y),
+                (cl_bx + rn_c[0] * hw_y, cl_by + rn_c[1] * hw_y),
+                (cl_ax + rn_c[0] * hw_y, cl_ay + rn_c[1] * hw_y),
+            ],
+            0.026,
+            [Vector2(0.0, 0.0), Vector2(u_y, 0.0), Vector2(u_y, 1.0), Vector2(0.0, 1.0)],
+            (0.76, 0.22, 0.50, 1.0),
+            dy_pos, dy_nrm, dy_uv, dy_col, dy_idx,
+        )
 
     meshes: list[YdrMeshInput] = []
     materials: list[YdrMaterialInput] = []
@@ -739,7 +862,22 @@ ROOFTOP_PROP_INSET_M: dict[str, float] = {
     "rooftop_hvac_med_ny": 2.2,
     "rooftop_vent_ny": 1.8,
     "rooftop_satdish_ny": 1.8,
+    # 722-prop audit winners (half-diagonal of the measured footprint + 0.6 m parapet clearance)
+    "rooftop_hvac_l2_ny": 6.0,
+    "rooftop_hvac_l3_ny": 4.4,
+    "rooftop_hvac_m4_ny": 1.9,
+    "rooftop_vent_stack_ny": 1.1,
+    "rooftop_vent_duct_ny": 1.6,
+    "rooftop_watertower_ny": 2.5,
+    "rooftop_watertower_tall_ny": 2.5,
+    "rooftop_watertower_wide_ny": 3.4,
+    "rooftop_cell_mast_b_ny": 1.6,
 }
+# NYC rooftop water tanks: pre-war walk-up / elevator buildings of 6+ storeys; very tall towers carry cell masts
+WATER_TOWER_MIN_FLOORS = 6
+WATER_TOWER_MAX_ROOF_M = 65.0
+CELL_MAST_MIN_ROOF_M = 60.0
+ROOF_PROP_CLEAR_M = 2.6  # between a tank / mast and the roof's other units
 ROOFTOP_DEFAULT_INSET_M = 1.8
 SKY_PROP_MIN_HEIGHT_M = 10.0
 
@@ -755,7 +893,26 @@ def rooftop_fallback_chain(socket_name: str) -> tuple[str, ...]:
         return ("rooftop_hvac_large_ny", "rooftop_hvac_med_ny", "rooftop_vent_ny")
     if socket_name == "rooftop_hvac_med_ny":
         return ("rooftop_hvac_med_ny", "rooftop_vent_ny")
+    if socket_name == "rooftop_hvac_l2_ny":
+        return ("rooftop_hvac_l2_ny", "rooftop_hvac_l3_ny", "rooftop_hvac_large_ny", "rooftop_hvac_med_ny", "rooftop_hvac_m4_ny")
+    if socket_name == "rooftop_hvac_l3_ny":
+        return ("rooftop_hvac_l3_ny", "rooftop_hvac_large_ny", "rooftop_hvac_med_ny", "rooftop_hvac_m4_ny")
+    if socket_name == "rooftop_hvac_m4_ny":
+        return ("rooftop_hvac_m4_ny", "rooftop_vent_stack_ny")
+    if socket_name in ("rooftop_vent_ny", "rooftop_vent_duct_ny"):
+        return (socket_name, "rooftop_vent_stack_ny")
+    if socket_name == "rooftop_watertower_wide_ny":
+        return ("rooftop_watertower_wide_ny", "rooftop_watertower_ny")
     return (socket_name,)
+
+
+def water_tower_socket(building_id: str, floors: int, roof_area_m2: float) -> str:
+    """Tank variant: wide on big roofs, tall on 10+ storeys, else the classic tank (stable per building)."""
+    if roof_area_m2 >= 1500.0:
+        return "rooftop_watertower_wide_ny"
+    if floors >= 10:
+        return "rooftop_watertower_tall_ny"
+    return ("rooftop_watertower_ny", "rooftop_watertower_tall_ny")[zlib.crc32(str(building_id).encode()) % 3 == 0]
 
 
 def _load_building_footprints(features_path: Path) -> dict[str, tuple[Any, float]]:
@@ -784,9 +941,49 @@ def _load_building_footprints(features_path: Path) -> dict[str, tuple[Any, float
 # Tier 1 (Studio-measured) native props: same-family rows already placed by the procedural dressing are
 # the same physical object, so the Studio row is skipped instead of doubling poles/trees/hydrants.
 TIER1_FAMILY_DEDUP_M: dict[str, float] = {"streetlight": 8.0, "tree": 4.0, "hydrant": 3.0, "bench": 1.0,
-                                          "bollard": 0.8, "meter": 1.2, "courtyard_light": 4.0}
+                                          "bollard": 0.8, "meter": 1.2, "courtyard_light": 4.0, "bus_shelter": 6.0}
 TIER1_POLE_WALL_CLEAR_M = 0.6
+COURT_BLEACHER_SETBACK_M = 2.2  # bleacher centre outside the court cage (depth 1.76 m + walkway)
+# FDNY standpipe Siamese connections: required on 7+ storey buildings; plate pivot at its mid-height
+STANDPIPE_MIN_HEIGHT_M = 21.0
+STANDPIPE_PIVOT_Z_M = 0.75
+STANDPIPE_WALL_OFFSET_M = {"facade_standpipe_brick_ny": 0.13, "facade_standpipe_stone_ny": 0.05, "facade_standpipe_valves_ny": 0.01}
+TIER1_TREE_FACADE_CLEAR_M = 2.5  # street-tree trunks closer than this put the crown into awnings/canopies & walls
+# Different physical objects that must not share a spot (a street tree trunk on a lamp pole, a hydrant in a tree pit)
+TIER1_CROSS_CLEAR_M: dict[frozenset[str], float] = {
+    frozenset(("tree", "streetlight")): 2.5, frozenset(("tree", "courtyard_light")): 2.0,
+    frozenset(("tree", "hydrant")): 1.5, frozenset(("tree", "meter")): 1.2, frozenset(("tree", "bench")): 1.2,
+    frozenset(("tree", "bollard")): 1.0,
+}
+
+
+def tier1_cross_conflict(fam: str, x: float, y: float, placed_by_family: dict[str, list[tuple[float, float]]]) -> str | None:
+    """The other family a new row at (x, y) would collide with, per `TIER1_CROSS_CLEAR_M` (None = clear)."""
+    for pair, rad in TIER1_CROSS_CLEAR_M.items():
+        if fam not in pair:
+            continue
+        other = next(iter(pair - {fam}), fam)
+        if any(math.hypot(x - px, y - py) < rad for px, py in placed_by_family.get(other, ())):
+            return other
+    return None
 TIER1_AUTO_ORIENT_MAX_ROAD_M = 25.0  # same reach as the orientation audit
+
+
+# Ground-grammar yard planting (front-yard birch, shrubs) never grows inside an existing tree: a mapped street
+# tree crown is ~3.5 m in radius, the yard birch's ~2 m; a shrub may sit under a canopy but not on a trunk.
+GROUND_YARD_TREE_CLEAR_M = 6.0
+GROUND_SHRUB_TRUNK_CLEAR_M = 1.8
+
+
+def ground_plant_crowded(socket: str, fam: str, x: float, y: float,
+                         placed_by_family: dict[str, list[tuple[float, float]]]) -> bool:
+    if fam == "tree":
+        rad = GROUND_YARD_TREE_CLEAR_M
+    elif str(socket).startswith("bush_"):
+        rad = GROUND_SHRUB_TRUNK_CLEAR_M
+    else:
+        return False
+    return any(math.hypot(x - px, y - py) < rad for px, py in placed_by_family.get("tree", ()))
 
 
 def tier1_family(socket: str) -> str:
@@ -795,7 +992,7 @@ def tier1_family(socket: str) -> str:
         return "streetlight"
     if s.startswith("tree_") or s == "urban_tree_ny":
         return "tree"
-    for key in ("hydrant", "bench", "bollard", "meter", "courtyard_light"):
+    for key in ("hydrant", "bench", "bollard", "meter", "courtyard_light", "bus_shelter"):
         if key in s:
             return key
     return s
@@ -899,7 +1096,7 @@ def _collect_native_gtav_dressing_entities(
         return [], 0
 
     try:
-        from shapely.geometry import Point, Polygon
+        from shapely.geometry import LineString, Point, Polygon
         from shapely.ops import nearest_points, unary_union
     except Exception:
         return [], 0
@@ -944,7 +1141,8 @@ def _collect_native_gtav_dressing_entities(
         "bike_delineator_ny", "road_cone_ny",
     }
 
-    def _emit_prop(socket_name: str, wx: float, wy: float, wz: float, hdg_deg: float, *, lod: float = 150.0) -> None:
+    def _emit_prop(socket_name: str, wx: float, wy: float, wz: float, hdg_deg: float, *, lod: float = 150.0,
+                   scale: float = 1.0) -> None:
         nonlocal breakable_added
         vprop = socket_to_prop.get(socket_name)
         if not vprop:
@@ -956,6 +1154,7 @@ def _collect_native_gtav_dressing_entities(
         is_brk = (socket_name in BREAKABLE_CURB_SOCKETS) or (socket_name in extra_breakable_sockets)
         if is_brk:
             breakable_added += 1
+        wz = float(wz) + base_lift_m(orientation, vprop)  # gate hinges / hoardings pivot above their feet
         entities.append(
             EntityDef(
                 archetype_name=vprop,
@@ -967,6 +1166,8 @@ def _collect_native_gtav_dressing_entities(
                 child_lod_dist=0.0,
                 lod_level=YmapLodLevel.DEPTH_ORPHANHD,
                 num_children=0,
+                scale_xy=float(scale),
+                scale_z=float(scale),
             )
         )
 
@@ -978,7 +1179,15 @@ def _collect_native_gtav_dressing_entities(
     # 1. Rooftop HVAC / vents / satdishes — contained inside THAT building's OWN footprint with a
     #    prop-sized inset (large chiller 2.8 m, medium 2.2 m, vents/dishes 1.8 m), closest-first.
     own_footprints = _load_building_footprints(repo_root / "refs" / "mlo_ground_truth" / slot_id / "site_gis" / "site_features.json")
-    roof_hvac_cycle = ("rooftop_hvac_large_ny", "rooftop_hvac_med_ny", "rooftop_vent_ny")
+    roof_hvac_cycle = ("rooftop_hvac_large_ny", "rooftop_hvac_l3_ny", "rooftop_hvac_med_ny", "rooftop_hvac_m4_ny", "rooftop_hvac_l2_ny")
+    roof_vent_cycle = ("rooftop_vent_ny", "rooftop_vent_stack_ny", "rooftop_vent_duct_ny")
+    bldg_info: dict[str, dict[str, Any]] = {}
+    feat_path = repo_root / "refs" / "mlo_ground_truth" / slot_id / "site_gis" / "site_features.json"
+    if feat_path.is_file():
+        for fb in json.loads(feat_path.read_text(encoding="utf-8")).get("buildings") or []:
+            if isinstance(fb, dict):
+                bldg_info[str(fb.get("id") or "")] = fb
+    roof_tanks = roof_masts = 0
     sorted_rooftops = sorted(
         (ra for ra in (cl.get("rooftop_assets") or []) if isinstance(ra, dict) and (ra.get("bulkhead") or {}).get("xy")),
         key=lambda ra: (
@@ -1029,13 +1238,19 @@ def _collect_native_gtav_dressing_entities(
         bh_hdg = (rot_deg + math.degrees(math.atan2(-du, dv))) % 360.0
 
         primary_hvac = roof_hvac_cycle[idx % len(roof_hvac_cycle)]
-        if primary_hvac == "rooftop_hvac_large_ny" and own_poly.area < 400.0:
+        if primary_hvac in ("rooftop_hvac_large_ny", "rooftop_hvac_l3_ny") and own_poly.area < 400.0:
             primary_hvac = "rooftop_hvac_med_ny"
-        for ou, ov, sname in [
+        if primary_hvac == "rooftop_hvac_l2_ny" and own_poly.area < 900.0:
+            primary_hvac = "rooftop_hvac_l3_ny"
+        roof_slots = [
             (hu + 1.8, 0.0, primary_hvac),
-            (-(hu + 1.6), 0.5, "rooftop_vent_ny"),
-            (0.3, hv + 1.7, "rooftop_satdish_ny" if (idx % 2 == 0) else "rooftop_hvac_med_ny"),
-        ]:
+            (-(hu + 1.6), 0.5, roof_vent_cycle[idx % len(roof_vent_cycle)]),
+            (0.3, hv + 1.7, "rooftop_satdish_ny" if (idx % 2 == 0) else "rooftop_hvac_m4_ny"),
+        ]
+        binfo = bldg_info.get(str(ra.get("building_id") or "")) or {}
+        floors = int(binfo.get("floors") or round(z_roof / 3.2))
+        this_roof: list[tuple[float, float]] = []
+        for ou, ov, sname in roof_slots:
             px = bx + du * ou + pu * ov
             py = by + dv * ou + pv * ov
             placed_name = None
@@ -1050,10 +1265,48 @@ def _collect_native_gtav_dressing_entities(
             wx, wy = nu_to_world(px, py)
             _emit_prop(placed_name, wx, wy, pad_z + z_roof, bh_hdg + (90.0 if ou < 0 else 0.0), lod=240.0)
             roof_props_nu.append((placed_name, px, py, z_roof))
+            this_roof.append((px, py))
             roof_count += 1
+        # Water tank (pre-war 6+ storey roofs) or cell mast (towers): the site compiler's reserved tank spot
+        # first, then the bulkhead's free sides; never on a unit already on this roof.
+        extra = None
+        if z_roof >= CELL_MAST_MIN_ROOF_M:
+            extra = "rooftop_cell_mast_b_ny"
+        elif floors >= WATER_TOWER_MIN_FLOORS and z_roof <= WATER_TOWER_MAX_ROOF_M:
+            extra = water_tower_socket(str(ra.get("building_id") or ""), floors, float(own_poly.area))
+        wt = ra.get("water_tower") if isinstance(ra.get("water_tower"), dict) else None
+        if extra is None and wt and wt.get("xy"):
+            extra = "rooftop_watertower_ny"
+        if extra is not None:
+            cands = ([(float(wt["xy"][0]), float(wt["xy"][1]))] if wt and wt.get("xy") else []) + [
+                (bx + du * ou + pu * ov, by + dv * ou + pv * ov)
+                for ou, ov in ((0.0, -(hv + 3.0)), (hu + 3.6, -(hv + 1.5)), (-(hu + 3.6), -(hv + 1.5)),
+                               (0.0, hv + 4.6), (hu + 5.0, hv + 2.0), (-(hu + 5.0), hv + 2.0))]
+            done = False
+            for px, py in cands:
+                if any(math.hypot(px - qx, py - qy) < ROOF_PROP_CLEAR_M + 1.0 for qx, qy in this_roof):
+                    continue
+                if math.hypot(px - bx, py - by) < max(hu, hv) + 2.0:
+                    continue
+                for cand in rooftop_fallback_chain(extra):
+                    if _fits(px, py, cand):
+                        wx, wy = nu_to_world(px, py)
+                        _emit_prop(cand, wx, wy, pad_z + z_roof, bh_hdg, lod=300.0)
+                        roof_props_nu.append((cand, px, py, z_roof))
+                        this_roof.append((px, py))
+                        roof_count += 1
+                        roof_masts += cand == "rooftop_cell_mast_b_ny"
+                        roof_tanks += cand.startswith("rooftop_watertower")
+                        done = True
+                        break
+                if done:
+                    break
 
     # 1B. Native GTA V Basketball Hoops & Chain-Link Court Cages (0 MB extra VRAM)
     studio_hoops = tier2_hoop_points(repo_root / "refs" / "mlo_ground_truth" / slot_id / "site_gis")
+    court_gates_nu: list[tuple[float, float]] = []
+    court_polys = [Polygon(po["obb_corners"]) for po in (cl.get("pitches") or [])
+                   if isinstance(po.get("obb_corners"), list) and len(po["obb_corners"]) == 4]
     for pitch in cl.get("pitches") or []:
         obb_nu = pitch.get("obb_corners")
         if not (isinstance(obb_nu, list) and len(obb_nu) == 4):
@@ -1092,10 +1345,49 @@ def _collect_native_gtav_dressing_entities(
             for si in range(steps):
                 if ei == 0 and steps >= 3 and si == steps // 2:
                     continue  # Walk-in player gate opening
-                frac = (si + 0.5) / steps
+                gx_s, gy_s = a_pt[0] + edx * si / steps, a_pt[1] + edy * si / steps
+                if (ei == 2 and steps >= 3 and si == steps // 2
+                        and not any(math.hypot(gx_s - qx, gy_s - qy) < 6.0 for qx, qy in court_gates_nu)):
+                    # closed double maintenance gate on the far long side (the walk-in opening stays open);
+                    # side-by-side courts sharing a fence line get one gate, not two
+                    court_gates_nu.append((gx_s, gy_s))
+                    g_hdg_nu = math.degrees(math.atan2(edy / elen_c, edx / elen_c)) % 360.0
+                    gpx, gpy = panel_pivot_xy(orientation, socket_to_prop.get("court_gate_double_ny", ""), gx_s, gy_s, g_hdg_nu)
+                    gwx, gwy = nu_to_world(gpx, gpy)
+                    _emit_prop("court_gate_double_ny", gwx, gwy, zr_c, f_hdg, lod=150.0)
+                    continue
+                # prop_fnclink_03a pivots at its panel END (local x 0..2.91, in-game GetModelDimensions), so the
+                # entity goes at the start of its slot; a slot-centre pivot pushed every panel half a panel
+                # past the next corner and left a gap at the previous one.
+                frac = si / steps
                 fx, fy = a_pt[0] + edx * frac, a_pt[1] + edy * frac
                 wfx, wfy = nu_to_world(fx, fy)
                 _emit_prop("court_fence_link_ny", wfx, wfy, zr_c, f_hdg, lod=150.0)
+
+        # Bleachers outside the cage on the long side with clear ground, facing the court
+        if l_long >= 13.0:
+            for pa, pb in ((c0, c1), (c2, c3)):
+                mx_e, my_e = 0.5 * (pa[0] + pb[0]), 0.5 * (pa[1] + pb[1])
+                to_c = (ocx - mx_e, ocy - my_e)
+                dl_c = math.hypot(*to_c) or 1.0
+                inn = (to_c[0] / dl_c, to_c[1] / dl_c)
+                bxn, byn = mx_e - inn[0] * COURT_BLEACHER_SETBACK_M, my_e - inn[1] * COURT_BLEACHER_SETBACK_M
+                e_ux, e_uy = (pb[0] - pa[0]), (pb[1] - pa[1])
+                e_l = math.hypot(e_ux, e_uy) or 1.0
+                e_ux, e_uy = e_ux / e_l, e_uy / e_l
+                # bleacher footprint (4.9 x 1.8 m) plus a 0.6 m aisle, outside this court's cage
+                foot = LineString([(bxn - e_ux * 2.45, byn - e_uy * 2.45), (bxn + e_ux * 2.45, byn + e_uy * 2.45)]).buffer(1.5)
+                if (not road_u.is_empty and road_u.buffer(0.5).intersects(foot)) or (not bldg_u.is_empty and bldg_u.buffer(0.5).intersects(foot)):
+                    continue
+                if any(cp.intersects(foot) for cp in court_polys):
+                    continue
+                b_sock = "court_bleachers_wide_ny" if l_long >= 20.0 else "court_bleachers_ny"
+                b_arch = socket_to_prop.get(b_sock, "")
+                b_hdg_nu = front_heading_deg(orientation, b_arch, *inn)
+                bpx, bpy = centered_pivot_xy(orientation, b_arch, bxn, byn, b_hdg_nu)
+                bwx, bwy = nu_to_world(bpx, bpy)
+                _emit_prop(b_sock, bwx, bwy, pad_z + float(pitch.get("z_base") or 0.0) + 0.15, (rot_deg + b_hdg_nu) % 360.0, lod=160.0)
+                break
 
     # 1C. Native GTA V Cobra Streetlights (real RAGE night light cones & breakable poles)
     for slm in (cl.get("placed") or {}).get("lamps") or []:
@@ -1202,7 +1494,7 @@ def _collect_native_gtav_dressing_entities(
             z_sw = pad_z + 0.15
 
             if mode == "trash_cluster":
-                bin_sock = ("trash_bin_c_ny", "trash_bin_street_ny", "trash_bin_alt_ny")[curb_spots % 3]
+                bin_sock = ("trash_bin_c_ny", "trash_bin_street_ny", "trash_bin_alt_ny", "trash_bin_wire_ny")[curb_spots % 4]
                 wx, wy = nu_to_world(cx_nu, cy_nu)
                 _emit_prop(bin_sock, wx, wy, z_sw, edge_hdg, lod=135.0)
                 for b_off, bs in [
@@ -1214,9 +1506,15 @@ def _collect_native_gtav_dressing_entities(
                     if safe_sw.contains(Point(bx_n, by_n)):
                         bwx, bwy = nu_to_world(bx_n, by_n)
                         _emit_prop(bs, bwx, bwy, z_sw, edge_hdg + b_off * 40.0, lod=105.0)
+                if curb_spots % 3 == 1:  # DSNY recycling bin beside every third litter basket
+                    rx_n, ry_n = cx_nu - tx * 1.75, cy_nu - ty * 1.75
+                    if safe_sw.buffer(-0.25).contains(Point(rx_n, ry_n)):
+                        rwx, rwy = nu_to_world(rx_n, ry_n)
+                        _emit_prop("recycle_bin_ny", rwx, rwy, z_sw, _curb_hdg("recycle_bin_ny"), lod=130.0)
             elif mode == "hydrant":
                 wx, wy = nu_to_world(cx_nu, cy_nu)
-                _emit_prop("fire_hydrant_ny", wx, wy, z_sw, _curb_hdg("fire_hydrant_ny"), lod=130.0)
+                hy_sock = ("fire_hydrant_ny", "fire_hydrant_alt_ny")[(curb_spots // len(curb_modes)) % 2]
+                _emit_prop(hy_sock, wx, wy, z_sw, _curb_hdg(hy_sock), lod=130.0)
             elif mode == "news_mail":
                 wx, wy = nu_to_world(cx_nu, cy_nu)
                 nb_sock = "newsbox_ny" if (curb_spots % 2 == 0) else "newsbox_alt_ny"
@@ -1233,7 +1531,8 @@ def _collect_native_gtav_dressing_entities(
                         _emit_prop("bike_delineator_ny", bwx, bwy, z_sw, _curb_hdg("bike_delineator_ny"), lod=120.0)
             elif mode == "bench":
                 wx, wy = nu_to_world(cx_nu, cy_nu)
-                _emit_prop("bench_park_ny", wx, wy, z_sw, _curb_hdg("bench_park_ny"), lod=135.0)
+                bn_sock = ("bench_park_ny", "bench_park_black_ny")[(curb_spots // len(curb_modes)) % 2]
+                _emit_prop(bn_sock, wx, wy, z_sw, _curb_hdg(bn_sock), lod=135.0)
             elif mode == "elec_cone":
                 wx, wy = nu_to_world(cx_nu, cy_nu)
                 _emit_prop("elecbox_ny", wx, wy, z_sw, _curb_hdg("elecbox_ny"), lod=130.0)
@@ -1243,7 +1542,7 @@ def _collect_native_gtav_dressing_entities(
                     _emit_prop("road_cone_ny", cwx, cwy, z_sw, edge_hdg, lod=105.0)
             elif mode == "dumpster":
                 wx, wy = nu_to_world(cx_nu, cy_nu)
-                dm_sock = "trash_dumpster_ny" if (curb_spots % 2 == 0) else "trash_dumpster_alt_ny"
+                dm_sock = ("trash_dumpster_ny", "dumpster_green_ny", "trash_dumpster_alt_ny")[(curb_spots // len(curb_modes)) % 3]
                 _emit_prop(dm_sock, wx, wy, z_sw, _curb_hdg(dm_sock), lod=140.0)
 
             placed_curb_nu.append((cx_nu, cy_nu))
@@ -1304,6 +1603,48 @@ def _collect_native_gtav_dressing_entities(
                         _emit_prop("facade_cctv_a_ny", wx, wy, pad_z + 3.85, wall_hdg, lod=100.0)
                     facade_cnt += 1
                 wall_props_nu.append((mx, my))
+
+    # 3B. Facade standpipes (FDNY Siamese connections): one per 7+ storey building, on its longest sidewalk front,
+    #     a fifth of the way along the wall (clear of the central entrance), plate on the wall, valves outward.
+    standpipe_cnt = 0
+    if not sw_u.is_empty:
+        tall_fps = sorted(((fp, bid) for bid, (fp, h) in own_footprints.items() if h >= STANDPIPE_MIN_HEIGHT_M),
+                          key=lambda t: (t[0].centroid.x - mlo_nu_x) ** 2 + (t[0].centroid.y - mlo_nu_y) ** 2)
+        for fp, bid in tall_fps:
+            if standpipe_cnt >= 40:
+                break
+            if fp.centroid.x ** 2 + fp.centroid.y ** 2 > 175.0 * 175.0:
+                continue
+            cs = list(fp.exterior.coords)
+            best = None
+            for i in range(len(cs) - 1):
+                x0, y0, x1, y1 = float(cs[i][0]), float(cs[i][1]), float(cs[i + 1][0]), float(cs[i + 1][1])
+                elen = math.hypot(x1 - x0, y1 - y0)
+                if elen < 4.0:
+                    continue
+                tx, ty = (x1 - x0) / elen, (y1 - y0) / elen
+                mx, my = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+                for sgn in (1.0, -1.0):
+                    nx, ny = -ty * sgn, tx * sgn
+                    probe = Point(mx + nx * 0.6, my + ny * 0.6)
+                    if not fp.contains(probe) and sw_u.contains(probe):
+                        if best is None or elen > best[0]:
+                            best = (elen, x0, y0, tx, ty, (nx, ny))
+                        break
+            if best is None:
+                continue
+            elen, x0, y0, tx, ty, out_n = best
+            mat = str((bldg_info.get(bid) or {}).get("wall_material") or "")
+            sp_sock = ("facade_standpipe_brick_ny" if "Brick" in mat else
+                       "facade_standpipe_stone_ny" if any(k in mat for k in ("Limestone", "Concrete", "Brownstone")) else
+                       "facade_standpipe_valves_ny")
+            d_al = max(1.2, 0.2 * elen)
+            wall_off = STANDPIPE_WALL_OFFSET_M.get(sp_sock, 0.05)
+            spx, spy = x0 + tx * d_al + out_n[0] * wall_off, y0 + ty * d_al + out_n[1] * wall_off
+            sp_hdg_nu = front_heading_deg(orientation, socket_to_prop.get(sp_sock, ""), *out_n)
+            swx, swy = nu_to_world(spx, spy)
+            _emit_prop(sp_sock, swx, swy, pad_z + 0.15 + STANDPIPE_PIVOT_Z_M, (rot_deg + sp_hdg_nu) % 360.0, lod=110.0)
+            standpipe_cnt += 1
 
     # 4. Native Swaying GTA V Park/Courtyard Trees, 3D Grass Tufts, Bushes & Park Benches inside `grass_parks` (closest-first!)
     safe_grass = grass_u.buffer(-2.6) if not grass_u.is_empty else Polygon()
@@ -1372,6 +1713,7 @@ def _collect_native_gtav_dressing_entities(
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
     from src.gis.tier_placements import (
+        GROUND_NATIVE_FILENAME,
         expand_kit_native_sockets,
         load_tier1_native_placements,
         load_tier2_modular_kit_placements,
@@ -1380,7 +1722,12 @@ def _collect_native_gtav_dressing_entities(
     site_gis_dir = repo_root / "refs" / "mlo_ground_truth" / slot_id / "site_gis"
     footprint_list = list(own_footprints.values())
     t1_rows, t1_status = load_tier1_native_placements(site_gis_dir, known_sockets=set(socket_to_prop))
-    t1_emitted = t1_sky_dropped = t1_dedup = t1_wall_nudged = t1_oriented = 0
+    g_rows, g_status = load_tier1_native_placements(site_gis_dir, known_sockets=set(socket_to_prop), filename=GROUND_NATIVE_FILENAME)
+    for g_row in g_rows:
+        g_row["ground"] = True  # ground-grammar planting yields to every mapped / dressing tree (crown clearance)
+    t1_rows = t1_rows + g_rows  # Phase 5A lot-line fence panels ride the Tier 1 path (dedupe, sky + wall guards)
+    t1_emitted = t1_sky_dropped = t1_dedup = t1_wall_nudged = t1_oriented = t1_cross = t1_tree_facade = 0
+    t1_crown = 0
     prop_to_family = {}
     for sock_name, arch_name in socket_to_prop.items():
         prop_to_family.setdefault(str(arch_name).lower(), set()).add(tier1_family(sock_name))
@@ -1395,7 +1742,7 @@ def _collect_native_gtav_dressing_entities(
         z_rel = float(row["z_offset_m"])
         fam = tier1_family(row["socket"])
         rad = TIER1_FAMILY_DEDUP_M.get(fam, 1.0)
-        if z_rel < 1.0 and any(math.hypot(x_nu - px, y_nu - py) < rad for px, py in placed_by_family.get(fam, ())):
+        if not row.get("panel") and z_rel < 1.0 and any(math.hypot(x_nu - px, y_nu - py) < rad for px, py in placed_by_family.get(fam, ())):
             t1_dedup += 1
             continue
         if z_rel < 1.0 and fam in ("streetlight", "courtyard_light", "hydrant", "meter", "bollard") and not bldg_u.is_empty:
@@ -1407,19 +1754,39 @@ def _collect_native_gtav_dressing_entities(
                     k = TIER1_POLE_WALL_CLEAR_M / dwall
                     x_nu, y_nu = q.x + (x_nu - q.x) * k, q.y + (y_nu - q.y) * k
                     t1_wall_nudged += 1
+        if row.get("ground") and ground_plant_crowded(row["socket"], fam, x_nu, y_nu, placed_by_family):
+            t1_crown += 1  # a front-yard birch / shrub inside an existing street or courtyard tree's crown
+            continue
+        if z_rel < 1.0 and tier1_cross_conflict(fam, x_nu, y_nu, placed_by_family):
+            t1_cross += 1
+            continue
+        if fam == "tree" and z_rel < 1.0 and not bldg_u.is_empty and bldg_u.distance(Point(x_nu, y_nu)) < TIER1_TREE_FACADE_CLEAR_M:
+            t1_tree_facade += 1  # narrow sidewalk: no room for a crown between curb and storefront canopy
+            continue
         if sky_prop_violations([(row["socket"], x_nu, y_nu, z_rel)], footprint_list):
             t1_sky_dropped += 1
             continue
         hdg_nu = row["heading_deg"]
-        if row.get("auto_orient"):
-            hdg_nu = tier1_auto_heading(orientation, socket_to_prop.get(row["socket"], ""), x_nu, y_nu, road_u, hdg_nu)
+        row_arch = socket_to_prop.get(row["socket"], "")
+        if row.get("front_dir_nu"):
+            # site-anchored front (plaza bench toward its plaza, bleachers toward the court, booth toward the lot)
+            hdg_nu = front_heading_deg(orientation, row_arch, *row["front_dir_nu"])
             t1_oriented += 1
+        elif row.get("auto_orient"):
+            hdg_nu = tier1_auto_heading(orientation, row_arch, x_nu, y_nu, road_u, hdg_nu)
+            t1_oriented += 1
+        if row.get("panel"):
+            x_nu, y_nu = panel_pivot_xy(orientation, row_arch, x_nu, y_nu, hdg_nu)  # model's low-X end on the slot start
+        else:
+            x_nu, y_nu = centered_pivot_xy(orientation, row_arch, x_nu, y_nu, hdg_nu)
         wx, wy = nu_to_world(x_nu, y_nu)
-        _emit_prop(row["socket"], wx, wy, pad_z + z_rel, (rot_deg + hdg_nu) % 360.0, lod=200.0)
+        _emit_prop(row["socket"], wx, wy, pad_z + z_rel, (rot_deg + hdg_nu) % 360.0, lod=200.0,
+                   scale=float(row.get("scale") or 1.0))
         placed_by_family.setdefault(fam, []).append((x_nu, y_nu))
         t1_emitted += 1
     t1_status.update({"emitted": t1_emitted, "dropped_sky": t1_sky_dropped, "dedup_against_dressing": t1_dedup,
-                      "wall_nudged": t1_wall_nudged, "auto_oriented": t1_oriented})
+                      "wall_nudged": t1_wall_nudged, "auto_oriented": t1_oriented, "cross_family_cleared": t1_cross,
+                      "tree_facade_cleared": t1_tree_facade, "ground_plant_crown_cleared": t1_crown})
 
     kit_sockets_path = repo_root / "assets" / "kit_of_parts" / "native_prop_sockets.json"
     kit_sockets = json.loads(kit_sockets_path.read_text(encoding="utf-8")) if kit_sockets_path.is_file() else {}
@@ -1452,15 +1819,34 @@ def _collect_native_gtav_dressing_entities(
         qa["rooftop"] = {
             "placed": roof_count,
             "rejected_no_fit": roof_rejected,
+            "water_tanks": roof_tanks,
+            "cell_masts": roof_masts,
             "insets_m": dict(ROOFTOP_PROP_INSET_M),
             "sky_violations": sky_prop_violations(roof_props_nu, footprint_list),
         }
         qa["tier1_native_placements"] = t1_status
+        qa["ground_native_placements"] = g_status
         qa["tier2_modular_kit_placements"] = t2_status
         o_bad, o_checked = orientation_violations(directional_nu, roadbeds=road_u, orientation=orientation)
         qa["prop_orientation"] = {"checked": o_checked, "violations": o_bad[:40], "violation_count": len(o_bad)}
         qa["park_footpath_exclusion_m2"] = round(float(footpath_u.area), 1)
     return entities, breakable_added
+
+
+def _ground_cover_union(cl: dict[str, Any], key: str) -> Any:
+    """Union of a Phase 5A `ground_cover` ring list (campus_lawn / yard_turf / bare_soil)."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    polys = []
+    for item in ((cl.get("ground_cover") or {}).get(key) or []):
+        ext = item.get("ext") if isinstance(item, dict) else item
+        if ext and len(ext) >= 3:
+            pg = Polygon(ext, item.get("holes", []) if isinstance(item, dict) else [])
+            pg = pg if pg.is_valid else pg.buffer(0)
+            if not pg.is_empty:
+                polys.append(pg)
+    return unary_union(polys) if polys else Polygon()
 
 
 def slot_grass_instance_cap(slot_id: str, manifest: dict[str, Any], slots_manifest_path: Path | None = None) -> int:
@@ -1527,10 +1913,28 @@ def _plan_slot_grass(
         nu_to_world=nu_to_world,
         ground_z=pad_z + 0.04,
         buildings_nu=_union("buildings"),
-        blockers_nu=_union("park_footpaths"),
+        # bare soil, mulch beds, gravel and riprap (ground grammar `no_grass_rings`) never grow grass batches
+        blockers_nu=unary_union([g for g in (_union("park_footpaths"), _ground_cover_union(cl, "bare_soil_rings"),
+                                             _ground_cover_union(cl, "no_grass_rings")) if not g.is_empty]),
+        paved_nu=_paved_union(cl, _union),
         focus_nu=focus,
         settings=GrassSettings(max_instances_total=cap),
     )
+
+
+GRASS_PAVED_LAYERS = ("park_footpaths", "sidewalks", "plazas_and_parking_lots", "playgrounds", "pitches_and_pools", "roadbeds", "raised_medians")
+
+
+def _paved_union(cl: dict[str, Any], layer_union: Any) -> Any:
+    """Every hard surface grass must stay clear of: paved Layer 0 partitions + bike-lane surface tris."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    parts = [layer_union(k) for k in GRASS_PAVED_LAYERS]
+    tris = [Polygon([p[:2] for p in t]) for t in cl.get("bike_lane_surface_tris") or [] if len(t) == 3]
+    parts.append(unary_union([t for t in tris if t.is_valid and t.area > 1e-6]) if tris else Polygon())
+    parts = [g for g in parts if g is not None and not g.is_empty]
+    return unary_union(parts) if parts else Polygon()
 
 
 def _resolve_bound_material_and_flags(mat_name: str, *, is_stair_hint: bool = False) -> tuple[BoundMaterialType, int]:
@@ -1692,8 +2096,13 @@ def compile_mlo_to_fivem(
     texconv_path: Path = DEFAULT_TEXCONV_PATH,
     shared_txd_name: str | None = None,
     shared_txd_textures: list[str] | None = None,
+    asset_id: str | None = None,
 ) -> dict[str, Any]:
-    """Compile a Layer 2 `mlo_manifest.json` package into a standalone FiveM MLO + exterior resource."""
+    """Compile a Layer 2 `mlo_manifest.json` package into a standalone FiveM MLO + exterior resource.
+
+    `asset_id` overrides the name every archetype / stream file is derived from (default: the manifest
+    `mlo_id`). Dev hot-reload passes a per-deploy revision (`<mlo_id>_r<rev>`): a connected client keeps
+    archetypes it registered at connect time, so only fresh names let a rebuilt MLO swap without reconnecting."""
     mlo_dir = Path(mlo_dir)
     out_resource_dir = Path(out_resource_dir)
     game_target = coerce_game_target(game)
@@ -1708,7 +2117,13 @@ def compile_mlo_to_fivem(
         str(k): str(v) for k, v in (prop_map_doc.get("sockets") or {}).items()
     }
 
-    mlo_id = _sanitize_rage_name(manifest.get("mlo_id") or mlo_dir.name)
+    base_id = _sanitize_rage_name(manifest.get("mlo_id") or mlo_dir.name)
+    mlo_id = _sanitize_rage_name(asset_id) if asset_id else base_id
+
+    def _asset_name(stem: str) -> str:
+        """Drawable / bounds name from a GLB stem, carried over to the (revisioned) asset id."""
+        nm = _sanitize_rage_name(stem)
+        return mlo_id + nm[len(base_id):] if mlo_id != base_id and nm.startswith(base_id) else nm
     txd_name = f"{mlo_id}_pbr"
     stream_folder = "stream_enhanced" if game_target is GameTarget.GTA5_ENHANCED else "stream"
     stream_dir = out_resource_dir / stream_folder
@@ -1837,7 +2252,7 @@ def compile_mlo_to_fivem(
             glb_path = _resolve_slice_path(mlo_dir, glb_rel)
             if glb_path is None or not glb_path.is_file():
                 raise FileNotFoundError(f"Missing MLO room GLB {glb_rel} in {mlo_dir}")
-            mesh_arch = _sanitize_rage_name(glb_path.stem)
+            mesh_arch = _asset_name(glb_path.stem)
             used_names.append(mesh_arch)
             ydr_path = stream_dir / f"{mesh_arch}.ydr"
             ydr_bytes, (bb_min, bb_max, bs_centre, bs_radius) = _compile_glb_to_ydr(
@@ -1972,7 +2387,7 @@ def compile_mlo_to_fivem(
         c_hdg = float(chunk.get("heading_deg", ext_hdg_default))
         c_quat = heading_deg_to_ymap_quat(c_hdg)
 
-        hd_arch = _sanitize_rage_name(hd_glb_p.stem)
+        hd_arch = _asset_name(hd_glb_p.stem)
         used_names.append(hd_arch)
         quad = str(chunk.get("quadrant") or "").lower()
         if quad in ("nw", "ne", "sw", "se"):
@@ -2035,7 +2450,7 @@ def compile_mlo_to_fivem(
         lod_glb_p = _resolve_slice_path(mlo_dir, lod_rel) if lod_rel else None
         lod_parent_idx = -1
         if lod_glb_p is not None and lod_glb_p.is_file():
-            lod_arch = _sanitize_rage_name(lod_glb_p.stem)
+            lod_arch = _asset_name(lod_glb_p.stem)
             used_names.append(lod_arch)
             lod_ydr_p = stream_dir / f"{lod_arch}.ydr"
             lod_ydr_bytes, (l_min, l_max, l_ctr, l_rad) = _compile_glb_to_ydr(
@@ -2069,7 +2484,7 @@ def compile_mlo_to_fivem(
             slod_glb_p = _resolve_slice_path(mlo_dir, slod_rel) if slod_rel else None
             slod_parent_idx = -1
             if slod_glb_p is not None and slod_glb_p.is_file():
-                slod_arch = _sanitize_rage_name(slod_glb_p.stem)
+                slod_arch = _asset_name(slod_glb_p.stem)
                 used_names.append(slod_arch)
                 slod_ydr_p = stream_dir / f"{slod_arch}.ydr"
                 slod_ydr_bytes, (s_min, s_max, s_ctr, s_rad) = _compile_glb_to_ydr(
@@ -2233,6 +2648,7 @@ def compile_mlo_to_fivem(
         mlo_world_pos=mlo_wpos,
         available_textures=ytd_tex_names,
         game_target=game_target,
+        stats_out=dressing_qa.setdefault("decals", {}),
     )
     if det_res is not None:
         det_bytes, (d_min, d_max, d_ctr, d_rad) = det_res
@@ -2337,7 +2753,9 @@ def compile_mlo_to_fivem(
     mlo_inst = MloInstanceDef(
         archetype_name=mlo_id,
         position=Vector3(float(wpos[0]), float(wpos[1]), float(wpos[2])),
-        rotation=heading_deg_to_ymap_quat(hdg),
+        # MLO instances store a NON-inverted rotation (see `mlo_instance_quat`); the exterior shell entity in
+        # `_ext.ymap` uses the inverted entity convention, so both decode to the same world heading.
+        rotation=mlo_instance_quat(hdg),
         flags=int(YmapEntityFlags.IS_FIXED),
         lod_dist=tight_streaming_radius_m,
         lod_level=YmapLodLevel.DEPTH_ORPHANHD,
@@ -2530,6 +2948,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--enhanced", action="store_true", help="Force GTA V Enhanced (Gen9) stream_enhanced/ output via Alchemist adapter.")
     parser.add_argument("--alchemist", type=Path, default=DEFAULT_ALCHEMIST_PATH)
     parser.add_argument("--game", default="gta5_enhanced", choices=("gta5_enhanced", "gta5"))
+    parser.add_argument("--asset-revision", default=None,
+                        help="Dev hot-reload only: suffix every archetype/stream name (and the shared TXD parent) with _r<rev>")
     args = parser.parse_args(argv)
 
     if args.slot:
@@ -2542,6 +2962,7 @@ def main(argv: list[str] | None = None) -> int:
             enhanced=args.enhanced or (args.game == "gta5_enhanced"),
             game=args.game,
             alchemist_path=args.alchemist,
+            asset_revision=args.asset_revision,
         )
         print(
             f"Compiled MLO slot {rep['resource_name']} ({rep['archetype']}): "

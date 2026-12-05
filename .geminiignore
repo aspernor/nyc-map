@@ -1,0 +1,16 @@
+# Hidden from Gemini CLI's built-in file tools (map-mcp enforces the same rules for its own tools).
+# Secrets / license keys
+.env
+.env.*
+*.env
+server*.cfg
+*.pem
+*.key
+*.pfx
+*secret*
+*credential*
+settings.local.json
+# Large raw inputs: use map-mcp read_file (metadata + preview) instead
+pipeline/dl_*/
+pipeline/work/*.geojson
+preview/city-*.json

@@ -1,6 +1,7 @@
 {
  "linear_features": [
   {
+   "covered_frac": 0.956,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -59,9 +60,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R1C1:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -168,9 +171,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R1C3:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -201,9 +206,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R1C5:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -222,9 +229,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R1C6:R2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -303,9 +312,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C2:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -336,9 +347,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C3:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -357,9 +370,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R2C4:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -390,9 +405,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C5:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -419,9 +436,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R3C1:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -444,9 +463,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R3C2:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -465,9 +486,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R3C4:R1"
   },
   {
+   "covered_frac": 0.002,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -486,9 +509,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "skipped:centerline_without_side_or_width",
    "source": "studio:atlas:R3C5:R5"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -547,9 +572,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R4C1:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -568,9 +595,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C3:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -585,9 +614,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C4:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -610,9 +641,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R5C1:R3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -635,9 +668,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R5C3:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -652,9 +687,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R5C4:R2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -709,9 +746,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R6C3:R4"
   },
   {
+   "covered_frac": 0.06,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -734,9 +773,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "skipped:centerline_without_side_or_width",
    "source": "studio:atlas:R6C4:R4"
   },
   {
+   "covered_frac": 0.713,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -775,9 +816,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R7C3:R3"
   },
   {
+   "covered_frac": 0.766,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -820,9 +863,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R8C2:R1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -845,9 +890,11 @@
    ],
    "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R8C3:R4"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -862,9 +909,11 @@
    ],
    "name": "Dedicated Class III Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R3C8:R4"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -883,9 +932,11 @@
    ],
    "name": "Dedicated Class III Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C7:R8"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_lane",
    "line_nu": [
@@ -900,9 +951,11 @@
    ],
    "name": "Dedicated Class III Bike Lane - Painted Buffer & White/Green Lane Markings",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C8:R4"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -929,9 +982,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R1C3:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -958,9 +1013,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C2:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -979,9 +1036,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C3:T2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -996,9 +1055,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R3C1:T2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1021,9 +1082,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R3C2:T2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1046,9 +1109,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R4C1:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1075,9 +1140,11 @@
    ],
    "name": "Harlem River Drive Greenway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R5C1:T2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1096,9 +1163,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R1C5:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1117,9 +1186,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R1C6:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1138,9 +1209,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R2C4:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1155,9 +1228,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R2C5:T2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1180,9 +1255,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R3C4:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1197,9 +1274,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C3:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1214,9 +1293,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R4C4:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1231,9 +1312,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R5C3:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1288,9 +1371,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:osm_cycleway_path",
    "source": "studio:atlas:R6C3:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1329,9 +1414,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R7C3:T1"
   },
   {
+   "covered_frac": 0.738,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1362,9 +1449,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R8C2:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": null,
    "kind": "bike_path",
    "line_nu": [
@@ -1379,9 +1468,11 @@
    ],
    "name": "Roberto Clemente State Park Cycleway - Paved Asphalt Greenway / Bike Path",
    "poly_nu": null,
+   "resolution": "covered:dot_bike_lane",
    "source": "studio:atlas:R8C3:T1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1396,9 +1487,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C2:F1"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1417,9 +1510,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C3:F4"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1466,9 +1561,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C3:F5"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1487,9 +1584,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C3:F6"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1512,9 +1611,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C4:F2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1533,9 +1634,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R6C4:F3"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1566,9 +1669,11 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R7C3:F2"
   },
   {
+   "covered_frac": 1.0,
    "height_m": 1.9,
    "kind": "fence",
    "line_nu": [
@@ -1583,6 +1688,7 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_or_site_fence",
    "source": "studio:atlas:R8C2:F2"
   },
   {
@@ -1600,6 +1706,7 @@
    ],
    "name": "Perimeter Fence Line (1.9m High)",
    "poly_nu": null,
+   "resolution": "skipped:no_geometry",
    "source": "studio:atlas:R8C3:F2"
   },
   {
@@ -1608,6 +1715,7 @@
    "line_nu": null,
    "name": "Perimeter Security Gate (2.1m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_gate_node",
    "source": "studio:atlas:R6C3:F2",
    "xy_nu": [
     -113.34,
@@ -1620,6 +1728,7 @@
    "line_nu": null,
    "name": "Perimeter Security Gate (2.1m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_gate_node",
    "source": "studio:atlas:R6C3:F3",
    "xy_nu": [
     -83.7,
@@ -1632,6 +1741,7 @@
    "line_nu": null,
    "name": "Perimeter Security Lift Gate (2.1m High)",
    "poly_nu": null,
+   "resolution": "covered:osm_gate_node",
    "source": "studio:atlas:R3C5:F1",
    "xy_nu": [
     59.78,

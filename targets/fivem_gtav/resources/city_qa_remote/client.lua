@@ -112,7 +112,20 @@ RegisterNetEvent('city_qa_remote:run', function(req)
             interior_ped = interiorId,
             interior_cam = camInteriorId,
             room_hash = roomHash,
+            -- what the engine itself rendered: the room the viewport is in, and the placement it uses
         }
+        local okVp, vpRoom = pcall(GetRoomKeyForGameViewport)
+        telemetry.viewport_room = okVp and vpRoom or nil
+        if camInteriorId ~= 0 then
+            local okInt, err = pcall(function()
+                local px, py, pz = GetInteriorPosition(camInteriorId)
+                if type(px) ~= 'number' then px, py, pz = px.x, px.y, px.z end
+                local qx, qy, qz, qw = GetInteriorRotation(camInteriorId)
+                telemetry.interior_cam_pos = { x = px, y = py, z = pz }
+                telemetry.interior_cam_rot = { x = qx, y = qy, z = qz, w = qw }
+            end)
+            if not okInt then telemetry.interior_err = tostring(err) end
+        end
         if type(req.check_models) == 'table' then
             local models = {}
             for _, mname in ipairs(req.check_models) do
@@ -120,6 +133,67 @@ RegisterNetEvent('city_qa_remote:run', function(req)
                 models[mname] = (IsModelInCdimage(h) == 1 or IsModelInCdimage(h) == true) and (IsModelValid(h) == 1 or IsModelValid(h) == true)
             end
             telemetry.models = models
+        end
+        if type(req.model_dims) == 'table' then
+            -- bounding-box size (x, y, z metres) of vanilla/streamed models, for picking props by real size
+            local dims = {}
+            for _, mname in ipairs(req.model_dims) do
+                local h = GetHashKey(mname)
+                if IsModelInCdimage(h) then
+                    RequestModel(h)
+                    local td = GetGameTimer() + 2000
+                    while not HasModelLoaded(h) and GetGameTimer() < td do Wait(25) end
+                    local mn, mx = GetModelDimensions(h)
+                    dims[mname] = { mx.x - mn.x, mx.y - mn.y, mx.z - mn.z, min = { mn.x, mn.y, mn.z }, max = { mx.x, mx.y, mx.z } }
+                    SetModelAsNoLongerNeeded(h)
+                else
+                    dims[mname] = false
+                end
+            end
+            telemetry.model_dims = dims
+        end
+        if type(req.texture_res) == 'table' then
+            -- {txd, texture} pairs: resolution the client resolves (4x4 = missing in the loaded dictionary)
+            local tres = {}
+            for _, pair in ipairs(req.texture_res) do
+                local txd, tex = pair[1], pair[2]
+                RequestStreamedTextureDict(txd, false)
+                local td = GetGameTimer() + 2000
+                while not HasStreamedTextureDictLoaded(txd) and GetGameTimer() < td do Wait(25) end
+                local r = GetTextureResolution(txd, tex)
+                tres[txd .. '/' .. tex] = { r.x, r.y }
+            end
+            telemetry.texture_res = tres
+        end
+        if type(req.find_models) == 'table' then
+            -- {x, y, z, radius, model}: nearest world object of that model (map ymap props included) -> distance or false
+            local found = {}
+            for i, q in ipairs(req.find_models) do
+                local x, y, z, r, m = tonumber(q[1]), tonumber(q[2]), tonumber(q[3]), tonumber(q[4]) or 5.0, q[5]
+                RequestCollisionAtCoord(x, y, z)
+                local obj = GetClosestObjectOfType(x, y, z, r, GetHashKey(m), false, false, false)
+                if obj ~= 0 then
+                    local c = GetEntityCoords(obj)
+                    found[i] = { model = m, dist = #(c - vector3(x, y, z)), x = c.x, y = c.y, z = c.z }
+                else
+                    found[i] = { model = m, dist = false }
+                end
+            end
+            telemetry.find_models = found
+        end
+        if req.atmosphere then
+            -- nyc_atmosphere (/nycaura) state as the client sees it right now
+            local okSt, st = pcall(function() return exports.nyc_atmosphere:status() end)
+            local okN, curName = pcall(GetTimecycleModifierNameByIndex, GetTimecycleModifierIndex())
+            telemetry.atmosphere = {
+                status = okSt and st or tostring(st),
+                active_index = GetTimecycleModifierIndex(),
+                active_name = okN and curName or nil,
+                weather_prev = GetPrevWeatherTypeHashName(),
+                weather_next = GetNextWeatherTypeHashName(),
+                overcast_hash = GetHashKey('OVERCAST'),
+                clock = { GetClockHours(), GetClockMinutes() },
+            }
         end
         if type(req.check_resources) == 'table' then
             local resources = {}

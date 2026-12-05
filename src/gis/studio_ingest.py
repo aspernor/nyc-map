@@ -327,6 +327,14 @@ def roof_bucket(roof: dict[str, Any]) -> tuple[str, tuple[float, float, float] |
     return b, clamped
 
 
+def roof_bucket_material(bucket: str, color_name: str = "") -> str:
+    """Roof material: the grammar's table for all 9 Studio roof names (bright white membranes clamp to a
+    weathered light grey; shingles split charcoal / grey / terracotta), else the bucket material."""
+    from src.gis.ground_grammar import roof_material
+
+    return roof_material(color_name) or ROOF_BUCKET_MATERIAL[bucket]
+
+
 MATERIAL_NAME_HINTS: dict[str, tuple[str, ...]] = {
     "WallSurface_Siding_SlateBlue": ("slate", "blue", "steel"),
     "WallSurface_Siding_Sage": ("sage", "olive", "green"),
@@ -339,9 +347,27 @@ def _chroma(c: tuple[float, float, float]) -> tuple[float, float, float]:
     return tuple(v / y for v in c)  # type: ignore[return-value]
 
 
-def nearest_bucket_material(bucket: str, rgb: tuple[float, float, float] | None, color_name: str = "") -> str:
-    """Shared-PBR material within the bucket: the Studio colour name first, then hue (chromaticity) with
+def nearest_bucket_material(bucket: str, rgb: tuple[float, float, float] | None, color_name: str = "",
+                            height_m: float | None = None) -> str:
+    """Shared-PBR material, then the grammar's scale rule (siding / stucco above house height -> masonry)."""
+    from src.gis.ground_grammar import scale_facade_material
+
+    return scale_facade_material(_nearest_bucket_material(bucket, rgb, color_name), height_m)
+
+
+def _nearest_bucket_material(bucket: str, rgb: tuple[float, float, float] | None, color_name: str = "") -> str:
+    """Shared-PBR material: the facade grammar's table for the Studio colour name first (all 19 census
+    names, `src/gis/ground_grammar.py`), else within the bucket by name hint, then hue (chromaticity) with
     a light luminance term, so a mid-blue clapboard never resolves to white siding just by brightness."""
+    from src.gis.ground_grammar import MATERIAL_MEAN_RGB, facade_material
+
+    named = facade_material(color_name)
+    if named:
+        means = {m: (MATERIAL_MEAN_RGB.get(m) or next((v[m] for v in BUCKET_MATERIALS.values() if m in v), None)) for m in named}
+        if len(named) == 1 or rgb is None or any(v is None for v in means.values()):
+            return named[0]
+        return min(named, key=lambda m: sum((a - b) ** 2 for a, b in zip(_chroma(means[m]), _chroma(rgb)))
+                   + 0.5 * (luma(means[m]) - luma(rgb)) ** 2)
     cands = BUCKET_MATERIALS.get(bucket) or BUCKET_MATERIALS["red_brick"]
     name = str(color_name or "").lower()
     for mat, words in MATERIAL_NAME_HINTS.items():

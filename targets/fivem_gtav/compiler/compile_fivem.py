@@ -146,6 +146,7 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
+    "Ground_YardPaving": "collision_ground_concrete",
     "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     "WaterSurface": "collision_none",
@@ -326,6 +327,22 @@ def heading_deg_to_ymap_quat(heading_deg: float) -> Quaternion:
     if abs(half_rad) <= 1e-12:
         return Quaternion(0.0, 0.0, 0.0, 1.0)
     return Quaternion(0.0, 0.0, -math.sin(half_rad), math.cos(half_rad)).normalized()
+
+
+def mlo_instance_quat(heading_deg: float) -> Quaternion:
+    """Placement quaternion for a `CMloInstanceDef` (MLO interior instance).
+
+    Unlike plain `CEntityDef`s, RAGE (and CodeWalker / fivefury `MloInstanceDef.world_rotation`) reads an MLO
+    instance's rotation as-is, NOT inverted: `(0, 0, +sin(h/2), cos(h/2))`. Using the entity convention here
+    mirrors the interior's heading (h -> -h) about the door pivot, so the rooms land outside the exterior shell.
+    In-game check (bx_rpt, 2026-12-03): a build with the entity convention stored (0,0,-0.890,-0.457) for
+    h = 234.35; GET_INTERIOR_ROTATION returned that quaternion and the viewport entered ROOM_01 only at the
+    125.65 deg (mirrored) position.
+    """
+    half_rad = math.radians(float(heading_deg)) * 0.5
+    if abs(half_rad) <= 1e-12:
+        return Quaternion(0.0, 0.0, 0.0, 1.0)
+    return Quaternion(0.0, 0.0, math.sin(half_rad), math.cos(half_rad)).normalized()
 
 
 def _resolve_slice_path(slice_dir: Path, raw_path: str | Path | None) -> Path | None:
@@ -654,6 +671,22 @@ def _ytd_cache_put(key: str | None, ytd_path: Path, names: list[str]) -> None:
         pass
 
 
+def _shared_map_parents() -> dict[str, str]:
+    import sys as _sys
+
+    _root = str(Path(__file__).resolve().parents[3])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    try:
+        from src.gis.ground_grammar import SHARED_MAP_PARENT
+    except ImportError:  # compiler used standalone: no variants
+        return {}
+    return {k.lower(): v.lower() for k, v in SHARED_MAP_PARENT.items()}
+
+
+_SHARED_MAP_PARENT_LOWER = _shared_map_parents()
+
+
 def _match_material_textures(
     mat_name: str,
     available_textures: list[str],
@@ -695,6 +728,8 @@ def _match_material_textures(
 
     normal_match: str | None = None
     base_stem = re.sub(r"_(albedo|basecolor|diff|diffuse|color|d)$", "", diffuse_match.lower())
+    # Grammar albedo variants share their parent's normal + specular maps (one extra texture each)
+    parent = _SHARED_MAP_PARENT_LOWER.get(clean.lower(), "")
     for nprobe in (
         f"{clean}_normal",
         f"{clean}_nrm",
@@ -702,6 +737,7 @@ def _match_material_textures(
         f"{base_stem}_normal",
         f"{base_stem}_nrm",
         f"{base_stem}_n",
+        *((f"{parent}_normal",) if parent else ()),
     ):
         if nprobe in by_lower:
             normal_match = by_lower[nprobe]
@@ -713,6 +749,7 @@ def _match_material_textures(
         f"{clean}_spec",
         f"{base_stem}_specular",
         f"{base_stem}_spec",
+        *((f"{parent}_specular",) if parent else ()),
     ):
         if sprobe in by_lower:
             specular_match = by_lower[sprobe]
@@ -875,8 +912,10 @@ def compile_shared_pbr_resource(
     ytd_path = stream_dir / f"{shared_txd_name}.ytd"
     report_path = res_dir / "shared_pbr_report.json"
 
-    # Reuse already-compiled shared resource if present and valid
-    if ytd_path.is_file() and report_path.is_file():
+    # Reuse already-compiled shared resource if present, valid and not older than any source texture
+    src_files = [p for p in Path(pbr_dir).iterdir() if p.is_file()] if Path(pbr_dir).is_dir() else []
+    newest_src = max((p.stat().st_mtime for p in src_files), default=0.0)
+    if ytd_path.is_file() and report_path.is_file() and ytd_path.stat().st_mtime >= newest_src:
         try:
             rep = json.loads(report_path.read_text(encoding="utf-8"))
             if rep.get("game") == game_target.value and rep.get("texture_names"):
@@ -2453,8 +2492,13 @@ def compile_slot_to_fivem(
     texconv_path: Path = DEFAULT_TEXCONV_PATH,
     alchemist_path: Path | None = DEFAULT_ALCHEMIST_PATH,
     generate_navmesh: bool = False,
+    asset_revision: str | None = None,
 ) -> dict[str, Any]:
     """Compile a single parcel into an isolated FiveM resource ``[slots]/nyc_slot_<slot_id>_<proc|mlo>``.
+
+    ``asset_revision`` (mlo mode, dev hot-reload only): the resource folder keeps its name, but every
+    archetype / stream file becomes ``<resource>_r<rev>_*`` and the shared TXD parent ``<shared>_r<rev>``
+    (the caller ships the shared ``.ytd`` under that name). Production builds never pass it.
 
     Guarantees:
       - Standalone resource folder with its own ``fxmanifest.lua``, ``.ydr``,
@@ -2513,15 +2557,18 @@ def compile_slot_to_fivem(
             shared_txd_name=shared_txd_name,
         )
 
+        rev = _sanitize_rage_name(str(asset_revision)) if asset_revision else ""
         base_report = compile_mlo_to_fivem(
             mlo_dir=ir_dir,
             out_resource_dir=out_resource_dir,
             game=target_game,
             prop_map_path=prop_map_path,
             texconv_path=texconv_path,
-            shared_txd_name=shared_txd_name,
+            shared_txd_name=f"{shared_txd_name}_r{rev}" if rev else shared_txd_name,
             shared_txd_textures=list(shared_pbr_rep.get("texture_names") or []),
+            asset_id=f"{resource_name}_r{rev}" if rev else None,
         )
+        base_report["asset_revision"] = rev or None
 
     # Tightly clamp slot .ymap streamingExtents & entitiesExtents (leave exterior LOD/occluder YMAPs unclamped)
     stream_folder = "stream_enhanced" if target_game is GameTarget.GTA5_ENHANCED else "stream"
@@ -2535,6 +2582,9 @@ def compile_slot_to_fivem(
             or yname.endswith("_ext_lod.ymap")
             or yname.endswith("_ext.ymap")
             or yname.endswith("_occl.ymap")
+            # grass batches cover every lawn of the 1:1 slice (well past the slot footprint); clamping their
+            # extents to the footprint made GTA cull the whole grass ymap whenever the camera faced away from it
+            or yname.endswith("_grass.ymap")
         ):
             continue
         clamp_rad = min(float(slot["streaming_radius_m"]), eff_mlo_rad) if mode == "mlo" else float(slot["streaming_radius_m"])

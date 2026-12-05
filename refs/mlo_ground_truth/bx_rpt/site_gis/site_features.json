@@ -20114,16 +20114,16 @@
     "sidewalk_lamps": 55
   },
   "compiled_registry_counts": {
-    "hard": 233,
-    "placed": 135,
+    "hard": 240,
+    "placed": 373,
     "rejected": {
       "street_lamp": 4,
       "fire_hydrant": 1,
       "keep_right_beacon": 7,
-      "tree": 1,
+      "tree": 40,
       "playground_structure": 1,
       "bench": 1,
-      "muni_meter": 2
+      "muni_meter": 6
     }
   }
 }

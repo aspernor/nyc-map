@@ -1,0 +1,144 @@
+{
+ "slot": "bx_rpt",
+ "started": "2026-12-03 08:27:05",
+ "shots": [
+  {
+   "set": "p4",
+   "file": "01_walkin_entrance.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2753.8701171875,
+    "z": 7.75,
+    "heading": -138.1655731201172,
+    "pitch": 0.93199151754379,
+    "ground_z": 36.13319396972656,
+    "ground_found": true,
+    "x": 1201.3599853515625
+   }
+  },
+  {
+   "set": "p4",
+   "file": "02_garage_deck.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2737.6298828125,
+    "z": 28.71999931335449,
+    "heading": -167.242919921875,
+    "pitch": -12.56660175323486,
+    "ground_z": 37.09664916992187,
+    "ground_found": true,
+    "x": 1181.0999755859375
+   }
+  },
+  {
+   "set": "p4",
+   "file": "03_residential_gables.jpg",
+   "ok": true,
+   "interior_cam": 0,
+   "cam": {
+    "y": 2781.93994140625,
+    "z": 10.5,
+    "heading": -179.1864013671875,
+    "pitch": 2.39168214797973,
+    "ground_z": 50.42280578613281,
+    "ground_found": true,
+    "x": 1458.3599853515625
+   }
+  },
+  {
+   "set": "p4",
+   "file": "04_rpt_tower_facade.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2788.669921875,
+    "z": 11.0,
+    "heading": 94.35478973388672,
+    "pitch": 27.55314636230468,
+    "ground_z": 33.70674133300781,
+    "ground_found": true,
+    "x": 1217.510009765625
+   }
+  },
+  {
+   "set": "p5",
+   "file": "p5_01_campus_lawns.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2626.68994140625,
+    "z": 13.0,
+    "heading": -36.51874160766601,
+    "pitch": -11.69034576416015,
+    "ground_z": 6.0405044555664,
+    "ground_found": true,
+    "x": 1111.5400390625
+   }
+  },
+  {
+   "set": "p5",
+   "file": "p5_02_backyard_fences.jpg",
+   "ok": true,
+   "interior_cam": 0,
+   "cam": {
+    "y": 2674.889892578125,
+    "z": 19.0,
+    "heading": 112.4874038696289,
+    "pitch": -31.38221740722656,
+    "ground_z": 6.04012298583984,
+    "ground_found": true,
+    "x": 1459.72998046875
+   }
+  },
+  {
+   "set": "p5",
+   "file": "p5_03_crosswalk_zfight.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2772.18994140625,
+    "z": 7.69999980926513,
+    "heading": -51.24005126953125,
+    "pitch": -6.7740797996521,
+    "ground_z": 48.16790771484375,
+    "ground_found": true,
+    "x": 1355.7900390625
+   }
+  },
+  {
+   "set": "p5",
+   "file": "p5_04_bike_lane_fences.jpg",
+   "ok": true,
+   "interior_cam": 120834,
+   "cam": {
+    "y": 2753.39990234375,
+    "z": 7.80000019073486,
+    "heading": -28.91223335266113,
+    "pitch": -1.18160414695739,
+    "ground_z": 36.73796844482422,
+    "ground_found": true,
+    "x": 1130.4000244140625
+   }
+  }
+ ],
+ "stale_shared_textures": [],
+ "walkin_probe": {
+  "cam": [
+   1209.13,
+   2745.84,
+   7.6
+  ],
+  "interior_cam": 120834,
+  "interior_yaw": 234.35,
+  "expected_yaw": 234.35,
+  "viewport_room": -1790395016,
+  "viewport_in_room": true,
+  "yaw_ok": true,
+  "screenshot_ok": true,
+  "pass": true,
+  "file": "qa_shots/phase4/p4_walkin_inside.jpg"
+ },
+ "finished": "2026-12-03 08:28:53"
+}

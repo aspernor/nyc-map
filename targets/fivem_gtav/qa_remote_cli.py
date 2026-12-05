@@ -41,6 +41,10 @@ def run_qa_request(
     check_models: list[str] | None = None,
     check_resources: list[str] | None = None,
     check_txds: list[str] | None = None,
+    model_dims: list[str] | None = None,
+    texture_res: list[list[str]] | None = None,
+    find_models: list[list] | None = None,
+    atmosphere: bool = False,
     settle_ms: int = 1200,
     width: int = 1920,
     height: int = 1080,
@@ -74,6 +78,14 @@ def run_qa_request(
         payload["check_resources"] = check_resources
     if check_txds:
         payload["check_txds"] = check_txds
+    if model_dims:
+        payload["model_dims"] = model_dims
+    if texture_res:
+        payload["texture_res"] = texture_res
+    if find_models:
+        payload["find_models"] = find_models
+    if atmosphere:
+        payload["atmosphere"] = True
 
     req_file = dest / "qa_cmd.json"
     res_file = dest / "qa_res.json"

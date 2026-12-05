@@ -54,6 +54,8 @@ from src.gis.road_graph import (  # noqa: E402
 )
 from src.gis.spatial_registry import SpatialOccupancyRegistry, make_oriented_rect  # noqa: E402
 from src.gis.street_furniture import nudge_pole_off_wall  # noqa: E402
+from src.gis import land_cover as lc6  # noqa: E402
+from src.gis import ground_grammar as ggr  # noqa: E402
 from src.gis.mesh_hygiene import (  # noqa: E402
     build_crack_seal_underlay,
     quality_triangulate_polygon,
@@ -2240,6 +2242,145 @@ def _detect_road_parking_orientation(rd: dict[str, Any]) -> str:
     return "parallel"
 
 
+def _phase5a_land_cover(*, sid: str, origin_lat: float, origin_lon: float, slice_box: Polygon, land_1to1_nu: Any,
+                        site_gis_dir: Path, buildings: list[dict[str, Any]], ground_bldgs_u: Any, roadbeds_u: Any,
+                        blocked_u: Any, roads: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], Any, Any, list[dict[str, Any]]]:
+    """6-inch land cover -> (ground_cover doc, new lawn polygons, bare soil, native lot-fence rows).
+
+    The NYC Ground & Material Grammar (`src/gis/ground_grammar.py`) sets the frontage-aware street band and
+    partitions every classified parcel (yards, walkways, driveways, patios, campus lawns, play yards, ...)."""
+    doc: dict[str, Any] = {"source": None, "areas_m2": {}}
+    empty = Polygon()
+    minx, miny, maxx, maxy = slice_box.bounds
+    s_lat, w_lon = local_en_to_wgs84(minx, miny, origin_lat, origin_lon)
+    n_lat, e_lon = local_en_to_wgs84(maxx, maxy, origin_lat, origin_lon)
+    key = f"{sid}_{origin_lat:.5f}_{origin_lon:.5f}"
+    crop = lc6.fetch_land_cover_crop((w_lon, s_lat, e_lon, n_lat), key)
+    if crop is None:
+        doc["status"] = "land cover unavailable: OSM-only ground kept"
+        return doc, empty, empty, []
+    # Street sidewalks stay concrete: planimetric sidewalk polygons + a 4.5 m strip along every roadbed
+    sw_polys: list[Polygon] = []
+    sw_file = site_gis_dir / "planimetrics" / "sidewalks.geojson"
+    if sw_file.is_file():
+        try:
+            for feat in json.loads(sw_file.read_text(encoding="utf-8")).get("features") or []:
+                gg = _geojson_geom_to_nu(feat.get("geometry") or {}, origin_lat, origin_lon)
+                if gg is not None and not gg.is_empty:
+                    sw_polys.extend(_iter_polygons(gg.intersection(slice_box)))
+        except Exception:
+            pass
+    sw_planim_u = unary_union(sw_polys).buffer(0) if sw_polys else empty
+    street_u = unary_union([x for x in (roadbeds_u, sw_planim_u) if x is not None and not x.is_empty]) if (not roadbeds_u.is_empty or sw_polys) else empty
+
+    # Tax lots (NYC Digital Tax Map, BBL) -> yard vs campus lawns + interior lot-line fences
+    lots: list[dict[str, Any]] = []
+    lots_doc = _fetch_single_nyc_dataset("tax_lots", "nst5-iqiu", w_lon, s_lat, e_lon, n_lat,
+                                         site_gis_dir / "planimetrics" / "tax_lots.geojson")
+    for feat in lots_doc.get("features") or []:
+        gg = _geojson_geom_to_nu(feat.get("geometry") or {}, origin_lat, origin_lon)
+        if gg is not None and not gg.is_empty:
+            for poly in _iter_polygons(gg.buffer(0)):
+                lots.append({"bbl": str((feat.get("properties") or {}).get("bbl") or ""), "poly": poly})
+    lot_source = "nyc_digital_tax_map"
+    if not lots:
+        lots = lc6.voronoi_lots(buildings, land_1to1_nu, street_u)
+        lot_source = "voronoi_fallback"
+    refs_dir = site_gis_dir.parent.parent
+    pluto_by_bbl = lc6.load_pluto_classes(refs_dir / sid / "gis" / "pluto_lots.json")
+    for bbl, cls in _studio_classes_by_bbl().items():  # PLUTO class per BBL from the Studio census (all slots)
+        pluto_by_bbl.setdefault(bbl, {"bbl": bbl, "bldgclass": cls})
+    lots = lc6.lot_classes(lots, buildings, pluto_by_bbl)
+    # Frontage-aware public sidewalk: local 2.4 m, avenues / arterials / commercial corridors 4.0 m, plus the
+    # real planimetric sidewalk polygons; everything inside a parcel beyond it follows the lot grammar.
+    band_u, band_stats = ggr.street_band(roads or [], roadbeds_u, lots)
+    street_strip = unary_union([x for x in (band_u, sw_planim_u) if x is not None and not x.is_empty]) if not street_u.is_empty else empty
+    cut = unary_union([x for x in (ground_bldgs_u, street_strip, blocked_u) if x is not None and not x.is_empty])
+    doc["street_band"] = band_stats
+    # Canopy over residential yard lots resolves to yard floor (lawn/beds), not to the nearest driveway paving
+    yard_lots_u = unary_union([lt["poly"] for lt in lots if lt.get("yard")]) if any(lt.get("yard") for lt in lots) else empty
+    planted_u = yard_lots_u.difference(street_strip) if not street_strip.is_empty and not yard_lots_u.is_empty else yard_lots_u
+    g = lc6.land_cover_ground(crop, origin_lat, origin_lon, planted_nu=planted_u if not planted_u.is_empty else None)
+    doc.update({"source": "NYC Land Cover 2017 (6-inch, NYC OTI / data.source.coop betanyc)", "crop": crop.name,
+                "cell_m": g["cell_m"], "source_fractions": g["source_fractions"], "resolved_fractions": g["resolved_fractions"],
+                "yard_open_cover": g.get("yard_open_cover")})
+    lawn = g["lawn"].intersection(land_1to1_nu).intersection(slice_box)
+    if not cut.is_empty:
+        lawn = lawn.difference(cut)
+    lawn = lc6._clean(lawn.buffer(0), close_m=0.05, min_area_m2=lc6.LAWN_MIN_AREA_M2, simplify_m=0.05)
+    soil = g["soil"].intersection(lawn).buffer(0) if not lawn.is_empty else empty
+
+    campus, yard = lc6.split_lawns(lawn, lots)
+    # Real roofs from the 6-inch land cover too: fences stop at walls even where a footprint is missing/offset
+    fence_bldgs_u = unary_union([x for x in (ground_bldgs_u, g.get("building")) if x is not None and not x.is_empty])
+    # Lot grammar: parcel-voted yards (6-inch land cover grass + soil + canopy-resolved lawn), walkways,
+    # driveways, patios, campus lawns, play yards, plazas, parking, aprons, vacant lots
+    green_u = unary_union([x for x in (g["lawn"], g["soil"]) if x is not None and not x.is_empty]) if not g["lawn"].is_empty else g["soil"]
+    small = [Polygon(b["ring"]).buffer(0) for b in buildings if len(b.get("ring") or []) >= 3
+             and Polygon(b["ring"]).buffer(0).area <= ggr.ACCESSORY_MAX_AREA_M2 and float(b.get("height_m") or 0.0) <= 4.5]
+    grammar = ggr.partition_lots(lots, buildings_u=ground_bldgs_u, street_band_u=street_strip, green_u=green_u,
+                                lawn_u=lawn, accessory_u=unary_union(small) if small else empty,
+                                roadbeds_u=roadbeds_u)
+    fence_lawn = unary_union([grammar["kinds"][k] for k in ("rear_turf", "front_turf") if k in grammar["kinds"]] + [lawn])
+    runs = lc6.lot_fence_runs(lots, street_u=street_u, buildings_u=fence_bldgs_u, lawn_u=fence_lawn,
+                              min_run_m=ggr.SPUR_MIN_M,
+                              keep_out_u=unary_union([x for x in (blocked_u, slice_box.exterior.buffer(2.0),
+                                                                  grammar["fence_keep_out"].buffer(0.3) if not grammar["fence_keep_out"].is_empty else None)
+                                                      if x is not None and not x.is_empty]))
+    runs = [r for r in runs if land_1to1_nu.contains(Point(r[0])) and land_1to1_nu.contains(Point(r[-1]))]
+    grammar_rows = [r for r in grammar["placements"] if land_1to1_nu.contains(Point(r["xy_nu"]))]
+    lot_line_rows = ggr.rear_fence_rows(runs, lots, lc6.fence_panel_placements)  # detached yards: privacy fence mix
+    # a lot line the grammar already fenced (play yard / vacant / parking, with its gate) is not tiled twice
+    fence_rows = ggr.drop_shadowed_fence_rows(lot_line_rows, grammar_rows)
+    doc["lot_fence_shadowed_dropped"] = len(lot_line_rows) - len(fence_rows)
+    fence_rows += grammar_rows
+    doc["ground_grammar"] = grammar["stats"]
+    doc["_grammar"] = {"kinds": grammar["kinds"], "lot_styles": grammar["lot_styles"], "stall_lines": grammar["stall_lines"],
+                       "street_band": street_strip}
+    doc["lots"] = {"source": lot_source, "count": len(lots), "yard_lots": sum(1 for x in lots if x.get("yard")),
+                   "truncated": len(lots_doc.get("features") or []) >= 2000}
+    doc["lot_fence_runs"] = runs
+    doc["lot_fence_panels"] = len(fence_rows)
+    doc["_campus_lawn_geom"], doc["_yard_turf_geom"], doc["_bare_soil_geom"] = campus, yard, soil
+    doc["_yard_paving_mask"] = planted_u  # residential yard lots off the street strip: patios/driveways, not sidewalk
+    doc["new_lawn_m2"] = round(float(lawn.area), 1)
+    return doc, lawn, soil, fence_rows
+
+
+_STUDIO_CLASSES: dict[str, str] | None = None
+
+
+def _studio_classes_by_bbl() -> dict[str, str]:
+    """BBL -> PLUTO building class from the Studio colour census (refs/studio_exports), cached per process."""
+    global _STUDIO_CLASSES
+    if _STUDIO_CLASSES is None:
+        _STUDIO_CLASSES = {}
+        path = REPO_ROOT / "refs" / "studio_exports" / "all_18_mlos_building_colors.json"
+        try:
+            for mlo in json.loads(path.read_text(encoding="utf-8")).get("mlos") or []:
+                for b in mlo.get("buildings") or []:
+                    bbl, cls = str(b.get("bbl") or "").split(".")[0].strip(), str(b.get("bldg_class") or "").strip()
+                    if bbl and cls:
+                        _STUDIO_CLASSES.setdefault(bbl, cls)
+        except (OSError, ValueError):
+            pass
+    return _STUDIO_CLASSES
+
+
+def _minus(a: Any, b: Any) -> Any:
+    if a is None or a.is_empty or b is None or b.is_empty:
+        return a
+    return a.difference(b).buffer(0)
+
+
+def _write_ground_native_placements(site_gis_dir: Path, ground_cover_doc: dict[str, Any], rows: list[dict[str, Any]]) -> None:
+    """Native props derived from public ground data (same row schema as tier1_native_placements.json)."""
+    out = site_gis_dir / "ground_native_placements.json"
+    doc = {"schema_version": 1, "source": {"generator": "pipeline/scripts/fetch_slot_site_data.py (Phase 5A)",
+                                           "lots": ground_cover_doc.get("lots")}, "placements": rows}
+    out.write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
+
+
 def compile_constrained_site_layers(
     *,
     sid: str,
@@ -2416,11 +2557,24 @@ def compile_constrained_site_layers(
     if not roadbeds_raw_u.is_empty and not trench_carve_u.is_empty:
         roadbeds_raw_u = roadbeds_raw_u.difference(trench_carve_u).buffer(0)
 
+    # Phase 5A: real NYC 6-inch Land Cover lawns + tax-lot yards (identical code path for every slot).
+    # Grass / bare soil outside roadbeds, buildings, the street sidewalk strip and every higher-priority
+    # surface joins `grass_raw_u`; Class 7 impervious stays concrete, so real campus walkways stay carved.
+    ground_cover_doc, lawn_new_u, soil_u, lot_fence_rows = _phase5a_land_cover(
+        sid=sid, origin_lat=origin_lat, origin_lon=origin_lon, slice_box=slice_box, land_1to1_nu=land_1to1_nu,
+        site_gis_dir=site_gis_dir, buildings=buildings, ground_bldgs_u=ground_bldgs_u, roadbeds_u=roadbeds_raw_u,
+        blocked_u=unary_union([g for g in (pitches_and_pools_u, playgrounds_raw_u, plazas_and_lots_u, trench_carve_u, water_geom)
+                               if g is not None and not g.is_empty]),
+        roads=filtered_roads,
+    )
+    if not lawn_new_u.is_empty:
+        grass_raw_u = unary_union([g for g in (grass_raw_u, lawn_new_u) if not g.is_empty]).buffer(0)
+
     # Park footpaths (OSM highway=footway|path|pedestrian|steps|cycleway — higher priority than grass!)
     footpath_bufs: list[Any] = []
     for rd in filtered_roads:
         hw = str(rd.get("highway") or "")
-        if hw in ("footway", "path", "pedestrian", "steps", "track") and not rd.get("bridge") and not rd.get("depressed") and len(rd["pts"]) >= 2:
+        if hw in ("footway", "path", "pedestrian", "steps", "track", "cycleway") and not rd.get("bridge") and not rd.get("depressed") and len(rd["pts"]) >= 2:
             fw = max(2.2, min(4.2, float(rd.get("width_m") or 2.8)))
             footpath_bufs.append(LineString(rd["pts"]).buffer(0.5 * fw, cap_style=1, join_style=1))
     # Park footpaths ONLY inside grassy parks/lawns — NEVER carve a sunken z=0.06m trench through z=0.15m sidewalks!
@@ -3145,16 +3299,22 @@ def compile_constrained_site_layers(
     # Phase C: Secondary Props & Foliage
     # Strictly clear of narrow islands (< 4m), pools (+1.5m), poles/beacons/shelters (>= 1.5m), facades (>= 0.5m) & >= 1.8m pedestrian clearance!
     placed_trees: list[dict[str, Any]] = []
-    wide_sw_u = pg["sidewalks"].buffer(-1.35).difference(ground_bldgs_u.buffer(2.35)).buffer(0) if not pg["sidewalks"].is_empty else Polygon()
+    # Curbside tree pits (ground grammar): the whole 1.2 x 1.8 m pit must sit on the sidewalk, at the curb,
+    # with >= 1.0 m of walk left to the building line
+    sw_fit_u = pg["sidewalks"].buffer(0.05) if not pg["sidewalks"].is_empty else Polygon()
     for idx_tp, tp in enumerate((planimetrics_doc.get("sidewalk_furniture") or {}).get("tree_pits") or []):
         tpx, tpy = tp["xy"]
         tpux, tpuy = tp["dir"]
-        if not wide_sw_u.is_empty and not wide_sw_u.contains(Point(tpx, tpy)):
+        pit_poly = Polygon(ggr.tree_pit_rect(tpx, tpy, tpux, tpuy))
+        if sw_fit_u.is_empty or not sw_fit_u.contains(pit_poly) or pit_poly.distance(pg["roadbeds"]) > 1.2 \
+                or (not ground_bldgs_u.is_empty and pit_poly.distance(ground_bldgs_u) < 1.0):
             continue
+        # Curbside street trees overhang the roadbed above the 4.8 m truck envelope (crown from 4.85 m).
+        # Never shifted: the native census tree stands on the surveyed pit, so a moved pit would be empty.
         ok, pos = reg.try_place_tree(
-            tpx, tpy, 0.15, trunk_r=0.35, crown_r=1.85, crown_z_min=3.55, crown_z_max=6.7,
+            tpx, tpy, 0.15, trunk_r=0.35, crown_r=1.85, crown_z_min=4.70, crown_z_max=7.6,
             allowed_surface=pg["sidewalks"], is_median_island=False,
-            shift_axis_xy=(tpux, tpuy), max_shift_m=3.0,
+            shift_axis_xy=None, max_shift_m=0.0,
         )
         if ok and pos is not None:
             placed_trees.append({"xy": [round(pos[0], 2), round(pos[1], 2)], "z_base": 0.15, "dir": [tpux, tpuy], "has_pit": True, "in_slot": bool(slot_poly_nu.contains(Point(pos))), "seed": idx_tp})
@@ -3426,9 +3586,70 @@ def compile_constrained_site_layers(
         else []
     )
 
+    # NYC Ground & Material Grammar: typed parcel ground replaces the plain sidewalk / grass it falls on
+    # (never roads, buildings, plazas, courts, playgrounds or water). Paved kinds join the sidewalk layer
+    # and green kinds the grass layer, so placement, grass batches and the underlay all see the final ground.
+    grammar_doc = ground_cover_doc.pop("_grammar", None)
+    grammar_kinds: dict[str, Any] = {}
+    grammar_u: Any = Polygon()
+    grammar_out: dict[str, Any] = {}
+    if grammar_doc and grammar_doc.get("kinds"):
+        surf = unary_union([g for g in (pg["sidewalks"], pg["grass_parks"]) if not g.is_empty]).buffer(0)
+        paved_surf = pg["sidewalks"]
+        for k, g_k in grammar_doc["kinds"].items():
+            on = paved_surf if k in ggr.PAVED_ONLY_KINDS else surf
+            g_c = g_k.intersection(on).buffer(0) if not on.is_empty else Polygon()
+            g_c = unary_union([q for q in _iter_polygons(g_c) if q.area >= 0.5]) if not g_c.is_empty else Polygon()
+            if not g_c.is_empty:
+                grammar_kinds[k] = g_c
+        if grammar_kinds:
+            grammar_u = unary_union(list(grammar_kinds.values())).buffer(0)
+            paved_k = [g for k, g in grammar_kinds.items() if k in ggr.PAVED_KINDS]
+            green_k = [g for k, g in grammar_kinds.items() if k in ggr.GREEN_KINDS]
+            pg["sidewalks"] = unary_union([pg["sidewalks"].difference(grammar_u)] + paved_k).buffer(0)
+            pg["grass_parks"] = unary_union([pg["grass_parks"].difference(grammar_u)] + green_k).buffer(0)
+            part_res["areas_m2"]["sidewalks"] = round(float(pg["sidewalks"].area), 3)
+            part_res["areas_m2"]["grass_parks"] = round(float(pg["grass_parks"].area), 3)
+        grammar_edges_out = ggr.grammar_edges(grammar_kinds, grammar_doc.get("street_band"), grammar_doc.get("lot_styles") or [])
+        # Street-side iron / picket edges become native front-yard fence panels + walkway gates (edges keep a curb)
+        front_rows = ggr.native_front_fence_rows(grammar_edges_out, grammar_kinds, grammar_doc.get("lot_styles") or [],
+                                                 grammar_doc.get("street_band"))
+        lot_fence_rows = list(lot_fence_rows) + [r for r in front_rows if land_1to1_nu.contains(Point(r["xy_nu"]))]
+        grammar_out = {
+            "kinds_areas_m2": {k: round(float(g.area), 1) for k, g in grammar_kinds.items()},
+            "edges": grammar_edges_out,
+            "stall_lines": grammar_doc.get("stall_lines") or [],
+            "native_front_fence_rows": len(front_rows),
+        }
+        no_grass = [g for k, g in grammar_kinds.items() if k in ggr.NO_GRASS_GREEN_KINDS]
+        ground_cover_doc["no_grass_rings"] = lc6.rings_of(unary_union(no_grass)) if no_grass else []
+        ground_cover_doc.pop("_yard_paving_mask", None)  # superseded: residential lots are partitioned by the grammar
+
+    # Phase 5A ground-cover rings as they survived the planar partition (grass layer owns them)
+    yard_paving_geom: Any = Polygon()
+    yp_mask = ground_cover_doc.pop("_yard_paving_mask", None)
+    if yp_mask is not None and not yp_mask.is_empty and not pg["sidewalks"].is_empty:
+        # Backyard patios / driveways keep the sidewalk layer's partition slot + Z but get their own material
+        yp = pg["sidewalks"].intersection(yp_mask).buffer(0)
+        yard_paving_geom = unary_union([q for q in _iter_polygons(yp) if q.area >= 4.0]) if not yp.is_empty else Polygon()
+        ground_cover_doc.setdefault("areas_m2", {})["yard_paving"] = round(float(yard_paving_geom.area), 1)
+    if ground_cover_doc.get("source"):
+        grass_final = pg["grass_parks"]
+        for key in ("campus_lawn", "yard_turf", "bare_soil"):
+            g_in = ground_cover_doc.pop(f"_{key}_geom", None)
+            g_out = g_in.intersection(grass_final).buffer(0) if g_in is not None and not g_in.is_empty else Polygon()
+            ground_cover_doc["areas_m2"][key] = round(float(g_out.area), 1)
+            ground_cover_doc[f"{key}_rings"] = lc6.rings_of(g_out)
+    # Registry street furniture rides the native socket path (the slice builder no longer draws mesh stand-ins)
+    furniture_rows = ggr.street_furniture_rows({
+        "bus_shelters": placed_bus_shelters, "benches": placed_benches, "bike_racks": placed_bike_racks,
+        "planters": placed_planters, "muni_meters": placed_muni_meters, "hydrants": placed_hydrants})
+    _write_ground_native_placements(site_gis_dir, ground_cover_doc, list(lot_fence_rows) + furniture_rows)
+
     # Serialize Unified Layer 0 + Partitioned Rings + Unioned Decks + Registry Placements + Rooftops/Occluders
     compiled_doc = {
         "schema_version": 2,
+        "ground_cover": ground_cover_doc,
         "slot_id": sid,
         "archetype": archetype,
         "layer0_order": list(LAYER0_PRIORITY_ORDER),
@@ -3437,9 +3658,14 @@ def compile_constrained_site_layers(
         "layer0_unified_tris": {
             "roadbeds": _unified_tris(pg["roadbeds"]),
             "park_footpaths": _unified_tris(pg["park_footpaths"]),
-            "sidewalks": _unified_tris(pg["sidewalks"]),
-            "grass_parks": _unified_tris(pg["grass_parks"]),
+            "sidewalks": _unified_tris(_minus(pg["sidewalks"], unary_union([g for g in (yard_paving_geom, grammar_u) if not g.is_empty]))),
+            "yard_paving": _unified_tris(yard_paving_geom) if not yard_paving_geom.is_empty else [],
+            "grass_parks": _unified_tris(_minus(pg["grass_parks"], grammar_u)),
             "water": _unified_tris(pg["water"]),
+        },
+        "ground_grammar": {
+            **grammar_out,
+            "tris": {k: _unified_tris(g) for k, g in grammar_kinds.items()},
         },
         "layer0_tris": {
             "roadbeds": _split_in_out_tris(pg["roadbeds"]),

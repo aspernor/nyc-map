@@ -1,0 +1,1634 @@
+{
+  "schema": "project_rome_world_atlas_spec/6",
+  "plan_doc": "docs/MASTER_WORLD_PLAN.md",
+  "status": "locked_spec_option_a_v6_liberty_8km2_1to1_seam_carved",
+  "world": {
+    "engine_target": "FiveM / RAGE (clean-IP, engine-agnostic master_ir backbone)",
+    "playable_bounds_m": {
+      "min": [
+        -3200,
+        -3200
+      ],
+      "max": [
+        3200,
+        3200
+      ]
+    },
+    "playable_size_km": [
+      4.4,
+      4.9
+    ],
+    "acceptable_size_km": {
+      "min": 5.5,
+      "max": 8.0
+    },
+    "cross_borough_drive_minutes": [
+      2,
+      4
+    ],
+    "compression": "liberty_8km2_1to1_seam_carved_nyc_silhouette",
+    "compression_rules": [
+      "authentic 6-landmass NYC coastline silhouette (Manhattan, Bronx w/ northern parkway cap, Brooklyn+Queens, NJ+Bayonne, Staten Island North Shore, Rikers Island) sized to ~8.5 km^2 Liberty City scale",
+      "all 38 zones (28 iconic turfs + 6 commercial/civic hubs + 4 trimmed safe zones) stay true 1:1 scale and 0 deg rotation (rigid translation, 0.0% fold-over)",
+      "100% of every landmass is filled with real 1:1 LION/NJOGIS seam-carved streets at authentic angles \u2014 excess filler blocks/cemeteries removed without shrinking streets or inventing fake roads",
+      "full perimeter driving loop closed via Bayonne Bridge (NJ <-> SI) + Verrazzano-Narrows + Rikers Island Bridge + all Hudson/Harlem/East River bridges & tunnels",
+      "26 structured single-block POIs: 4 hospitals, 5 police precincts, 1 Rikers prison, 3 port/industrial job anchors, 3 helipads, and 10 subway fast-travel stations"
+    ],
+    "boundary_rules": [
+      "every zone polygon snaps to real NYC LION street centerlines, expressways, rail tracks or shorelines",
+      "zero diagonal cuts",
+      "whole parcels / buildings only; never slice a building across a tile seam",
+      "MLOs never touch a boundary seam"
+    ],
+    "target_playable_land_km2": [
+      8.0,
+      9.0
+    ],
+    "target_concurrent_players": {
+      "min": 200,
+      "sweet_spot": 250,
+      "max": 500
+    }
+  },
+  "turf_contract": {
+    "applies_to": "turf",
+    "crew_size": 30,
+    "footprint_m": {
+      "min": [
+        250,
+        250
+      ],
+      "max": [
+        400,
+        400
+      ],
+      "includes": "turf core + 1-block Tier-B perimeter buffer (drive-by approaches, sightlines, getaway routes)"
+    },
+    "housing_anchors": {
+      "min": 1,
+      "max": 3,
+      "walk_in_lobby_stairwell_mlos": {
+        "min": 1,
+        "max": 2,
+        "source": "reusable clean-IP modular kits"
+      },
+      "instanced_apartments": {
+        "mechanism": "routing_bucket",
+        "linked_to": "housing doors",
+        "citywide_shell_count": {
+          "min": 4,
+          "max": 5
+        },
+        "capacity": "all ~30 crew members own/furnish a personal crib"
+      }
+    },
+    "daily_businesses": {
+      "min": 1,
+      "max": 2,
+      "placement": "real corner retail footprints inside the turf",
+      "mlo_kits": [
+        "corner_bodega_deli",
+        "barbershop",
+        "laundromat_smoke_shop"
+      ],
+      "signage": "swappable clean-IP (e.g. Richman Plaza Deli, Marcy Cutz)"
+    },
+    "outdoor_social_combat_hubs": {
+      "min": 1,
+      "max": 2,
+      "kinds": [
+        "plaza",
+        "basketball_court",
+        "bleachers",
+        "roundabout",
+        "park",
+        "stoops"
+      ],
+      "terrain": "true 1-ft LiDAR DEM",
+      "props": "audited native GTA V prop set"
+    },
+    "schools_churches_civic": {
+      "treatment": "closed 3D exterior landmark",
+      "detail": "real footprint, LoD2 + open schoolyards/steps, no interior MLO"
+    },
+    "hero_anchors": {
+      "min": 2,
+      "max": 4,
+      "applies_to": "showcase turfs",
+      "source": "hand-authored clean-IP Blender overrides in hero_overrides/",
+      "snap": "locked LiDAR coordinates",
+      "example_bx_rpt": [
+        "cantilevered corner podium + ADA ramp",
+        "terracotta tower breezeways",
+        "curved brick roundabout monument",
+        "green security booth"
+      ]
+    }
+  },
+  "hub_strategy": {
+    "daily_essentials_inside_turfs": [
+      "bodega",
+      "food",
+      "barbershop",
+      "atm"
+    ],
+    "contested_commercial_hubs": {
+      "count": 5,
+      "placement": "real non-turf commercial avenues and highway exits",
+      "services": [
+        "clothing_sneakers",
+        "mechanic_customs",
+        "gas_station",
+        "bank",
+        "tattoo",
+        "pawn_jewelry"
+      ]
+    },
+    "emergency_civic_hubs": {
+      "placement": "hub_midtown_civic + borough substations",
+      "services": {
+        "police_precinct": [
+          1,
+          2
+        ],
+        "hospital": [
+          1,
+          2
+        ],
+        "courthouse_city_hall": 1,
+        "main_dealership": 1
+      }
+    },
+    "civilian_safe_zones": {
+      "placement": "Staten Island + New Jersey",
+      "links": [
+        "bridges",
+        "tunnels",
+        "Staten Island Ferry"
+      ],
+      "rules": "completely outside crew turf borders; peaceful housing, showrooms, malls, trucking/port jobs, legit RP spawns"
+    }
+  },
+  "groups": {
+    "bronx": {
+      "label": "The Bronx",
+      "count": 7,
+      "type": "turf",
+      "orientation": "north / northeast"
+    },
+    "manhattan": {
+      "label": "Manhattan",
+      "count": 6,
+      "type": "turf",
+      "orientation": "west / central spine"
+    },
+    "brooklyn": {
+      "label": "Brooklyn",
+      "count": 8,
+      "type": "turf",
+      "orientation": "south / southeast"
+    },
+    "queens": {
+      "label": "Queens",
+      "count": 7,
+      "type": "turf",
+      "orientation": "east"
+    },
+    "hubs": {
+      "label": "Neutral commercial & civic hubs",
+      "count": 6,
+      "type": "hub"
+    },
+    "safe_zones": {
+      "label": "Civilian safe zones (SI & NJ)",
+      "count": 4,
+      "type": "safe_zone"
+    }
+  },
+  "size_targets_m": {
+    "turf": {
+      "min_span": 220,
+      "max_span": 340,
+      "superblock_max_span": 520,
+      "parcel_split_zones": [
+        "bx_rpt"
+      ],
+      "footprint_gap_split_zones": [],
+      "parcel_core_max_span": 420,
+      "notes": "true 1:1 street-bounded NYC neighborhood cores (~220-340 m) sized cleanly for an ~8.5 km^2 Liberty City map"
+    },
+    "hub": {
+      "strip_buffer": 26,
+      "max_span": 480
+    },
+    "safe_zone": {
+      "min_span": 280,
+      "max_span": 440
+    }
+  },
+  "zones": [
+    {
+      "n": 1,
+      "id": "bx_rpt",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "River Park Towers (Morris Heights)",
+      "map_label": "MORRIS HEIGHTS",
+      "focal_points": [
+        "10-55 Richman Plaza twin towers",
+        "elevated plaza deck",
+        "terracotta breezeways",
+        "roundabout monument",
+        "sunken Roberto Clemente State Park & courts"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "showcase": true,
+      "anchor": {
+        "latlon": [
+          40.852,
+          -73.9228
+        ],
+        "note": "the two 450 ft towers (NYC building footprints); matches the accepted bx_rpt mlo_1to1_blueprint origin"
+      }
+    },
+    {
+      "n": 2,
+      "id": "bx_highbridge",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Highbridge",
+      "map_label": "HIGHBRIDGE",
+      "focal_points": [
+        "steep hillside tenements",
+        "NYC step-streets",
+        "High Bridge Park overlooks"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "HIGHBRIDGE GARDENS"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "id": "bx_mott_haven",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Mott Haven / Mill Brook Houses",
+      "map_label": "MOTT HAVEN",
+      "focal_points": [
+        "South Bronx brick superblocks",
+        "Willis Ave choke point",
+        "Third Ave Bridge choke point"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "MILL BROOK",
+          "MILL BROOK EXTENSION"
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "id": "bx_courtlandt",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Courtlandt / Melrose (Jackson Houses)",
+      "map_label": "MELROSE",
+      "focal_points": [
+        "central South Bronx brick complexes",
+        "heavy avenue bodega frontage"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "JACKSON"
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "id": "bx_morrisania",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Morrisania (Forest / Webster Houses)",
+      "map_label": "MORRISANIA",
+      "focal_points": [
+        "mid-Bronx brick towers",
+        "sloped park perimeter"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "FOREST"
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "id": "bx_soundview",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Soundview (Soundview / Monroe Houses)",
+      "map_label": "SOUNDVIEW",
+      "focal_points": [
+        "East Bronx mid-rise projects",
+        "parkland border",
+        "Westchester Ave frontage"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "SOUNDVIEW"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "id": "bx_gunhill",
+      "group": "bronx",
+      "borough": "Bronx",
+      "type": "turf",
+      "name": "Gun Hill / Parkside Houses",
+      "map_label": "GUN HILL",
+      "focal_points": [
+        "North Bronx projects",
+        "elevated White Plains Rd subway trestle"
+      ],
+      "corridors": [
+        "Major Deegan Expwy (I-87)",
+        "Cross Bronx Expwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "GUN HILL"
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "id": "mn_wash_heights",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "Washington Heights (181st / Dyckman)",
+      "map_label": "WASHINGTON HTS",
+      "focal_points": [
+        "steep uptown tenement canyon",
+        "guards the GW Bridge approach to NJ"
+      ],
+      "corridors": [
+        "GW Bridge",
+        "Henry Hudson Pkwy",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "latlon": [
+          40.8505,
+          -73.9352
+        ],
+        "note": "W 181st St / St Nicholas Ave above the Trans-Manhattan approach"
+      }
+    },
+    {
+      "n": 9,
+      "id": "mn_sugar_hill",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "Sugar Hill (Hamilton Heights)",
+      "map_label": "SUGAR HILL",
+      "focal_points": [
+        "steep brownstone blocks",
+        "pre-war apartments",
+        "Trinity Cemetery"
+      ],
+      "corridors": [
+        "FDR Drive",
+        "Henry Hudson Pkwy",
+        "Harlem River bridges",
+        "GW Bridge"
+      ],
+      "anchor": {
+        "latlon": [
+          40.8303,
+          -73.9437
+        ],
+        "note": "config/districts.json fidelity_scopes.sugar_hill center"
+      }
+    },
+    {
+      "n": 10,
+      "id": "mn_st_nicholas",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "St. Nicholas Houses (Central Harlem)",
+      "map_label": "CENTRAL HARLEM",
+      "focal_points": [
+        "classic Central Harlem superblock",
+        "right off the 125th St neutral strip"
+      ],
+      "corridors": [
+        "Harlem River bridges",
+        "Henry Hudson Pkwy",
+        "FDR Drive"
+      ],
+      "anchor": {
+        "nycha": [
+          "SAINT NICHOLAS"
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "id": "mn_wagner",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "Wagner Houses (East Harlem)",
+      "map_label": "EAST HARLEM",
+      "focal_points": [
+        "22 red-brick towers (120th-124th St, 1st-2nd Ave)",
+        "tight interior walkways",
+        "FDR Drive drop"
+      ],
+      "corridors": [
+        "FDR Drive",
+        "RFK Bridge",
+        "Harlem River bridges"
+      ],
+      "anchor": {
+        "nycha": [
+          "WAGNER"
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "id": "mn_baruch",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "Baruch Houses (Lower East Side)",
+      "map_label": "LOWER EAST SIDE",
+      "focal_points": [
+        "large LES red-brick NYCHA campus",
+        "FDR Drive",
+        "Williamsburg Bridge ramp"
+      ],
+      "corridors": [
+        "FDR Drive",
+        "Williamsburg Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "BARUCH"
+        ]
+      }
+    },
+    {
+      "n": 13,
+      "id": "mn_two_bridges",
+      "group": "manhattan",
+      "borough": "Manhattan",
+      "type": "turf",
+      "name": "Smith Houses / Two Bridges",
+      "map_label": "TWO BRIDGES",
+      "focal_points": [
+        "downtown turf wedged beneath the Brooklyn & Manhattan Bridges"
+      ],
+      "corridors": [
+        "FDR Drive",
+        "Brooklyn Bridge",
+        "Manhattan Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "SMITH"
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "id": "bk_marcy",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Marcy Houses (Bed-Stuy)",
+      "map_label": "BED-STUY",
+      "focal_points": [
+        "6-story brick courtyards",
+        "Myrtle / Nostrand bodegas",
+        "brownstone perimeter"
+      ],
+      "corridors": [
+        "BQE",
+        "Williamsburg Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "MARCY"
+        ]
+      }
+    },
+    {
+      "n": 15,
+      "id": "bk_bushwick",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Bushwick (Bushwick / Hylan Houses)",
+      "map_label": "BUSHWICK",
+      "focal_points": [
+        "brick projects",
+        "loft warehouses",
+        "elevated J/M/Z steel train tracks"
+      ],
+      "corridors": [
+        "BQE",
+        "Williamsburg Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "BUSHWICK"
+        ]
+      }
+    },
+    {
+      "n": 16,
+      "id": "bk_red_hook",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Red Hook Houses",
+      "map_label": "RED HOOK",
+      "focal_points": [
+        "waterfront brick projects",
+        "industrial warehouses",
+        "shipping piers"
+      ],
+      "corridors": [
+        "BQE",
+        "Brooklyn-Battery Tunnel"
+      ],
+      "anchor": {
+        "nycha": [
+          "RED HOOK EAST"
+        ]
+      }
+    },
+    {
+      "n": 17,
+      "id": "bk_crown_heights",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Crown Heights (Albany / Weeksville)",
+      "map_label": "CROWN HEIGHTS",
+      "focal_points": [
+        "limestone / brownstone blocks",
+        "NYCHA courtyards off Eastern Pkwy"
+      ],
+      "corridors": [
+        "Eastern Pkwy"
+      ],
+      "anchor": {
+        "nycha": [
+          "ALBANY"
+        ]
+      }
+    },
+    {
+      "n": 18,
+      "id": "bk_brownsville",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Brownsville (Van Dyke / Tilden Houses)",
+      "map_label": "BROWNSVILLE",
+      "focal_points": [
+        "high-density NYCHA towers",
+        "Pitkin Ave commercial frontage"
+      ],
+      "corridors": [
+        "Belt Pkwy",
+        "Eastern Pkwy"
+      ],
+      "anchor": {
+        "nycha": [
+          "VAN DYKE I"
+        ]
+      }
+    },
+    {
+      "n": 19,
+      "id": "bk_east_ny",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "East New York (Pink / Linden Houses)",
+      "map_label": "EAST NEW YORK",
+      "focal_points": [
+        "eastern blocks",
+        "elevated subway tracks",
+        "auto-body / industrial alleys"
+      ],
+      "corridors": [
+        "Belt Pkwy",
+        "Jackie Robinson Pkwy"
+      ],
+      "anchor": {
+        "nycha": [
+          "PINK"
+        ]
+      }
+    },
+    {
+      "n": 20,
+      "id": "bk_flatbush",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Flatbush (Ebbets Field / Nostrand)",
+      "map_label": "FLATBUSH",
+      "focal_points": [
+        "26-story Ebbets Field Apartments",
+        "dense storefront blocks"
+      ],
+      "corridors": [
+        "Eastern Pkwy",
+        "Belt Pkwy"
+      ],
+      "anchor": {
+        "latlon": [
+          40.665,
+          -73.9585
+        ],
+        "note": "Bedford Ave / Sullivan Pl; not NYCHA"
+      }
+    },
+    {
+      "n": 21,
+      "id": "bk_coney_island",
+      "group": "brooklyn",
+      "borough": "Brooklyn",
+      "type": "turf",
+      "name": "Coney Island (Gravesend / Surfside)",
+      "map_label": "CONEY ISLAND",
+      "focal_points": [
+        "southern oceanfront high-rise projects",
+        "boardwalk edge"
+      ],
+      "corridors": [
+        "Belt Pkwy",
+        "Verrazzano Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "GRAVESEND"
+        ]
+      }
+    },
+    {
+      "n": 22,
+      "id": "qn_astoria",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Astoria Houses (Hallets Point)",
+      "map_label": "HALLETS POINT",
+      "focal_points": [
+        "waterfront peninsula",
+        "across the East River from Wagner Houses"
+      ],
+      "corridors": [
+        "RFK Bridge",
+        "Queensboro Bridge"
+      ],
+      "anchor": {
+        "nycha": [
+          "ASTORIA"
+        ]
+      }
+    },
+    {
+      "n": 23,
+      "id": "qn_queensbridge",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Queensbridge Houses (LIC)",
+      "map_label": "LONG ISLAND CITY",
+      "focal_points": [
+        "largest NYCHA complex (6-story Y-shaped blocks)",
+        "right under the Queensboro Bridge"
+      ],
+      "corridors": [
+        "Queensboro Bridge",
+        "BQE",
+        "LIE"
+      ],
+      "anchor": {
+        "nycha": [
+          "QUEENSBRIDGE NORTH"
+        ]
+      }
+    },
+    {
+      "id": "qn_sunnyside",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Sunnyside (Queens Blvd / Skillman)",
+      "map_label": "SUNNYSIDE",
+      "focal_points": [
+        "Queens Blvd & 46th St",
+        "Sunnyside Gardens",
+        "Skillman Ave"
+      ],
+      "corridors": [
+        "Queens Blvd",
+        "Skillman Ave",
+        "Greenpoint Ave"
+      ],
+      "anchor": {
+        "latlon": [
+          40.7435,
+          -73.9205
+        ]
+      },
+      "n": 24
+    },
+    {
+      "n": 25,
+      "id": "qn_woodside",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Woodside Houses",
+      "map_label": "WOODSIDE",
+      "focal_points": [
+        "brick courtyard complex",
+        "BQE / LIE interchange"
+      ],
+      "corridors": [
+        "BQE",
+        "LIE"
+      ],
+      "anchor": {
+        "nycha": [
+          "WOODSIDE"
+        ]
+      }
+    },
+    {
+      "id": "qn_jackson_hts",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Jackson Heights (37th Ave / 82nd St)",
+      "map_label": "JACKSON HEIGHTS",
+      "focal_points": [
+        "37th Ave",
+        "82nd St Plaza",
+        "Roosevelt Ave"
+      ],
+      "corridors": [
+        "Northern Blvd",
+        "Roosevelt Ave",
+        "BQE"
+      ],
+      "anchor": {
+        "latlon": [
+          40.7495,
+          -73.8845
+        ]
+      },
+      "n": 26
+    },
+    {
+      "n": 27,
+      "id": "qn_corona_lefrak",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Corona / LeFrak City",
+      "map_label": "CORONA",
+      "focal_points": [
+        "massive brick apartment towers",
+        "elevated Roosevelt Ave 7-train strip"
+      ],
+      "corridors": [
+        "LIE",
+        "BQE"
+      ],
+      "anchor": {
+        "latlon": [
+          40.7368,
+          -73.8632
+        ],
+        "note": "Junction Blvd / LIE towers; not NYCHA"
+      }
+    },
+    {
+      "id": "qn_ridgewood",
+      "group": "queens",
+      "borough": "Queens",
+      "type": "turf",
+      "name": "Ridgewood (Myrtle / Fresh Pond)",
+      "map_label": "RIDGEWOOD",
+      "focal_points": [
+        "Myrtle Ave & Fresh Pond Rd",
+        "Seneca Ave",
+        "Forest Ave"
+      ],
+      "corridors": [
+        "Myrtle Ave",
+        "Fresh Pond Rd",
+        "Jackie Robinson Pkwy"
+      ],
+      "anchor": {
+        "latlon": [
+          40.703,
+          -73.903
+        ]
+      },
+      "n": 28
+    },
+    {
+      "n": 29,
+      "id": "hub_fordham",
+      "group": "hubs",
+      "borough": "Bronx",
+      "type": "hub",
+      "name": "Fordham Rd / Southern Blvd (Bronx)",
+      "map_label": "FORDHAM RD",
+      "focal_points": [
+        "clothing / sneakers",
+        "mechanic",
+        "gas",
+        "bank"
+      ],
+      "services": [
+        "clothing_sneakers",
+        "mechanic",
+        "gas_station",
+        "bank"
+      ],
+      "corridors": [
+        "Fordham Rd",
+        "Southern Blvd",
+        "Major Deegan Expwy (I-87)"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "EAST FORDHAM ROAD"
+        ],
+        "corridor_latlon": [
+          [
+            40.8618,
+            -73.8935
+          ],
+          [
+            40.8608,
+            -73.8908
+          ],
+          [
+            40.8598,
+            -73.8882
+          ]
+        ]
+      }
+    },
+    {
+      "n": 30,
+      "id": "hub_125th",
+      "group": "hubs",
+      "borough": "Manhattan",
+      "type": "hub",
+      "name": "125th St Corridor (Harlem)",
+      "map_label": "125TH ST",
+      "focal_points": [
+        "clothing",
+        "barbershop / tattoo",
+        "bank",
+        "central uptown meetups"
+      ],
+      "services": [
+        "clothing_sneakers",
+        "barbershop",
+        "tattoo",
+        "bank"
+      ],
+      "corridors": [
+        "125th St",
+        "RFK Bridge",
+        "Harlem River Drive"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "WEST 125 STREET",
+          "EAST 125 STREET"
+        ],
+        "corridor_latlon": [
+          [
+            40.8096,
+            -73.9478
+          ],
+          [
+            40.8077,
+            -73.9435
+          ],
+          [
+            40.8058,
+            -73.9395
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hub_midtown",
+      "group": "hubs",
+      "borough": "Manhattan",
+      "type": "hub",
+      "name": "Midtown / Star Junction (34th - 42nd St)",
+      "map_label": "MIDTOWN",
+      "focal_points": [
+        "luxury retail / clubs",
+        "showroom",
+        "central civilian meetup",
+        "plaza"
+      ],
+      "services": [
+        "clothing_sneakers",
+        "luxury_retail",
+        "dealership",
+        "bank",
+        "nightlife"
+      ],
+      "corridors": [
+        "Broadway",
+        "7th Ave",
+        "West 34th St",
+        "West 42nd St"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "BROADWAY",
+          "7 AVENUE"
+        ],
+        "corridor_latlon": [
+          [
+            40.7515,
+            -73.9885
+          ],
+          [
+            40.7542,
+            -73.9869
+          ],
+          [
+            40.7568,
+            -73.9856
+          ]
+        ]
+      },
+      "n": 31
+    },
+    {
+      "n": 32,
+      "id": "hub_midtown_civic",
+      "group": "hubs",
+      "borough": "Manhattan",
+      "type": "hub",
+      "name": "Civic Center (Manhattan)",
+      "map_label": "CIVIC CENTER",
+      "focal_points": [
+        "main police precinct",
+        "hospital",
+        "courthouse",
+        "main bank",
+        "luxury retail / dealership"
+      ],
+      "services": [
+        "police_precinct",
+        "hospital",
+        "courthouse_city_hall",
+        "bank",
+        "dealership",
+        "luxury_retail"
+      ],
+      "corridors": [
+        "Brooklyn Bridge",
+        "FDR Drive",
+        "Holland Tunnel"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "CENTRE STREET",
+          "PARK ROW",
+          "CHAMBERS STREET"
+        ],
+        "corridor_latlon": [
+          [
+            40.713,
+            -74.0046
+          ],
+          [
+            40.7142,
+            -74.0032
+          ],
+          [
+            40.7155,
+            -74.002
+          ]
+        ],
+        "note": "anchored at Civic Center (City Hall Park -> Foley Sq): junction for PD / hospital / courthouse / bridges / tunnel"
+      }
+    },
+    {
+      "n": 33,
+      "id": "hub_fulton_atlantic",
+      "group": "hubs",
+      "borough": "Brooklyn",
+      "type": "hub",
+      "name": "Fulton Mall / Atlantic Ave (Brooklyn)",
+      "map_label": "FULTON / ATLANTIC",
+      "focal_points": [
+        "clothing / sneakers",
+        "pawn / jewelry",
+        "mechanic",
+        "gas"
+      ],
+      "services": [
+        "clothing_sneakers",
+        "pawn_jewelry",
+        "mechanic",
+        "gas_station"
+      ],
+      "corridors": [
+        "Flatbush Ave",
+        "Atlantic Ave",
+        "BQE",
+        "Manhattan Bridge"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "FULTON STREET",
+          "FLATBUSH AVENUE",
+          "FLATBUSH AVENUE EXTENSION",
+          "ATLANTIC AVENUE"
+        ],
+        "corridor_latlon": [
+          [
+            40.6884,
+            -73.9842
+          ],
+          [
+            40.6896,
+            -73.9822
+          ],
+          [
+            40.6908,
+            -73.9802
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hub_steinway",
+      "group": "hubs",
+      "borough": "Queens",
+      "type": "hub",
+      "name": "Steinway Street / Astoria (Queens)",
+      "map_label": "STEINWAY ST",
+      "focal_points": [
+        "clothing",
+        "customs / mechanic",
+        "gas",
+        "bank"
+      ],
+      "services": [
+        "clothing_sneakers",
+        "mechanic_customs",
+        "gas_station",
+        "bank"
+      ],
+      "corridors": [
+        "Steinway St",
+        "Broadway",
+        "Grand Central Pkwy"
+      ],
+      "anchor": {
+        "corridor_streets": [
+          "STEINWAY STREET"
+        ],
+        "corridor_latlon": [
+          [
+            40.7575,
+            -73.9198
+          ],
+          [
+            40.761,
+            -73.9175
+          ],
+          [
+            40.7642,
+            -73.9154
+          ]
+        ]
+      },
+      "n": 34
+    },
+    {
+      "n": 35,
+      "id": "si_st_george",
+      "group": "safe_zones",
+      "borough": "Staten Island",
+      "type": "safe_zone",
+      "name": "Staten Island \u2014 St. George",
+      "map_label": "ST. GEORGE",
+      "focal_points": [
+        "ferry terminal",
+        "waterfront civilian condos",
+        "cafes",
+        "marina",
+        "peaceful spawn"
+      ],
+      "corridors": [
+        "Staten Island Ferry",
+        "Verrazzano Bridge"
+      ],
+      "anchor": {
+        "latlon": [
+          40.642,
+          -74.0775
+        ]
+      }
+    },
+    {
+      "id": "si_mariners_harbor",
+      "group": "safe_zones",
+      "borough": "Staten Island",
+      "type": "safe_zone",
+      "name": "Staten Island \u2014 Mariners Harbor",
+      "map_label": "MARINERS HARBOR",
+      "focal_points": [
+        "Bayonne Bridge link",
+        "detached homes",
+        "North Shore waterfront",
+        "trucking depot"
+      ],
+      "corridors": [
+        "Bayonne Bridge",
+        "Forest Ave",
+        "Richmond Terrace"
+      ],
+      "anchor": {
+        "latlon": [
+          40.6328,
+          -74.1565
+        ]
+      },
+      "n": 36
+    },
+    {
+      "n": 37,
+      "id": "nj_jersey_city",
+      "group": "safe_zones",
+      "borough": "New Jersey",
+      "type": "safe_zone",
+      "name": "New Jersey \u2014 Jersey City / Hoboken Waterfront",
+      "map_label": "JERSEY CITY",
+      "focal_points": [
+        "Holland / Lincoln Tunnel link",
+        "modern condos",
+        "luxury showroom",
+        "Manhattan skyline views"
+      ],
+      "corridors": [
+        "Holland Tunnel",
+        "Lincoln Tunnel"
+      ],
+      "anchor": {
+        "latlon": [
+          40.729,
+          -74.0335
+        ],
+        "region": "nj"
+      }
+    },
+    {
+      "n": 38,
+      "id": "nj_fort_lee",
+      "group": "safe_zones",
+      "borough": "New Jersey",
+      "type": "safe_zone",
+      "name": "New Jersey \u2014 Fort Lee / Edgewater",
+      "map_label": "FORT LEE",
+      "focal_points": [
+        "GW Bridge link",
+        "cliffside suburban homes",
+        "trucking / warehouse job depot",
+        "big-box plaza"
+      ],
+      "corridors": [
+        "GW Bridge"
+      ],
+      "anchor": {
+        "latlon": [
+          40.8505,
+          -73.971
+        ],
+        "region": "nj"
+      }
+    }
+  ],
+  "pois": [
+    {
+      "id": "poi_hosp_bellevue",
+      "kind": "hospital",
+      "label": "BELLEVUE MEDICAL",
+      "landmass": "manhattan",
+      "latlon": [
+        40.7392,
+        -73.9754
+      ],
+      "services": [
+        "hospital",
+        "ems_spawn",
+        "medevac"
+      ]
+    },
+    {
+      "id": "poi_hosp_lincoln",
+      "kind": "hospital",
+      "label": "LINCOLN MEDICAL",
+      "landmass": "bronx",
+      "latlon": [
+        40.8178,
+        -73.9242
+      ],
+      "services": [
+        "hospital",
+        "ems_spawn"
+      ]
+    },
+    {
+      "id": "poi_hosp_kings",
+      "kind": "hospital",
+      "label": "KINGS COUNTY MED",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.656,
+        -73.9445
+      ],
+      "services": [
+        "hospital",
+        "ems_spawn"
+      ]
+    },
+    {
+      "id": "poi_hosp_elmhurst",
+      "kind": "hospital",
+      "label": "ELMHURST HOSPITAL",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.7448,
+        -73.886
+      ],
+      "services": [
+        "hospital",
+        "ems_spawn"
+      ]
+    },
+    {
+      "id": "poi_pd_hq",
+      "kind": "police",
+      "label": "1 POLICE PLAZA HQ",
+      "landmass": "manhattan",
+      "latlon": [
+        40.7122,
+        -74.0018
+      ],
+      "services": [
+        "police_hq",
+        "courthouse",
+        "booking"
+      ]
+    },
+    {
+      "id": "poi_pd_bronx",
+      "kind": "police",
+      "label": "BRONX PRECINCT",
+      "landmass": "bronx",
+      "latlon": [
+        40.8365,
+        -73.9025
+      ],
+      "services": [
+        "police_precinct"
+      ]
+    },
+    {
+      "id": "poi_pd_brooklyn",
+      "kind": "police",
+      "label": "BROOKLYN PRECINCT",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.6845,
+        -73.9745
+      ],
+      "services": [
+        "police_precinct"
+      ]
+    },
+    {
+      "id": "poi_pd_queens",
+      "kind": "police",
+      "label": "QUEENS PRECINCT",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.7645,
+        -73.923
+      ],
+      "services": [
+        "police_precinct"
+      ]
+    },
+    {
+      "id": "poi_pd_safezone",
+      "kind": "police",
+      "label": "NORTH SHORE PRECINCT",
+      "landmass": "staten_island",
+      "latlon": [
+        40.6405,
+        -74.0885
+      ],
+      "services": [
+        "police_precinct"
+      ]
+    },
+    {
+      "id": "poi_prison_rikers",
+      "kind": "prison",
+      "label": "RIKERS CORRECTIONAL",
+      "landmass": "rikers",
+      "latlon": [
+        40.7915,
+        -73.8825
+      ],
+      "services": [
+        "prison",
+        "doc_transport"
+      ]
+    },
+    {
+      "id": "poi_port_red_hook",
+      "kind": "industrial",
+      "label": "RED HOOK PORT",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.6812,
+        -74.0125
+      ],
+      "services": [
+        "port_terminal",
+        "trucking_jobs"
+      ]
+    },
+    {
+      "id": "poi_port_hunts_point",
+      "kind": "industrial",
+      "label": "HUNTS POINT MARKET",
+      "landmass": "bronx",
+      "latlon": [
+        40.8085,
+        -73.878
+      ],
+      "services": [
+        "wholesale_market",
+        "trucking_jobs"
+      ]
+    },
+    {
+      "id": "poi_port_jersey",
+      "kind": "industrial",
+      "label": "PORT JERSEY DOCKS",
+      "landmass": "new_jersey",
+      "latlon": [
+        40.6745,
+        -74.088
+      ],
+      "services": [
+        "port_terminal",
+        "trucking_jobs"
+      ]
+    },
+    {
+      "id": "poi_heli_downtown",
+      "kind": "helipad",
+      "label": "DOWNTOWN HELIPORT",
+      "landmass": "manhattan",
+      "latlon": [
+        40.7016,
+        -74.0092
+      ],
+      "services": [
+        "helipad",
+        "civilian_air"
+      ]
+    },
+    {
+      "id": "poi_heli_midtown",
+      "kind": "helipad",
+      "label": "MIDTOWN MEDEVAC PAD",
+      "landmass": "manhattan",
+      "latlon": [
+        40.742,
+        -73.9735
+      ],
+      "services": [
+        "helipad",
+        "ems_air"
+      ]
+    },
+    {
+      "id": "poi_heli_bxqn",
+      "kind": "helipad",
+      "label": "EAST RIVER EMS PAD",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.774,
+        -73.874
+      ],
+      "services": [
+        "helipad",
+        "pd_ems_air"
+      ]
+    },
+    {
+      "id": "poi_sub_times_sq",
+      "kind": "subway",
+      "label": "TIMES SQ STA",
+      "landmass": "manhattan",
+      "latlon": [
+        40.7558,
+        -73.987
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_civic",
+      "kind": "subway",
+      "label": "CITY HALL STA",
+      "landmass": "manhattan",
+      "latlon": [
+        40.7133,
+        -74.0068
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_125th",
+      "kind": "subway",
+      "label": "125TH ST STA",
+      "landmass": "manhattan",
+      "latlon": [
+        40.8077,
+        -73.9455
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_wash_hts",
+      "kind": "subway",
+      "label": "181ST ST STA",
+      "landmass": "manhattan",
+      "latlon": [
+        40.8515,
+        -73.9378
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_fordham",
+      "kind": "subway",
+      "label": "FORDHAM RD STA",
+      "landmass": "bronx",
+      "latlon": [
+        40.8615,
+        -73.8975
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_mott_haven",
+      "kind": "subway",
+      "label": "138TH ST STA",
+      "landmass": "bronx",
+      "latlon": [
+        40.8105,
+        -73.9265
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_atlantic",
+      "kind": "subway",
+      "label": "ATLANTIC BARCLAYS",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.6844,
+        -73.9778
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_crown_hts",
+      "kind": "subway",
+      "label": "UTICA AVE STA",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.6689,
+        -73.931
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_qbp",
+      "kind": "subway",
+      "label": "QUEENSBORO PLAZA",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.7506,
+        -73.9402
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    },
+    {
+      "id": "poi_sub_steinway",
+      "kind": "subway",
+      "label": "STEINWAY ST STA",
+      "landmass": "bk_qn",
+      "latlon": [
+        40.7568,
+        -73.9207
+      ],
+      "services": [
+        "subway_fast_travel"
+      ]
+    }
+  ]
+}

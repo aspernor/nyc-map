@@ -24,6 +24,12 @@ browser/GLB inspector is a fast diagnostic aid, not a replacement for it.
 
 ## Review loop
 
+For slot builds (`builds/fivem_wave1/[slots]/...`), every fix also has to pass the
+mandatory gate in `skills/map-change-verify/SKILL.md`. That gate renders headless
+through CodeWalker (`qa_shots/cw_preview.py --check`), with no game and no reconnect,
+and diffs against the accepted baseline. Use the steps below for cluster and
+full-city capture work.
+
 1. Establish scope: a cluster, tile, defect class, or full-city regression.
    Inspect existing results before capturing again:
 

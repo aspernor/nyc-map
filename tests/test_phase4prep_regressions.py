@@ -91,7 +91,9 @@ def test_bx_rpt_grass_cap_and_footpath_exclusion_wiring():
     assert compile_mlo.slot_grass_instance_cap("bx_rpt", {"grass_max_instances": 1234}) == 1234
     assert compile_mlo.slot_grass_instance_cap("no_such_slot", {}) == 40000
     src = Path(compile_mlo.__file__).read_text(encoding="utf-8")
-    assert 'blockers_nu=_union("park_footpaths")' in src
+    # footpaths stay grass blockers (Phase 5 adds land-cover bare soil, the ground grammar its mulch / gravel)
+    assert 'blockers_nu=unary_union([g for g in (_union("park_footpaths"), _ground_cover_union(cl, "bare_soil_rings"),' in src
+    assert '_ground_cover_union(cl, "no_grass_rings")) if not g.is_empty])' in src
     assert "safe_sw.difference(footpath_u.buffer(0.6))" in src
 
 

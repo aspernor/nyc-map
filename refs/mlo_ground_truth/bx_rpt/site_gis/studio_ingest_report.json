@@ -115,6 +115,17 @@
    "fence": 9,
    "gate": 3
   },
+  "linear_resolution": {
+   "bike_lane:covered:dot_bike_lane": 14,
+   "bike_lane:covered:osm_cycleway_path": 10,
+   "bike_lane:skipped:centerline_without_side_or_width": 2,
+   "bike_path:covered:dot_bike_lane": 9,
+   "bike_path:covered:osm_cycleway_path": 10,
+   "fence:covered:osm_or_site_fence": 8,
+   "fence:skipped:no_geometry": 1,
+   "fence_panels": 0,
+   "gate:covered:osm_gate_node": 3
+  },
   "on_deck_roof": 0
  },
  "tier2": {

@@ -391,6 +391,7 @@ COLLISION_TAGS: dict[str, str] = {
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
+    "Ground_YardPaving": "collision_ground_concrete",
     "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     # Water is visual/game-water data, never static mesh collision.  The

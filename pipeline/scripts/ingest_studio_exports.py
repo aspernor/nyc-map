@@ -53,6 +53,7 @@ from src.gis.studio_ingest import (  # noqa: E402
     normalize_item,
     rgb01_to_hex,
     roof_bucket,
+    roof_bucket_material,
     street_key,
     wall_bucket,
 )
@@ -113,10 +114,102 @@ LINEAR_RULES: tuple[tuple[str, str, str], ...] = (
     ("stair_ramp", r"cycleway|greenway", "bike_path"),
     ("stair_ramp", r"curb-cut", "curb_cut_ramp"),
     ("road_marking", r"curb-cut", "curb_cut_ramp"),
+    ("fence_gate", r"wall line|perimeter wall|masonry wall", "wall"),
     ("fence_gate", r"chain-link|fence line|iron fence|enclosure fence", "fence"),
     ("fence_gate", r"seawall|railing", "railing"),
     ("fence_gate", r"security gate|lift gate", "gate"),
 )
+
+# --- Phase 5B: resolve linear runs against what the build already renders from public data ----------
+LINEAR_COVER_TOL_M = {"fence": 2.0, "wall": 2.0, "bike_lane": 8.0, "bike_path": 8.0}
+LINEAR_COVER_MIN_FRAC = 0.6
+GATE_COVER_M = 6.0
+FENCE_PANEL_Z_M = 0.04
+
+
+def resolve_linear_runs(linear: list[dict[str, Any]], site_gis: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Mark every atlas linear run `covered` (already built from OSM barriers / DOT bike lanes / court and
+    parking fences), `emit` (fence -> native chain-link panels; wall -> masonry wall mesh in the slice
+    build) or `skipped` (no geometry the build can honour). Returns the native fence panel rows."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+
+    sys.path.insert(0, str(REPO))
+    from src.gis.land_cover import fence_panel_placements
+
+    def _lines(pts_list):
+        out = [LineString(p) for p in pts_list if p and len(p) >= 2]
+        return unary_union(out) if out else None
+
+    barriers = _read(site_gis / "site_barriers.json") if (site_gis / "site_barriers.json").is_file() else {}
+    comp = _read(site_gis / "site_compiled_layers.json") if (site_gis / "site_compiled_layers.json").is_file() else {}
+    ways = barriers.get("way_barriers") or []
+    fence_src = [w["pts"] for w in ways if str(w.get("barrier")) not in ("wall", "retaining_wall")]
+    fence_src += [seg for lot in comp.get("parking_lots") or [] for seg in lot.get("fence_segments") or []]
+    for pit in comp.get("pitches") or []:
+        obb = pit.get("obb_corners")
+        if isinstance(obb, list) and len(obb) == 4:
+            fence_src.append(list(obb) + [obb[0]])
+    gis = {
+        "fence": _lines(fence_src),
+        "wall": _lines([w["pts"] for w in ways if str(w.get("barrier")) in ("wall", "retaining_wall")]),
+        "bike_lane": _lines([b.get("pts") for b in comp.get("bike_lanes") or []]),
+    }
+    # Off-street greenways (OSM highway=cycleway) are paved as paths through the ground partition
+    sf_doc = _read(site_gis / "site_features.json") if (site_gis / "site_features.json").is_file() else {}
+    cyc = _lines([r.get("pts") for r in sf_doc.get("roads") or [] if r.get("highway") == "cycleway"])
+    gis["bike_path"] = gis["bike_lane"]
+    cyc_cover = cyc
+    gates = [Point(n["xy_nu"]) for n in barriers.get("node_barriers") or [] if n.get("xy_nu")]
+    stats: dict[str, Any] = {}
+    panels: list[dict[str, Any]] = []
+    for lf in linear:
+        kind = lf["kind"]
+        geom = None
+        if lf.get("line_nu") and len(lf["line_nu"]) >= 2:
+            geom = LineString(lf["line_nu"])
+        elif lf.get("poly_nu") and len(lf["poly_nu"]) >= 3:
+            geom = Polygon(lf["poly_nu"]).exterior
+        if kind == "gate":
+            xy = lf.get("xy_nu")
+            near = xy is not None and any(g.distance(Point(xy)) <= GATE_COVER_M for g in gates)
+            res = "covered:osm_gate_node" if near else "skipped:point_gate_without_run"
+        elif geom is None or geom.length < 0.5:
+            res = "skipped:no_geometry"
+        else:
+            ref = gis.get(kind)
+            frac = 0.0
+            if ref is not None and not ref.is_empty:
+                frac = geom.intersection(ref.buffer(LINEAR_COVER_TOL_M.get(kind, 2.0))).length / geom.length
+            dot_frac = frac
+            if kind in ("bike_lane", "bike_path") and frac < LINEAR_COVER_MIN_FRAC and cyc_cover is not None:
+                frac = geom.intersection(cyc_cover.buffer(LINEAR_COVER_TOL_M[kind])).length / geom.length
+            if kind in ("bike_lane", "bike_path") and frac >= LINEAR_COVER_MIN_FRAC and dot_frac < LINEAR_COVER_MIN_FRAC:
+                res = "covered:osm_cycleway_path"  # greenway paved as a path by the ground partition
+            elif frac >= LINEAR_COVER_MIN_FRAC:
+                res = {"fence": "covered:osm_or_site_fence", "wall": "covered:osm_wall",
+                       "bike_lane": "covered:dot_bike_lane", "bike_path": "covered:dot_bike_lane"}.get(kind, "covered")
+            elif kind == "fence":
+                rows = fence_panel_placements([[list(c) for c in geom.coords]], socket="chainlink_fence_ny",
+                                              panel_m=3.05, source=f"{lf['source']}:panel")
+                for r in rows:
+                    r["z_offset_m"] = FENCE_PANEL_Z_M
+                panels.extend(rows)
+                res = "emit:native_chainlink_panels"
+                lf["panels"] = len(rows)
+            elif kind == "wall":
+                res = "emit:masonry_wall_mesh"
+            elif kind in ("bike_lane", "bike_path"):
+                res = "skipped:centerline_without_side_or_width"
+            else:
+                res = "skipped:no_consumer"
+            lf["covered_frac"] = _r(frac, 3)
+        lf["resolution"] = res
+        k = f"{kind}:{res}"
+        stats[k] = stats.get(k, 0) + 1
+    stats["fence_panels"] = len(panels)
+    return panels, stats
+
 
 # --- Feature routing: what every Studio/atlas feature becomes when it is not a Tier 1/2/3 placement ---
 # (category, name regex, base-world layer, consumer). First match wins; order specific -> generic.
@@ -280,8 +373,8 @@ def build_enrichment(
             stats["roof_bright_clamped"] += 1
         if wrgb is not None and facade.get("hex") and rgb01_to_hex(wrgb) != str(facade.get("hex")).upper():
             stats["wall_clamped"] += 1
-        wall_mat = nearest_bucket_material(wb, wrgb, str(facade.get("color_name") or ""))
-        roof_mat = ROOF_BUCKET_MATERIAL[rb]
+        wall_mat = nearest_bucket_material(wb, wrgb, str(facade.get("color_name") or ""), height_m=height or None)
+        roof_mat = roof_bucket_material(rb, str(roof.get("color_name") or ""))
         stats["wall_bucket"][wb] = stats["wall_bucket"].get(wb, 0) + 1
         stats["roof_bucket"][rb] = stats["roof_bucket"].get(rb, 0) + 1
         buckets[bid] = {"wall": wb, "roof": rb, "wall_material": wall_mat, "roof_material": roof_mat}
@@ -729,10 +822,12 @@ def ingest_slot(slot_id: str, *, master: dict[str, Any] | None, all_colors: dict
 
     roads_xy = [LineString(r["pts"]) for r in site.get("roads") or [] if len(r.get("pts") or []) >= 2]
     tier1, linear, t1_stats = build_tier1(items, bidx, roads_xy)
+    fence_panels, t1_stats["linear_resolution"] = resolve_linear_runs(linear, site_gis)
     tier2, t2_stats = build_tier2(items, enrich, tier1)
     report["tier1"] = t1_stats
     report["tier2"] = t2_stats
     routing, report["routing"] = route_features(items, tier1, linear, tier2)
+    tier1 = tier1 + fence_panels  # after routing: panels are expansions of the routed fence runs
     report["status"] = "ok"
 
     if write:

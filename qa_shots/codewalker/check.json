@@ -1,0 +1,116 @@
+{
+ "slot": "bx_rpt",
+ "baseline": "D:\\nyc-map-build\\qa\\cw_baseline\\bx_rpt",
+ "hard_failures": [],
+ "shots": {
+  "p4/01_walkin_entrance.jpg": {
+   "changed_px": 5357,
+   "changed_pct": 0.372,
+   "bbox": [
+    682,
+    504,
+    884,
+    579
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p4_01_walkin_entrance.jpg",
+   "status": "CHANGED"
+  },
+  "p4/02_garage_deck.jpg": {
+   "changed_px": 3599,
+   "changed_pct": 0.25,
+   "bbox": [
+    39,
+    0,
+    988,
+    420
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p4_02_garage_deck.jpg",
+   "status": "CHANGED"
+  },
+  "p4/03_residential_gables.jpg": {
+   "changed_px": 67851,
+   "changed_pct": 4.712,
+   "bbox": [
+    0,
+    384,
+    1293,
+    900
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p4_03_residential_gables.jpg",
+   "status": "CHANGED"
+  },
+  "p4/04_rpt_tower_facade.jpg": {
+   "changed_px": 559,
+   "changed_pct": 0.039,
+   "bbox": [
+    181,
+    72,
+    394,
+    128
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p4_04_rpt_tower_facade.jpg",
+   "status": "CHANGED"
+  },
+  "p5/p5_01_campus_lawns.jpg": {
+   "changed_px": 3,
+   "changed_pct": 0.0,
+   "bbox": [
+    1227,
+    317,
+    1229,
+    319
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p5_p5_01_campus_lawns.jpg",
+   "status": "same"
+  },
+  "p5/p5_02_backyard_fences.jpg": {
+   "changed_px": 244002,
+   "changed_pct": 16.945,
+   "bbox": [
+    153,
+    0,
+    1600,
+    900
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p5_p5_02_backyard_fences.jpg",
+   "status": "CHANGED"
+  },
+  "p5/p5_03_crosswalk_zfight.jpg": {
+   "changed_px": 20235,
+   "changed_pct": 1.405,
+   "bbox": [
+    466,
+    0,
+    1600,
+    431
+   ],
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p5_p5_03_crosswalk_zfight.jpg",
+   "status": "CHANGED"
+  },
+  "p5/p5_04_bike_lane_fences.jpg": {
+   "changed_px": 0,
+   "changed_pct": 0.0,
+   "bbox": null,
+   "diff": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\diff\\p5_p5_04_bike_lane_fences.jpg",
+   "status": "same"
+  }
+ },
+ "materials": {
+  "textures_added": [],
+  "textures_removed": [],
+  "shader_count_changes": {
+   "normal / 0xAFBD2C9D": [
+    211,
+    209
+   ],
+   "normal_spec_detail / 0x1E23223D": [
+    138,
+    137
+   ]
+  },
+  "archetypes": [
+   19,
+   19
+  ]
+ }
+}

@@ -31,6 +31,8 @@ from pathlib import Path
 from typing import Any
 
 TIER1_FILENAME = "tier1_native_placements.json"
+# Phase 5A: native props derived from public ground data (lot-line fences); same row schema as Tier 1
+GROUND_NATIVE_FILENAME = "ground_native_placements.json"
 TIER2_FILENAME = "tier2_modular_kit_placements.json"
 MATERIAL_BUCKETS_FILENAME = "building_material_buckets.json"
 ENRICHMENT_FILENAME = "studio_building_enrichment.json"
@@ -105,10 +107,11 @@ def _num(v: Any, default: float) -> float:
 
 
 def load_tier1_native_placements(
-    site_gis_dir: Path, *, known_sockets: set[str] | None = None
+    site_gis_dir: Path, *, known_sockets: set[str] | None = None, filename: str = TIER1_FILENAME
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Validated Tier 1 native-prop placements and a status record (`state`: absent/loaded/invalid)."""
-    path = Path(site_gis_dir) / TIER1_FILENAME
+    """Validated Tier 1 native-prop placements and a status record (`state`: absent/loaded/invalid).
+    `filename=GROUND_NATIVE_FILENAME` reads the Phase 5A ground-derived rows with the same validation."""
+    path = Path(site_gis_dir) / filename
     doc, err = _read_json(path)
     if err:
         return [], _status(path, "absent" if err == "absent" else "invalid", error=None if err == "absent" else err)
