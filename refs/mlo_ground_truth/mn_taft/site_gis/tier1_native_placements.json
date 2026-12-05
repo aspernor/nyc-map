@@ -1,0 +1,5258 @@
+{
+ "linear_features": [
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -54.16,
+     195.5
+    ],
+    [
+     -27.9,
+     242.84
+    ],
+    [
+     -13.7,
+     268.4
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R1C4:R6"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -90.39,
+     130.26
+    ],
+    [
+     -71.09,
+     164.95
+    ],
+    [
+     -63.13,
+     179.29
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R2C3:R4"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -71.15,
+     164.91
+    ],
+    [
+     -71.11,
+     164.99
+    ],
+    [
+     -48.66,
+     205.45
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R2C4:R7"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -127.74,
+     63.12
+    ],
+    [
+     -108.7,
+     97.35
+    ],
+    [
+     -105.0,
+     104.01
+    ],
+    [
+     -100.93,
+     111.32
+    ],
+    [
+     -96.92,
+     118.52
+    ],
+    [
+     -85.94,
+     138.27
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R3C3:R3"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -142.18,
+     37.31
+    ],
+    [
+     -137.17,
+     46.32
+    ],
+    [
+     -133.24,
+     53.38
+    ],
+    [
+     -130.33,
+     58.61
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R4C2:R3"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -138.26,
+     44.22
+    ],
+    [
+     -137.1,
+     46.31
+    ],
+    [
+     -133.17,
+     53.37
+    ],
+    [
+     -123.27,
+     71.16
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R4C3:R5"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -203.78,
+     -71.14
+    ],
+    [
+     -195.46,
+     -56.3
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R5C1:R2"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -241.26,
+     -138.28
+    ],
+    [
+     -224.79,
+     -108.58
+    ],
+    [
+     -199.3,
+     -63.13
+    ]
+   ],
+   "name": "Dedicated Class I Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R6C1:R6"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -184.62,
+     -37.19
+    ],
+    [
+     -175.78,
+     -21.31
+    ],
+    [
+     -171.35,
+     -13.35
+    ],
+    [
+     -166.91,
+     -5.35
+    ],
+    [
+     -162.71,
+     2.19
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R5C2:R6"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -224.01,
+     -190.33
+    ],
+    [
+     -224.03,
+     -188.38
+    ],
+    [
+     -224.22,
+     -185.99
+    ],
+    [
+     -224.59,
+     -183.63
+    ],
+    [
+     -225.11,
+     -181.29
+    ],
+    [
+     -225.81,
+     -179.0
+    ],
+    [
+     -226.66,
+     -176.76
+    ],
+    [
+     -227.67,
+     -174.59
+    ],
+    [
+     -228.83,
+     -172.49
+    ],
+    [
+     -230.14,
+     -170.49
+    ],
+    [
+     -231.58,
+     -168.57
+    ],
+    [
+     -233.16,
+     -166.77
+    ],
+    [
+     -234.87,
+     -165.08
+    ],
+    [
+     -236.68,
+     -163.52
+    ],
+    [
+     -238.61,
+     -162.08
+    ],
+    [
+     -240.63,
+     -160.79
+    ],
+    [
+     -242.72,
+     -159.65
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C1:R8"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -179.01,
+     -130.29
+    ],
+    [
+     -156.85,
+     -142.67
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C2:R4"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -138.26,
+     -153.05
+    ],
+    [
+     -84.35,
+     -183.16
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C3:R3"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -71.14,
+     -190.48
+    ],
+    [
+     -44.09,
+     -205.44
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C4:R3"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -268.33,
+     -209.31
+    ],
+    [
+     -267.39,
+     -209.71
+    ],
+    [
+     -265.05,
+     -210.52
+    ],
+    [
+     -262.67,
+     -211.18
+    ],
+    [
+     -260.25,
+     -211.68
+    ],
+    [
+     -257.8,
+     -212.02
+    ],
+    [
+     -255.33,
+     -212.2
+    ],
+    [
+     -252.86,
+     -212.23
+    ],
+    [
+     -250.39,
+     -212.09
+    ],
+    [
+     -247.94,
+     -211.79
+    ],
+    [
+     -245.51,
+     -211.33
+    ],
+    [
+     -243.11,
+     -210.71
+    ],
+    [
+     -240.76,
+     -209.94
+    ],
+    [
+     -238.47,
+     -209.02
+    ],
+    [
+     -236.24,
+     -207.95
+    ],
+    [
+     -234.09,
+     -206.74
+    ],
+    [
+     -232.02,
+     -205.39
+    ],
+    [
+     -230.04,
+     -203.91
+    ],
+    [
+     -228.17,
+     -202.3
+    ],
+    [
+     -226.4,
+     -200.57
+    ],
+    [
+     -225.77,
+     -199.87
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C1:R6"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -187.15,
+     -216.01
+    ],
+    [
+     -178.38,
+     -221.26
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C2:R4"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -138.3,
+     -245.29
+    ],
+    [
+     -123.92,
+     -253.91
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C3:R5"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     -62.15,
+     -195.47
+    ],
+    [
+     -23.29,
+     -216.96
+    ],
+    [
+     -11.22,
+     -223.64
+    ],
+    [
+     4.03,
+     -232.06
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C4:R4"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     47.92,
+     -256.47
+    ],
+    [
+     55.92,
+     -261.09
+    ],
+    [
+     64.48,
+     -265.71
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C5:R3"
+  },
+  {
+   "height_m": null,
+   "kind": "bike_lane",
+   "line_nu": [
+    [
+     63.14,
+     -264.94
+    ],
+    [
+     64.47,
+     -265.66
+    ]
+   ],
+   "name": "Dedicated Class II Bike Lane - Painted Buffer & White/Green Lane Markings",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C6:R3"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     222.83,
+     130.28
+    ],
+    [
+     218.32,
+     132.95
+    ],
+    [
+     216.58,
+     130.28
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R2C8:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     268.62,
+     140.36
+    ],
+    [
+     262.99,
+     130.27
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R2C8:F2"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     214.15,
+     126.65
+    ],
+    [
+     238.41,
+     112.73
+    ],
+    [
+     242.11,
+     119.44
+    ],
+    [
+     236.12,
+     122.73
+    ],
+    [
+     232.5,
+     124.72
+    ],
+    [
+     228.28,
+     127.1
+    ],
+    [
+     218.29,
+     133.02
+    ],
+    [
+     214.15,
+     126.65
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R3C8:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     267.44,
+     138.25
+    ],
+    [
+     250.36,
+     107.61
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R3C8:F2"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     264.71,
+     99.78
+    ],
+    [
+     268.58,
+     106.71
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R3C8:F3"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     -26.33,
+     -138.32
+    ],
+    [
+     -36.68,
+     -132.62
+    ],
+    [
+     -37.34,
+     -132.25
+    ],
+    [
+     -40.7,
+     -138.32
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R6C4:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     -63.17,
+     -178.58
+    ],
+    [
+     -67.41,
+     -186.14
+    ],
+    [
+     -63.17,
+     -188.47
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C3:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     4.0,
+     -155.02
+    ],
+    [
+     -16.53,
+     -143.72
+    ],
+    [
+     -36.65,
+     -132.64
+    ],
+    [
+     -37.31,
+     -132.27
+    ],
+    [
+     -58.09,
+     -169.85
+    ],
+    [
+     -39.77,
+     -180.61
+    ],
+    [
+     -41.91,
+     -184.51
+    ],
+    [
+     -60.45,
+     -173.8
+    ],
+    [
+     -67.39,
+     -186.17
+    ],
+    [
+     -48.41,
+     -196.58
+    ],
+    [
+     -32.08,
+     -205.49
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C4:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     59.44,
+     -205.41
+    ],
+    [
+     67.42,
+     -189.85
+    ],
+    [
+     -3.99,
+     -150.54
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C5:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     63.18,
+     -198.2
+    ],
+    [
+     67.44,
+     -189.89
+    ],
+    [
+     63.18,
+     -187.54
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R7C6:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     -162.85,
+     -244.92
+    ],
+    [
+     -136.58,
+     -259.59
+    ],
+    [
+     -140.93,
+     -268.59
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C2:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     -138.29,
+     -258.71
+    ],
+    [
+     -136.58,
+     -259.66
+    ],
+    [
+     -138.29,
+     -263.2
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C3:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     -50.36,
+     -195.5
+    ],
+    [
+     -48.37,
+     -196.59
+    ],
+    [
+     -21.09,
+     -211.47
+    ],
+    [
+     4.04,
+     -225.17
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C4:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     39.44,
+     -244.45
+    ],
+    [
+     56.59,
+     -211.02
+    ],
+    [
+     64.57,
+     -195.46
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C5:F1"
+  },
+  {
+   "height_m": 1.9,
+   "kind": "fence",
+   "line_nu": [
+    [
+     31.7,
+     -268.61
+    ],
+    [
+     32.23,
+     -267.7
+    ],
+    [
+     32.76,
+     -262.27
+    ],
+    [
+     16.97,
+     -253.89
+    ],
+    [
+     10.04,
+     -266.44
+    ],
+    [
+     14.24,
+     -268.59
+    ],
+    [
+     14.23,
+     -268.61
+    ]
+   ],
+   "name": "Perimeter Fence Line (1.9m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R8C5:F2"
+  },
+  {
+   "height_m": 2.1,
+   "kind": "gate",
+   "line_nu": null,
+   "name": "Perimeter Security Gate (2.1m High)",
+   "poly_nu": null,
+   "source": "studio:atlas:R6C3:F1",
+   "xy_nu": [
+    -122.51,
+    -86.28
+   ]
+  }
+ ],
+ "placements": [
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Transit Bus Stop Pad & Curbside Signpost",
+   "socket": "bus_shelter_ny",
+   "source": "studio:atlas:R7C1:M1",
+   "xy_nu": [
+    -257.51,
+    -194.64
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Transit Bus Stop Pad & Curbside Signpost",
+   "socket": "bus_shelter_ny",
+   "source": "studio:atlas:R2C6:M1",
+   "xy_nu": [
+    89.18,
+    189.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R1C2:M1",
+   "xy_nu": [
+    -181.16,
+    235.49
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R8C2:M1",
+   "xy_nu": [
+    -171.64,
+    -223.5
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R7C2:M1",
+   "xy_nu": [
+    -152.34,
+    -143.01
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R6C3:M1",
+   "xy_nu": [
+    -118.8,
+    -83.18
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R7C4:M1",
+   "xy_nu": [
+    -4.79,
+    -145.99
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R3C5:M1",
+   "xy_nu": [
+    26.65,
+    120.93
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R7C5:M1",
+   "xy_nu": [
+    31.11,
+    -166.0
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R3C6:M1",
+   "xy_nu": [
+    116.23,
+    71.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R1C6:M1",
+   "xy_nu": [
+    124.65,
+    263.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R6C6:M1",
+   "xy_nu": [
+    125.66,
+    -98.11
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R1C6:M2",
+   "xy_nu": [
+    126.84,
+    204.97
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R5C7:M1",
+   "xy_nu": [
+    151.28,
+    -52.33
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Cast-Iron Fire Hydrant (Curbside Sidewalk)",
+   "socket": "fire_hydrant_ny",
+   "source": "studio:atlas:R6C7:M1",
+   "xy_nu": [
+    169.15,
+    -91.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 48.3,
+   "name": "Curbside Parking Pay Kiosk(s) (3 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R7C1:M2",
+   "xy_nu": [
+    -266.11,
+    -186.92
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 48.3,
+   "name": "Curbside Parking Pay Kiosk(s) (3 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R7C1:M2",
+   "xy_nu": [
+    -259.55,
+    -175.08
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 40.2,
+   "name": "Curbside Parking Pay Kiosk(s) (4 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C1:M1",
+   "xy_nu": [
+    -244.12,
+    250.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 40.2,
+   "name": "Curbside Parking Pay Kiosk(s) (4 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C1:M1",
+   "xy_nu": [
+    -231.79,
+    263.83
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 40.2,
+   "name": "Curbside Parking Pay Kiosk(s) (4 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C1:M1",
+   "xy_nu": [
+    -225.14,
+    239.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R6C1:M1",
+   "xy_nu": [
+    -220.86,
+    -136.04
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 40.2,
+   "name": "Curbside Parking Pay Kiosk(s) (4 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C1:M1",
+   "xy_nu": [
+    -210.34,
+    251.93
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 260.7,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R6C2:M1",
+   "xy_nu": [
+    -192.54,
+    -120.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 260.7,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R6C2:M1",
+   "xy_nu": [
+    -184.96,
+    -74.27
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 331.0,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C2:M2",
+   "xy_nu": [
+    -166.33,
+    227.53
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 260.7,
+   "name": "Curbside Parking Pay Kiosk(s) (3 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R5C2:M1",
+   "xy_nu": [
+    -157.07,
+    -24.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 260.7,
+   "name": "Curbside Parking Pay Kiosk(s) (3 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R5C2:M1",
+   "xy_nu": [
+    -154.2,
+    -63.97
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R4C2:M1",
+   "xy_nu": [
+    -143.75,
+    -0.48
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R7C2:M2",
+   "xy_nu": [
+    -141.64,
+    -148.64
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 331.0,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C2:M2",
+   "xy_nu": [
+    -141.56,
+    213.8
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 241.2,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R4C3:M1",
+   "xy_nu": [
+    -119.89,
+    42.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C3:M1",
+   "xy_nu": [
+    -115.52,
+    199.33
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R3C3:M1",
+   "xy_nu": [
+    -105.07,
+    69.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 330.9,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R2C4:M1",
+   "xy_nu": [
+    -43.64,
+    159.94
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 330.9,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R2C4:M1",
+   "xy_nu": [
+    -15.49,
+    144.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 331.3,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C5:M1",
+   "xy_nu": [
+    3.26,
+    236.92
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R3C5:M2",
+   "xy_nu": [
+    9.46,
+    130.44
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "Curbside Parking Pay Kiosk(s) (1 Unit)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R8C5:M1",
+   "xy_nu": [
+    36.76,
+    -245.51
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 331.3,
+   "name": "Curbside Parking Pay Kiosk(s) (2 Units)",
+   "socket": "muni_meter_ny",
+   "source": "studio:atlas:R1C5:M1",
+   "xy_nu": [
+    49.2,
+    211.72
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C2:L2",
+   "xy_nu": [
+    -161.11,
+    -40.95
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C2:L1",
+   "xy_nu": [
+    -144.09,
+    -0.25
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C2:L1",
+   "xy_nu": [
+    -135.49,
+    -55.21
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C3:L1",
+   "xy_nu": [
+    -129.68,
+    25.51
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C3:L1",
+   "xy_nu": [
+    -110.04,
+    -69.36
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C3:L2",
+   "xy_nu": [
+    -98.5,
+    -235.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C3:L1",
+   "xy_nu": [
+    -95.97,
+    -265.85
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C3:L3",
+   "xy_nu": [
+    -84.59,
+    -210.79
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C3:L1",
+   "xy_nu": [
+    -78.94,
+    -86.39
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C4:L1",
+   "xy_nu": [
+    -61.84,
+    -193.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C4:L2",
+   "xy_nu": [
+    -59.82,
+    -166.23
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C4:L2",
+   "xy_nu": [
+    -55.26,
+    -99.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C4:L3",
+   "xy_nu": [
+    -46.16,
+    -141.57
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C4:L2",
+   "xy_nu": [
+    -43.8,
+    159.75
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C4:L3",
+   "xy_nu": [
+    -41.02,
+    184.96
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C4:L2",
+   "xy_nu": [
+    -36.05,
+    -207.91
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C4:L2",
+   "xy_nu": [
+    -26.44,
+    211.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C4:L1",
+   "xy_nu": [
+    -20.12,
+    -118.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C4:L1",
+   "xy_nu": [
+    -15.66,
+    144.04
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C4:L1",
+   "xy_nu": [
+    -11.28,
+    -221.62
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C4:L1",
+   "xy_nu": [
+    -2.76,
+    254.07
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C5:L1",
+   "xy_nu": [
+    7.6,
+    -134.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C5:L3",
+   "xy_nu": [
+    9.29,
+    130.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C5:L3",
+   "xy_nu": [
+    12.91,
+    -235.11
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C5:L2",
+   "xy_nu": [
+    22.6,
+    226.09
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C5:L3",
+   "xy_nu": [
+    26.98,
+    201.21
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C5:L2",
+   "xy_nu": [
+    33.22,
+    -148.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C5:L2",
+   "xy_nu": [
+    35.66,
+    115.96
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C5:L2",
+   "xy_nu": [
+    36.67,
+    -245.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C5:L1",
+   "xy_nu": [
+    49.06,
+    211.49
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C5:L1",
+   "xy_nu": [
+    57.66,
+    -220.41
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C5:L1",
+   "xy_nu": [
+    58.0,
+    103.69
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C5:L1",
+   "xy_nu": [
+    63.05,
+    -165.12
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C5:L1",
+   "xy_nu": [
+    63.39,
+    55.36
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L6",
+   "xy_nu": [
+    71.82,
+    -194.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C6:L1",
+   "xy_nu": [
+    73.42,
+    197.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C6:L2",
+   "xy_nu": [
+    76.7,
+    -257.01
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L5",
+   "xy_nu": [
+    88.25,
+    -165.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C6:L3",
+   "xy_nu": [
+    90.27,
+    -232.79
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C6:L3",
+   "xy_nu": [
+    92.38,
+    107.11
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C6:L3",
+   "xy_nu": [
+    96.93,
+    184.96
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C6:L2",
+   "xy_nu": [
+    97.6,
+    81.57
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L4",
+   "xy_nu": [
+    101.39,
+    -142.12
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C6:L2",
+   "xy_nu": [
+    101.98,
+    262.25
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C6:L2",
+   "xy_nu": [
+    106.45,
+    132.66
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C6:L2",
+   "xy_nu": [
+    114.71,
+    -118.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C6:L1",
+   "xy_nu": [
+    120.61,
+    68.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L1",
+   "xy_nu": [
+    120.78,
+    -201.06
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L2",
+   "xy_nu": [
+    122.21,
+    -175.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C6:L1",
+   "xy_nu": [
+    128.45,
+    -93.36
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C6:L1",
+   "xy_nu": [
+    131.82,
+    178.1
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R7C6:L3",
+   "xy_nu": [
+    135.52,
+    -151.52
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C7:L5",
+   "xy_nu": [
+    139.74,
+    228.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C7:L4",
+   "xy_nu": [
+    141.84,
+    253.51
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C7:L4",
+   "xy_nu": [
+    142.77,
+    -67.82
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C7:L3",
+   "xy_nu": [
+    144.63,
+    201.21
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C7:L3",
+   "xy_nu": [
+    145.55,
+    -214.77
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C7:L2",
+   "xy_nu": [
+    145.55,
+    157.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C7:L1",
+   "xy_nu": [
+    149.51,
+    -126.53
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C7:L3",
+   "xy_nu": [
+    150.44,
+    52.27
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C7:L3",
+   "xy_nu": [
+    159.29,
+    -38.07
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C7:L2",
+   "xy_nu": [
+    163.59,
+    -101.21
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C7:L1",
+   "xy_nu": [
+    169.74,
+    144.82
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C7:L2",
+   "xy_nu": [
+    170.07,
+    -228.48
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C7:L2",
+   "xy_nu": [
+    171.34,
+    249.2
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C7:L2",
+   "xy_nu": [
+    172.35,
+    -14.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C7:L2",
+   "xy_nu": [
+    175.89,
+    38.11
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R6C7:L3",
+   "xy_nu": [
+    177.57,
+    -75.78
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C7:L4",
+   "xy_nu": [
+    184.99,
+    8.04
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C7:L1",
+   "xy_nu": [
+    186.0,
+    228.97
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C7:L1",
+   "xy_nu": [
+    192.07,
+    -50.01
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C7:L1",
+   "xy_nu": [
+    193.84,
+    -241.53
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C7:L1",
+   "xy_nu": [
+    194.09,
+    131.33
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C7:L1",
+   "xy_nu": [
+    200.83,
+    36.24
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C8:L2",
+   "xy_nu": [
+    205.97,
+    -25.13
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C8:L2",
+   "xy_nu": [
+    210.86,
+    215.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C8:L4",
+   "xy_nu": [
+    216.59,
+    64.54
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C8:L4",
+   "xy_nu": [
+    216.76,
+    -254.35
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C8:L2",
+   "xy_nu": [
+    218.61,
+    117.73
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C8:L3",
+   "xy_nu": [
+    224.6,
+    92.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C8:L2",
+   "xy_nu": [
+    234.2,
+    26.95
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R1C8:L1",
+   "xy_nu": [
+    240.02,
+    199.0
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C8:L1",
+   "xy_nu": [
+    240.36,
+    -260.88
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C8:L1",
+   "xy_nu": [
+    240.61,
+    2.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R3C8:L1",
+   "xy_nu": [
+    245.41,
+    116.51
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R4C8:L3",
+   "xy_nu": [
+    248.19,
+    52.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C8:L2",
+   "xy_nu": [
+    253.42,
+    -237.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R2C8:L2",
+   "xy_nu": [
+    258.73,
+    140.73
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R5C8:L1",
+   "xy_nu": [
+    264.46,
+    -10.43
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": true,
+   "heading_deg": 0.0,
+   "name": "NYC Sidewalk Cobra-Head Streetlight Pole (~9m)",
+   "socket": "streetlight_cobra_ny",
+   "source": "studio:atlas:R8C8:L3",
+   "xy_nu": [
+    267.74,
+    -211.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -267.84,
+    -164.15
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -265.44,
+    -160.7
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -263.85,
+    -168.44
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -262.65,
+    -164.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -260.67,
+    -161.4
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -257.58,
+    -141.34
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -253.24,
+    -200.12
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -250.75,
+    -197.78
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 331.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (2 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C1:V1",
+   "xy_nu": [
+    -249.02,
+    -88.86
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -248.73,
+    -194.14
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -247.25,
+    -202.59
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -245.42,
+    -198.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -243.5,
+    -193.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -242.11,
+    -200.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -241.94,
+    -181.27
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 331.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (2 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C1:V1",
+   "xy_nu": [
+    -241.42,
+    -93.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -240.79,
+    -195.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -240.07,
+    -177.44
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -239.39,
+    -185.17
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -237.7,
+    -174.14
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -237.44,
+    -197.62
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -236.34,
+    -181.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -235.9,
+    -186.69
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -234.29,
+    -178.05
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -232.37,
+    -183.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.2,
+   "name": "Courtyard / Park Deciduous Tree Stand (24 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C1:V1",
+   "xy_nu": [
+    -231.83,
+    -188.62
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (1 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R8C2:V1",
+   "xy_nu": [
+    -198.95,
+    -207.25
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (1 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C2:V1",
+   "xy_nu": [
+    -176.78,
+    -128.3
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (2 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C2:V1",
+   "xy_nu": [
+    -160.86,
+    -137.31
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (2 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C2:V1",
+   "xy_nu": [
+    -144.51,
+    -146.54
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 331.5,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C3:V1",
+   "xy_nu": [
+    -129.92,
+    -154.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 331.5,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C3:V1",
+   "xy_nu": [
+    -120.74,
+    -160.25
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 57.9,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R5C3:V1",
+   "xy_nu": [
+    -118.59,
+    -25.95
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 57.9,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R5C3:V1",
+   "xy_nu": [
+    -110.12,
+    -9.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 331.5,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C3:V1",
+   "xy_nu": [
+    -107.78,
+    -166.44
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 36.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C3:V1",
+   "xy_nu": [
+    -106.95,
+    18.65
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 57.9,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R5C3:V1",
+   "xy_nu": [
+    -106.18,
+    -22.87
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 57.9,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R5C3:V1",
+   "xy_nu": [
+    -104.25,
+    -3.06
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 36.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C3:V1",
+   "xy_nu": [
+    -99.51,
+    24.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 36.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C3:V1",
+   "xy_nu": [
+    -95.93,
+    13.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 36.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C3:V1",
+   "xy_nu": [
+    -91.3,
+    30.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Courtyard / Park Deciduous Tree Stand (1 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R3C4:V1",
+   "xy_nu": [
+    -43.72,
+    109.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    94.48,
+    58.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    100.72,
+    29.17
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    109.02,
+    52.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    110.52,
+    23.72
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    118.96,
+    46.24
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    119.82,
+    18.11
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    129.01,
+    40.45
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 21.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (8 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C6:V2",
+   "xy_nu": [
+    129.18,
+    12.44
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 328.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C7:V2",
+   "xy_nu": [
+    139.07,
+    35.6
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 328.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C7:V2",
+   "xy_nu": [
+    161.14,
+    21.86
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    165.64,
+    -157.54
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 328.7,
+   "name": "Courtyard / Park Deciduous Tree Stand (3 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R4C7:V2",
+   "xy_nu": [
+    169.87,
+    16.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    180.69,
+    -160.74
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    189.89,
+    -155.4
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    193.39,
+    -175.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    195.76,
+    -159.4
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    197.63,
+    -167.88
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 9.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C8:V1",
+   "xy_nu": [
+    197.7,
+    -120.75
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 355.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (7 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C7:V2",
+   "xy_nu": [
+    201.75,
+    -160.45
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    204.12,
+    -142.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    205.14,
+    -181.82
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    205.34,
+    -154.36
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 9.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C8:V1",
+   "xy_nu": [
+    209.18,
+    -127.08
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 9.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C8:V1",
+   "xy_nu": [
+    209.66,
+    -134.0
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    213.59,
+    -138.41
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    216.89,
+    -172.58
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    224.41,
+    -143.99
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 53.6,
+   "name": "Courtyard / Park Deciduous Tree Stand (10 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R7C8:V2",
+   "xy_nu": [
+    232.12,
+    -145.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 9.4,
+   "name": "Courtyard / Park Deciduous Tree Stand (4 Mapped Trees - Spring Leaf-Off)",
+   "socket": "tree_maple_large_ny",
+   "source": "studio:atlas:R6C8:V1",
+   "xy_nu": [
+    241.29,
+    -128.77
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.9,
+   "name": "Row of 4 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C5:V1",
+   "xy_nu": [
+    24.27,
+    -142.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.9,
+   "name": "Row of 4 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C5:V1",
+   "xy_nu": [
+    33.52,
+    -147.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.9,
+   "name": "Row of 4 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C5:V1",
+   "xy_nu": [
+    53.44,
+    -158.93
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 330.9,
+   "name": "Row of 4 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C5:V1",
+   "xy_nu": [
+    63.4,
+    -164.48
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.4,
+   "name": "Row of 2 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C5:V1",
+   "xy_nu": [
+    64.01,
+    54.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Row of 1 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C5:V1",
+   "xy_nu": [
+    69.29,
+    64.65
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    73.37,
+    -169.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    77.32,
+    -257.31
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    82.73,
+    -247.65
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    84.06,
+    69.51
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    88.14,
+    -238.0
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    88.25,
+    98.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    90.26,
+    -160.61
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    93.11,
+    84.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    93.38,
+    -228.61
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    93.39,
+    64.49
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    95.5,
+    -151.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    98.77,
+    117.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    100.73,
+    -141.77
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    102.69,
+    59.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    102.71,
+    79.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    102.74,
+    -211.56
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    104.43,
+    127.5
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    106.0,
+    -132.27
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.7,
+   "name": "Row of 5 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C6:V1",
+   "xy_nu": [
+    109.65,
+    137.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 6 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C6:V1",
+   "xy_nu": [
+    111.44,
+    -122.53
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    111.93,
+    54.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    113.95,
+    -212.45
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    114.3,
+    -190.8
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 6 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C6:V1",
+   "xy_nu": [
+    116.92,
+    -112.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    120.09,
+    -180.48
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C6:V1",
+   "xy_nu": [
+    120.97,
+    69.25
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.7,
+   "name": "Row of 5 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C6:V1",
+   "xy_nu": [
+    121.07,
+    148.43
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 6 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C6:V1",
+   "xy_nu": [
+    125.16,
+    -97.78
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    125.51,
+    -170.8
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    126.05,
+    -203.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    126.08,
+    46.34
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    127.92,
+    -220.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.7,
+   "name": "Row of 5 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C6:V1",
+   "xy_nu": [
+    130.38,
+    143.38
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 6 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C6:V1",
+   "xy_nu": [
+    130.91,
+    -87.5
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 16.2,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C6:V1",
+   "xy_nu": [
+    130.92,
+    -161.13
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.7,
+   "name": "Row of 5 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C6:V1",
+   "xy_nu": [
+    131.74,
+    166.47
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.7,
+   "name": "Row of 5 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C6:V1",
+   "xy_nu": [
+    132.42,
+    177.81
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    135.18,
+    61.46
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 357.3,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C6:V1",
+   "xy_nu": [
+    135.32,
+    41.23
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 39.6,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C6:V1",
+   "xy_nu": [
+    136.04,
+    -208.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 2 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C7:V1",
+   "xy_nu": [
+    136.16,
+    -151.83
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    136.37,
+    -77.66
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    138.52,
+    -226.15
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    140.03,
+    191.43
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    141.25,
+    161.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.8,
+   "name": "Row of 2 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C7:V1",
+   "xy_nu": [
+    141.84,
+    -141.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    142.1,
+    -67.43
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    144.12,
+    135.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    145.24,
+    200.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    145.63,
+    55.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    145.9,
+    -214.19
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    148.79,
+    33.79
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    149.1,
+    -232.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    150.1,
+    -126.86
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    150.49,
+    210.33
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    150.62,
+    156.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    150.76,
+    -52.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    153.54,
+    130.69
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    155.62,
+    -116.99
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    155.7,
+    -219.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    155.74,
+    219.77
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    156.07,
+    49.91
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    158.28,
+    28.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    158.68,
+    -37.77
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    159.68,
+    -237.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    160.12,
+    150.8
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    160.91,
+    -107.42
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    163.08,
+    125.37
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    163.92,
+    -28.34
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    165.5,
+    -225.14
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    166.51,
+    44.14
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    166.86,
+    -96.61
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    167.88,
+    23.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    169.15,
+    -18.9
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    169.4,
+    244.28
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    170.07,
+    145.37
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    170.27,
+    -243.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    170.87,
+    223.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    172.61,
+    120.06
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    175.21,
+    -230.55
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    176.25,
+    38.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    176.67,
+    235.04
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    176.71,
+    -5.34
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    177.0,
+    257.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.1,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R6C7:V1",
+   "xy_nu": [
+    178.13,
+    -76.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 89.0,
+   "name": "Row of 10 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C7:V1",
+   "xy_nu": [
+    180.02,
+    139.94
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    180.69,
+    -249.56
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    181.42,
+    217.71
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    182.38,
+    114.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    184.38,
+    8.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    184.69,
+    -235.74
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 351.1,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C7:V1",
+   "xy_nu": [
+    185.74,
+    33.31
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    186.37,
+    229.54
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    189.61,
+    -55.92
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    189.67,
+    134.63
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    190.64,
+    -255.13
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C7:V1",
+   "xy_nu": [
+    192.07,
+    211.83
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.2,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C7:V1",
+   "xy_nu": [
+    192.88,
+    108.85
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    194.18,
+    -240.94
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    195.31,
+    -45.68
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    199.23,
+    129.34
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 345.1,
+   "name": "Row of 14 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C7:V1",
+   "xy_nu": [
+    200.59,
+    -260.71
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 60.9,
+   "name": "Row of 9 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C7:V1",
+   "xy_nu": [
+    200.88,
+    -35.69
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    201.02,
+    221.3
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    203.37,
+    103.07
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    204.88,
+    45.05
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    206.6,
+    -25.43
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    207.59,
+    203.17
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    208.08,
+    -248.58
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    208.8,
+    124.03
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    210.55,
+    -266.23
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    211.2,
+    215.7
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    211.76,
+    -15.99
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    213.87,
+    97.29
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    215.97,
+    64.91
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    217.16,
+    -6.13
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    217.9,
+    197.39
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    218.97,
+    118.41
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    221.35,
+    -256.02
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    221.37,
+    210.1
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    223.46,
+    78.62
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    224.25,
+    91.57
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.1,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C8:V1",
+   "xy_nu": [
+    228.23,
+    191.52
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    229.22,
+    -6.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    229.35,
+    112.67
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    230.95,
+    204.81
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    231.95,
+    -248.89
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    234.8,
+    26.57
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    236.02,
+    6.16
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    237.66,
+    -238.54
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.1,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C8:V1",
+   "xy_nu": [
+    237.74,
+    186.28
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 353.8,
+   "name": "Row of 7 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R1C8:V1",
+   "xy_nu": [
+    240.32,
+    199.62
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    240.92,
+    -261.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    242.04,
+    -13.52
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    242.39,
+    40.3
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    243.33,
+    -228.26
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    245.92,
+    0.75
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.1,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C8:V1",
+   "xy_nu": [
+    246.97,
+    181.22
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    247.58,
+    121.98
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    248.86,
+    -247.04
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    248.86,
+    51.82
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    249.0,
+    -217.99
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 61.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R3C8:V1",
+   "xy_nu": [
+    252.95,
+    131.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    254.01,
+    -237.84
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.1,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C8:V1",
+   "xy_nu": [
+    254.52,
+    191.69
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    254.67,
+    -207.72
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 71.5,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R4C8:V1",
+   "xy_nu": [
+    254.84,
+    62.46
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    255.67,
+    -4.56
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    255.88,
+    -21.12
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 94.1,
+   "name": "Row of 8 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R2C8:V1",
+   "xy_nu": [
+    258.12,
+    141.01
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 44.4,
+   "name": "Row of 13 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R8C8:V1",
+   "xy_nu": [
+    262.6,
+    -222.46
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    264.86,
+    -9.76
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 22.0,
+   "name": "Row of 11 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R5C8:V1",
+   "xy_nu": [
+    265.22,
+    -26.23
+   ],
+   "z_offset_m": 0.15
+  },
+  {
+   "auto_orient": false,
+   "heading_deg": 0.0,
+   "name": "Row of 1 Sidewalk Tree Pits & Street Trees (Concrete Sidewalk Wells)",
+   "socket": "tree_street_maple_ny",
+   "source": "studio:atlas:R7C8:V1",
+   "xy_nu": [
+    265.64,
+    -188.34
+   ],
+   "z_offset_m": 0.15
+  }
+ ],
+ "schema_version": 1,
+ "source": {
+  "generator": "pipeline/scripts/ingest_studio_exports.py",
+  "origin_wgs84": [
+   40.7985003,
+   -73.9462022
+  ],
+  "studio_colors": "mn_taft_building_colors.json",
+  "studio_slice": "mn_taft_full_slice_complete.json"
+ }
+}

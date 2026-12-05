@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slot_id": "bx_courtlandt",
+  "node_barriers": [
+    {
+      "id": "osm_bn_7559717915",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -145.91,
+        217.36
+      ],
+      "dir_nu": [
+        -0.4203,
+        -0.9074
+      ]
+    },
+    {
+      "id": "osm_bn_7983876135",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        207.62,
+        15.9
+      ],
+      "dir_nu": [
+        -0.3153,
+        -0.949
+      ]
+    },
+    {
+      "id": "osm_bn_10878107222",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -67.28,
+        106.73
+      ],
+      "dir_nu": [
+        -0.3203,
+        -0.9473
+      ]
+    }
+  ],
+  "way_barriers": [],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        21.6,
+        -48.5
+      ],
+      "lat_lon": [
+        40.8203614,
+        -73.9187436
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "nyc_orthos_2024_z20_6in",
+        "bbox_wgs84": [
+          -73.9190107,
+          40.8201579,
+          -73.9184765,
+          40.8205649
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": []
+    }
+  ]
+}

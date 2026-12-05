@@ -30,4 +30,15 @@ This repository is a **server-agnostic, multi-city 3D world compiler** (starting
 - **Verification Requirement:** Every change must pass `pytest` using `D:\nyc-map-build\.venv\Scripts\python.exe -B -m pytest` before merge.
 
 ## 4. Shared Project Skills
+- **MANDATORY change verification gate:** Every change that can alter the built map (`src/gis/`, `src/master_ir/`, `src/arch/`, `targets/fivem_gtav/compiler/`, `prop_map.json`, `pipeline/scripts/`, `refs/mlo_ground_truth/`, the QA shot list) MUST go through [`skills/map-change-verify/SKILL.md`](skills/map-change-verify/SKILL.md) before it is reported done or merged:
+  - rebuild the slot;
+  - run `pytest`;
+  - render it through CodeWalker with `qa_shots/cw_preview.py --check`;
+  - open and inspect every shot and diff sheet yourself;
+  - confirm the intended change is visible and correct;
+  - hunt for and fix further defects;
+  - prove no regression against the accepted baseline (every CHANGED region explained);
+  - only then run `--accept`.
+
+  "Tests pass" or "it built" is not verification. Never edit generated output or baselines to pass the gate. The skill is installed globally for Claude Code (`~/.claude/skills/`) and Antigravity (`~/.gemini/config/skills.json`).
 - **Map visual QA & repair:** Read and follow [`skills/map-qa/SKILL.md`](skills/map-qa/SKILL.md) whenever reviewing FiveM map fidelity, inspecting cluster captures, diagnosing terrain/water/road/park/prop defects, or making map-fix changes. It is the shared workflow for Antigravity, Gemini, Codex, and Claude.

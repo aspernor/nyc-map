@@ -138,10 +138,15 @@ MATERIAL_TO_COLLISION_TAG: dict[str, str] = {
     "RoofSurface_Tar": "collision_roof_tar",
     "RoofSurface_Green": "collision_ground_grass",
     "RoofSurface_Shingle": "collision_roof_tar",
+    "RoofSurface_SilverCoat": "collision_roof_tar",
+    "WallSurface_Siding_White": "collision_concrete_wall",
+    "WallSurface_Siding_SlateBlue": "collision_concrete_wall",
+    "WallSurface_Siding_Sage": "collision_concrete_wall",
     "Ground_Asphalt": "collision_ground_asphalt",
     "Ground_Grass": "collision_ground_grass",
     "Ground_Concrete": "collision_ground_concrete",
     "Ground_Parking": "collision_ground_parking",
+    "Ground_YardPaving": "collision_ground_concrete",
     "Road_Markings": "collision_ground_asphalt",
     "Fence_Metal": "collision_fence_metal",
     "WaterSurface": "collision_none",
@@ -221,6 +226,10 @@ _FALLBACK_PBR_RGBA: dict[str, tuple[int, int, int, int]] = {
     "roofsurface_tar": (46, 48, 51, 255),
     "roofsurface_green": (74, 118, 62, 255),
     "roofsurface_shingle": (108, 86, 74, 255),
+    "roofsurface_silvercoat": (102, 105, 107, 255),
+    "wallsurface_siding_white": (120, 119, 113, 255),
+    "wallsurface_siding_slateblue": (77, 87, 97, 255),
+    "wallsurface_siding_sage": (87, 92, 77, 255),
     "ground_asphalt": (36, 36, 38, 255),
     "ground_grass": (68, 104, 52, 255),
     "ground_concrete": (166, 164, 158, 255),
@@ -253,6 +262,10 @@ _MATERIAL_KEYWORDS: dict[str, tuple[str, ...]] = {
     "roofsurface_tar": ("roofsurface_tar", "tar", "roof"),
     "roofsurface_green": ("roofsurface_green", "green_roof", "sedum", "roof"),
     "roofsurface_shingle": ("roofsurface_shingle", "shingle", "roof"),
+    "roofsurface_silvercoat": ("roofsurface_silvercoat", "silvercoat", "roof"),
+    "wallsurface_siding_white": ("wallsurface_siding_white", "siding_white", "siding"),
+    "wallsurface_siding_slateblue": ("wallsurface_siding_slateblue", "siding_slateblue", "siding"),
+    "wallsurface_siding_sage": ("wallsurface_siding_sage", "siding_sage", "siding"),
     "ground_asphalt": ("ground_asphalt", "asphalt", "road", "ground"),
     "ground_grass": ("ground_grass", "grass", "lawn", "turf"),
     "ground_concrete": ("ground_concrete", "sidewalk", "paving"),
@@ -314,6 +327,22 @@ def heading_deg_to_ymap_quat(heading_deg: float) -> Quaternion:
     if abs(half_rad) <= 1e-12:
         return Quaternion(0.0, 0.0, 0.0, 1.0)
     return Quaternion(0.0, 0.0, -math.sin(half_rad), math.cos(half_rad)).normalized()
+
+
+def mlo_instance_quat(heading_deg: float) -> Quaternion:
+    """Placement quaternion for a `CMloInstanceDef` (MLO interior instance).
+
+    Unlike plain `CEntityDef`s, RAGE (and CodeWalker / fivefury `MloInstanceDef.world_rotation`) reads an MLO
+    instance's rotation as-is, NOT inverted: `(0, 0, +sin(h/2), cos(h/2))`. Using the entity convention here
+    mirrors the interior's heading (h -> -h) about the door pivot, so the rooms land outside the exterior shell.
+    In-game check (bx_rpt, 2026-12-03): a build with the entity convention stored (0,0,-0.890,-0.457) for
+    h = 234.35; GET_INTERIOR_ROTATION returned that quaternion and the viewport entered ROOM_01 only at the
+    125.65 deg (mirrored) position.
+    """
+    half_rad = math.radians(float(heading_deg)) * 0.5
+    if abs(half_rad) <= 1e-12:
+        return Quaternion(0.0, 0.0, 0.0, 1.0)
+    return Quaternion(0.0, 0.0, math.sin(half_rad), math.cos(half_rad)).normalized()
 
 
 def _resolve_slice_path(slice_dir: Path, raw_path: str | Path | None) -> Path | None:
@@ -642,6 +671,22 @@ def _ytd_cache_put(key: str | None, ytd_path: Path, names: list[str]) -> None:
         pass
 
 
+def _shared_map_parents() -> dict[str, str]:
+    import sys as _sys
+
+    _root = str(Path(__file__).resolve().parents[3])
+    if _root not in _sys.path:
+        _sys.path.insert(0, _root)
+    try:
+        from src.gis.ground_grammar import SHARED_MAP_PARENT
+    except ImportError:  # compiler used standalone: no variants
+        return {}
+    return {k.lower(): v.lower() for k, v in SHARED_MAP_PARENT.items()}
+
+
+_SHARED_MAP_PARENT_LOWER = _shared_map_parents()
+
+
 def _match_material_textures(
     mat_name: str,
     available_textures: list[str],
@@ -683,6 +728,8 @@ def _match_material_textures(
 
     normal_match: str | None = None
     base_stem = re.sub(r"_(albedo|basecolor|diff|diffuse|color|d)$", "", diffuse_match.lower())
+    # Grammar albedo variants share their parent's normal + specular maps (one extra texture each)
+    parent = _SHARED_MAP_PARENT_LOWER.get(clean.lower(), "")
     for nprobe in (
         f"{clean}_normal",
         f"{clean}_nrm",
@@ -690,6 +737,7 @@ def _match_material_textures(
         f"{base_stem}_normal",
         f"{base_stem}_nrm",
         f"{base_stem}_n",
+        *((f"{parent}_normal",) if parent else ()),
     ):
         if nprobe in by_lower:
             normal_match = by_lower[nprobe]
@@ -701,6 +749,7 @@ def _match_material_textures(
         f"{clean}_spec",
         f"{base_stem}_specular",
         f"{base_stem}_spec",
+        *((f"{parent}_specular",) if parent else ()),
     ):
         if sprobe in by_lower:
             specular_match = by_lower[sprobe]
@@ -863,8 +912,10 @@ def compile_shared_pbr_resource(
     ytd_path = stream_dir / f"{shared_txd_name}.ytd"
     report_path = res_dir / "shared_pbr_report.json"
 
-    # Reuse already-compiled shared resource if present and valid
-    if ytd_path.is_file() and report_path.is_file():
+    # Reuse already-compiled shared resource if present, valid and not older than any source texture
+    src_files = [p for p in Path(pbr_dir).iterdir() if p.is_file()] if Path(pbr_dir).is_dir() else []
+    newest_src = max((p.stat().st_mtime for p in src_files), default=0.0)
+    if ytd_path.is_file() and report_path.is_file() and ytd_path.stat().st_mtime >= newest_src:
         try:
             rep = json.loads(report_path.read_text(encoding="utf-8"))
             if rep.get("game") == game_target.value and rep.get("texture_names"):
@@ -903,12 +954,32 @@ def compile_shared_pbr_resource(
     return rep
 
 
+GROUND_CONTACT_BAND_M = 1.2
+GROUND_CONTACT_AO_R = 0.36
+
+
+def vertical_contact_ao(z: np.ndarray, nx: np.ndarray, ny: np.ndarray, macro: np.ndarray) -> np.ndarray:
+    """`colours0` R for vertical faces (walls, curb faces) from height above the ground pad.
+
+    The bottom 0..1.2 m carries a strong ground-contact band (rain splashback, soot, kerb dirt):
+    R ~0.36 at the ground rising smoothly to ~0.62 at 1.2 m, then a gentle rise to ~0.86 by ~3.8 m.
+    Curb faces (all below ~0.2 m) therefore land in the darkest part of the band.
+    """
+    c_t = np.clip((z - 0.02) / (GROUND_CONTACT_BAND_M - 0.02), 0.0, 1.0)
+    contact = c_t * c_t * (3.0 - 2.0 * c_t)
+    u_t = np.clip((z - GROUND_CONTACT_BAND_M) / 2.6, 0.0, 1.0)
+    upper = u_t * u_t * (3.0 - 2.0 * u_t)
+    dir_mod = 0.92 + 0.06 * ny + 0.03 * nx
+    macro_w = 0.03 + 0.04 * contact  # keep the contact band dark and even right at the ground
+    return (GROUND_CONTACT_AO_R + 0.26 * contact + 0.24 * upper) * dir_mod + macro_w * macro
+
+
 def _bake_gta_vertex_ao_and_grime(scene: trimesh.Scene) -> None:
     """Bake Rockstar-style per-vertex ambient occlusion, street splashback grime & macro breakup.
 
     Populates `visual.vertex_colors` (preserving UVs and materials) so `fivefury.trimesh_to_ydr`
     writes authentic vertex lighting into RAGE `colours0`:
-      - Ground-contact & street splashback darkening on vertical facades (`z = 0..2.8 m`)
+      - Strong ground-contact band on walls & curb faces (`z = 0..1.2 m`, see `vertical_contact_ao`)
       - Deep soffit / underside shadowing (`nz < -0.45`) for viaducts, overhangs & door reveals
       - Multi-octave macro XY weathering (`±7%`) to eliminate visible texture tiling on avenues & plazas
       - Curb-face darkening and subtle per-pane glass luminance variation
@@ -953,50 +1024,62 @@ def _bake_gta_vertex_ao_and_grime(scene: trimesh.Scene) -> None:
             + 0.20 * np.cos(x * 0.053 + y * 0.061 + 0.7)
         )
 
-        ao = np.full(len(verts_gta), 0.92, dtype=np.float64)
+        # Rockstar CodeWalker-calibrated split R/G vertex colour encoding (`sc1_05` & `dt1_05`):
+        #   R = Natural daytime sky-occlusion AO (target avg ~0.62..0.68, deep corners/bases/soffits)
+        #   G = Artificial nighttime light bounce (target avg ~0.16..0.20, dark upper walls, warm pools at street level)
+        #   B = 0.50 neutral tint/AO, A = 1.00
+        ao_r = np.full(len(verts_gta), 0.78, dtype=np.float64)
+        ao_g = np.full(len(verts_gta), 0.14, dtype=np.float64)
+
+        # Deterministic ~18m street-grid streetlight bounce pools for night G channel
+        lamp_pool = np.clip(0.5 + 0.5 * np.cos(x * 0.34) * np.cos(y * 0.34), 0.0, 1.0) ** 2.2
 
         if "interior_" in mat_name:
-            # Subtle interior floor-corner & ceiling-cove AO
+            # Interiors: shaded from outdoor sun (low R), warm interior bounce (G ~0.55) without blowing out bright white!
             floor_t = np.clip((z - 0.15) / 0.65, 0.0, 1.0)
             ceil_t = np.clip((3.55 - z) / 0.55, 0.0, 1.0)
-            ao = 0.74 + 0.20 * (floor_t * ceil_t) + 0.04 * macro
+            cove = 0.72 + 0.24 * (floor_t * ceil_t)
+            ao_r = 0.42 * cove + 0.03 * macro
+            ao_g = 0.52 * cove + 0.03 * macro
         elif "glass" in mat_name:
             # Architectural window variation across floors & bays so panes aren't identically stamped
             pane_var = np.sin(np.floor(x * 0.5) * 1.73 + np.floor(y * 0.5) * 2.11 + np.floor(z * 0.33) * 3.17)
-            ao = 0.80 + 0.14 * pane_var
+            ao_r = 0.66 + 0.16 * pane_var
+            ao_g = 0.10 + 0.06 * np.clip(pane_var, 0.0, 1.0)
         elif "water" in mat_name:
-            ao = 0.90 + 0.05 * macro
+            ao_r = 0.78 + 0.06 * macro
+            ao_g = 0.12 + 0.04 * macro
         else:
             is_up = nz > 0.65
             is_down = nz < -0.45
             is_vert = ~(is_up | is_down)
 
-            # 1. Undersides / overhangs / viaduct soffits -> deep realistic contact shadow
-            ao = np.where(is_down, 0.48 + 0.05 * macro, ao)
+            # 1. Undersides / overhangs / viaduct soffits -> deep dark contact shadow
+            ao_r = np.where(is_down, 0.32 + 0.04 * macro, ao_r)
+            ao_g = np.where(is_down, 0.10 + 0.06 * lamp_pool, ao_g)
 
             # 2. Horizontal ground & roofs
             is_roof = is_up & (z > 2.2)
             is_ground = is_up & ~is_roof
-            # Ground: gentle macro dirt & tire-path tonal variation (kills sterile flat slabs!)
-            ao = np.where(is_ground, 0.88 + 0.08 * macro, ao)
-            # Roofs: slightly grittier weathered soot tone
-            ao = np.where(is_roof, 0.85 + 0.07 * macro, ao)
+            # Ground: rich macro weathering + dark street-level night pools under lamps
+            ao_r = np.where(is_ground, 0.76 + 0.10 * macro, ao_r)
+            ao_g = np.where(is_ground, 0.12 + 0.38 * lamp_pool + 0.04 * macro, ao_g)
+            # Roofs: gritty soot tone, dark at night (matches Rockstar G avg ~0.10 on roofs)
+            ao_r = np.where(is_roof, 0.70 + 0.08 * macro, ao_r)
+            ao_g = np.where(is_roof, 0.08 + 0.03 * macro, ao_g)
 
-            # 3. Vertical facades & curbs -> Rockstar ground-contact splashback grime (z = 0..2.8 m)!
-            #    Smoothstep from 0.58 at street contact up to 0.94 above 2.8 m.
-            h_t = np.clip((z - 0.10) / 2.70, 0.0, 1.0)
-            h_smooth = h_t * h_t * (3.0 - 2.0 * h_t)
-            # Subtle directional bounce + macro per-building facade weathering
-            dir_mod = 0.95 + 0.04 * ny + 0.02 * nx
-            vert_ao = (0.58 + 0.36 * h_smooth) * dir_mod + 0.055 * macro
-            # Vertical curb faces (z < 0.30 m) stay darkly grounded into the street gutter
-            vert_ao = np.where(z < 0.32, np.minimum(vert_ao, 0.68 + 0.04 * macro), vert_ao)
-            ao = np.where(is_vert, vert_ao, ao)
+            # 3. Vertical facades & curbs -> Rockstar ground-contact splashback grime
+            vert_r = vertical_contact_ao(z, nx, ny, macro)
+            ao_r = np.where(is_vert, vert_r, ao_r)
 
-        # Keep subtle warm-stone vs cool-shadow tint (almost neutral grayscale so R/G/B works across shaders)
-        r = np.clip(ao * 1.00, 0.42, 0.98)
-        g = np.clip(ao * 0.99, 0.42, 0.97)
-        b = np.clip(ao * 0.97, 0.40, 0.96)
+            # Night artificial bounce on walls: warm pools near street level (z < 5.5m), dark upper towers!
+            night_h = np.clip(1.0 - (z / 6.0), 0.0, 1.0) ** 1.6
+            vert_g = 0.08 + night_h * (0.12 + 0.44 * lamp_pool)
+            ao_g = np.where(is_vert, vert_g, ao_g)
+
+        r = np.clip(ao_r, 0.24, 0.94)
+        g = np.clip(ao_g, 0.06, 0.86)
+        b = np.full(len(verts_gta), 0.50, dtype=np.float64)
         rgba = np.column_stack([
             np.round(r * 255.0).astype(np.uint8),
             np.round(g * 255.0).astype(np.uint8),
@@ -1009,19 +1092,26 @@ def _bake_gta_vertex_ao_and_grime(scene: trimesh.Scene) -> None:
             pass
 
 
-def _calibrate_ydr_materials(ydr_build: Any) -> bool:
-    """Calibrate per-material RAGE specular/roughness/bumpiness so masonry is matte & glass is glossy."""
+# `detailSettings` (intensity, bump intensity, scale U, scale V) for light trim (`WallSurface_Concrete_Plain`)
+TRIM_DETAIL_SETTINGS = (0.30, 0.12, 0.45, 0.45)
+
+
+def _calibrate_ydr_materials(ydr_build: Any, *, has_detail_noise: bool = False) -> bool:
+    """Calibrate per-material RAGE shaders, detail macro-grime & speculars to Rockstar parity."""
     modified = False
     for mat in getattr(ydr_build, "materials", None) or []:
         shader_low = str(getattr(mat, "shader", "") or "").strip().lower()
         if "normal" not in shader_low and "spec" not in shader_low:
             continue
-        tex_map = getattr(mat, "textures", None) or {}
+        tex_map = dict(getattr(mat, "textures", None) or {})
         diff_name = str(tex_map.get("DiffuseSampler") or getattr(mat, "name", "") or "").lower()
 
+        use_detail = False
+        detail_settings = (0.85, 0.35, 0.16, 0.16)
+
         if "glass" in diff_name:
-            params = {
-                "specularIntensityMult": 0.80,
+            params: dict[str, Any] = {
+                "specularIntensityMult": 0.82,
                 "specularFalloffMult": 180.0,
                 "specularFresnel": 0.92,
                 "bumpiness": 0.18,
@@ -1033,38 +1123,76 @@ def _calibrate_ydr_materials(ydr_build: Any) -> bool:
                 "specularFresnel": 0.95,
                 "bumpiness": 0.65,
             }
-        elif any(k in diff_name for k in ("asphalt", "parking", "court", "bikelane", "buslane", "playground", "crosshatch")):
+        elif any(k in diff_name for k in ("court", "playground")):
             params = {
-                "specularIntensityMult": 0.14,
-                "specularFalloffMult": 24.0,
-                "specularFresnel": 0.45,
-                "bumpiness": 0.90,
+                "specularIntensityMult": 0.08,
+                "specularFalloffMult": 16.0,
+                "specularFresnel": 0.32,
+                "bumpiness": 0.88,
             }
+        elif any(k in diff_name for k in ("asphalt", "parking", "bikelane", "buslane", "crosshatch")):
+            params = {
+                "specularIntensityMult": 0.18,
+                "specularFalloffMult": 36.0,
+                "specularFresnel": 0.52,
+                "bumpiness": 0.92,
+            }
+            use_detail = has_detail_noise and any(k in diff_name for k in ("asphalt", "parking"))
+            detail_settings = (0.90, 0.40, 0.18, 0.18)
+        elif "concrete" in diff_name or "sidewalk" in diff_name:
+            params = {
+                "specularIntensityMult": 0.10,
+                "specularFalloffMult": 20.0,
+                "specularFresnel": 0.35,
+                "bumpiness": 0.88,
+            }
+            use_detail = has_detail_noise
+            detail_settings = (0.88, 0.32, 0.16, 0.16)
+            if "concrete_plain" in diff_name:
+                # Light-grey window mullions, sills, lintels, belt courses & parapets: thin strips read
+                # splotchy under full-strength macro grime, so keep only a faint, finer-grained pass.
+                params["specularIntensityMult"] = 0.07
+                detail_settings = TRIM_DETAIL_SETTINGS
         elif any(k in diff_name for k in ("fence_metal", "interior_tile")):
             params = {
-                "specularIntensityMult": 0.24,
-                "specularFalloffMult": 42.0,
-                "specularFresnel": 0.58,
+                "specularIntensityMult": 0.32,
+                "specularFalloffMult": 54.0,
+                "specularFresnel": 0.65,
                 "bumpiness": 0.78,
             }
         elif "roof" in diff_name:
             params = {
-                "specularIntensityMult": 0.045,
-                "specularFalloffMult": 14.0,
-                "specularFresnel": 0.28,
+                "specularIntensityMult": 0.18,
+                "specularFalloffMult": 36.0,
+                "specularFresnel": 0.52,
                 "bumpiness": 0.85,
             }
+            use_detail = has_detail_noise and "tar" in diff_name
+            detail_settings = (0.95, 0.40, 0.14, 0.14)
         else:
-            # Matte NYC masonry: red/brown/tan brick, weathered concrete sidewalks, plaster, grass, ballast
+            # Matte NYC masonry: red/brown/tan brick, plaster, grass, ballast
             params = {
-                "specularIntensityMult": 0.035,
-                "specularFalloffMult": 12.0,
-                "specularFresnel": 0.22,
-                "bumpiness": 0.85,
+                "specularIntensityMult": 0.055,
+                "specularFalloffMult": 16.0,
+                "specularFresnel": 0.28,
+                "bumpiness": 0.88,
             }
+            use_detail = has_detail_noise and "brick" in diff_name
+            detail_settings = (0.88, 0.32, 0.16, 0.16)
+
+        # Promote masonry/concrete/asphalt/tar to Rockstar's `normal_detail.sps` / `normal_spec_detail.sps`
+        # with `nyc_env_noise_heavy` macro grime (`ENV_NOISE_HEAVY` equivalent) to kill texture tiling!
+        if use_detail and "BumpSampler" in tex_map:
+            if "SpecSampler" in tex_map:
+                mat.shader = "normal_spec_detail.sps"
+            else:
+                mat.shader = "normal_detail.sps"
+            tex_map["DetailSampler"] = "nyc_env_noise_heavy"
+            mat.textures = tex_map
+            params["detailSettings"] = detail_settings
 
         cur = dict(getattr(mat, "parameters", None) or {})
-        if "normal" not in shader_low:
+        if "normal" not in str(mat.shader).lower():
             params.pop("bumpiness", None)
         cur.update(params)
         mat.parameters = cur
@@ -1124,24 +1252,26 @@ def _compile_glb_to_ydr(
         process=False,
         game=game_target,
     )
-    mat_updated = _calibrate_ydr_materials(ydr_build)
+    has_detail_noise = any(t.lower() == "nyc_env_noise_heavy" for t in available_textures)
+    mat_updated = _calibrate_ydr_materials(ydr_build, has_detail_noise=has_detail_noise)
     if lights_2dfx:
         # Cap at 64 2dfx light emitters per drawable to stay well within RAGE's light budget
         for lt in lights_2dfx[:64]:
             pos = lt.get("pos_local") or lt.get("position") or [0.0, 0.0, 5.0]
             rgb = lt.get("color_rgb") or [255, 206, 138]
             is_street = str(lt.get("kind") or "streetlight") == "streetlight"
+            base_int = float(lt.get("intensity", 22.0 if is_street else 7.5))
             ydr_build.light(
                 position=Vector3(float(pos[0]), float(pos[1]), float(pos[2])),
                 color=(int(rgb[0]), int(rgb[1]), int(rgb[2])),
-                intensity=float(lt.get("intensity", 4.5 if is_street else 2.2)),
-                falloff=float(lt.get("falloff", 18.0 if is_street else 10.0)),
-                falloff_exponent=2.0,
+                intensity=max(22.0, base_int) if is_street else max(7.5, base_int),
+                falloff=max(24.0, float(lt.get("falloff", 24.0))) if is_street else 14.0,
+                falloff_exponent=1.45,
                 light_type=YdrLightType.POINT,
                 flags=YdrLightFlags.EXTERIOR_ONLY | YdrLightFlags.FAR_LOD_LIGHT,
                 time_flags=0x001F000F,  # dusk-to-dawn (hours 19..05)
-                corona_size=0.45 if is_street else 0.25,
-                corona_intensity=1.2 if is_street else 0.7,
+                corona_size=0.55 if is_street else 0.30,
+                corona_intensity=2.6 if is_street else 1.4,
             )
         save_ydr(ydr_build, out_ydr_path)
     elif mat_updated or not out_ydr_path.is_file():
@@ -2362,8 +2492,13 @@ def compile_slot_to_fivem(
     texconv_path: Path = DEFAULT_TEXCONV_PATH,
     alchemist_path: Path | None = DEFAULT_ALCHEMIST_PATH,
     generate_navmesh: bool = False,
+    asset_revision: str | None = None,
 ) -> dict[str, Any]:
     """Compile a single parcel into an isolated FiveM resource ``[slots]/nyc_slot_<slot_id>_<proc|mlo>``.
+
+    ``asset_revision`` (mlo mode, dev hot-reload only): the resource folder keeps its name, but every
+    archetype / stream file becomes ``<resource>_r<rev>_*`` and the shared TXD parent ``<shared>_r<rev>``
+    (the caller ships the shared ``.ytd`` under that name). Production builds never pass it.
 
     Guarantees:
       - Standalone resource folder with its own ``fxmanifest.lua``, ``.ydr``,
@@ -2422,15 +2557,18 @@ def compile_slot_to_fivem(
             shared_txd_name=shared_txd_name,
         )
 
+        rev = _sanitize_rage_name(str(asset_revision)) if asset_revision else ""
         base_report = compile_mlo_to_fivem(
             mlo_dir=ir_dir,
             out_resource_dir=out_resource_dir,
             game=target_game,
             prop_map_path=prop_map_path,
             texconv_path=texconv_path,
-            shared_txd_name=shared_txd_name,
+            shared_txd_name=f"{shared_txd_name}_r{rev}" if rev else shared_txd_name,
             shared_txd_textures=list(shared_pbr_rep.get("texture_names") or []),
+            asset_id=f"{resource_name}_r{rev}" if rev else None,
         )
+        base_report["asset_revision"] = rev or None
 
     # Tightly clamp slot .ymap streamingExtents & entitiesExtents (leave exterior LOD/occluder YMAPs unclamped)
     stream_folder = "stream_enhanced" if target_game is GameTarget.GTA5_ENHANCED else "stream"
@@ -2444,6 +2582,9 @@ def compile_slot_to_fivem(
             or yname.endswith("_ext_lod.ymap")
             or yname.endswith("_ext.ymap")
             or yname.endswith("_occl.ymap")
+            # grass batches cover every lawn of the 1:1 slice (well past the slot footprint); clamping their
+            # extents to the footprint made GTA cull the whole grass ymap whenever the camera faced away from it
+            or yname.endswith("_grass.ymap")
         ):
             continue
         clamp_rad = min(float(slot["streaming_radius_m"]), eff_mlo_rad) if mode == "mlo" else float(slot["streaming_radius_m"])

@@ -221,9 +221,11 @@ if Config.EnableTpCommand then
         if kind == '' or kind == 'OFF' then
             ClearOverrideWeather()
             ClearWeatherTypePersist()
+            TriggerEvent('nyc_atmosphere:resume', 'city_spawn_qaweather')
             print('[city_spawn] qaweather: back to the normal weather cycle')
             return
         end
+        TriggerEvent('nyc_atmosphere:pause', 'city_spawn_qaweather')
         SetWeatherTypeOvertimePersist(kind, 0.0)
         SetWeatherTypeNowPersist(kind)
         SetOverrideWeather(kind)

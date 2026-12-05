@@ -41,7 +41,7 @@ from typing import Any
 try:
     import bmesh  # type: ignore
     import bpy  # type: ignore
-    from mathutils import Euler, Vector  # type: ignore
+    from mathutils import Euler, Matrix, Vector  # type: ignore
     IN_BLENDER = True
 except ImportError:
     IN_BLENDER = False
@@ -59,11 +59,22 @@ ARCHETYPE_ROOM_NAMES: dict[str, tuple[str, str, str]] = {
     "canarsie_detached": ("porch_foyer", "living_dining", "rear_kitchen"),
 }
 
+# Walk-in entrance assembly stays flush with the facade (Phase 3: no protruding vestibule box)
+ENTRY_SURROUND_PROUD_M = 0.08
+# Phase 5B: every visible marking/inlay top sits >= this far above the surface it lies on (no Z-fighting)
+MARKING_Z_MIN_M = 0.015
+WALKIN_SIDE_EXIT_ENABLED = False  # one exterior portal per walk-in MLO
+ENTRY_THRESHOLD_DEPTH_M = 0.30
+
 VEHICULAR_HIGHWAYS: frozenset[str] = frozenset({
     "motorway", "trunk", "primary", "secondary", "tertiary",
     "residential", "unclassified", "living_street", "service",
     "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link",
 })
+
+# Tier 2 kits built procedurally by `src/arch/facade_kit.py` (shared PBR) / emitted only as native props
+PROCEDURAL_TIER2_KITS = ("stoop_ny", "fire_escape_bay_ny", "sidewalk_shed_ny", "storefront_awning_ny", "stepped_bleachers_ny")
+NATIVE_ONLY_TIER2_KITS = ("gooseneck_hoop_ny",)
 
 CANONICAL_FALLBACK_RGBA: dict[str, tuple[float, float, float, float]] = {
     "WallSurface_Brick": (0.52, 0.25, 0.19, 1.0),
@@ -80,10 +91,15 @@ CANONICAL_FALLBACK_RGBA: dict[str, tuple[float, float, float, float]] = {
     "RoofSurface_Tar": (0.21, 0.22, 0.24, 1.0),
     "RoofSurface_Green": (0.28, 0.45, 0.24, 1.0),
     "RoofSurface_Shingle": (0.39, 0.31, 0.27, 1.0),
+    "RoofSurface_SilverCoat": (0.40, 0.41, 0.42, 1.0),
+    "WallSurface_Siding_White": (0.47, 0.465, 0.445, 1.0),
+    "WallSurface_Siding_SlateBlue": (0.30, 0.34, 0.38, 1.0),
+    "WallSurface_Siding_Sage": (0.34, 0.36, 0.30, 1.0),
     "Ground_Asphalt": (0.16, 0.16, 0.17, 1.0),
     "Ground_Concrete": (0.66, 0.65, 0.62, 1.0),
     "Ground_Grass": (0.26, 0.43, 0.20, 1.0),
     "Ground_Parking": (0.14, 0.15, 0.16, 1.0),
+    "Ground_YardPaving": (0.50, 0.48, 0.44, 1.0),
     "Road_Markings": (0.95, 0.95, 0.93, 1.0),
     "Fence_Metal": (0.13, 0.14, 0.16, 1.0),
     "WaterSurface": (0.14, 0.36, 0.48, 1.0),
@@ -95,6 +111,26 @@ CANONICAL_FALLBACK_RGBA: dict[str, tuple[float, float, float, float]] = {
     "Surface_BusLane_Red": (0.64, 0.22, 0.18, 1.0),
     "Surface_BikeLane_Green": (0.18, 0.52, 0.31, 1.0),
     "Surface_Crosshatch_Buffer": (0.36, 0.36, 0.37, 1.0),
+    # NYC Ground & Material Grammar (src/gis/ground_grammar.py): facade / roof families + ground kinds
+    "WallSurface_Stucco_Peach": (0.70, 0.55, 0.46, 1.0),
+    "WallSurface_Stucco_Cream": (0.72, 0.68, 0.59, 1.0),
+    "WallSurface_Limestone": (0.71, 0.68, 0.61, 1.0),
+    "WallSurface_Brownstone": (0.50, 0.38, 0.31, 1.0),
+    "WallSurface_Masonry_Charcoal": (0.30, 0.30, 0.31, 1.0),
+    "WallSurface_Siding_Tan": (0.68, 0.61, 0.50, 1.0),
+    "RoofSurface_Membrane_Weathered": (0.58, 0.58, 0.57, 1.0),
+    "RoofSurface_Shingle_Charcoal": (0.24, 0.24, 0.25, 1.0),
+    "RoofSurface_Shingle_Grey": (0.42, 0.42, 0.42, 1.0),
+    "RoofSurface_Shingle_Terracotta": (0.50, 0.33, 0.27, 1.0),
+    "Ground_Lawn": (0.30, 0.40, 0.21, 1.0),
+    "Ground_Yard_Turf": (0.24, 0.33, 0.17, 1.0),
+    "Ground_Dirt_Mulch": (0.32, 0.24, 0.18, 1.0),
+    "Ground_Gravel": (0.58, 0.56, 0.52, 1.0),
+    "Ground_Riprap_Shore": (0.50, 0.49, 0.46, 1.0),
+    "Ground_Sand": (0.76, 0.70, 0.59, 1.0),
+    "Ground_HexPaver": (0.60, 0.58, 0.55, 1.0),
+    "Surface_Court_Acrylic": (0.30, 0.47, 0.42, 1.0),
+    "Surface_Tactile_Yellow": (0.84, 0.70, 0.24, 1.0),
 }
 
 
@@ -142,6 +178,10 @@ class MeshBuilder:
 
     def add_tri(self, p0: tuple[float, float, float], p1: tuple[float, float, float], p2: tuple[float, float, float], mat: str) -> None:
         self._add_face([p0, p1, p2], mat)
+
+    def add_face_uv(self, pts: list[tuple[float, float, float]], mat: str, uvs: list[tuple[float, float]]) -> None:
+        """Face with explicit UVs (facade kit: shingle courses aligned with the eave)."""
+        self._add_face(list(pts), mat, list(uvs))
 
     def add_quad(
         self,
@@ -380,18 +420,23 @@ class MeshBuilder:
                 z = float(vco.z)
                 if nz < -0.5:
                     # Overpass soffits / eaves / window lintel undersides
-                    ao = 0.72
+                    ao = 0.58
                 elif abs(nz) < 0.35:
-                    # Vertical walls / curbs / stoops: ground-contact AO gradient over [0..0.95 m]
-                    if z <= 0.08:
-                        ao = 0.76
-                    elif z < 0.95:
-                        ao = 0.76 + 0.24 * ((z - 0.08) / 0.87)
+                    # Vertical walls / curbs / stoops: deep ground-contact AO gradient over [0..0.85 m]
+                    if z <= 0.06:
+                        ao = 0.54
+                    elif z < 0.85:
+                        ao = 0.54 + 0.38 * ((z - 0.06) / 0.79)
                     else:
-                        ao = 0.97
+                        ao = 0.92
                 else:
-                    # Horizontal ground/roofs: subtle gutter contact darkening near z <= 0.03
-                    ao = 0.93 if z <= 0.03 else 1.0
+                    # Horizontal ground/sidewalks/roofs: darken road gutters & prevent blown-out white sidewalks
+                    if z <= 0.04:
+                        ao = 0.78
+                    elif z <= 0.30:
+                        ao = 0.86
+                    else:
+                        ao = 0.93
                 col_attr.data[li].color = (ao, ao, ao, 1.0)
 
         mesh.update(calc_edges=True)
@@ -477,6 +522,7 @@ def _add_organic_icosphere(
 
 
 def add_prop_tree(mb: MeshBuilder, x: float, y: float, z: float, *, scale: float = 1.0, seed: int = 0) -> None:
+    return  # Replaced by native GTA V .ymap tree sockets (zero blocky icospheres)
     """Organic low-poly Clean-IP NYC street/park tree (116 tris <= 180 tris!).
 
     Tapered 6-sided cylindrical bark trunk + 3 angled branches + 4 asymmetric
@@ -622,6 +668,7 @@ def add_prop_gantry(mb: MeshBuilder, cx: float, cy: float, z_base: float, ux: fl
 
 
 def add_prop_street_lamp(mb: MeshBuilder, x: float, y: float, z: float, ux: float, uy: float) -> None:
+    return  # Replaced by native GTA V prop_streetlight_03 in compile_mlo.py
     """Visible NYC cobra-head street lamp pole + mast arm."""
     mb.add_box(x - 0.14, y - 0.14, z, x + 0.14, y + 0.14, z + 0.7, "Fence_Metal")
     mb.add_box(x - 0.08, y - 0.08, z + 0.7, x + 0.08, y + 0.08, z + 6.8, "Fence_Metal")
@@ -650,8 +697,23 @@ def add_prop_playground_structure(mb: MeshBuilder, x: float, y: float, z: float)
             mb.add_box(x + px - 0.08, y + py - 0.08, z, x + px + 0.08, y + py + 0.08, z + 3.4, "Fence_Metal")
     mb.add_box(x - 1.35, y - 1.35, z + 1.45, x + 1.35, y + 1.35, z + 1.62, "Surface_Playground_Yellow")
     mb.add_box(x - 1.50, y - 1.50, z + 3.25, x + 1.50, y + 1.50, z + 3.55, "Surface_Playground_Red")
-    # Slide chute
-    mb.add_quad((x + 1.3, y - 0.35, z + 1.55), (x + 1.3, y + 0.35, z + 1.55), (x + 3.4, y + 0.35, z + 0.25), (x + 3.4, y - 0.35, z + 0.25), "Surface_Playground_Yellow")
+    # Guard rails around the deck (open on the slide side +X and the ladder side -X)
+    for sy in (-1.3, 1.3):
+        mb.add_box(x - 1.3, y + sy - 0.03, z + 2.35, x + 1.3, y + sy + 0.03, z + 2.42, "Surface_Playground_Red")
+        mb.add_box(x - 1.3, y + sy - 0.03, z + 1.95, x + 1.3, y + sy + 0.03, z + 2.0, "Surface_Playground_Red")
+    # Slide chute: solid sloped bed (visible from both sides) + side walls
+    mb.add_quad((x + 1.3, y - 0.35, z + 1.62), (x + 1.3, y + 0.35, z + 1.62), (x + 3.6, y + 0.35, z + 0.30), (x + 3.6, y - 0.35, z + 0.30), "Surface_Playground_Yellow")
+    mb.add_quad((x + 1.3, y + 0.35, z + 1.56), (x + 1.3, y - 0.35, z + 1.56), (x + 3.6, y - 0.35, z + 0.24), (x + 3.6, y + 0.35, z + 0.24), "Surface_Playground_Yellow")
+    for sy in (-0.38, 0.38):
+        mb.add_quad((x + 1.3, y + sy, z + 1.56), (x + 3.6, y + sy, z + 0.24), (x + 3.6, y + sy, z + 0.52), (x + 1.3, y + sy, z + 1.84), "Surface_Playground_Yellow")
+        mb.add_quad((x + 3.6, y + sy, z + 0.24), (x + 1.3, y + sy, z + 1.56), (x + 1.3, y + sy, z + 1.84), (x + 3.6, y + sy, z + 0.52), "Surface_Playground_Yellow")
+    mb.add_box(x + 3.55, y - 0.36, z, x + 3.65, y + 0.36, z + 0.26, "Fence_Metal")
+    # Ladder on the -X side: rails + rungs up to the deck
+    for ly in (-0.32, 0.32):
+        mb.add_box(x - 1.75, y + ly - 0.03, z, x - 1.69, y + ly + 0.03, z + 1.95, "Fence_Metal")
+    for k in range(1, 6):
+        rz = z + 0.28 * k
+        mb.add_box(x - 1.75, y - 0.32, rz - 0.02, x - 1.69, y + 0.32, rz + 0.02, "Fence_Metal")
 
 
 def add_prop_bench(mb: MeshBuilder, x: float, y: float, z: float, ux: float, uy: float) -> None:
@@ -764,11 +826,15 @@ def add_prop_jersey_barrier_segment(mb: MeshBuilder, ax: float, ay: float, bx: f
     mb.add_oriented_box(mx, my, z_base + 0.54, z_base + 0.82, 0.5 * sl, 0.11, ux, uy, "WallSurface_Concrete_Plain")
 
 
-def add_prop_keep_right_beacon(mb: MeshBuilder, x: float, y: float, z_base: float) -> None:
-    """Raised traffic-island nose beacon + protective yellow bollard (100% Clean-IP)."""
-    mb.add_box(x - 0.14, y - 0.14, z_base, x + 0.14, y + 0.14, z_base + 0.92, "Surface_Playground_Yellow")
-    mb.add_box(x - 0.05, y - 0.05, z_base + 0.92, x + 0.05, y + 0.05, z_base + 2.15, "Fence_Metal")
-    mb.add_box(x - 0.24, y - 0.04, z_base + 1.55, x + 0.24, y + 0.04, z_base + 2.12, "Road_Markings")
+def add_prop_keep_right_beacon(mb: MeshBuilder, x: float, y: float, z_base: float, fx: float = 1.0, fy: float = 0.0) -> None:
+    """Traffic-island nose keep-right sign: slim steel post, dark-framed off-white plate facing oncoming
+    traffic (`front_dir`), low yellow steel guard post (no stone pedestal block)."""
+    vx, vy = -fy, fx  # plate width runs across the approach
+    mb.add_box(x - 0.045, y - 0.045, z_base, x + 0.045, y + 0.045, z_base + 2.20, "Fence_Metal")
+    mb.add_oriented_box(x + fx * 0.06, y + fy * 0.06, z_base + 1.48, z_base + 2.16, 0.27, 0.015, vx, vy, "Fence_Metal")
+    mb.add_oriented_box(x + fx * 0.08, y + fy * 0.08, z_base + 1.51, z_base + 2.13, 0.24, 0.012, vx, vy, "Road_Markings")
+    gx, gy = x + fx * 0.55, y + fy * 0.55
+    mb.add_box(gx - 0.08, gy - 0.08, z_base, gx + 0.08, gy + 0.08, z_base + 0.95, "Surface_Playground_Yellow")
 
 
 def add_prop_delineator_post(mb: MeshBuilder, x: float, y: float, z_base: float) -> None:
@@ -808,14 +874,48 @@ def add_prop_hydrant(mb: MeshBuilder, x: float, y: float, z_base: float) -> None
 
 
 def add_prop_tree_pit(mb: MeshBuilder, x: float, y: float, z_base: float, ux: float, uy: float, *, seed: int = 0) -> None:
-    """Square 1.4 m NYC sidewalk tree pit with iron guard rail & soil bed + branched street tree."""
-    mb.add_oriented_box(x, y, z_base - 0.02, z_base + 0.03, 0.72, 0.72, ux, uy, "Surface_Rail_Ballast")
-    # Low iron tree-pit perimeter guard (30 cm tall)
-    vx, vy = -uy, ux
-    for sgn in (-0.74, 0.74):
-        mb.add_oriented_box(x + vx * sgn, y + vy * sgn, z_base, z_base + 0.32, 0.76, 0.04, ux, uy, "Fence_Metal")
-        mb.add_oriented_box(x + ux * sgn, y + uy * sgn, z_base, z_base + 0.32, 0.04, 0.76, ux, uy, "Fence_Metal")
-    add_prop_tree(mb, x, y, z_base + 0.02, scale=0.86, seed=seed)
+    """Curbside NYC tree pit (ground grammar): 1.8 m along the curb x 1.2 m, mulch bed 5 mm above the walk,
+    a flush stone lip and an open pipe-rail guard (45 cm posts + top rail, no solid plates).
+    The tree itself is the native census tree standing on the pit."""
+    ha, hc = 0.5 * GG_TREE_PIT_ALONG_M, 0.5 * GG_TREE_PIT_ACROSS_M
+    mb.add_oriented_box(x, y, z_base - 0.05, z_base + 0.005, ha, hc, ux, uy, "Ground_Dirt_Mulch")
+    vx, vy = -uy, ux  # across the walk
+    for sgn in (-1.0, 1.0):  # flush 6 cm granite lip all round
+        mb.add_oriented_box(x + vx * sgn * (hc + 0.03), y + vy * sgn * (hc + 0.03), z_base - 0.02, z_base + 0.02, ha + 0.06, 0.03, ux, uy, "WallSurface_Concrete_Plain")
+        mb.add_oriented_box(x + ux * sgn * (ha + 0.03), y + uy * sgn * (ha + 0.03), z_base - 0.02, z_base + 0.02, 0.03, hc, ux, uy, "WallSurface_Concrete_Plain")
+    h_rail, r = 0.45, 0.018
+    corners = [(sa, sc) for sa in (-1.0, 1.0) for sc in (-1.0, 1.0)]
+    for sa, sc in corners:  # corner posts
+        px, py = x + ux * sa * ha + vx * sc * hc, y + uy * sa * ha + vy * sc * hc
+        mb.add_oriented_box(px, py, z_base, z_base + h_rail, r, r, ux, uy, "Fence_Metal")
+    for sgn in (-1.0, 1.0):  # top rail on the two long sides and the two ends (open pipe frame, no plates)
+        mb.add_oriented_box(x + vx * sgn * hc, y + vy * sgn * hc, z_base + h_rail - 0.03, z_base + h_rail, ha, r, ux, uy, "Fence_Metal")
+        mb.add_oriented_box(x + ux * sgn * ha, y + uy * sgn * ha, z_base + h_rail - 0.03, z_base + h_rail, r, hc, ux, uy, "Fence_Metal")
+    add_prop_tree(mb, x, y, z_base + 0.005, scale=0.86, seed=seed)
+
+
+GG_TREE_PIT_ALONG_M = 1.8   # keep in sync with src/gis/ground_grammar.py TREE_PIT_*
+GG_TREE_PIT_ACROSS_M = 1.2
+SHARED_MAP_PARENT: dict[str, str] = {}  # filled from src/gis/ground_grammar.py at build time
+
+
+def add_low_iron_fence(mb: MeshBuilder, a: tuple[float, float], b: tuple[float, float], z_base: float,
+                       height: float = 0.95, picket_m: float = 0.22) -> None:
+    """Low NYC front-yard iron fence: square end posts, top + bottom rails and thin pickets."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy)
+    if L < 0.4:
+        return
+    ux, uy = dx / L, dy / L
+    cx, cy = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
+    mb.add_oriented_box(cx, cy, z_base + height - 0.05, z_base + height, 0.5 * L, 0.025, ux, uy, "Fence_Metal")
+    mb.add_oriented_box(cx, cy, z_base + 0.08, z_base + 0.12, 0.5 * L, 0.02, ux, uy, "Fence_Metal")
+    for px, py in (a, b):
+        mb.add_oriented_box(px, py, z_base, z_base + height + 0.06, 0.04, 0.04, ux, uy, "Fence_Metal")
+    n = max(1, int(L / picket_m))
+    for k in range(1, n):
+        t = k * L / n
+        mb.add_oriented_box(a[0] + ux * t, a[1] + uy * t, z_base + 0.08, z_base + height - 0.03, 0.011, 0.011, ux, uy, "Fence_Metal")
 
 
 def add_prop_planter(mb: MeshBuilder, x: float, y: float, z_base: float) -> None:
@@ -918,7 +1018,11 @@ def add_poi_restaurant(
         mb.add_oriented_box(tx, ty, z, z + 0.74, 0.06, 0.06, ux, uy, "Fence_Metal")
         mb.add_oriented_box(tx, ty, z + 0.74, z + 0.80, 0.42, 0.42, ux, uy, "WallSurface_Concrete_Plain")
         for c_off in (-0.58, 0.58):
-            mb.add_oriented_box(tx + ux * c_off, ty + uy * c_off, z, z + 0.46, 0.18, 0.18, ux, uy, "WallSurface_BrownBrick_Plain")
+            # steel bistro stool: slim post + round-ish seat (not a brick block)
+            sx, sy = tx + ux * c_off, ty + uy * c_off
+            mb.add_oriented_box(sx, sy, z, z + 0.43, 0.025, 0.025, ux, uy, "Fence_Metal")
+            mb.add_oriented_box(sx, sy, z, z + 0.02, 0.16, 0.16, ux, uy, "Fence_Metal")
+            mb.add_oriented_box(sx, sy, z + 0.43, z + 0.47, 0.17, 0.17, ux, uy, "Fence_Metal")
 
 
 def add_poi_retail_bodega(
@@ -1119,21 +1223,20 @@ def extrude_detailed_nyc_building(
                     pz0 = float(pc["door_z0"])
                     openings.append((s_mid - 0.5 * pw, s_mid + 0.5 * pw, pz0, pz0 + ph))
                     reserved_gf_intervals.append((s_mid - 0.5 * pw - 0.65, s_mid + 0.5 * pw + 0.65))
-                    # Ornate stone portal architrave flanking the doorway (strictly outside portal quad!)
+                    # Flush stone portal surround (strictly outside the portal quad): pilasters & lintel stand
+                    # only ENTRY_SURROUND_PROUD_M proud of the facade so no vestibule box sticks out.
+                    sur_c = 0.5 * ENTRY_SURROUND_PROUD_M - 0.02
+                    sur_h = 0.5 * ENTRY_SURROUND_PROUD_M + 0.02
+                    for s_j in (s_mid - 0.5 * pw - 0.14, s_mid + 0.5 * pw + 0.14):
+                        mb.add_oriented_box(
+                            ax + ux * s_j + ox * sur_c,
+                            ay + uy * s_j + oy * sur_c,
+                            pz0, pz0 + ph + 0.15, 0.14, sur_h, ux, uy, "WallSurface_Concrete_Plain",
+                        )
                     mb.add_oriented_box(
-                        ax + ux * (s_mid - 0.5 * pw - 0.14) + ox * 0.14,
-                        ay + uy * (s_mid - 0.5 * pw - 0.14) + oy * 0.14,
-                        pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
-                    )
-                    mb.add_oriented_box(
-                        ax + ux * (s_mid + 0.5 * pw + 0.14) + ox * 0.14,
-                        ay + uy * (s_mid + 0.5 * pw + 0.14) + oy * 0.14,
-                        pz0, pz0 + ph + 0.15, 0.14, 0.16, ux, uy, "WallSurface_Concrete_Plain",
-                    )
-                    mb.add_oriented_box(
-                        ax + ux * s_mid + ox * 0.22,
-                        ay + uy * s_mid + oy * 0.22,
-                        pz0 + ph + 0.04, pz0 + ph + 0.36, 0.5 * pw + 0.32, 0.24, ux, uy, "WallSurface_Concrete_Plain",
+                        ax + ux * s_mid + ox * sur_c,
+                        ay + uy * s_mid + oy * sur_c,
+                        pz0 + ph + 0.04, pz0 + ph + 0.36, 0.5 * pw + 0.28, sur_h, ux, uy, "WallSurface_Concrete_Plain",
                     )
 
         edge_bays = (reserved_bays_by_edge or {}).get(str(i)) or []
@@ -1266,14 +1369,25 @@ def extrude_detailed_nyc_building(
                         if fl == 0 and _is_gf_reserved(s_pos - 0.5 * win_w, s_pos + 0.5 * win_w):
                             continue
                         wx, wy = ax + ux * s_pos, ay + uy * s_pos
-                        p_l = (wx - ux * (0.5 * win_w) + ox * 0.06, wy - uy * (0.5 * win_w) + oy * 0.06)
-                        p_r = (wx + ux * (0.5 * win_w) + ox * 0.06, wy + uy * (0.5 * win_w) + oy * 0.06)
+                        p_l = (wx - ux * (0.5 * win_w) + ox * 0.095, wy - uy * (0.5 * win_w) + oy * 0.095)
+                        p_r = (wx + ux * (0.5 * win_w) + ox * 0.095, wy + uy * (0.5 * win_w) + oy * 0.095)
                         g_mat = "WallSurface_WindowEmissive" if (fl >= 1 and (seed_i + fl * 7 + bi * 13) % 8 == 0) else "WallSurface_Glass"
                         mb.add_quad((p_l[0], p_l[1], wz), (p_r[0], p_r[1], wz), (p_r[0], p_r[1], wz + win_h), (p_l[0], p_l[1], wz + win_h), g_mat)
-                        sill_d = 0.14 if is_narrow_rowhouse else 0.11
-                        lint_h = 0.18 if is_narrow_rowhouse else 0.14
+                        sill_d = 0.16 if is_narrow_rowhouse else 0.14
+                        lint_h = 0.19 if is_narrow_rowhouse else 0.15
                         mb.add_oriented_box(wx + ox * sill_d, wy + oy * sill_d, wz - 0.12, wz + 0.02, 0.5 * win_w + 0.08, sill_d, ux, uy, "WallSurface_Concrete_Plain")
                         mb.add_oriented_box(wx + ox * (sill_d * 0.85), wy + oy * (sill_d * 0.85), wz + win_h, wz + win_h + lint_h, 0.5 * win_w + 0.07, sill_d * 0.85, ux, uy, "WallSurface_Concrete_Plain")
+
+        # 4B. Modular 3D Facade Relief: Corner Brick Pilasters & Stone Belt Courses
+        if elen >= 6.0 and h_span >= 8.0:
+            mx_f, my_f = 0.5 * (ax + bx), 0.5 * (ay + by)
+            for end_s in (0.22, elen - 0.22):
+                px_p, py_p = ax + ux * end_s + ox * 0.04, ay + uy * end_s + oy * 0.04
+                mb.add_oriented_box(px_p, py_p, z_bot + 0.15, z_top - 0.18, 0.22, 0.05, ux, uy, "WallSurface_Concrete_Plain")
+            z_belt = z_bot + 3.45
+            while z_belt < z_top - 2.2:
+                mb.add_oriented_box(mx_f + ox * 0.05, my_f + oy * 0.05, z_belt - 0.07, z_belt + 0.07, 0.5 * elen + 0.05, 0.06, ux, uy, "WallSurface_Concrete_Plain")
+                z_belt += 6.70
 
         # 5. Clean Mitered Roof Parapet Coping / Bracketed Cornice (overlap +0.26m at corners -> zero corner gaps!)
         # 1-story buildings (z_top < 5.2 m) use a flush coping cap so eaves never violate 4.6 m driveway clearance!
@@ -1651,10 +1765,11 @@ def build_archetype_walkin_interior(
         p12_u0, p12_u1 = p12_u_c - 0.5 * p12_w, p12_u_c + 0.5 * p12_w
 
         r1_south_open = [(hw - hdw, hw + hdw, z0, z0 + door_h)]
-        # Dual High-Pop Exit Portal: second exterior exit door along lobby frontage when width >= 8.2 m!
+        # Optional second exterior exit (off): the walk-in portal is the building's ONLY open cutout, every
+        # other ground-floor bay stays solid (door/glass/backing) so the shell can never be seen through.
         side_exit_u = None
         side_exit_w = 1.90
-        if hw >= 4.1:
+        if WALKIN_SIDE_EXIT_ENABLED and hw >= 4.1:
             cand_eu = -hw + 1.45
             if cand_eu + 0.5 * side_exit_w + 0.75 < -hdw:
                 side_exit_u = cand_eu
@@ -1829,6 +1944,8 @@ def load_canonical_materials(pbr_dir: Path) -> dict[str, Any]:
         normal_p = pbr_dir / f"{mat_name}_normal.png"
         if not normal_p.is_file() and mat_name == "WallSurface_WindowEmissive":
             normal_p = pbr_dir / "WallSurface_Glass_normal.png"
+        if not normal_p.is_file() and mat_name in SHARED_MAP_PARENT:
+            normal_p = pbr_dir / f"{SHARED_MAP_PARENT[mat_name]}_normal.png"
         if normal_p.is_file():
             n_img = nt.nodes.new("ShaderNodeTexImage")
             n_img.image = bpy.data.images.load(str(normal_p), check_existing=True)
@@ -1839,6 +1956,105 @@ def load_canonical_materials(pbr_dir: Path) -> dict[str, Any]:
             nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         mats[mat_name] = mat
     return mats
+
+
+def _place_tier2_kits(rows, kit_files, collection, nu_to_local, dir_nu_to_local) -> dict[str, int]:
+    """Import each Tier 2 kit `.glb` once per placement and move it into `collection` (never raises)."""
+    stats = {"placed": 0, "missing_file": 0, "failed": 0}
+    for row in rows:
+        src = kit_files.get(row["kit"])
+        if src is None or not src.is_file():
+            stats["missing_file"] += 1
+            continue
+        try:
+            before = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=str(src))
+            new_objs = [o for o in bpy.data.objects if o not in before]
+            lx, ly = nu_to_local(*row["xy_nu"])
+            h = math.radians(row["heading_deg"])
+            hx, hy = dir_nu_to_local(math.cos(h), math.sin(h))
+            place = Matrix.Translation((lx, ly, float(row["z_m"]))) @ Matrix.Rotation(math.atan2(hy, hx), 4, "Z")
+            for o in new_objs:
+                for c in list(o.users_collection):
+                    c.objects.unlink(o)
+                collection.objects.link(o)
+                if o.parent is None:
+                    o.matrix_world = place @ o.matrix_world
+            stats["placed"] += 1
+        except Exception:
+            stats["failed"] += 1
+    return stats
+
+
+def _edge_roles_local(enr: dict[str, Any], ring_l: list[tuple[float, float]], nu_to_local) -> list[str]:
+    """Studio edge roles (nu frame) matched onto the CCW local ring's edges by midpoint."""
+    pts = ring_l[:-1] if len(ring_l) > 1 and tuple(ring_l[0]) == tuple(ring_l[-1]) else list(ring_l)
+    area2 = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    if area2 < 0:
+        pts = list(reversed(pts))
+    mids = []
+    for e in enr.get("edges") or []:
+        a, b = nu_to_local(*e["a"]), nu_to_local(*e["b"])
+        mids.append((0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), e.get("role") or "street_side"))
+    roles = []
+    for i in range(len(pts)):
+        a, b = pts[i], pts[(i + 1) % len(pts)]
+        mx, my = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
+        best = min(mids, key=lambda m: (m[0] - mx) ** 2 + (m[1] - my) ** 2) if mids else None
+        role = best[2] if best is not None and math.hypot(best[0] - mx, best[1] - my) < 0.5 else "street_side"
+        roles.append("street_side" if role == "degenerate" else role)
+    return roles
+
+
+def _build_kit_building(facade_kit, mb, bldg, enr, ring_l, nu_to_local, *, portals, reserved, stoop) -> dict[str, Any]:
+    roles = _edge_roles_local(enr, ring_l, nu_to_local)
+    pts = facade_kit.ccw(ring_l)
+    entry: dict[str, Any] = {}
+    fronts = [i for i, r in enumerate(roles) if r == "front"]
+    if fronts:
+        ei = max(fronts, key=lambda i: math.dist(pts[i], pts[(i + 1) % len(pts)]))
+        e = facade_kit.Edge(pts[ei], pts[(ei + 1) % len(pts)])
+        entry = {"edge": ei, "s": facade_kit.entry_t(e.L, enr.get("typology", "")) * e.L}
+        if stoop is not None:
+            sx, sy = nu_to_local(*stoop["xy_nu"])
+            entry["s"] = (sx - e.a[0]) * e.ux + (sy - e.a[1]) * e.uy
+            entry["stoop"] = True
+            entry["z0"] = facade_kit.SIDEWALK_Z + int(stoop["params"].get("n_steps") or 0) * 0.18
+    wall_mat = str(bldg.get("wall_material") or enr.get("wall_material") or "WallSurface_Brick_Plain")
+    bucket = str(enr.get("wall_material_bucket") or "")
+    spec = {
+        "z_bot": float(bldg.get("min_height_m") or 0.0),
+        "z_top": float(bldg.get("height_m") or enr.get("height_m") or 10.0),
+        "floors": int(enr.get("floors") or 0),
+        "wall_mat": wall_mat,
+        "roof_mat": str(bldg.get("roof_material") or enr.get("roof_material") or "RoofSurface_Tar"),
+        "trim_mat": "WallSurface_Siding_White" if "Siding" in wall_mat else (
+            "WallSurface_BrownBrick_Plain" if bucket == "dark_brown_brick" and "Brown" not in wall_mat else "WallSurface_Concrete_Plain"),
+        "typology": enr.get("typology"),
+        "roof_style": enr.get("roof_style"),
+        "year_built": enr.get("year_built"),
+        "seed": facade_kit.stable_seed(str(bldg.get("id"))),
+    }
+    return facade_kit.build_building(mb, ring_l, spec, roles=roles, entry=entry, portals=portals, reserved_by_edge=reserved)
+
+
+def _build_procedural_tier2(facade_kit, mb, rows, enrichment, nu_to_local, dir_nu_to_local) -> dict[str, int]:
+    stats: dict[str, int] = {}
+    for row in rows:
+        kit = row["kit"]
+        if kit not in PROCEDURAL_TIER2_KITS:
+            continue
+        x, y = nu_to_local(*row["xy_nu"])
+        h = math.radians(row["heading_deg"])
+        fx, fy = dir_nu_to_local(-math.sin(h), math.cos(h))  # heading -> local +Y (outward from the facade)
+        params = dict(row["params"])
+        params.setdefault("z_m", row["z_m"])
+        enr = enrichment.get(str(params.get("building_id") or "")) or {}
+        stoop_mat = "WallSurface_BrownBrick_Plain" if enr.get("wall_material_bucket") == "dark_brown_brick" else "WallSurface_Concrete_Plain"
+        ok = facade_kit.build_tier2_module(mb, kit, x, y, fx, fy, params, stoop_mat=stoop_mat,
+                                           seed=facade_kit.stable_seed(f"{kit}:{row['xy_nu']}"))
+        stats[kit if ok else f"{kit}_skipped"] = stats.get(kit if ok else f"{kit}_skipped", 0) + 1
+    return stats
 
 
 def _mk_col(name: str, parent=None):
@@ -1968,6 +2184,37 @@ def build_1to1_slot_blend(
     scene["nyc_streaming_radius_m"] = float(slot.get("streaming_radius_m", 180.0))
     scene["nyc_pbr_dir"] = str(pbr_dir.resolve())
 
+    # Optional authored inputs (absent files -> identical build): per-building material buckets
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from src.gis.tier_placements import (
+        apply_material_buckets,
+        load_building_enrichment,
+        load_building_material_buckets,
+        load_tier1_native_placements,
+        load_tier2_modular_kit_placements,
+    )
+    from src.arch import facade_kit
+    from src.gis import ground_grammar as gg
+
+    SHARED_MAP_PARENT.update(gg.SHARED_MAP_PARENT)
+    site_gis_dir = site_path.parent
+    mat_buckets, bucket_status = load_building_material_buckets(site_gis_dir, sf.get("buildings"))
+    bucket_status["applied"] = apply_material_buckets(sf.get("buildings") or [], mat_buckets,
+                                                      available_materials=set(CANONICAL_FALLBACK_RGBA))
+    enrichment, enrich_status = load_building_enrichment(site_gis_dir)
+    _t1_rows, t1_status = load_tier1_native_placements(site_gis_dir)  # emitted as ymap entities by compile_mlo
+    kit_manifest_p = REPO_ROOT / "assets" / "kit_of_parts" / "kit_manifest.json"
+    kit_files: dict[str, Path] = {}
+    if kit_manifest_p.is_file():
+        for a in json.loads(kit_manifest_p.read_text(encoding="utf-8")).get("assets") or []:
+            if a.get("id") and a.get("file"):
+                kit_files[str(a["id"])] = kit_manifest_p.parent / str(a["file"])
+    t2_rows, t2_status = load_tier2_modular_kit_placements(
+        site_gis_dir, known_kits=set(kit_files) | set(PROCEDURAL_TIER2_KITS) | set(NATIVE_ONLY_TIER2_KITS))
+    optional_inputs = {"material_buckets": bucket_status, "tier1_native_placements": t1_status,
+                       "tier2_modular_kit_placements": t2_status, "building_enrichment": enrich_status}
+
     materials = load_canonical_materials(pbr_dir)
 
     r1_name, r2_name, r3_name = ARCHETYPE_ROOM_NAMES.get(archetype, ("lobby_vestibule", "elevator_corridor", "tower_unit_a"))
@@ -2002,6 +2249,8 @@ def build_1to1_slot_blend(
     # 2. Real Water Channels & Waterfront Bulkhead/Seawall (BASE_WORLD_SURROUND)
     # -------------------------------------------------------------------------
     mb_ground = MeshBuilder(f"{slot_id}_surround_ground_water", col_surround, materials)
+    z_riverbed = -(float(pad_z) + 4.5)      # world z = -4.5m (submerged below native GTA V water at z=0.0)
+    z_seawall_bot = -(float(pad_z) + 4.8)   # world z = -4.8m (seawall reaches cleanly into riverbed)
     if has_compiled:
         water_tris_u = (compiled_doc.get("layer0_unified_tris") or {}).get("water")
         if water_tris_u is None:
@@ -2009,26 +2258,26 @@ def build_1to1_slot_blend(
             water_tris_u = (wt_d.get("in_slot") or []) + (wt_d.get("out_slot") or [])
         for tri in water_tris_u:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            mb_ground.add_tri((p0[0], p0[1], -2.60), (p1[0], p1[1], -2.60), (p2[0], p2[1], -2.60), "WaterSurface")
+            mb_ground.add_tri((p0[0], p0[1], z_riverbed), (p1[0], p1[1], z_riverbed), (p2[0], p2[1], z_riverbed), "RoofSurface_Tar")
     else:
         for tri in sf["surround_tris_nu"]:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_ground.add_tri((p0[0], p0[1], -0.05), (p1[0], p1[1], -0.05), (p2[0], p2[1], -0.05), "Ground_Concrete")
         for tri in sf["water_tris_nu"]:
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
-            mb_ground.add_tri((p0[0], p0[1], -2.60), (p1[0], p1[1], -2.60), (p2[0], p2[1], -2.60), "WaterSurface")
-    # Real shoreline-only waterfront seawall coping & esplanade railing (NEVER cuts across inland streets!)
+            mb_ground.add_tri((p0[0], p0[1], z_riverbed), (p1[0], p1[1], z_riverbed), (p2[0], p2[1], z_riverbed), "RoofSurface_Tar")
+    # Real shoreline-only waterfront seawall coping & esplanade railing (extends below world z=0.0!)
     if has_compiled:
         for seg in compiled_doc.get("waterfront_seawall_segs") or []:
             a, b = nu_to_local(*seg[0]), nu_to_local(*seg[1])
-            mb_ground.add_quad((a[0], a[1], -3.4), (b[0], b[1], -3.4), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
+            mb_ground.add_quad((a[0], a[1], z_seawall_bot), (b[0], b[1], z_seawall_bot), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
             mb_ground.add_fence_run(a[0], a[1], b[0], b[1], 0.15, knee_h=0.30, fence_h=1.18, post_spacing=2.6)
     else:
         nsr = len(slot_ring_local)
         for i in range(nsr):
             if i in wf_edge_set:
                 a, b = slot_ring_local[i], slot_ring_local[(i + 1) % nsr]
-                mb_ground.add_quad((a[0], a[1], -3.4), (b[0], b[1], -3.4), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
+                mb_ground.add_quad((a[0], a[1], z_seawall_bot), (b[0], b[1], z_seawall_bot), (b[0], b[1], 0.15), (a[0], a[1], 0.15), "WallSurface_Concrete_Plain")
                 mb_ground.add_fence_run(a[0], a[1], b[0], b[1], 0.15, knee_h=0.30, fence_h=1.18, post_spacing=2.6)
     mb_ground.finish()
 
@@ -2067,9 +2316,61 @@ def build_1to1_slot_blend(
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_infra.add_tri((p0[0], p0[1], 0.15), (p1[0], p1[1], 0.15), (p2[0], p2[1], 0.15), "Ground_Concrete")
 
+        # Residential backyard patios / driveways (Phase 5A): same Z as the sidewalk layer they were split from
+        for tri in _get_uni("yard_paving"):
+            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+            mb_infra.add_tri((p0[0], p0[1], 0.15), (p1[0], p1[1], 0.15), (p2[0], p2[1], 0.15), "Ground_YardPaving")
+
         for tri in _get_uni("grass_parks"):
             p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
             mb_rec_out.add_tri((p0[0], p0[1], 0.04), (p1[0], p1[1], 0.04), (p2[0], p2[1], 0.04), "Ground_Grass")
+
+        # NYC Ground & Material Grammar: typed parcel ground, lot edges and parking stall lines
+        gram = compiled_doc.get("ground_grammar") or {}
+        for kind, tris in (gram.get("tris") or {}).items():
+            spec = gg.GROUND_KINDS.get(kind)
+            if not spec:
+                continue
+            z_k, mat_k = float(spec["z"]), str(spec["material"])
+            mb_k = mb_rec_out if z_k < 0.1 else mb_infra
+            for tri in tris:
+                p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+                mb_k.add_tri((p0[0], p0[1], z_k), (p1[0], p1[1], z_k), (p2[0], p2[1], z_k), mat_k)
+        for ed in gram.get("edges") or []:
+            a_e, b_e = nu_to_local(*ed["a"]), nu_to_local(*ed["b"])
+            sl = math.hypot(b_e[0] - a_e[0], b_e[1] - a_e[1])
+            if sl < 0.3:
+                continue
+            ux_e, uy_e = (b_e[0] - a_e[0]) / sl, (b_e[1] - a_e[1]) / sl
+            mx_e, my_e = 0.5 * (a_e[0] + b_e[0]), 0.5 * (a_e[1] + b_e[1])
+            st = gg.EDGE_STYLES.get(str(ed.get("style")), gg.EDGE_STYLES["mow_curb"])
+            if ed.get("style") in ("low_iron_fence", "picket_fence"):  # native panels replace these (ed["native"]) when a lot matched
+                add_low_iron_fence(mb_infra, a_e, b_e, float(st["z0"]), height=float(st["height"]), picket_m=float(st["picket_m"]))
+            elif ed.get("style") == "knee_rail":
+                mb_infra.add_fence_run(a_e[0], a_e[1], b_e[0], b_e[1], float(st["z0"]), knee_h=0.0, fence_h=float(st["height"]), post_spacing=float(st["post_m"]))
+            else:
+                mb_infra.add_oriented_box(mx_e, my_e, float(st["z0"]), float(st["z1"]), 0.5 * sl + 0.03, 0.5 * float(st["width"]), ux_e, uy_e, "WallSurface_Concrete_Plain")
+        for seg in gram.get("stall_lines") or []:
+            a_l, b_l = nu_to_local(*seg[0]), nu_to_local(*seg[-1])
+            sl = math.hypot(b_l[0] - a_l[0], b_l[1] - a_l[1])
+            if sl >= 0.5:
+                mb_infra.add_oriented_box(0.5 * (a_l[0] + b_l[0]), 0.5 * (a_l[1] + b_l[1]), 0.152, 0.164, 0.5 * sl, 0.055, (b_l[0] - a_l[0]) / sl, (b_l[1] - a_l[1]) / sl, "Road_Markings")
+
+        # Hidden crack-seal underlay 12 cm below every Layer 0 surface: closes hairline gaps between
+        # independently snapped ground layers so no sky ever shows through a seam.
+        for tri in compiled_doc.get("layer0_underlay_tris") or []:
+            p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+            mb_infra.add_tri((p0[0], p0[1], -0.12), (p1[0], p1[1], -0.12), (p2[0], p2[1], -0.12), "Ground_Asphalt")
+
+        # Quarantined hero corridors (rail / depressed roadway / bridge-over-water): flat at-grade
+        # placeholders only — the procedural trench/rail/bridge extrusions are withheld (see
+        # site_gis/hero_infrastructure_manifest.json) until per-slot hero assets replace them.
+        for ph in compiled_doc.get("hero_corridor_placeholders") or []:
+            z_ph = float(ph.get("z") or 0.0)
+            mat_ph = str(ph.get("material") or "Ground_Concrete")
+            for tri in ph.get("tris") or []:
+                p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
+                mb_infra.add_tri((p0[0], p0[1], z_ph), (p1[0], p1[1], z_ph), (p2[0], p2[1], z_ph), mat_ph)
 
         # 3B. Curbs & Dropped ADA Tactile Ramps
         for ce in compiled_doc.get("curb_edges") or []:
@@ -2090,7 +2391,7 @@ def build_1to1_slot_blend(
             nx_r, ny_r = dir_nu_to_local(*cr["in_normal_nu"])
             rw = 0.5 * float(cr.get("width_m") or 1.8)
             mb_infra.add_oriented_box(cx_r + nx_r * 0.45, cy_r + ny_r * 0.45, 0.02, 0.11, rw, 0.45, ux_r, uy_r, "Ground_Concrete")
-            mb_infra.add_oriented_box(cx_r + nx_r * 0.25, cy_r + ny_r * 0.25, 0.11, 0.155, rw * 0.85, 0.22, ux_r, uy_r, "Surface_Playground_Yellow")
+            mb_infra.add_oriented_box(cx_r + nx_r * 0.25, cy_r + ny_r * 0.25, 0.11, 0.155, rw * 0.85, 0.22, ux_r, uy_r, "Surface_Tactile_Yellow")
 
         # 3C. Continuous Raised Islands, Jersey Barriers & Roadbed-Clipped Flush Crosshatch Medians
         for med in compiled_doc.get("medians") or []:
@@ -2364,11 +2665,11 @@ def build_1to1_slot_blend(
         # Lived-In NYC Avenue Micro-Details: road manhole covers & curb storm-drain grates
         for mh in decks.get("manhole_covers") or []:
             mx_h, my_h = nu_to_local(*mh)
-            add_prop_manhole_or_grate(mb_infra, mx_h, my_h, 0.002, 1.0, 0.0, is_grate=False)
+            add_prop_manhole_or_grate(mb_infra, mx_h, my_h, MARKING_Z_MIN_M - 0.010, 1.0, 0.0, is_grate=False)
         for dg in decks.get("drain_grates") or []:
             dx_g, dy_g = nu_to_local(*dg["xy"])
             dux, duy = dir_nu_to_local(*dg["dir"])
-            add_prop_manhole_or_grate(mb_infra, dx_g, dy_g, 0.002, dux, duy, is_grate=True)
+            add_prop_manhole_or_grate(mb_infra, dx_g, dy_g, MARKING_Z_MIN_M - 0.010, dux, duy, is_grate=True)
 
     else:
         for rd in sf["roads"]:
@@ -2383,9 +2684,13 @@ def build_1to1_slot_blend(
                 mb_infra.add_ribbon(pts_l, max(2.2, min(4.0, w_m)), 0.07, "Ground_Concrete")
 
     # Railways: Surface/Cut commuter rail (-1.60 m) vs Elevated NYC Subway Steel Viaduct (+5.65 m, >= 5.05 m road clearance!)
+    # Railways quarantined as hero corridors are NOT extruded here (their footprint gets a flat placeholder).
+    quarantined_rw = set((compiled_doc.get("hero_infrastructure") or {}).get("quarantined_railway_ids") or []) if has_compiled else set()
     for rw in sf["railways"]:
         rlayer = int(rw.get("layer") or 0)
         if rw.get("tunnel") or rlayer <= -2:
+            continue
+        if str(rw.get("id") or "") in quarantined_rw:
             continue
         is_elev_rw = bool(rw.get("bridge")) or rlayer >= 1
         if rw["railway"] == "platform" and rw.get("ring"):
@@ -2483,6 +2788,15 @@ def build_1to1_slot_blend(
             for tri in pg_item.get("tris") or []:
                 p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
                 mb_rec_out.add_tri((p0[0], p0[1], 0.06), (p1[0], p1[1], 0.06), (p2[0], p2[1], 0.06), mat)
+            # EPDM safety pad inside a +10 cm concrete play curb (ground grammar)
+            pc = gg.EDGE_STYLES["play_curb"]
+            ring_pg = [nu_to_local(p[0], p[1]) for p in (pg_item.get("ring") or [])]
+            for i in range(len(ring_pg)):
+                a, b = ring_pg[i], ring_pg[(i + 1) % len(ring_pg)]
+                sl = math.hypot(b[0] - a[0], b[1] - a[1])
+                if sl >= 0.3:
+                    mb_rec_out.add_oriented_box(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), float(pc["z0"]), float(pc["z1"]), 0.5 * sl + 0.04,
+                                                0.5 * float(pc["width"]), (b[0] - a[0]) / sl, (b[1] - a[1]) / sl, "WallSurface_Concrete_Plain")
 
         for pl_item in compiled_doc.get("pools") or []:
             zr = 0.08
@@ -2509,7 +2823,7 @@ def build_1to1_slot_blend(
 
         for pitch in compiled_doc.get("pitches") or []:
             mat = str(pitch.get("material_hint") or "Surface_Court_Asphalt")
-            zr = float(pitch.get("z_base") or 0.0) + 0.07
+            zr = float(pitch.get("z_base") or 0.0) + 0.165
             obb_nu = pitch.get("obb_corners")
             if isinstance(obb_nu, list) and len(obb_nu) == 4:
                 c0, c1, c2, c3 = [nu_to_local(p[0], p[1]) for p in obb_nu]
@@ -2517,31 +2831,29 @@ def build_1to1_slot_blend(
                 if cross_obb < 0.0:
                     c0, c1, c2, c3 = c1, c0, c3, c2
                 obb_l = [c0, c1, c2, c3]
-                mb_rec_out._add_face(
-                    [(c0[0], c0[1], zr), (c1[0], c1[1], zr), (c2[0], c2[1], zr), (c3[0], c3[1], zr)],
-                    mat,
-                    uvs=[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
-                )
                 ocx = 0.25 * (c0[0] + c1[0] + c2[0] + c3[0])
                 ocy = 0.25 * (c0[1] + c1[1] + c2[1] + c3[1])
                 l_long = math.hypot(c1[0] - c0[0], c1[1] - c0[1]) or 10.0
                 l_short = math.hypot(c2[0] - c1[0], c2[1] - c1[1]) or 6.0
                 lux, luy = (c1[0] - c0[0]) / l_long, (c1[1] - c0[1]) / l_long
                 sux, suy = (c2[0] - c1[0]) / l_short, (c2[1] - c1[1]) / l_short
-                # Carve a 3.0 m walk-in player gate gap on edge 0 so basketball cages are accessible & NEVER 100%-sealed!
-                for i in range(4):
-                    a, b = obb_l[i], obb_l[(i + 1) % 4]
-                    dx_f, dy_f = b[0] - a[0], b[1] - a[1]
-                    sl_f = math.hypot(dx_f, dy_f)
-                    if i == 0 and sl_f >= 5.0:
-                        t0_g, t1_g = max(0.0, 0.5 - 1.5 / sl_f), min(1.0, 0.5 + 1.5 / sl_f)
-                        mb_rec_out.add_fence_run(a[0], a[1], a[0] + dx_f * t0_g, a[1] + dy_f * t0_g, zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
-                        mb_rec_out.add_fence_run(a[0] + dx_f * t1_g, a[1] + dy_f * t1_g, b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
-                    else:
-                        mb_rec_out.add_fence_run(a[0], a[1], b[0], b[1], zr, knee_h=0.12, fence_h=3.4, post_spacing=4.2)
+                u_rep = max(1.0, l_long / 4.0)
+                v_rep = max(1.0, l_short / 4.0)
+                acrylic = mat == "Surface_Court_Asphalt"  # sport court: tinted acrylic inside a brick-red apron
+                mb_rec_out._add_face(
+                    [(c0[0], c0[1], zr), (c1[0], c1[1], zr), (c2[0], c2[1], zr), (c3[0], c3[1], zr)],
+                    "Surface_Playground_Red" if acrylic else mat,
+                    uvs=[(0.0, 0.0), (u_rep, 0.0), (u_rep, v_rep), (0.0, v_rep)],
+                )
                 hl_in = max(1.0, 0.5 * l_long - 0.55)
                 hs_in = max(1.0, 0.5 * l_short - 0.55)
-                z_ln = zr + 0.025
+                if acrylic:
+                    z_ac = zr + 0.004
+                    ins = [(ocx + lux * su * hl_in + sux * sv * hs_in, ocy + luy * su * hl_in + suy * sv * hs_in)
+                           for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                    mb_rec_out._add_face([(q[0], q[1], z_ac) for q in ins], "Surface_Court_Acrylic",
+                                         uvs=[(0.0, 0.0), (u_rep, 0.0), (u_rep, v_rep), (0.0, v_rep)])
+                z_ln = zr + 0.008
                 # Non-overlapping painted sidelines, baselines, center line & key lines
                 for sgn in (-1.0, 1.0):
                     mb_rec_out.add_oriented_box(ocx + sux * (sgn * hs_in), ocy + suy * (sgn * hs_in), zr, z_ln, hl_in - 0.10, 0.06, lux, luy, "Road_Markings")
@@ -2558,9 +2870,7 @@ def build_1to1_slot_blend(
                         ft_x = ocx + lux * (sgn * (hl_in - key_len))
                         ft_y = ocy + luy * (sgn * (hl_in - key_len))
                         mb_rec_out.add_oriented_box(ft_x, ft_y, zr, z_ln, 0.055, key_hw - 0.09, lux, luy, "Road_Markings")
-                    h_off = hl_in - 0.15
-                    add_prop_basketball_hoop(mb_props_out, ocx - lux * h_off, ocy - luy * h_off, zr, lux, luy)
-                    add_prop_basketball_hoop(mb_props_out, ocx + lux * h_off, ocy + luy * h_off, zr, -lux, -luy)
+                    pass  # Replaced by native GTA V prop_bball_01 & prop_fnclink_03a in compile_mlo.py
             else:
                 for tri in pitch.get("tris") or []:
                     p0, p1, p2 = nu_to_local(*tri[0]), nu_to_local(*tri[1]), nu_to_local(*tri[2])
@@ -2598,10 +2908,7 @@ def build_1to1_slot_blend(
     scene["nyc_mlo_origin_local_y"] = round(dcy_l, 4)
     scene["nyc_mlo_yaw_local_rad"] = round(mlo_yaw_local_rad, 6)
 
-    # Compact solid stone entry doorstep directly outside PORTAL_01_to_00_entry (flush at z=0.155 m!)
-    apron_cx = dcx_l - walkin_local["v_axis_local"][0] * 0.42
-    apron_cy = dcy_l - walkin_local["v_axis_local"][1] * 0.42
-    r0.add_oriented_box(apron_cx, apron_cy, -0.15, 0.155, 0.5 * door_w + 0.45, 0.42, wux_l, wuy_l, "WallSurface_Concrete_Plain")
+    # (The single flush granite threshold outside PORTAL_01_to_00_entry is emitted with the walk-in shell below.)
 
     int_sockets, int_cams, int_lights = build_archetype_walkin_interior(
         slot_id=slot_id,
@@ -2621,6 +2928,8 @@ def build_1to1_slot_blend(
     rooftop_by_bid = {str(ra["building_id"]): ra for ra in (compiled_doc.get("rooftop_assets") or [])}
     mb_bldgs_out = MeshBuilder(f"{slot_id}_surround_buildings", col_surround, materials)
     hero_bldg_radius = 28.0
+    facade_stats: dict[str, Any] = {"kit": 0, "legacy": 0, "gable": 0, "windows": 0, "typology": {}, "rooftop_skipped_gable": 0}
+    stoop_by_bid = {str(r["params"].get("building_id")): r for r in t2_rows if r["kit"] == "stoop_ny" and r["params"].get("building_id")}
     for bldg in sf["buildings"]:
         ring_l = [nu_to_local(p[0], p[1]) for p in bldg["ring"]]
         if len(ring_l) < 3:
@@ -2629,17 +2938,32 @@ def build_1to1_slot_blend(
         is_walkin = bid_str == str(walkin_bldg_id)
         target_b = r0 if is_walkin else mb_bldgs_out
         pc_list = [walkin_local, *(walkin_local.get("extra_portal_cutouts") or [])] if is_walkin else None
-        extrude_detailed_nyc_building(
-            target_b,
-            bldg,
-            ring_l,
-            portal_cutouts=pc_list,
-            reserved_bays_by_edge=reserved_bays_all.get(bid_str),
-            archetype=archetype,
-            detailed_windows=True,
-        )
+        enr = enrichment.get(bid_str)
+        kit_stats = None
+        if enr is not None and float(bldg.get("area_m2") or 0.0) >= 12.0 and float(bldg.get("short_width_m") or 12.0) >= 1.5:
+            kit_stats = _build_kit_building(facade_kit, target_b, bldg, enr, ring_l, nu_to_local,
+                                            portals=pc_list, reserved=reserved_bays_all.get(bid_str),
+                                            stoop=stoop_by_bid.get(bid_str))
+            facade_stats["kit"] += 1
+            facade_stats["gable"] += int(kit_stats["roof"] == "gable")
+            facade_stats["windows"] += int(kit_stats["windows"])
+            facade_stats["typology"][enr.get("typology", "")] = facade_stats["typology"].get(enr.get("typology", ""), 0) + 1
+        else:
+            extrude_detailed_nyc_building(
+                target_b,
+                bldg,
+                ring_l,
+                portal_cutouts=pc_list,
+                reserved_bays_by_edge=reserved_bays_all.get(bid_str),
+                archetype=archetype,
+                detailed_windows=True,
+            )
+            facade_stats["legacy"] += 1
         # Emit closed 6-face watertight rooftop bulkhead & cleared water tower strictly from rooftop_assets!
         ra = rooftop_by_bid.get(bid_str)
+        if ra is not None and kit_stats is not None and kit_stats["roof"] == "gable":
+            facade_stats["rooftop_skipped_gable"] += 1
+            ra = None
         if ra is not None:
             bh = ra["bulkhead"]
             bhx, bhy = nu_to_local(*bh["xy"])
@@ -2648,15 +2972,24 @@ def build_1to1_slot_blend(
                 target_b, bhx, bhy, float(ra["z_roof"]), bhux, bhuy,
                 float(bh["half_u"]), float(bh["half_v"]), float(bh["height_m"]),
             )
-            wt = ra.get("water_tower")
-            if isinstance(wt, dict) and wt.get("xy"):
-                wtx, wty = nu_to_local(*wt["xy"])
-                add_prop_water_tower(target_b, wtx, wty, float(wt["z_base"]))
+            # Water towers are native GTA V tanks (compile_mlo rooftop pass), not mesh stand-ins
         if is_walkin:
             hero_bldg_radius = max(18.0, max(math.hypot(px - dcx_l, py - dcy_l) for px, py in ring_l))
-            # Architectural granite entry threshold sill flush with unified 0.15 m sidewalk
+            # One shallow granite threshold sill flush with the unified 0.15 m sidewalk (replaces the old
+            # 0.84 m apron + 0.90 m sill pair that stacked into a protruding, z-fighting vestibule box)
             wvx_l, wvy_l = walkin_local["v_axis_local"]
-            r0.add_oriented_box(dcx_l - wvx_l * 0.45, dcy_l - wvy_l * 0.45, 0.00, 0.155, 0.5 * door_w + 0.35, 0.45, wux_l, wuy_l, "WallSurface_Concrete_Plain")
+            th_half = 0.5 * ENTRY_THRESHOLD_DEPTH_M
+            r0.add_oriented_box(dcx_l - wvx_l * th_half, dcy_l - wvy_l * th_half, 0.00, 0.155, 0.5 * door_w + 0.14, th_half, wux_l, wuy_l, "WallSurface_Concrete_Plain")
+
+    # Tier 2 modular kit geometry (glTF kits placed into the surround; native sockets are emitted by compile_mlo)
+    t2_status["imported"] = _place_tier2_kits([r for r in t2_rows if r["kit"] in kit_files], kit_files, col_surround,
+                                              nu_to_local, dir_nu_to_local)
+    mb_t2 = MeshBuilder(f"{slot_id}_tier2_street_kit", col_surround, materials)
+    t2_status["procedural"] = _build_procedural_tier2(facade_kit, mb_t2, t2_rows, enrichment, nu_to_local, dir_nu_to_local)
+    mb_t2.finish()
+    optional_inputs["facade_kit"] = facade_stats
+    scene["nyc_optional_inputs"] = json.dumps(optional_inputs, sort_keys=True)
+    print(f"[optional-inputs] {json.dumps(optional_inputs, sort_keys=True)}")
 
     # Tight walk-in MLO streaming radius (strictly <= 65.0 m for high-pop 200-550 OneSync Infinity!)
     tight_mlo_radius = round(min(65.0, max(35.0, hero_bldg_radius + 14.0)), 2)
@@ -2673,10 +3006,8 @@ def build_1to1_slot_blend(
             gux, guy = dir_nu_to_local(*gn["dir_nu"])
             add_prop_gantry(mb_props_out, gx, gy, float(gn.get("z_base") or -5.2), gux, guy, min(12.0, float(gn.get("half_span_m") or 8.0)))
 
-        for bs in placed.get("bus_shelters") or []:
-            bsx, bsy = nu_to_local(*bs["xy"])
-            bsux, bsuy = dir_nu_to_local(*bs["dir"])
-            add_prop_bus_shelter(mb_props_out, bsx, bsy, 0.15, bsux, bsuy)
+        # Bus shelters, hydrants, muni meters, planters, benches and bike racks are native GTA V props now
+        # (ground_native_placements.json -> compile_mlo); no mesh stand-ins here.
 
         for slm in placed.get("lamps") or []:
             lx, ly = nu_to_local(*slm["xy"])
@@ -2705,18 +3036,12 @@ def build_1to1_slot_blend(
                 dl = math.hypot(to_ix, to_iy) or 1.0
                 add_prop_traffic_signal(mb_props_out, px_s, py_s, 0.15, to_ix / dl, to_iy / dl)
 
-        for hy_item in placed.get("hydrants") or []:
-            hxy = hy_item["xy"] if isinstance(hy_item, dict) else hy_item
-            hx, hy = nu_to_local(*hxy)
-            add_prop_hydrant(mb_props_out, hx, hy, 0.15)
         for bc_item in placed.get("beacons") or []:
             bxy = bc_item["xy"] if isinstance(bc_item, dict) else bc_item
             bx_n, by_n = nu_to_local(*bxy)
-            add_prop_keep_right_beacon(mb_props_out, bx_n, by_n, 0.15)
-        for mm in placed.get("muni_meters") or []:
-            mmx, mmy = nu_to_local(*mm["xy"])
-            mmux, mmuy = dir_nu_to_local(*mm["dir"])
-            add_prop_muni_meter(mb_props_out, mmx, mmy, 0.15, mmux, mmuy)
+            fdir = bc_item.get("front_dir") if isinstance(bc_item, dict) else None
+            fdx, fdy = dir_nu_to_local(*fdir) if fdir else (1.0, 0.0)
+            add_prop_keep_right_beacon(mb_props_out, bx_n, by_n, 0.15, fdx, fdy)
 
         for tr in placed.get("trees") or []:
             tx, ty = nu_to_local(*tr["xy"])
@@ -2732,17 +3057,6 @@ def build_1to1_slot_blend(
             px, py = nu_to_local(*ps["xy"])
             add_prop_playground_structure(mb_props_out, px, py, float(ps.get("z_base") or 0.06))
 
-        for pl_xy in placed.get("planters") or []:
-            px, py = nu_to_local(*pl_xy)
-            add_prop_planter(mb_props_out, px, py, 0.155)
-        for bn in placed.get("benches") or []:
-            bx_b, by_b = nu_to_local(*bn["xy"])
-            bux, buy = dir_nu_to_local(*bn["dir"])
-            add_prop_bench(mb_props_out, bx_b, by_b, float(bn.get("z_base") or 0.155), bux, buy)
-        for br in placed.get("bike_racks") or []:
-            rx, ry = nu_to_local(*br["xy"])
-            rux, ruy = dir_nu_to_local(*br["dir"])
-            add_prop_bike_rack(mb_props_out, rx, ry, 0.155, rux, ruy)
     else:
         for idx_t, t_nu in enumerate(sf.get("trees") or []):
             tx, ty = nu_to_local(t_nu[0], t_nu[1])
@@ -2837,6 +3151,26 @@ def build_1to1_slot_blend(
             add_fence_by_tag(mb_props_out, a[0], a[1], b[0], b[1], 0.15, barrier=btype, fence_type=ftype, height_m=h_m)
         barriers_rendered[f"way_{btype}"] = barriers_rendered.get(f"way_{btype}", 0) + 1
 
+    # Phase 5B: 64-tile atlas masonry walls the OSM barrier set does not already cover (ingest marks
+    # them `emit:masonry_wall_mesh`; fence runs become native chain-link panels in compile_mlo instead)
+    t1_doc_path = site_gis_dir / "tier1_native_placements.json"
+    t1_linear = (json.loads(t1_doc_path.read_text(encoding="utf-8")).get("linear_features") or []) if t1_doc_path.is_file() else []
+    for lf in t1_linear:
+        if lf.get("kind") != "wall" or lf.get("resolution") != "emit:masonry_wall_mesh" or len(lf.get("line_nu") or []) < 2:
+            continue
+        wall_h = max(0.6, min(3.0, float(lf.get("height_m") or 1.6)))
+        wpts = [nu_to_local(p[0], p[1]) for p in lf["line_nu"]]
+        for i in range(len(wpts) - 1):
+            a, b = wpts[i], wpts[i + 1]
+            sl = math.hypot(b[0] - a[0], b[1] - a[1])
+            if sl < 0.4:
+                continue
+            ux_w, uy_w = (b[0] - a[0]) / sl, (b[1] - a[1]) / sl
+            mx_w, my_w = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])
+            mb_props_out.add_oriented_box(mx_w, my_w, -0.05, wall_h - 0.06, 0.5 * sl + 0.15, 0.15, ux_w, uy_w, "WallSurface_Brick_Plain")
+            mb_props_out.add_oriented_box(mx_w, my_w, wall_h - 0.06, wall_h, 0.5 * sl + 0.18, 0.19, ux_w, uy_w, "WallSurface_Concrete_Plain")
+        barriers_rendered["atlas_masonry_wall"] = barriers_rendered.get("atlas_masonry_wall", 0) + 1
+
     dei = sf.get("dead_end_entry_island")
     if isinstance(dei, dict) and dei.get("center_nu"):
         icx, icy = nu_to_local(*dei["center_nu"])
@@ -2898,7 +3232,7 @@ def build_1to1_slot_blend(
     flank_l = (dcx_l - wux_l * (0.5 * door_w + 1.4) - wvx_l * 1.1, dcy_l - wuy_l * (0.5 * door_w + 1.4) - wvy_l * 1.1, 0.15)
     flank_r = (dcx_l + wux_l * (0.5 * door_w + 1.4) - wvx_l * 1.1, dcy_l + wuy_l * (0.5 * door_w + 1.4) - wvy_l * 1.1, 0.15)
     prop_sockets.append(("SOCKET_trash_bin_street_ny_0", "trash_bin_street_ny", "limbo", flank_r, entry_hdg))
-    prop_sockets.append(("SOCKET_streetlight_single_ny_0", "streetlight_single_ny", "limbo", flank_l, round((entry_hdg + 180.0) % 360.0, 2)))
+    # Removed entry-blocking lamp socket (avenue curbs use native prop_streetlight_03)
     prop_sockets.append(("SOCKET_fire_hydrant_ny_01", "fire_hydrant_ny", "limbo", (flank_r[0] + wux_l * 1.8, flank_r[1] + wuy_l * 1.8, 0.15), round((entry_hdg + 90.0) % 360.0, 2)))
 
     # Emit abstract Clean-IP PROP_SOCKETS Empties with explicit heading_deg custom property

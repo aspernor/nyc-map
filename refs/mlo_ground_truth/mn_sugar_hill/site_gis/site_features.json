@@ -7416,7 +7416,7 @@
       "upper_z": 7.7,
       "lower_z": 1.6,
       "delta_z": 6.1,
-      "edge_clearance_m": 47.19,
+      "edge_clearance_m": 48.03,
       "max_street_grade_pct": 15.0,
       "stair_count": 2
     }
@@ -28301,7 +28301,7 @@
     "sidewalk_lamps": 90
   },
   "compiled_registry_counts": {
-    "hard": 412,
+    "hard": 422,
     "placed": 193,
     "rejected": {
       "street_lamp": 1,

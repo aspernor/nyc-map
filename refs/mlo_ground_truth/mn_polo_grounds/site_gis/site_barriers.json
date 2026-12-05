@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "slot_id": "mn_polo_grounds",
+  "node_barriers": [
+    {
+      "id": "osm_bn_764738939",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "metal",
+      "in_slot": false,
+      "xy_nu": [
+        -195.09,
+        118.03
+      ],
+      "dir_nu": [
+        0.9975,
+        0.0705
+      ]
+    },
+    {
+      "id": "osm_bn_7246782897",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        87.88,
+        -150.39
+      ],
+      "dir_nu": [
+        -0.8998,
+        0.4363
+      ]
+    },
+    {
+      "id": "osm_bn_7700835527",
+      "barrier": "gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        -225.5,
+        -208.11
+      ],
+      "dir_nu": [
+        -0.5482,
+        -0.8363
+      ]
+    },
+    {
+      "id": "osm_bn_10308637294",
+      "barrier": "swing_gate",
+      "access": "",
+      "lift_gate_type": "",
+      "swing_gate_type": "single",
+      "fence_type": "",
+      "height_m": 2.1,
+      "width_m": 3.0,
+      "material": "",
+      "in_slot": false,
+      "xy_nu": [
+        5.55,
+        83.97
+      ],
+      "dir_nu": [
+        -0.9099,
+        -0.4149
+      ]
+    }
+  ],
+  "way_barriers": [],
+  "entry_chokepoints": [
+    {
+      "id": "chokepoint_00",
+      "kind": "primary_curb_entry",
+      "xy_nu": [
+        -54.77,
+        -2.18
+      ],
+      "lat_lon": [
+        40.8316802,
+        -73.9378502
+      ],
+      "crop_6in": {
+        "file": "entry_00_primary_curb_entry_6in.png",
+        "source": "nyc_orthos_2024_z20_6in",
+        "bbox_wgs84": [
+          -73.9381174,
+          40.8314768,
+          -73.9375831,
+          40.8318837
+        ],
+        "span_m": 45.0
+      },
+      "nearby_street_photos": []
+    }
+  ]
+}

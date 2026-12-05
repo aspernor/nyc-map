@@ -1,0 +1,3437 @@
+{
+  "schema_version": 1,
+  "slot_id": "bx_rpt",
+  "quarantined": true,
+  "policy": "Grade-separated corridors are hero-modelled per slot. While quarantined, procedural trench/rail/bridge/portal geometry is withheld and each corridor footprint gets a flat at-grade placeholder.",
+  "counts": {
+    "rail_line": 6,
+    "rail_platform": 1,
+    "depressed_roadway": 8,
+    "footbridge": 16,
+    "road_bridge": 8,
+    "rail_underpass_portal": 9
+  },
+  "reserved_corridor_rings": [
+    {
+      "ext": [
+        [
+          84.236,
+          83.962
+        ],
+        [
+          85.409,
+          83.12
+        ],
+        [
+          91.913,
+          78.479
+        ],
+        [
+          102.157,
+          71.149
+        ],
+        [
+          -140.78,
+          -267.5
+        ],
+        [
+          -148.896,
+          -267.5
+        ],
+        [
+          -149.721,
+          -266.908
+        ],
+        [
+          -150.144,
+          -267.5
+        ],
+        [
+          -162.917,
+          -267.5
+        ],
+        [
+          -166.009,
+          -265.284
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "ext": [
+        [
+          -92.774,
+          -267.5
+        ],
+        [
+          -93.114,
+          -267.256
+        ],
+        [
+          -93.289,
+          -267.5
+        ],
+        [
+          -107.501,
+          -267.5
+        ],
+        [
+          -116.888,
+          -260.77
+        ],
+        [
+          -7.151,
+          -107.716
+        ],
+        [
+          2.447,
+          -114.597
+        ],
+        [
+          78.853,
+          -7.833
+        ],
+        [
+          69.154,
+          -0.915
+        ],
+        [
+          233.522,
+          229.501
+        ],
+        [
+          247.417,
+          249.462
+        ],
+        [
+          257.917,
+          265.071
+        ],
+        [
+          267.5,
+          258.624
+        ],
+        [
+          267.5,
+          237.931
+        ],
+        [
+          266.481,
+          236.416
+        ],
+        [
+          265.025,
+          234.324
+        ],
+        [
+          267.5,
+          232.572
+        ],
+        [
+          267.5,
+          212.733
+        ],
+        [
+          148.861,
+          47.183
+        ],
+        [
+          104.724,
+          -11.374
+        ],
+        [
+          88.487,
+          -34.063
+        ],
+        [
+          79.617,
+          -47.561
+        ],
+        [
+          66.984,
+          -66.955
+        ],
+        [
+          53.972,
+          -85.909
+        ],
+        [
+          11.558,
+          -145.211
+        ],
+        [
+          0.658,
+          -160.88
+        ],
+        [
+          -21.465,
+          -193.621
+        ],
+        [
+          -22.674,
+          -195.41
+        ],
+        [
+          -70.093,
+          -264.503
+        ],
+        [
+          -71.907,
+          -267.5
+        ],
+        [
+          -78.263,
+          -267.5
+        ],
+        [
+          -78.47,
+          -267.359
+        ],
+        [
+          -78.571,
+          -267.5
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "ext": [
+        [
+          237.977,
+          267.5
+        ],
+        [
+          241.069,
+          265.305
+        ],
+        [
+          239.08,
+          262.503
+        ],
+        [
+          230.963,
+          250.913
+        ],
+        [
+          180.513,
+          180.547
+        ],
+        [
+          174.506,
+          184.855
+        ],
+        [
+          174.468,
+          184.803
+        ],
+        [
+          170.983,
+          187.323
+        ],
+        [
+          170.967,
+          187.301
+        ],
+        [
+          162.509,
+          193.352
+        ],
+        [
+          215.556,
+          267.5
+        ]
+      ],
+      "holes": []
+    }
+  ],
+  "reserved_corridor_area_m2": 33236.4,
+  "entries": [
+    {
+      "id": "rail_line:osm_rw_1301845661",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_1301845661",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            87.88,
+            80.12
+          ],
+          [
+            -161.2,
+            -267.5
+          ]
+        ]
+      ],
+      "length_m": 427.6,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              83.653,
+              83.149
+            ],
+            [
+              94.383,
+              75.46
+            ],
+            [
+              -151.358,
+              -267.5
+            ],
+            [
+              -161.2,
+              -267.5
+            ],
+            [
+              -165.427,
+              -264.471
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_1301845662",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_1301845662",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            90.85,
+            78.01
+          ],
+          [
+            -156.54,
+            -267.5
+          ]
+        ]
+      ],
+      "length_m": 424.9,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -148.896,
+              -267.5
+            ],
+            [
+              -149.721,
+              -266.908
+            ],
+            [
+              -150.144,
+              -267.5
+            ],
+            [
+              -156.54,
+              -267.5
+            ],
+            [
+              -163.045,
+              -262.843
+            ],
+            [
+              84.345,
+              82.667
+            ],
+            [
+              97.355,
+              73.353
+            ],
+            [
+              -146.701,
+              -267.5
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_1301845663",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_1301845663",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -147.18,
+            -267.5
+          ],
+          [
+            97.35,
+            73.37
+          ]
+        ]
+      ],
+      "length_m": 419.5,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -140.78,
+              -267.5
+            ],
+            [
+              -147.18,
+              -267.5
+            ],
+            [
+              -153.68,
+              -262.837
+            ],
+            [
+              90.85,
+              78.033
+            ],
+            [
+              101.575,
+              70.339
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_platform:osm_rw_180740840",
+      "kind": "rail_platform",
+      "source": {
+        "osm_id": "osm_rw_180740840",
+        "railway": "platform",
+        "name": "",
+        "layer": 0
+      },
+      "grade": "at_grade",
+      "footprint_rings": [],
+      "area_m2": 0.0,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_191841615",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_191841615",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            221.95,
+            267.5
+          ],
+          [
+            167.32,
+            191.14
+          ]
+        ]
+      ],
+      "length_m": 93.9,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              215.556,
+              267.5
+            ],
+            [
+              221.95,
+              267.5
+            ],
+            [
+              228.456,
+              262.845
+            ],
+            [
+              173.826,
+              186.485
+            ],
+            [
+              163.091,
+              194.166
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_75065737",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_75065737",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            176.87,
+            184.39
+          ],
+          [
+            226.72,
+            253.92
+          ],
+          [
+            234.83,
+            265.5
+          ],
+          [
+            236.25,
+            267.5
+          ]
+        ]
+      ],
+      "length_m": 102.1,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              236.25,
+              267.5
+            ],
+            [
+              240.49,
+              264.49
+            ],
+            [
+              239.08,
+              262.503
+            ],
+            [
+              230.963,
+              250.913
+            ],
+            [
+              181.096,
+              181.36
+            ],
+            [
+              170.368,
+              189.051
+            ],
+            [
+              220.193,
+              258.545
+            ],
+            [
+              226.464,
+              267.5
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_794490855",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_794490855",
+        "railway": "rail",
+        "name": "Hudson Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            226.91,
+            267.5
+          ],
+          [
+            188.53,
+            213.13
+          ],
+          [
+            170.84,
+            188.66
+          ]
+        ]
+      ],
+      "length_m": 96.7,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              226.91,
+              267.5
+            ],
+            [
+              233.446,
+              262.886
+            ],
+            [
+              195.066,
+              208.516
+            ],
+            [
+              195.013,
+              208.443
+            ],
+            [
+              177.323,
+              183.973
+            ],
+            [
+              164.357,
+              193.347
+            ],
+            [
+              182.02,
+              217.78
+            ],
+            [
+              217.118,
+              267.5
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_122088814",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_122088814",
+        "name": "Major Deegan Expressway",
+        "highway": "motorway",
+        "layer": 0,
+        "width_m": 22.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            -92.774,
+            -267.5
+          ],
+          [
+            95.415,
+            -4.536
+          ],
+          [
+            139.554,
+            54.024
+          ]
+        ]
+      ],
+      "length_m": 396.7,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              86.106,
+              2.302
+            ],
+            [
+              130.331,
+              60.976
+            ],
+            [
+              148.777,
+              47.072
+            ],
+            [
+              104.724,
+              -11.374
+            ],
+            [
+              -83.381,
+              -274.222
+            ],
+            [
+              -102.167,
+              -260.778
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_46620618",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_46620618",
+        "name": "",
+        "highway": "motorway_link",
+        "layer": 0,
+        "width_m": 9.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            -78.263,
+            -267.5
+          ],
+          [
+            -74.338,
+            -261.764
+          ]
+        ]
+      ],
+      "length_m": 7.0,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -78.506,
+              -258.912
+            ],
+            [
+              -70.17,
+              -264.616
+            ],
+            [
+              -74.095,
+              -270.352
+            ],
+            [
+              -82.431,
+              -264.648
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_46620627",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_46620627",
+        "name": "",
+        "highway": "motorway_link",
+        "layer": 0,
+        "width_m": 9.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            -77.81,
+            -267.5
+          ],
+          [
+            -74.338,
+            -261.764
+          ]
+        ]
+      ],
+      "length_m": 6.7,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -78.658,
+              -259.149
+            ],
+            [
+              -70.018,
+              -264.379
+            ],
+            [
+              -73.49,
+              -270.115
+            ],
+            [
+              -82.13,
+              -264.885
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_587061852",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_587061852",
+        "name": "Major Deegan Expressway",
+        "highway": "motorway",
+        "layer": 0,
+        "width_m": 22.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            139.554,
+            54.024
+          ],
+          [
+            266.894,
+            231.716
+          ],
+          [
+            267.5,
+            232.572
+          ]
+        ]
+      ],
+      "length_m": 219.7,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              257.486,
+              238.417
+            ],
+            [
+              258.073,
+              239.246
+            ],
+            [
+              276.927,
+              225.898
+            ],
+            [
+              276.302,
+              225.015
+            ],
+            [
+              148.942,
+              47.296
+            ],
+            [
+              130.166,
+              60.752
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_8119460",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_8119460",
+        "name": "Major Deegan Expressway",
+        "highway": "motorway",
+        "layer": 0,
+        "width_m": 22.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            267.5,
+            258.624
+          ],
+          [
+            256.949,
+            242.939
+          ],
+          [
+            242.963,
+            222.848
+          ],
+          [
+            78.557,
+            -7.622
+          ]
+        ]
+      ],
+      "length_m": 326.5,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              266.481,
+              236.416
+            ],
+            [
+              252.404,
+              216.195
+            ],
+            [
+              87.96,
+              -14.329
+            ],
+            [
+              69.154,
+              -0.915
+            ],
+            [
+              233.522,
+              229.501
+            ],
+            [
+              247.417,
+              249.462
+            ],
+            [
+              257.917,
+              265.071
+            ],
+            [
+              277.083,
+              252.177
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_957789678",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_957789678",
+        "name": "Major Deegan Expressway",
+        "highway": "motorway",
+        "layer": 0,
+        "width_m": 22.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            2.236,
+            -114.446
+          ],
+          [
+            -107.501,
+            -267.5
+          ]
+        ]
+      ],
+      "length_m": 188.3,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -98.114,
+              -274.23
+            ],
+            [
+              -116.888,
+              -260.77
+            ],
+            [
+              -7.151,
+              -107.716
+            ],
+            [
+              11.623,
+              -121.176
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_959159408",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_959159408",
+        "name": "",
+        "highway": "motorway_link",
+        "layer": 0,
+        "width_m": 9.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            -26.848,
+            -192.567
+          ],
+          [
+            -3.507,
+            -158.024
+          ],
+          [
+            7.431,
+            -142.3
+          ],
+          [
+            49.836,
+            -83.011
+          ],
+          [
+            62.786,
+            -64.147
+          ],
+          [
+            75.391,
+            -44.796
+          ],
+          [
+            98.084,
+            -10.264
+          ],
+          [
+            139.554,
+            54.024
+          ]
+        ]
+      ],
+      "length_m": 297.5,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -7.672,
+              -155.168
+            ],
+            [
+              3.304,
+              -139.389
+            ],
+            [
+              45.7,
+              -80.113
+            ],
+            [
+              58.588,
+              -61.339
+            ],
+            [
+              71.165,
+              -42.031
+            ],
+            [
+              93.852,
+              -7.509
+            ],
+            [
+              135.31,
+              56.761
+            ],
+            [
+              143.798,
+              51.287
+            ],
+            [
+              102.316,
+              -13.019
+            ],
+            [
+              79.617,
+              -47.561
+            ],
+            [
+              66.984,
+              -66.955
+            ],
+            [
+              53.972,
+              -85.909
+            ],
+            [
+              11.558,
+              -145.211
+            ],
+            [
+              0.658,
+              -160.88
+            ],
+            [
+              -22.664,
+              -195.394
+            ],
+            [
+              -31.032,
+              -189.74
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "depressed_roadway:osm_w_959159409",
+      "kind": "depressed_roadway",
+      "source": {
+        "osm_id": "osm_w_959159409",
+        "name": "",
+        "highway": "motorway_link",
+        "layer": 0,
+        "width_m": 9.0
+      },
+      "grade": "depressed",
+      "procedural_z_hint_m": -5.2,
+      "centerlines_nu": [
+        [
+          [
+            -74.338,
+            -261.764
+          ],
+          [
+            -26.848,
+            -192.567
+          ]
+        ]
+      ],
+      "length_m": 83.9,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -31.012,
+              -189.709
+            ],
+            [
+              -22.684,
+              -195.425
+            ],
+            [
+              -70.174,
+              -264.622
+            ],
+            [
+              -78.502,
+              -258.906
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1007178447",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1007178447",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            179.23,
+            194.364
+          ],
+          [
+            184.535,
+            201.563
+          ],
+          [
+            187.036,
+            204.968
+          ]
+        ],
+        [
+          [
+            187.036,
+            204.968
+          ],
+          [
+            185.284,
+            206.207
+          ],
+          [
+            187.937,
+            209.966
+          ],
+          [
+            189.806,
+            208.684
+          ],
+          [
+            191.549,
+            207.501
+          ],
+          [
+            188.846,
+            203.796
+          ],
+          [
+            187.036,
+            204.968
+          ]
+        ]
+      ],
+      "length_m": 31.0,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              181.732,
+              205.596
+            ],
+            [
+              187.304,
+              213.492
+            ],
+            [
+              191.243,
+              210.79
+            ],
+            [
+              195.164,
+              208.129
+            ],
+            [
+              189.485,
+              200.345
+            ],
+            [
+              187.668,
+              201.521
+            ],
+            [
+              186.589,
+              200.052
+            ],
+            [
+              181.283,
+              192.851
+            ],
+            [
+              177.177,
+              195.877
+            ],
+            [
+              182.481,
+              203.074
+            ],
+            [
+              183.444,
+              204.385
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1007178449",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1007178449",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            188.45,
+            207.158
+          ],
+          [
+            187.036,
+            204.968
+          ]
+        ]
+      ],
+      "length_m": 2.6,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              184.894,
+              206.351
+            ],
+            [
+              186.308,
+              208.541
+            ],
+            [
+              190.592,
+              205.775
+            ],
+            [
+              189.178,
+              203.585
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1082226579",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_1082226579",
+        "name": "Matthewson Road",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            149.296,
+            184.291
+          ],
+          [
+            158.247,
+            196.753
+          ],
+          [
+            164.259,
+            205.112
+          ]
+        ]
+      ],
+      "length_m": 25.6,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              159.469,
+              208.557
+            ],
+            [
+              169.049,
+              201.667
+            ],
+            [
+              165.612,
+              196.889
+            ],
+            [
+              165.612,
+              196.889
+            ],
+            [
+              163.039,
+              193.31
+            ],
+            [
+              163.039,
+              193.31
+            ],
+            [
+              163.038,
+              193.31
+            ],
+            [
+              156.129,
+              183.69
+            ],
+            [
+              156.129,
+              183.69
+            ],
+            [
+              154.088,
+              180.849
+            ],
+            [
+              144.504,
+              187.733
+            ],
+            [
+              153.455,
+              200.195
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1082226580",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_1082226580",
+        "name": "West Tremont Avenue",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            164.259,
+            205.112
+          ],
+          [
+            155.813,
+            211.094
+          ],
+          [
+            153.733,
+            212.255
+          ],
+          [
+            151.721,
+            213.14
+          ],
+          [
+            149.658,
+            213.814
+          ],
+          [
+            147.267,
+            214.124
+          ],
+          [
+            144.412,
+            213.825
+          ],
+          [
+            141.735,
+            212.709
+          ],
+          [
+            139.368,
+            211.105
+          ],
+          [
+            137.726,
+            209.336
+          ],
+          [
+            129.694,
+            198.091
+          ]
+        ]
+      ],
+      "length_m": 44.4,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              151.102,
+              206.967
+            ],
+            [
+              149.612,
+              207.622
+            ],
+            [
+              148.351,
+              208.034
+            ],
+            [
+              147.194,
+              208.184
+            ],
+            [
+              145.885,
+              208.047
+            ],
+            [
+              144.553,
+              207.492
+            ],
+            [
+              143.235,
+              206.598
+            ],
+            [
+              142.307,
+              205.599
+            ],
+            [
+              134.495,
+              194.662
+            ],
+            [
+              129.694,
+              198.091
+            ],
+            [
+              124.893,
+              201.52
+            ],
+            [
+              133.145,
+              213.073
+            ],
+            [
+              135.501,
+              215.612
+            ],
+            [
+              138.917,
+              217.926
+            ],
+            [
+              142.939,
+              219.603
+            ],
+            [
+              147.34,
+              220.064
+            ],
+            [
+              150.965,
+              219.594
+            ],
+            [
+              153.83,
+              218.658
+            ],
+            [
+              156.364,
+              217.543
+            ],
+            [
+              158.965,
+              216.092
+            ],
+            [
+              167.669,
+              209.927
+            ],
+            [
+              160.849,
+              200.297
+            ],
+            [
+              152.661,
+              206.096
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1082226581",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_1082226581",
+        "name": "West Tremont Avenue",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            129.694,
+            198.091
+          ],
+          [
+            140.842,
+            190.207
+          ],
+          [
+            143.57,
+            188.294
+          ],
+          [
+            146.559,
+            186.204
+          ],
+          [
+            149.296,
+            184.291
+          ]
+        ]
+      ],
+      "length_m": 24.0,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              146.954,
+              193.127
+            ],
+            [
+              149.939,
+              191.04
+            ],
+            [
+              152.676,
+              189.127
+            ],
+            [
+              145.916,
+              179.455
+            ],
+            [
+              143.179,
+              181.368
+            ],
+            [
+              140.186,
+              183.461
+            ],
+            [
+              137.981,
+              185.007
+            ],
+            [
+              137.445,
+              185.383
+            ],
+            [
+              126.287,
+              193.274
+            ],
+            [
+              129.694,
+              198.091
+            ],
+            [
+              133.101,
+              202.908
+            ],
+            [
+              144.239,
+              195.031
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1301855017",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_1301855017",
+        "name": "",
+        "highway": "service",
+        "layer": 1,
+        "width_m": 6.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            129.694,
+            198.091
+          ],
+          [
+            125.685,
+            192.485
+          ]
+        ]
+      ],
+      "length_m": 6.9,
+      "deck_width_m": 8.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              129.694,
+              198.091
+            ],
+            [
+              133.273,
+              195.532
+            ],
+            [
+              129.854,
+              190.751
+            ],
+            [
+              126.287,
+              193.274
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1301857216",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1301857216",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            147.267,
+            214.124
+          ],
+          [
+            146.433,
+            219.155
+          ],
+          [
+            142.534,
+            222.804
+          ],
+          [
+            123.395,
+            240.706
+          ],
+          [
+            123.917,
+            241.436
+          ],
+          [
+            124.355,
+            242.21
+          ],
+          [
+            124.734,
+            243.105
+          ],
+          [
+            125.02,
+            244.045
+          ],
+          [
+            125.163,
+            244.841
+          ],
+          [
+            125.113,
+            245.87
+          ]
+        ]
+      ],
+      "length_m": 42.2,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              144.276,
+              224.666
+            ],
+            [
+              148.807,
+              220.426
+            ],
+            [
+              149.783,
+              214.541
+            ],
+            [
+              144.751,
+              213.707
+            ],
+            [
+              144.059,
+              217.884
+            ],
+            [
+              140.792,
+              220.942
+            ],
+            [
+              138.464,
+              223.119
+            ],
+            [
+              141.101,
+              224.913
+            ],
+            [
+              142.788,
+              226.058
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1353798001",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1353798001",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            128.068,
+            24.379
+          ],
+          [
+            129.988,
+            22.842
+          ]
+        ]
+      ],
+      "length_m": 2.5,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              130.178,
+              23.079
+            ],
+            [
+              130.178,
+              23.079
+            ],
+            [
+              128.394,
+              20.851
+            ],
+            [
+              127.787,
+              21.338
+            ],
+            [
+              126.474,
+              22.388
+            ],
+            [
+              129.662,
+              26.37
+            ],
+            [
+              131.422,
+              24.961
+            ],
+            [
+              130.545,
+              23.538
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1353798002",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1353798002",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            137.777,
+            39.55
+          ],
+          [
+            132.716,
+            31.92
+          ],
+          [
+            128.068,
+            24.379
+          ]
+        ]
+      ],
+      "length_m": 18.0,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              130.239,
+              23.041
+            ],
+            [
+              125.897,
+              25.717
+            ],
+            [
+              130.568,
+              33.294
+            ],
+            [
+              135.652,
+              40.96
+            ],
+            [
+              139.902,
+              38.14
+            ],
+            [
+              134.864,
+              30.546
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1353798003",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1353798003",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            141.255,
+            38.355
+          ],
+          [
+            137.777,
+            39.55
+          ]
+        ]
+      ],
+      "length_m": 3.7,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              138.606,
+              41.962
+            ],
+            [
+              142.084,
+              40.767
+            ],
+            [
+              140.426,
+              35.943
+            ],
+            [
+              136.948,
+              37.138
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421963067",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421963067",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            221.82,
+            155.885
+          ],
+          [
+            225.819,
+            161.369
+          ],
+          [
+            228.404,
+            164.907
+          ]
+        ]
+      ],
+      "length_m": 11.2,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              226.345,
+              166.411
+            ],
+            [
+              230.463,
+              163.403
+            ],
+            [
+              227.879,
+              159.866
+            ],
+            [
+              223.88,
+              154.383
+            ],
+            [
+              219.76,
+              157.387
+            ],
+            [
+              220.046,
+              157.781
+            ],
+            [
+              220.046,
+              157.781
+            ],
+            [
+              223.759,
+              162.871
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421963072",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421963072",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            228.404,
+            164.907
+          ],
+          [
+            229.844,
+            166.809
+          ]
+        ]
+      ],
+      "length_m": 2.4,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              229.844,
+              166.809
+            ],
+            [
+              231.877,
+              165.27
+            ],
+            [
+              230.45,
+              163.385
+            ],
+            [
+              230.45,
+              163.385
+            ],
+            [
+              230.437,
+              163.368
+            ],
+            [
+              226.371,
+              166.446
+            ],
+            [
+              227.811,
+              168.348
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965892",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965892",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            71.568,
+            64.595
+          ],
+          [
+            128.068,
+            24.379
+          ]
+        ]
+      ],
+      "length_m": 69.4,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              126.589,
+              22.302
+            ],
+            [
+              70.089,
+              62.518
+            ],
+            [
+              73.047,
+              66.672
+            ],
+            [
+              129.547,
+              26.456
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor",
+        "depressed_roadway"
+      ],
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965893",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965893",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            81.875,
+            79.257
+          ],
+          [
+            137.777,
+            39.55
+          ]
+        ]
+      ],
+      "length_m": 68.6,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              136.3,
+              37.471
+            ],
+            [
+              80.398,
+              77.178
+            ],
+            [
+              83.352,
+              81.336
+            ],
+            [
+              139.254,
+              41.629
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor",
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965894",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965894",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            71.568,
+            64.595
+          ],
+          [
+            73.421,
+            67.613
+          ]
+        ]
+      ],
+      "length_m": 3.5,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              75.594,
+              66.279
+            ],
+            [
+              73.741,
+              63.261
+            ],
+            [
+              71.568,
+              64.595
+            ],
+            [
+              69.395,
+              65.929
+            ],
+            [
+              71.248,
+              68.947
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965895",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965895",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            73.421,
+            67.613
+          ],
+          [
+            76.242,
+            71.506
+          ],
+          [
+            79.913,
+            76.581
+          ]
+        ]
+      ],
+      "length_m": 11.1,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              77.847,
+              78.076
+            ],
+            [
+              81.979,
+              75.086
+            ],
+            [
+              78.308,
+              70.011
+            ],
+            [
+              75.486,
+              66.117
+            ],
+            [
+              71.356,
+              69.109
+            ],
+            [
+              74.177,
+              73.001
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965896",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965896",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            79.913,
+            76.581
+          ],
+          [
+            81.875,
+            79.257
+          ]
+        ]
+      ],
+      "length_m": 3.3,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              83.931,
+              77.749
+            ],
+            [
+              81.969,
+              75.073
+            ],
+            [
+              77.857,
+              78.089
+            ],
+            [
+              79.819,
+              80.765
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965897",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965897",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            80.57,
+            80.329
+          ],
+          [
+            76.789,
+            83.293
+          ],
+          [
+            71.299,
+            87.605
+          ]
+        ]
+      ],
+      "length_m": 11.8,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              70.646,
+              84.875
+            ],
+            [
+              69.724,
+              85.6
+            ],
+            [
+              72.874,
+              89.61
+            ],
+            [
+              78.363,
+              85.299
+            ],
+            [
+              82.143,
+              82.336
+            ],
+            [
+              78.997,
+              78.322
+            ],
+            [
+              75.216,
+              81.286
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965899",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965899",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            70.12,
+            88.534
+          ],
+          [
+            111.775,
+            137.938
+          ],
+          [
+            140.269,
+            181.04
+          ]
+        ]
+      ],
+      "length_m": 116.3,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              142.396,
+              179.634
+            ],
+            [
+              113.82,
+              136.408
+            ],
+            [
+              72.07,
+              86.89
+            ],
+            [
+              71.268,
+              87.566
+            ],
+            [
+              72.874,
+              89.61
+            ],
+            [
+              73.594,
+              89.045
+            ],
+            [
+              139.88,
+              181.297
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1421965901",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1421965901",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            229.844,
+            166.809
+          ],
+          [
+            146.467,
+            224.053
+          ],
+          [
+            144.555,
+            224.175
+          ],
+          [
+            142.534,
+            222.804
+          ],
+          [
+            136.522,
+            218.713
+          ]
+        ]
+      ],
+      "length_m": 112.8,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              145.264,
+              221.575
+            ],
+            [
+              143.967,
+              220.695
+            ],
+            [
+              137.957,
+              216.605
+            ],
+            [
+              137.308,
+              217.558
+            ],
+            [
+              135.087,
+              220.821
+            ],
+            [
+              141.101,
+              224.913
+            ],
+            [
+              143.846,
+              226.775
+            ],
+            [
+              147.331,
+              226.553
+            ],
+            [
+              180.466,
+              203.803
+            ],
+            [
+              180.466,
+              203.803
+            ],
+            [
+              188.156,
+              198.524
+            ],
+            [
+              231.287,
+              168.911
+            ],
+            [
+              229.844,
+              166.809
+            ],
+            [
+              228.401,
+              164.707
+            ],
+            [
+              145.603,
+              221.553
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor",
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_46619357",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_46619357",
+        "name": "West Tremont Avenue",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            228.295,
+            160.175
+          ],
+          [
+            225.819,
+            161.369
+          ],
+          [
+            225.045,
+            161.767
+          ],
+          [
+            223.731,
+            162.519
+          ],
+          [
+            222.409,
+            163.348
+          ],
+          [
+            179.23,
+            194.364
+          ],
+          [
+            170.187,
+            200.866
+          ],
+          [
+            164.259,
+            205.112
+          ]
+        ]
+      ],
+      "length_m": 78.3,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              222.229,
+              156.581
+            ],
+            [
+              220.697,
+              157.457
+            ],
+            [
+              219.117,
+              158.448
+            ],
+            [
+              175.789,
+              189.572
+            ],
+            [
+              166.75,
+              196.071
+            ],
+            [
+              166.747,
+              196.073
+            ],
+            [
+              166.747,
+              196.073
+            ],
+            [
+              165.612,
+              196.889
+            ],
+            [
+              165.611,
+              196.887
+            ],
+            [
+              160.823,
+              200.315
+            ],
+            [
+              167.695,
+              209.909
+            ],
+            [
+              173.627,
+              205.659
+            ],
+            [
+              182.673,
+              199.155
+            ],
+            [
+              225.701,
+              168.248
+            ],
+            [
+              226.765,
+              167.581
+            ],
+            [
+              227.861,
+              166.953
+            ],
+            [
+              228.45,
+              166.651
+            ],
+            [
+              230.858,
+              165.489
+            ],
+            [
+              225.732,
+              154.861
+            ],
+            [
+              224.62,
+              155.397
+            ],
+            [
+              224.62,
+              155.397
+            ],
+            [
+              223.188,
+              156.087
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor",
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_46619358",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_46619358",
+        "name": "Roberto Clemente State Park Bridge",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            135.285,
+            30.184
+          ],
+          [
+            132.716,
+            31.92
+          ],
+          [
+            127.951,
+            35.304
+          ],
+          [
+            82.035,
+            67.447
+          ],
+          [
+            78.321,
+            70.057
+          ],
+          [
+            76.242,
+            71.506
+          ],
+          [
+            70.928,
+            75.221
+          ]
+        ]
+      ],
+      "length_m": 78.6,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              124.551,
+              30.482
+            ],
+            [
+              78.647,
+              62.617
+            ],
+            [
+              74.938,
+              65.223
+            ],
+            [
+              72.865,
+              66.668
+            ],
+            [
+              67.548,
+              70.385
+            ],
+            [
+              70.928,
+              75.221
+            ],
+            [
+              74.308,
+              80.057
+            ],
+            [
+              79.619,
+              76.344
+            ],
+            [
+              81.704,
+              74.891
+            ],
+            [
+              85.423,
+              72.277
+            ],
+            [
+              131.351,
+              40.126
+            ],
+            [
+              136.076,
+              36.77
+            ],
+            [
+              138.588,
+              35.073
+            ],
+            [
+              137.842,
+              33.968
+            ],
+            [
+              131.982,
+              25.295
+            ],
+            [
+              131.732,
+              25.464
+            ],
+            [
+              131.732,
+              25.464
+            ],
+            [
+              129.356,
+              27.07
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor",
+        "depressed_roadway"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_5698354",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_5698354",
+        "name": "Matthewson Road",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            70.928,
+            75.221
+          ],
+          [
+            76.789,
+            83.293
+          ],
+          [
+            78.995,
+            86.444
+          ],
+          [
+            79.315,
+            86.897
+          ],
+          [
+            149.296,
+            184.291
+          ]
+        ]
+      ],
+      "length_m": 134.3,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              74.169,
+              89.838
+            ],
+            [
+              74.51,
+              90.32
+            ],
+            [
+              139.448,
+              180.697
+            ],
+            [
+              141.016,
+              182.879
+            ],
+            [
+              144.505,
+              187.734
+            ],
+            [
+              154.087,
+              180.848
+            ],
+            [
+              84.12,
+              83.474
+            ],
+            [
+              82.844,
+              81.697
+            ],
+            [
+              82.864,
+              81.683
+            ],
+            [
+              81.593,
+              79.868
+            ],
+            [
+              75.702,
+              71.754
+            ],
+            [
+              70.928,
+              75.221
+            ],
+            [
+              66.154,
+              78.688
+            ],
+            [
+              70.646,
+              84.875
+            ],
+            [
+              71.985,
+              86.718
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_910149378",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_910149378",
+        "name": "Richman Plaza",
+        "highway": "service",
+        "layer": 1,
+        "width_m": 8.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            70.928,
+            75.221
+          ],
+          [
+            62.778,
+            81.048
+          ],
+          [
+            59.805,
+            83.171
+          ],
+          [
+            52.859,
+            88.136
+          ]
+        ]
+      ],
+      "length_m": 22.2,
+      "deck_width_m": 11.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              74.156,
+              79.736
+            ],
+            [
+              70.928,
+              75.221
+            ],
+            [
+              66.154,
+              78.688
+            ],
+            [
+              69.389,
+              83.144
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:179.0_187.3",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        178.955,
+        187.297
+      ],
+      "dir_nu": [
+        0.58267,
+        0.81271
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:194.3_208.7",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        194.307,
+        208.711
+      ],
+      "dir_nu": [
+        -0.58267,
+        -0.81271
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:185.8_201.5",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        185.83,
+        201.52
+      ],
+      "dir_nu": [
+        0.57509,
+        0.81809
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:177.7_205.7",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        177.726,
+        205.685
+      ],
+      "dir_nu": [
+        -0.58185,
+        -0.81329
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:169.5_194.1",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        169.456,
+        194.125
+      ],
+      "dir_nu": [
+        0.58185,
+        0.81329
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:86.9_78.8",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        86.93,
+        78.794
+      ],
+      "dir_nu": [
+        -0.58245,
+        -0.81287
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:73.5_60.1",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        73.518,
+        60.077
+      ],
+      "dir_nu": [
+        0.58245,
+        0.81287
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:83.0_53.3",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        82.982,
+        53.341
+      ],
+      "dir_nu": [
+        0.5829,
+        0.81255
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": true,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:96.4_72.1",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        96.41,
+        72.06
+      ],
+      "dir_nu": [
+        -0.5829,
+        -0.81255
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    }
+  ],
+  "orphaned_overrides": []
+}

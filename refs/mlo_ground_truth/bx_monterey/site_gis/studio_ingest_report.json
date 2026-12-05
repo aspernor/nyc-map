@@ -1,0 +1,126 @@
+{
+ "buildings": {
+  "bin_matched": 222,
+  "colors_source": "bx_monterey_building_colors.json",
+  "dropped_duplicate": 9,
+  "front_by_address": 162,
+  "front_fallback": 21,
+  "iou_matched": 7,
+  "no_front": 46,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 197,
+  "roof_bucket": {
+   "dark_tar_membrane": 26,
+   "gravel_ballast": 30,
+   "silver_coated_muted": 159,
+   "sloped_shingle": 14
+  },
+  "shadow_filtered": 0,
+  "site": 238,
+  "studio": 238,
+  "typology": {
+   "apartment_midrise": 60,
+   "civic_other": 16,
+   "commercial_podium": 34,
+   "detached_house": 15,
+   "highrise_tower": 1,
+   "nyc_school": 4,
+   "park_rec_center": 2,
+   "parking_garage": 2,
+   "rowhouse_stoop": 44,
+   "walkup_prewar": 51
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 9,
+   "painted_stucco": 25,
+   "precast_concrete": 25,
+   "red_brick": 136,
+   "tan_yellow_brick": 34
+  },
+  "wall_clamped": 200
+ },
+ "items": {
+  "duplicates_dropped": 2,
+  "generator_duplicates_skipped": 169,
+  "hero_items_ignored": 0,
+  "kept": 997,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 999,
+  "source": "builds/bx_monterey/qa_refs/atlas/bx_monterey_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8468,
+  -73.8935
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 796,
+   "tier1": 182,
+   "tier1_linear": 19
+  },
+  "by_target": {
+   "base_world:building_entry": 57,
+   "base_world:buildings": 220,
+   "base_world:ground:court_surface": 4,
+   "base_world:ground:cover": 248,
+   "base_world:ground:grass": 20,
+   "base_world:ground:median": 4,
+   "base_world:ground:parking": 20,
+   "base_world:ground:paths": 114,
+   "base_world:ground:plaza": 1,
+   "base_world:road_graph": 93,
+   "base_world:terrain:steps": 2,
+   "base_world:terrain:walls": 13,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 3,
+   "tier1:muni_meter_ny": 1,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 52,
+   "tier1:tree_street_maple_ny": 34,
+   "tier1_linear:bike_lane": 18,
+   "tier1_linear:fence": 1
+  },
+  "features": 997,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bx_monterey",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 3,
+   "muni_meter_ny": 1,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 250,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 72,
+  "inside_building_dropped": 3,
+  "linear": {
+   "bike_lane": 18,
+   "fence": 1
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 35,
+   "sidewalk_shed_ny": 7,
+   "stoop_ny": 50,
+   "storefront_awning_ny": 46
+  },
+  "fire_escape_rejected_short_front": 11,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0,
+  "stoop_rejected_clearance": 2,
+  "stoop_rejected_sidewalk": 3
+ }
+}

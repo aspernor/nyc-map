@@ -1,0 +1,116 @@
+{
+ "buildings": {
+  "bin_matched": 202,
+  "colors_source": "mn_wagner_building_colors.json",
+  "dropped_duplicate": 0,
+  "front_by_address": 0,
+  "front_fallback": 208,
+  "iou_matched": 48,
+  "no_front": 42,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 218,
+  "roof_bucket": {
+   "dark_tar_membrane": 32,
+   "gravel_ballast": 45,
+   "silver_coated_muted": 158,
+   "sloped_shingle": 15
+  },
+  "shadow_filtered": 0,
+  "site": 250,
+  "studio": 250,
+  "typology": {
+   "civic_other": 207,
+   "detached_house": 25,
+   "highrise_tower": 18
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 16,
+   "painted_stucco": 13,
+   "precast_concrete": 66,
+   "red_brick": 114,
+   "tan_yellow_brick": 41
+  },
+  "wall_clamped": 176
+ },
+ "items": {
+  "duplicates_dropped": 0,
+  "generator_duplicates_skipped": 178,
+  "hero_items_ignored": 0,
+  "kept": 1158,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    -0.01
+   ],
+   "hero": null
+  },
+  "raw": 1158,
+  "source": "builds/mn_wagner/qa_refs/atlas/mn_wagner_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8004379,
+  -73.9338231
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 948,
+   "tier1": 143,
+   "tier1_linear": 67
+  },
+  "by_target": {
+   "base_world:building_entry": 65,
+   "base_world:buildings": 219,
+   "base_world:ground:court_surface": 12,
+   "base_world:ground:cover": 254,
+   "base_world:ground:grass": 38,
+   "base_world:ground:median": 58,
+   "base_world:ground:parking": 34,
+   "base_world:ground:paths": 137,
+   "base_world:ground:plaza": 5,
+   "base_world:ground:pool": 2,
+   "base_world:road_graph": 120,
+   "base_world:terrain:walls": 4,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 16,
+   "tier1:muni_meter_ny": 2,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 8,
+   "tier1:tree_street_maple_ny": 25,
+   "tier1_linear:bike_lane": 36,
+   "tier1_linear:bike_path": 8,
+   "tier1_linear:fence": 20,
+   "tier1_linear:gate": 3
+  },
+  "features": 1158,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "mn_wagner",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 16,
+   "muni_meter_ny": 3,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 27,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 22,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 36,
+   "bike_path": 8,
+   "fence": 20,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {},
+  "fire_escape_rejected_short_front": 0,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

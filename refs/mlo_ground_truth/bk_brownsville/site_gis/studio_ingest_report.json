@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "bin_matched": 53,
+  "colors_source": "bk_brownsville_building_colors.json",
+  "dropped_duplicate": 4,
+  "front_by_address": 32,
+  "front_fallback": 40,
+  "iou_matched": 47,
+  "no_front": 28,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 70,
+  "roof_bucket": {
+   "dark_tar_membrane": 31,
+   "gravel_ballast": 13,
+   "silver_coated_muted": 51,
+   "sloped_shingle": 5
+  },
+  "shadow_filtered": 0,
+  "site": 104,
+  "studio": 104,
+  "typology": {
+   "apartment_midrise": 44,
+   "civic_other": 12,
+   "commercial_podium": 2,
+   "detached_house": 6,
+   "highrise_tower": 23,
+   "nyc_school": 1,
+   "park_rec_center": 2,
+   "rowhouse_stoop": 5,
+   "walkup_prewar": 5
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 6,
+   "painted_stucco": 7,
+   "precast_concrete": 22,
+   "red_brick": 54,
+   "tan_yellow_brick": 11
+  },
+  "wall_clamped": 79
+ },
+ "items": {
+  "duplicates_dropped": 0,
+  "generator_duplicates_skipped": 122,
+  "hero_items_ignored": 0,
+  "kept": 841,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 841,
+  "source": "builds/bk_brownsville/qa_refs/atlas/bk_brownsville_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.66527,
+  -73.90606
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 632,
+   "tier1": 184,
+   "tier1_linear": 25
+  },
+  "by_target": {
+   "base_world:building_entry": 10,
+   "base_world:buildings": 100,
+   "base_world:ground:court_surface": 17,
+   "base_world:ground:cover": 256,
+   "base_world:ground:grass": 10,
+   "base_world:ground:median": 31,
+   "base_world:ground:parking": 24,
+   "base_world:ground:paths": 85,
+   "base_world:ground:plaza": 4,
+   "base_world:railway": 7,
+   "base_world:road_graph": 88,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 10,
+   "tier1:muni_meter_ny": 14,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 39,
+   "tier1:tree_street_maple_ny": 29,
+   "tier1_linear:bike_lane": 22,
+   "tier1_linear:gate": 3
+  },
+  "features": 841,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bk_brownsville",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 10,
+   "muni_meter_ny": 29,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 112,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 42,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 22,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 2,
+   "sidewalk_shed_ny": 1,
+   "stoop_ny": 9,
+   "storefront_awning_ny": 4
+  },
+  "fire_escape_rejected_short_front": 0,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

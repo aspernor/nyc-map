@@ -1,0 +1,122 @@
+{
+ "buildings": {
+  "bin_matched": 356,
+  "colors_source": "bx_sevside_187_building_colors.json",
+  "dropped_duplicate": 11,
+  "front_by_address": 272,
+  "front_fallback": 38,
+  "iou_matched": 8,
+  "no_front": 54,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 315,
+  "roof_bucket": {
+   "dark_tar_membrane": 40,
+   "gravel_ballast": 50,
+   "silver_coated_muted": 248,
+   "sloped_shingle": 26
+  },
+  "shadow_filtered": 0,
+  "site": 375,
+  "studio": 375,
+  "typology": {
+   "apartment_midrise": 32,
+   "civic_other": 19,
+   "commercial_podium": 94,
+   "detached_house": 20,
+   "highrise_tower": 1,
+   "park_rec_center": 3,
+   "parking_garage": 18,
+   "rowhouse_stoop": 37,
+   "walkup_prewar": 140
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 21,
+   "painted_stucco": 51,
+   "precast_concrete": 39,
+   "red_brick": 197,
+   "tan_yellow_brick": 56
+  },
+  "wall_clamped": 319
+ },
+ "items": {
+  "duplicates_dropped": 2,
+  "generator_duplicates_skipped": 250,
+  "hero_items_ignored": 0,
+  "kept": 1141,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    0.0
+   ],
+   "hero": null
+  },
+  "raw": 1143,
+  "source": "builds/bx_sevside_187/qa_refs/atlas/bx_sevside_187_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8554,
+  -73.8891
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 940,
+   "tier1": 194,
+   "tier1_linear": 7
+  },
+  "by_target": {
+   "base_world:building_entry": 75,
+   "base_world:buildings": 339,
+   "base_world:ground:cover": 240,
+   "base_world:ground:grass": 2,
+   "base_world:ground:median": 8,
+   "base_world:ground:parking": 28,
+   "base_world:ground:paths": 129,
+   "base_world:ground:plaza": 1,
+   "base_world:road_graph": 118,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 13,
+   "tier1:muni_meter_ny": 1,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 60,
+   "tier1:tree_street_maple_ny": 28,
+   "tier1_linear:bike_lane": 4,
+   "tier1_linear:gate": 3
+  },
+  "features": 1141,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bx_sevside_187",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 13,
+   "muni_meter_ny": 1,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 387,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 79,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 4,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 58,
+   "sidewalk_shed_ny": 2,
+   "stoop_ny": 92,
+   "storefront_awning_ny": 90
+  },
+  "fire_escape_rejected_short_front": 23,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0,
+  "stoop_rejected_clearance": 3,
+  "stoop_rejected_sidewalk": 7
+ }
+}

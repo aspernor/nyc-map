@@ -1,0 +1,123 @@
+{
+ "buildings": {
+  "bin_matched": 349,
+  "colors_source": "bx_mott_haven_building_colors.json",
+  "dropped_duplicate": 9,
+  "front_by_address": 279,
+  "front_fallback": 35,
+  "iou_matched": 7,
+  "no_front": 42,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 306,
+  "roof_bucket": {
+   "dark_tar_membrane": 42,
+   "gravel_ballast": 39,
+   "silver_coated_muted": 260,
+   "sloped_shingle": 15
+  },
+  "shadow_filtered": 0,
+  "site": 365,
+  "studio": 365,
+  "typology": {
+   "apartment_midrise": 57,
+   "civic_other": 28,
+   "commercial_podium": 32,
+   "detached_house": 15,
+   "highrise_tower": 8,
+   "nyc_school": 11,
+   "park_rec_center": 2,
+   "parking_garage": 2,
+   "rowhouse_stoop": 117,
+   "walkup_prewar": 84
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 17,
+   "painted_stucco": 38,
+   "precast_concrete": 41,
+   "red_brick": 209,
+   "tan_yellow_brick": 51
+  },
+  "wall_clamped": 306
+ },
+ "items": {
+  "duplicates_dropped": 3,
+  "generator_duplicates_skipped": 143,
+  "hero_items_ignored": 0,
+  "kept": 1081,
+  "median_shift_m": {
+   "atlas": [
+    -0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 1084,
+  "source": "builds/bx_mott_haven/qa_refs/atlas/bx_mott_haven_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8118,
+  -73.9225
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 879,
+   "tier1": 179,
+   "tier1_linear": 23
+  },
+  "by_target": {
+   "base_world:building_entry": 77,
+   "base_world:buildings": 282,
+   "base_world:ground:court_surface": 13,
+   "base_world:ground:cover": 251,
+   "base_world:ground:grass": 12,
+   "base_world:ground:median": 26,
+   "base_world:ground:parking": 19,
+   "base_world:ground:paths": 99,
+   "base_world:ground:plaza": 2,
+   "base_world:road_graph": 98,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 9,
+   "tier1:muni_meter_ny": 2,
+   "tier1:streetlight_cobra_ny": 90,
+   "tier1:tree_maple_large_ny": 51,
+   "tier1:tree_street_maple_ny": 25,
+   "tier1_linear:bike_lane": 22,
+   "tier1_linear:gate": 1
+  },
+  "features": 1081,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bx_mott_haven",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 9,
+   "muni_meter_ny": 2,
+   "streetlight_cobra_ny": 90,
+   "tree_maple_large_ny": 231,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 49,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 22,
+   "gate": 1
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 13,
+   "sidewalk_shed_ny": 2,
+   "stoop_ny": 171,
+   "storefront_awning_ny": 28
+  },
+  "fire_escape_rejected_short_front": 54,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 1,
+  "stoop_rejected_clearance": 1
+ }
+}

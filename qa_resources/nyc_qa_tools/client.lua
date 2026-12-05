@@ -92,6 +92,7 @@ end, false)
 
 RegisterCommand('env', function(_, args)
     local mode = (args[1] or 'day'):lower()
+    TriggerEvent('nyc_atmosphere:pause', 'nyc_qa_tools_env')  -- `/nycaura <preset>` resumes the NYC look
     if mode == 'night' then
         NetworkOverrideClockTime(23, 0, 0)
         SetWeatherTypeNowPersist('CLEAR')

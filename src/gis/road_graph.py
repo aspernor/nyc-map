@@ -1628,13 +1628,31 @@ def densify_and_triangulate_polygon(
     geom: Any,
     *,
     max_edge_m: float = 6.0,
+    snap_m: float = 0.0,
 ) -> list[list[list[float]]]:
-    """Densify a 2D Shapely polygon on a ``<= max_edge_m`` grid and return CCW triangles.
+    """Triangulate a 2D Shapely polygon into CCW triangles with every edge ``<= max_edge_m``.
 
-    Splitting large concave urban polygons (roadbeds, sidewalks, medians) by a regular
-    clipped grid guarantees triangle edges stay ``<= max_edge_m`` so meshes conform
-    smoothly to slopes with zero ear-clipped bowing or Z-fighting.
+    Uses the sliver-free constrained-Delaunay + interior-lattice triangulator in
+    :mod:`src.gis.mesh_hygiene` (exact coverage, no grid-clip needle triangles). ``snap_m > 0``
+    additionally snaps/simplifies the polygon first. Falls back to the legacy grid-clipped
+    Delaunay only if the quality triangulator raises.
     """
+    if geom is None or geom.is_empty:
+        return []
+    try:
+        from src.gis.mesh_hygiene import quality_triangulate_polygon
+
+        return quality_triangulate_polygon(geom, max_edge_m=max_edge_m, snap_m=snap_m)
+    except Exception:
+        return _legacy_grid_triangulate_polygon(geom, max_edge_m=max_edge_m)
+
+
+def _legacy_grid_triangulate_polygon(
+    geom: Any,
+    *,
+    max_edge_m: float = 6.0,
+) -> list[list[list[float]]]:
+    """Legacy: clip to a ``max_edge_m`` grid and Delaunay each cell (produces sliver triangles)."""
     from shapely.geometry import box as shapely_box
     from shapely.ops import triangulate as shapely_triangulate
 

@@ -1,0 +1,124 @@
+{
+ "buildings": {
+  "bin_matched": 160,
+  "colors_source": "qn_queensbridge_building_colors.json",
+  "dropped_duplicate": 8,
+  "front_by_address": 55,
+  "front_fallback": 52,
+  "iou_matched": 10,
+  "no_front": 63,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 154,
+  "roof_bucket": {
+   "dark_tar_membrane": 16,
+   "gravel_ballast": 36,
+   "silver_coated_muted": 114,
+   "sloped_shingle": 4
+  },
+  "shadow_filtered": 0,
+  "site": 178,
+  "studio": 178,
+  "typology": {
+   "apartment_midrise": 102,
+   "civic_other": 31,
+   "commercial_podium": 11,
+   "detached_house": 11,
+   "highrise_tower": 2,
+   "park_rec_center": 2,
+   "parking_garage": 4,
+   "rowhouse_stoop": 1,
+   "walkup_prewar": 6
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 6,
+   "painted_stucco": 24,
+   "precast_concrete": 22,
+   "red_brick": 96,
+   "tan_yellow_brick": 22
+  },
+  "wall_clamped": 145
+ },
+ "items": {
+  "duplicates_dropped": 1,
+  "generator_duplicates_skipped": 163,
+  "hero_items_ignored": 0,
+  "kept": 867,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    -0.0
+   ],
+   "hero": null
+  },
+  "raw": 868,
+  "source": "builds/qn_queensbridge/qa_refs/atlas/qn_queensbridge_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.7554,
+  -73.9452
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 655,
+   "tier1": 169,
+   "tier1_linear": 43
+  },
+  "by_target": {
+   "base_world:building_entry": 22,
+   "base_world:buildings": 170,
+   "base_world:ground:court_surface": 13,
+   "base_world:ground:cover": 243,
+   "base_world:ground:grass": 6,
+   "base_world:ground:median": 11,
+   "base_world:ground:parking": 9,
+   "base_world:ground:paths": 106,
+   "base_world:road_graph": 75,
+   "tier1:bus_shelter_ny": 2,
+   "tier1:fire_hydrant_ny": 7,
+   "tier1:muni_meter_ny": 4,
+   "tier1:streetlight_cobra_ny": 84,
+   "tier1:tree_maple_large_ny": 45,
+   "tier1:tree_street_maple_ny": 27,
+   "tier1_linear:bike_lane": 18,
+   "tier1_linear:bike_path": 11,
+   "tier1_linear:fence": 11,
+   "tier1_linear:gate": 3
+  },
+  "features": 867,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "qn_queensbridge",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 2,
+   "fire_hydrant_ny": 7,
+   "muni_meter_ny": 7,
+   "streetlight_cobra_ny": 84,
+   "tree_maple_large_ny": 179,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 65,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 18,
+   "bike_path": 11,
+   "fence": 11,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 47,
+   "sidewalk_shed_ny": 2,
+   "stoop_ny": 2,
+   "storefront_awning_ny": 6
+  },
+  "fire_escape_rejected_short_front": 4,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0
+ }
+}

@@ -244,10 +244,47 @@ def _build_trash_dumpster() -> PropMeshAssembler:
 
 def _build_basketball_hoop() -> PropMeshAssembler:
     p = PropMeshAssembler()
-    p.add_box(-0.09, -0.09, 0.0, 0.09, 0.09, 3.45, "Fence_Metal")
-    p.add_box(0.0, -0.07, 3.25, 0.94, 0.07, 3.42, "Fence_Metal")
-    p.add_box(0.88, -0.85, 2.95, 0.98, 0.85, 3.95, "WallSurface_Concrete_Plain")
-    p.add_box(0.98, -0.24, 3.02, 1.44, 0.24, 3.09, "Surface_Playground_Red")
+    # Concrete footing & round galvanized NYC Parks gooseneck pole
+    p.add_cylinder(0.0, 0.0, 0.0, 0.14, 0.14, 0.12, 10, "WallSurface_Concrete_Plain")
+    p.add_cylinder(0.0, 0.0, 0.12, 3.06, 0.075, 0.070, 12, "Fence_Metal")
+    p.add_cylinder(0.0, 0.0, 3.03, 3.24, 0.070, 0.068, 10, "Fence_Metal", lean_xy=(0.20, 0.0))
+    p.add_cylinder(0.20, 0.0, 3.22, 3.36, 0.068, 0.064, 10, "Fence_Metal", lean_xy=(0.30, 0.0))
+    p.add_cylinder(0.50, 0.0, 3.34, 3.42, 0.064, 0.060, 10, "Fence_Metal", lean_xy=(0.38, 0.0))
+    p.add_box(0.84, -0.20, 3.16, 0.90, 0.20, 3.54, "Fence_Metal")
+
+    # Regulation backboard (1.82 m x 1.07 m) + steel frame + red shooter's square
+    p.add_box(0.88, -0.91, 2.90, 0.94, 0.91, 3.97, "WallSurface_Concrete_Plain")
+    p.add_box(0.93, -0.92, 2.89, 0.96, 0.92, 2.94, "Fence_Metal")
+    p.add_box(0.93, -0.92, 3.93, 0.96, 0.92, 3.98, "Fence_Metal")
+    p.add_box(0.93, -0.92, 2.89, 0.96, -0.87, 3.98, "Fence_Metal")
+    p.add_box(0.93, 0.87, 2.89, 0.96, 0.92, 3.98, "Fence_Metal")
+    p.add_box(0.935, -0.30, 3.05, 0.955, 0.30, 3.09, "Surface_Playground_Red")
+    p.add_box(0.935, -0.30, 3.47, 0.955, 0.30, 3.51, "Surface_Playground_Red")
+    p.add_box(0.935, -0.30, 3.05, 0.955, -0.26, 3.51, "Surface_Playground_Red")
+    p.add_box(0.935, 0.26, 3.05, 0.955, 0.30, 3.51, "Surface_Playground_Red")
+
+    # Rim mounting bracket + 16-segment circular regulation orange rim (r=0.228 m at z=3.05 m)
+    p.add_box(0.94, -0.055, 3.00, 1.02, 0.055, 3.07, "Surface_Playground_Red")
+    rim_cx, rim_r, rim_z, segs = 1.22, 0.228, 3.05, 16
+    chord = 2.0 * rim_r * math.sin(math.pi / segs) + 0.012
+    for k in range(segs):
+        am = 2.0 * math.pi * (k + 0.5) / segs
+        seg = trimesh.creation.box(extents=(0.026, chord, 0.026))
+        rot = trimesh.transformations.rotation_matrix(am, [0.0, 0.0, 1.0])
+        seg.apply_transform(rot)
+        seg.apply_translation((rim_cx + rim_r * math.cos(am), rim_r * math.sin(am), rim_z))
+        p._add_zup_mesh(seg, "Surface_Playground_Red")
+
+    # Hanging 24-strand tapered diamond chain net (z=3.03 down to z=2.60)
+    n_net = 12
+    for k in range(n_net):
+        a0 = 2.0 * math.pi * k / n_net
+        a_cw = 2.0 * math.pi * ((k + 1) % n_net) / n_net
+        a_ccw = 2.0 * math.pi * ((k - 1) % n_net) / n_net
+        tx, ty = rim_cx + 0.215 * math.cos(a0), 0.215 * math.sin(a0)
+        for ab in (a_cw, a_ccw):
+            bx, by = rim_cx + 0.135 * math.cos(ab), 0.135 * math.sin(ab)
+            p.add_cylinder(bx, by, 2.60, 3.03, 0.006, 0.006, 4, "WallSurface_Concrete_Plain", lean_xy=(tx - bx, ty - by))
     return p
 
 

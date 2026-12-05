@@ -1,0 +1,159 @@
+{
+ "load": {
+  "resources": 20,
+  "archetypes": 19,
+  "ymaps": 5,
+  "txd_parents": 1,
+  "bc_textures_padded": 8,
+  "errors": []
+ },
+ "water_quads": 288,
+ "shots": [
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p4\\01_walkin_entrance.jpg",
+   "frames": 219,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 3.9,
+   "settled": true,
+   "cam": [
+    1201.35986,
+    2753.87,
+    7.74999857
+   ],
+   "dir": [
+    0.666892,
+    -0.7449768,
+    0.0162656046
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p4\\02_garage_deck.jpg",
+   "frames": 140,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.6,
+   "settled": true,
+   "cam": [
+    1181.1,
+    2737.63,
+    28.72002
+   ],
+   "dir": [
+    0.215527773,
+    -0.951950252,
+    -0.217574358
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p4\\03_residential_gables.jpg",
+   "frames": 135,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.5,
+   "settled": true,
+   "cam": [
+    1458.36,
+    2781.94,
+    10.4999962
+   ],
+   "dir": [
+    0.0141870379,
+    -0.9990282,
+    0.0417306051
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p4\\04_rpt_tower_facade.jpg",
+   "frames": 125,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.2,
+   "settled": true,
+   "cam": [
+    1217.51013,
+    2788.67,
+    10.9999533
+   ],
+   "dir": [
+    -0.8840226,
+    -0.0673202351,
+    0.462571263
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p5\\p5_01_campus_lawns.jpg",
+   "frames": 111,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.1,
+   "settled": true,
+   "cam": [
+    1111.54,
+    2626.69,
+    13.00002
+   ],
+   "dir": [
+    0.5827419,
+    0.7869919,
+    -0.2026223
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p5\\p5_02_backyard_fences.jpg",
+   "frames": 79,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.1,
+   "settled": true,
+   "cam": [
+    1459.7301,
+    2674.89,
+    19.0000515
+   ],
+   "dir": [
+    -0.7887993,
+    -0.326528341,
+    -0.5207447
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p5\\p5_03_crosswalk_zfight.jpg",
+   "frames": 116,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.2,
+   "settled": true,
+   "cam": [
+    1355.78992,
+    2772.19,
+    7.70001173
+   ],
+   "dir": [
+    0.7743322,
+    0.6216883,
+    -0.117954768
+   ]
+  },
+  {
+   "out": "C:\\Users\\Joshua\\nyc-map\\qa_shots\\codewalker\\p5\\p5_04_bike_lane_fences.jpg",
+   "frames": 119,
+   "visible_ymaps": 5,
+   "hidden_hits": 0,
+   "seconds": 2.1,
+   "settled": true,
+   "cam": [
+    1130.4,
+    2753.4,
+    7.800002
+   ],
+   "dir": [
+    0.4833666,
+    0.8751752,
+    -0.02062142
+   ]
+  }
+ ],
+ "seconds": 21.6,
+ "slot": "bx_rpt"
+}

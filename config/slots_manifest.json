@@ -1,6 +1,7 @@
 [
   {
     "slot_id": "bx_rpt",
+    "grass_max_instances": 90000,
     "borough": "bronx",
     "wave": 1,
     "archetype": "highrise_tower",

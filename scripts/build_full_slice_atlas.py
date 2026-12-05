@@ -19,12 +19,14 @@ For EVERY SINGLE TILE (R1C1 .. R8C8, ~74.9m x 74.9m with 4m overlap at 960x960 p
 import concurrent.futures
 import json
 import math
-import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pillow_imaging import font_paths, read_rgb_bytes, render_sheet, sample_hex as _pil_sample_hex  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_GIS = ROOT / "refs" / "mlo_ground_truth" / "bx_rpt" / "site_gis"
@@ -42,9 +44,8 @@ OVERLAP_M = 4.0
 TILE_PX = 960
 NYS_WMS_URL = "https://orthos.its.ny.gov/arcgis/rest/services/wms/2024/MapServer/export"
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# DejaVu on Linux, else the closest local fonts (Segoe UI / Consolas on Windows) - see pillow_imaging.py
+FONT_BOLD, FONT_REG, FONT_MONO = font_paths()
 
 CATEGORIES = {
     "court_sport": {"label": "Courts, Hoops & Play Pads", "color": "#22e58a"},
@@ -133,7 +134,7 @@ class RawRgbImage:
     def __init__(self, img_path: Path, w: int, h: int):
         self.w = w
         self.h = h
-        self.buf = subprocess.check_output(["convert", str(img_path), "-depth", "8", "rgb:-"])
+        self.buf = read_rgb_bytes(img_path)
         if len(self.buf) < w * h * 3:
             raise RuntimeError(f"Short RGB buffer for {img_path.name}: {len(self.buf)}")
 
@@ -539,27 +540,8 @@ def bake_tile_sheet(tile_data: dict, raw_jpg: Path, out_img: Path):
     base_mvg.write_text("\n".join(base_cmds), encoding="utf-8")
     over_mvg.write_text("\n".join(over_cmds), encoding="utf-8")
 
-    subprocess.check_call(
-        [
-            "convert",
-            "-size",
-            f"{total_w}x{total_h}",
-            "xc:#0B1116",
-            "-draw",
-            f"@{base_mvg}",
-            str(raw_jpg),
-            "-geometry",
-            f"+0+{header_h}",
-            "-composite",
-            "-draw",
-            f"@{over_mvg}",
-            "-sampling-factor",
-            "4:4:4",
-            "-quality",
-            "94",
-            str(out_img),
-        ]
-    )
+    render_sheet(out_img, (total_w, total_h), "#0B1116",
+                 [("draw_file", base_mvg), ("image", raw_jpg, 0, header_h), ("draw_file", over_mvg)], quality=94)
     base_mvg.unlink(missing_ok=True)
     over_mvg.unlink(missing_ok=True)
 

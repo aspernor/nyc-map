@@ -1,0 +1,30 @@
+{
+  "slot_id": "mn_polo_grounds",
+  "origin_wgs84": {
+    "lat": 40.8317,
+    "lon": -73.9372
+  },
+  "bbox_wgs84": [
+    -73.9401301,
+    40.829468,
+    -73.9342699,
+    40.833932
+  ],
+  "extent_m": {
+    "min_e": -246.8,
+    "min_n": -246.8,
+    "max_e": 246.8,
+    "max_n": 246.8,
+    "width_m": 493.6,
+    "height_m": 493.6
+  },
+  "image_size_px": [
+    2048,
+    2048
+  ],
+  "source": "nys_its_ortho_latest",
+  "slot_alignment_offset_m": [
+    0.0,
+    0.0
+  ]
+}

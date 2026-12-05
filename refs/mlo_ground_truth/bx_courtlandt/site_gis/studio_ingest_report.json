@@ -1,0 +1,121 @@
+{
+ "buildings": {
+  "bin_matched": 148,
+  "colors_source": "bx_courtlandt_building_colors.json",
+  "dropped_duplicate": 8,
+  "front_by_address": 109,
+  "front_fallback": 15,
+  "iou_matched": 2,
+  "no_front": 26,
+  "overrides_applied": 0,
+  "roof_bright_clamped": 136,
+  "roof_bucket": {
+   "dark_tar_membrane": 7,
+   "gravel_ballast": 22,
+   "silver_coated_muted": 105,
+   "sloped_shingle": 16
+  },
+  "shadow_filtered": 0,
+  "site": 158,
+  "studio": 158,
+  "typology": {
+   "apartment_midrise": 35,
+   "civic_other": 6,
+   "commercial_podium": 33,
+   "detached_house": 12,
+   "highrise_tower": 9,
+   "nyc_school": 6,
+   "parking_garage": 4,
+   "rowhouse_stoop": 14,
+   "walkup_prewar": 31
+  },
+  "unmatched": 0,
+  "wall_bucket": {
+   "dark_brown_brick": 11,
+   "painted_stucco": 14,
+   "precast_concrete": 38,
+   "red_brick": 63,
+   "tan_yellow_brick": 24
+  },
+  "wall_clamped": 127
+ },
+ "items": {
+  "duplicates_dropped": 3,
+  "generator_duplicates_skipped": 119,
+  "hero_items_ignored": 0,
+  "kept": 833,
+  "median_shift_m": {
+   "atlas": [
+    0.0,
+    0.0
+   ],
+   "hero": null
+  },
+  "raw": 836,
+  "source": "builds/bx_courtlandt/qa_refs/atlas/bx_courtlandt_full_slice_complete.json"
+ },
+ "origin_wgs84": [
+  40.8208,
+  -73.919
+ ],
+ "routing": {
+  "by_bucket": {
+   "base_world": 664,
+   "tier1": 164,
+   "tier1_linear": 5
+  },
+  "by_target": {
+   "base_world:building_entry": 49,
+   "base_world:buildings": 139,
+   "base_world:ground:court_surface": 11,
+   "base_world:ground:cover": 243,
+   "base_world:ground:grass": 15,
+   "base_world:ground:parking": 31,
+   "base_world:ground:paths": 74,
+   "base_world:ground:plaza": 2,
+   "base_world:railway": 9,
+   "base_world:road_graph": 91,
+   "tier1:bus_shelter_ny": 1,
+   "tier1:fire_hydrant_ny": 11,
+   "tier1:streetlight_cobra_ny": 88,
+   "tier1:tree_maple_large_ny": 34,
+   "tier1:tree_street_maple_ny": 30,
+   "tier1_linear:bike_lane": 2,
+   "tier1_linear:gate": 3
+  },
+  "features": 833,
+  "unrouted": 0
+ },
+ "schema_version": 1,
+ "slot_id": "bx_courtlandt",
+ "status": "ok",
+ "tier1": {
+  "by_socket": {
+   "bus_shelter_ny": 1,
+   "fire_hydrant_ny": 11,
+   "streetlight_cobra_ny": 88,
+   "tree_maple_large_ny": 154,
+   "tree_street_maple_ny": 160
+  },
+  "dedup_dropped": 49,
+  "inside_building_dropped": 0,
+  "linear": {
+   "bike_lane": 2,
+   "gate": 3
+  },
+  "on_deck_roof": 0
+ },
+ "tier2": {
+  "by_kit": {
+   "fire_escape_bay_ny": 11,
+   "sidewalk_shed_ny": 1,
+   "stoop_ny": 23,
+   "storefront_awning_ny": 14
+  },
+  "fire_escape_rejected_short_front": 11,
+  "shed_rejected_clearance": 0,
+  "shed_rejected_sidewalk": 0,
+  "stoop_rejected_clearance": 1,
+  "stoop_rejected_sidewalk": 6
+ }
+}

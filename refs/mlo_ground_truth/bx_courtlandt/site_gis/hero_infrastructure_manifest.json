@@ -1,0 +1,1472 @@
+{
+  "schema_version": 1,
+  "slot_id": "bx_courtlandt",
+  "quarantined": true,
+  "policy": "Grade-separated corridors are hero-modelled per slot. While quarantined, procedural trench/rail/bridge/portal geometry is withheld and each corridor footprint gets a flat at-grade placeholder.",
+  "counts": {
+    "rail_line": 6,
+    "footbridge": 2,
+    "road_bridge": 4,
+    "rail_underpass_portal": 11
+  },
+  "reserved_corridor_rings": [
+    {
+      "ext": [
+        [
+          -235.793,
+          85.058
+        ],
+        [
+          -236.3,
+          85.553
+        ],
+        [
+          -236.3,
+          94.219
+        ],
+        [
+          -227.374,
+          101.995
+        ],
+        [
+          -223.407,
+          104.975
+        ],
+        [
+          -218.436,
+          108.72
+        ],
+        [
+          -209.925,
+          114.496
+        ],
+        [
+          -190.749,
+          127.836
+        ],
+        [
+          -174.43,
+          140.24
+        ],
+        [
+          -171.346,
+          142.711
+        ],
+        [
+          -147.384,
+          162.58
+        ],
+        [
+          -63.285,
+          233.402
+        ],
+        [
+          -62.254,
+          232.178
+        ],
+        [
+          -58.181,
+          227.388
+        ],
+        [
+          -58.165,
+          227.402
+        ],
+        [
+          -55.565,
+          224.315
+        ],
+        [
+          -55.545,
+          224.332
+        ],
+        [
+          -48.845,
+          216.377
+        ],
+        [
+          -133.027,
+          145.479
+        ],
+        [
+          -156.892,
+          125.716
+        ],
+        [
+          -187.081,
+          99.117
+        ],
+        [
+          -205.05,
+          82.936
+        ],
+        [
+          -211.914,
+          76.76
+        ],
+        [
+          -233.5,
+          56.766
+        ],
+        [
+          -236.3,
+          59.788
+        ],
+        [
+          -236.3,
+          84.589
+        ]
+      ],
+      "holes": []
+    }
+  ],
+  "reserved_corridor_area_m2": 5621.7,
+  "entries": [
+    {
+      "id": "rail_line:osm_rw_180743254",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_180743254",
+        "railway": "rail",
+        "name": "Harlem Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -236.3,
+            61.26
+          ],
+          [
+            -215.42,
+            80.6
+          ],
+          [
+            -208.53,
+            86.8
+          ],
+          [
+            -190.54,
+            103.0
+          ],
+          [
+            -160.27,
+            129.67
+          ],
+          [
+            -136.36,
+            149.47
+          ],
+          [
+            -52.96,
+            219.71
+          ]
+        ]
+      ],
+      "length_m": 242.4,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -133.027,
+              145.479
+            ],
+            [
+              -156.892,
+              125.716
+            ],
+            [
+              -187.081,
+              99.117
+            ],
+            [
+              -205.05,
+              82.936
+            ],
+            [
+              -211.914,
+              76.76
+            ],
+            [
+              -232.766,
+              57.445
+            ],
+            [
+              -236.3,
+              61.26
+            ],
+            [
+              -236.3,
+              72.164
+            ],
+            [
+              -220.856,
+              86.469
+            ],
+            [
+              -220.771,
+              86.547
+            ],
+            [
+              -213.882,
+              92.746
+            ],
+            [
+              -195.893,
+              108.945
+            ],
+            [
+              -195.829,
+              109.003
+            ],
+            [
+              -165.559,
+              135.673
+            ],
+            [
+              -165.372,
+              135.832
+            ],
+            [
+              -141.488,
+              155.61
+            ],
+            [
+              -58.113,
+              225.829
+            ],
+            [
+              -49.61,
+              215.733
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_340723768",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_340723768",
+        "railway": "rail",
+        "name": "Harlem Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -171.23,
+            136.14
+          ],
+          [
+            -198.53,
+            111.85
+          ],
+          [
+            -216.08,
+            96.04
+          ],
+          [
+            -223.52,
+            89.34
+          ],
+          [
+            -236.3,
+            77.5
+          ]
+        ]
+      ],
+      "length_m": 87.6,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -236.3,
+              85.553
+            ],
+            [
+              -236.3,
+              88.406
+            ],
+            [
+              -228.957,
+              95.209
+            ],
+            [
+              -228.873,
+              95.285
+            ],
+            [
+              -221.434,
+              101.984
+            ],
+            [
+              -203.885,
+              117.794
+            ],
+            [
+              -203.848,
+              117.827
+            ],
+            [
+              -199.225,
+              121.939
+            ],
+            [
+              -190.749,
+              127.836
+            ],
+            [
+              -174.697,
+              140.036
+            ],
+            [
+              -165.912,
+              130.163
+            ],
+            [
+              -193.194,
+              105.89
+            ],
+            [
+              -210.725,
+              90.096
+            ],
+            [
+              -218.125,
+              83.433
+            ],
+            [
+              -230.863,
+              71.631
+            ],
+            [
+              -236.3,
+              77.5
+            ],
+            [
+              -236.3,
+              84.589
+            ],
+            [
+              -235.793,
+              85.058
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_340723769",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_340723769",
+        "railway": "rail",
+        "name": "Harlem Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -236.3,
+            66.76
+          ],
+          [
+            -218.16,
+            83.56
+          ],
+          [
+            -210.81,
+            90.14
+          ],
+          [
+            -193.24,
+            106.0
+          ],
+          [
+            -162.91,
+            132.72
+          ],
+          [
+            -138.96,
+            152.56
+          ],
+          [
+            -55.58,
+            222.78
+          ]
+        ]
+      ],
+      "length_m": 238.8,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -236.3,
+              77.664
+            ],
+            [
+              -223.596,
+              89.429
+            ],
+            [
+              -223.496,
+              89.52
+            ],
+            [
+              -216.158,
+              96.089
+            ],
+            [
+              -198.6,
+              111.938
+            ],
+            [
+              -198.528,
+              112.003
+            ],
+            [
+              -168.198,
+              138.723
+            ],
+            [
+              -168.013,
+              138.881
+            ],
+            [
+              -144.088,
+              158.7
+            ],
+            [
+              -60.733,
+              228.899
+            ],
+            [
+              -50.427,
+              216.661
+            ],
+            [
+              -133.807,
+              146.441
+            ],
+            [
+              -133.857,
+              146.399
+            ],
+            [
+              -157.713,
+              126.637
+            ],
+            [
+              -187.915,
+              100.029
+            ],
+            [
+              -205.45,
+              84.202
+            ],
+            [
+              -205.474,
+              84.18
+            ],
+            [
+              -212.774,
+              77.645
+            ],
+            [
+              -230.864,
+              60.891
+            ],
+            [
+              -236.3,
+              66.76
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_340895927",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_340895927",
+        "railway": "rail",
+        "name": "Harlem Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -58.24,
+            225.89
+          ],
+          [
+            -141.6,
+            155.68
+          ],
+          [
+            -165.59,
+            135.82
+          ],
+          [
+            -195.98,
+            109.03
+          ],
+          [
+            -213.6,
+            93.17
+          ],
+          [
+            -220.94,
+            86.56
+          ],
+          [
+            -236.3,
+            72.33
+          ]
+        ]
+      ],
+      "length_m": 235.2,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -236.3,
+              83.235
+            ],
+            [
+              -226.377,
+              92.429
+            ],
+            [
+              -226.294,
+              92.505
+            ],
+            [
+              -218.954,
+              99.115
+            ],
+            [
+              -201.332,
+              114.976
+            ],
+            [
+              -201.27,
+              115.031
+            ],
+            [
+              -170.88,
+              141.821
+            ],
+            [
+              -170.691,
+              141.982
+            ],
+            [
+              -146.728,
+              161.821
+            ],
+            [
+              -63.394,
+              232.009
+            ],
+            [
+              -53.086,
+              219.771
+            ],
+            [
+              -136.446,
+              149.561
+            ],
+            [
+              -136.499,
+              149.518
+            ],
+            [
+              -160.393,
+              129.737
+            ],
+            [
+              -190.659,
+              103.056
+            ],
+            [
+              -208.247,
+              87.225
+            ],
+            [
+              -215.545,
+              80.653
+            ],
+            [
+              -230.863,
+              66.461
+            ],
+            [
+              -236.3,
+              72.33
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_760062876",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_760062876",
+        "railway": "rail",
+        "name": "Harlem Line",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -60.7,
+            228.78
+          ],
+          [
+            -144.05,
+            158.59
+          ],
+          [
+            -168.06,
+            138.68
+          ],
+          [
+            -171.23,
+            136.14
+          ]
+        ]
+      ],
+      "length_m": 144.2,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -174.43,
+              140.24
+            ],
+            [
+              -171.346,
+              142.711
+            ],
+            [
+              -147.384,
+              162.58
+            ],
+            [
+              -64.05,
+              232.758
+            ],
+            [
+              -55.547,
+              222.661
+            ],
+            [
+              -138.897,
+              152.471
+            ],
+            [
+              -138.943,
+              152.432
+            ],
+            [
+              -162.953,
+              132.522
+            ],
+            [
+              -163.058,
+              132.437
+            ],
+            [
+              -166.228,
+              129.897
+            ],
+            [
+              -174.483,
+              140.199
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_line:osm_rw_760062877",
+      "kind": "rail_line",
+      "source": {
+        "osm_id": "osm_rw_760062877",
+        "railway": "rail",
+        "name": "Mott Haven Yard",
+        "layer": 0,
+        "bridge": false
+      },
+      "grade": "at_grade",
+      "procedural_z_hint_m": -1.62,
+      "centerlines_nu": [
+        [
+          [
+            -171.23,
+            136.14
+          ],
+          [
+            -187.69,
+            123.63
+          ],
+          [
+            -206.98,
+            110.21
+          ],
+          [
+            -215.41,
+            104.49
+          ],
+          [
+            -220.28,
+            100.82
+          ],
+          [
+            -224.1,
+            97.95
+          ],
+          [
+            -233.87,
+            89.44
+          ],
+          [
+            -236.3,
+            86.95
+          ]
+        ]
+      ],
+      "length_m": 81.7,
+      "corridor_width_m": 8.4,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -236.3,
+              94.219
+            ],
+            [
+              -227.374,
+              101.995
+            ],
+            [
+              -223.407,
+              104.975
+            ],
+            [
+              -218.436,
+              108.72
+            ],
+            [
+              -209.925,
+              114.496
+            ],
+            [
+              -190.749,
+              127.836
+            ],
+            [
+              -174.43,
+              140.24
+            ],
+            [
+              -174.378,
+              140.281
+            ],
+            [
+              -166.389,
+              129.771
+            ],
+            [
+              -182.849,
+              117.261
+            ],
+            [
+              -183.121,
+              117.063
+            ],
+            [
+              -202.411,
+              103.643
+            ],
+            [
+              -202.488,
+              103.59
+            ],
+            [
+              -210.754,
+              97.982
+            ],
+            [
+              -215.465,
+              94.431
+            ],
+            [
+              -215.475,
+              94.424
+            ],
+            [
+              -219.064,
+              91.728
+            ],
+            [
+              -228.371,
+              83.621
+            ],
+            [
+              -230.575,
+              81.363
+            ],
+            [
+              -236.3,
+              86.95
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "crosses": [
+        "bridge_deck"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1299610412",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1299610412",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -74.782,
+            218.594
+          ],
+          [
+            -92.683,
+            176.808
+          ]
+        ]
+      ],
+      "length_m": 45.5,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -95.027,
+              177.812
+            ],
+            [
+              -78.506,
+              216.376
+            ],
+            [
+              -77.126,
+              219.598
+            ],
+            [
+              -72.438,
+              217.59
+            ],
+            [
+              -90.339,
+              175.804
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_1299610423",
+      "kind": "footbridge",
+      "source": {
+        "osm_id": "osm_w_1299610423",
+        "name": "",
+        "highway": "footway",
+        "layer": 1,
+        "width_m": 2.8
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -119.649,
+            160.631
+          ],
+          [
+            -106.684,
+            193.538
+          ]
+        ]
+      ],
+      "length_m": 35.4,
+      "deck_width_m": 5.1,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -104.311,
+              192.603
+            ],
+            [
+              -117.276,
+              159.696
+            ],
+            [
+              -122.022,
+              161.566
+            ],
+            [
+              -109.057,
+              194.473
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_153450282",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_153450282",
+        "name": "Morris Avenue",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -105.261,
+            170.251
+          ],
+          [
+            -96.853,
+            190.044
+          ]
+        ]
+      ],
+      "length_m": 21.5,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -91.423,
+              187.737
+            ],
+            [
+              -95.545,
+              178.034
+            ],
+            [
+              -95.545,
+              178.034
+            ],
+            [
+              -99.829,
+              167.947
+            ],
+            [
+              -99.829,
+              167.947
+            ],
+            [
+              -99.831,
+              167.944
+            ],
+            [
+              -110.691,
+              172.558
+            ],
+            [
+              -102.283,
+              192.351
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_153450290",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_153450290",
+        "name": "",
+        "highway": "service",
+        "layer": 1,
+        "width_m": 8.0
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -208.441,
+            131.34
+          ],
+          [
+            -149.201,
+            127.249
+          ]
+        ]
+      ],
+      "length_m": 59.4,
+      "deck_width_m": 10.3,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -149.556,
+              122.111
+            ],
+            [
+              -208.796,
+              126.202
+            ],
+            [
+              -208.086,
+              136.478
+            ],
+            [
+              -148.846,
+              132.387
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_5698358",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_5698358",
+        "name": "Concourse Village East",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -96.853,
+            190.044
+          ],
+          [
+            -90.333,
+            205.203
+          ]
+        ]
+      ],
+      "length_m": 16.5,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -84.913,
+              202.872
+            ],
+            [
+              -91.433,
+              187.713
+            ],
+            [
+              -102.273,
+              192.375
+            ],
+            [
+              -100.796,
+              195.81
+            ],
+            [
+              -95.753,
+              207.534
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "road_bridge:osm_w_868222182",
+      "kind": "road_bridge",
+      "source": {
+        "osm_id": "osm_w_868222182",
+        "name": "Concourse Village East",
+        "highway": "residential",
+        "layer": 1,
+        "width_m": 9.5
+      },
+      "grade": "grade_overpass",
+      "procedural_z_hint_m": 0.05,
+      "centerlines_nu": [
+        [
+          [
+            -90.333,
+            205.203
+          ],
+          [
+            -87.418,
+            211.981
+          ]
+        ]
+      ],
+      "length_m": 7.4,
+      "deck_width_m": 11.8,
+      "footprint_rings": [
+        {
+          "ext": [
+            [
+              -81.998,
+              209.65
+            ],
+            [
+              -84.913,
+              202.872
+            ],
+            [
+              -95.753,
+              207.534
+            ],
+            [
+              -93.436,
+              212.921
+            ],
+            [
+              -93.436,
+              212.921
+            ],
+            [
+              -92.838,
+              214.312
+            ]
+          ],
+          "holes": []
+        }
+      ],
+      "spans": [
+        "rail_corridor"
+      ],
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-167.4_123.3",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -167.447,
+        123.347
+      ],
+      "dir_nu": [
+        0.75729,
+        0.65308
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-156.4_132.9",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -156.362,
+        132.906
+      ],
+      "dir_nu": [
+        -0.75729,
+        -0.65308
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-122.0_161.6",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -122.006,
+        161.559
+      ],
+      "dir_nu": [
+        0.76487,
+        0.64418
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-82.0_195.2",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -82.012,
+        195.243
+      ],
+      "dir_nu": [
+        -0.76487,
+        -0.64418
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-173.5_134.1",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -173.532,
+        134.092
+      ],
+      "dir_nu": [
+        -0.74709,
+        -0.66472
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-184.3_124.5",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -184.3,
+        124.511
+      ],
+      "dir_nu": [
+        0.74709,
+        0.66472
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-118.9_169.4",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -118.92,
+        169.437
+      ],
+      "dir_nu": [
+        0.76489,
+        0.64416
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-78.5_203.5",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -78.475,
+        203.499
+      ],
+      "dir_nu": [
+        -0.76489,
+        -0.64416
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-74.9_211.9",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -74.89,
+        211.867
+      ],
+      "dir_nu": [
+        -0.76486,
+        -0.6442
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-115.8_177.4",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -115.769,
+        177.437
+      ],
+      "dir_nu": [
+        0.76486,
+        0.6442
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    },
+    {
+      "id": "rail_underpass_portal:-101.3_194.6",
+      "kind": "rail_underpass_portal",
+      "grade": "portal",
+      "center_nu": [
+        -101.332,
+        194.564
+      ],
+      "dir_nu": [
+        0.76491,
+        0.64414
+      ],
+      "width_m": 5.8,
+      "clear_height_m": 5.8,
+      "procedural_z_hint_m": -1.6,
+      "in_slot": false,
+      "status": "quarantined",
+      "hero_asset": null
+    }
+  ],
+  "orphaned_overrides": []
+}
